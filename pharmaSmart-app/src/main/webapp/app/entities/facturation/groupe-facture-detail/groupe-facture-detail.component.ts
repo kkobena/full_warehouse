@@ -7,9 +7,18 @@ import { FactureService } from '../facture.service';
 import { FormsModule } from '@angular/forms';
 import { CardComponent, DataTableComponent, IconFieldComponent } from '../../../shared/ui';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-groupe-facture-detail',
-  imports: [CommonModule, FormsModule, CardComponent, DataTableComponent, IconFieldComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    CardComponent,
+    ChampRechercheTableauDirective,
+    DataTableComponent,
+    LigneNavigableDirective,
+    IconFieldComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './groupe-facture-detail.component.html',
   styleUrls: ['./groupe-facture-detail.component.scss'],

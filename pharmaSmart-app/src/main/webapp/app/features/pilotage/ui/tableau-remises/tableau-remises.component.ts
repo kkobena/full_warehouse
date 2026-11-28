@@ -35,7 +35,6 @@ const COLONNE_MARGE: Colonne = {
   template: `
     <app-data-table
       [scrollable]="true"
-      scrollHeight="22rem"
       [stripedRows]="true"
       [value]="lignes()"
       emptyMessage="Aucune remise sur la période"

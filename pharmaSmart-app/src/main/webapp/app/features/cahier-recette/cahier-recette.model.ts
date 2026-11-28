@@ -1206,6 +1206,71 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
         ],
       },
       {
+        nom: 'Journal des remises, promotions et UG',
+        accesCode: 'journal-remises',
+        description:
+          'Ce que les remises ont coûté et à qui on les doit — promotion ou grille du produit —, et ce que les unités gratuites du fournisseur ont rapporté : une synthèse et trois journaux, ligne à ligne.',
+        scenarios: [
+          {
+            id: 'VTE-78',
+            titre: 'Lire la synthèse des remises de la période',
+            besoin:
+              'Savoir, pour un mois ou une opération, combien les remises ont coûté, ce qui revient aux promotions et ce qui revient aux grilles de remise, sans additionner les tickets.',
+            fonctionnement:
+              'La synthèse porte sur les ventes clôturées et non annulées du magasin, datées de la période ; une vente dépôt, qui est un transfert, n’entre pas. Le total des remises réunit les promotions et les remises produit : une ligne qui cumule les deux compte une fois, chaque part dans sa colonne. Les unités gratuites du fournisseur (UG) ne sont pas une remise : elles sont présentées à part, avec leur valeur et leur marge. Le détail par promotion donne ses tickets, ses unités remisées, les unités offertes d’une offre N+M et sa remise ; le détail par grille, la remise de chaque taux.',
+            prerequis: 'Des ventes clôturées portant une promotion, une remise produit ou des UG sur la période.',
+            etapes: [
+              'Ouvrir le journal des remises',
+              'Choisir la période',
+              'Lire les remises par nature, les UG et le détail par promotion',
+            ],
+            resultatAttendu:
+              'Les remises accordées égalent la part des promotions plus celle des remises produit ; chaque promotion de la période a sa ligne.',
+          },
+          {
+            id: 'VTE-79',
+            titre: 'Répartir la remise d’une ligne cumulée',
+            besoin:
+              'Une ligne remisée à la fois par une promotion et par la grille du produit : savoir ce que chacune a coûté, pour juger l’opération sans lui imputer la remise habituelle du client.',
+            fonctionnement:
+              'Le journal des promotions liste chaque ligne vendue avec une promotion : le ticket, l’article, la promotion, le montant brut, la part de la remise qui revient à la promotion et l’origine. L’origine dit qui a remisé la ligne : la promotion seule (« Promotion »), la grille seule (« Remise produit », au journal des remises produit), ou les deux (« Promotion et remise produit ») quand une promotion cumulable s’est ajoutée à la remise produit (RFD-30). Sur une ligne cumulée, l’autre part figure au journal des remises produit : la même ligne apparaît dans les deux, chaque fois pour sa seule part, et la synthèse ne la compte qu’une fois. Avec l’exemple de RFD-30, 950 F au journal des promotions, 500 F à celui des remises produit, et 1 450 F au total des remises, pas 2 900. C’est ce qui répond au besoin : le coût réel de la promotion, pour juger l’opération ou la refacturer au laboratoire, et celui de la politique de remise habituelle de l’officine, chacun sans l’autre. Le filtre d’origine isole les lignes cumulées (bouton « Cumul ») : là où l’officine a accepté de donner deux remises sur le même article, le chiffre à surveiller pour vérifier que les promotions cumulables ne rognent pas trop la marge. Les filtres s’appliquent dès qu’on les change et suivent d’un onglet à l’autre.',
+            prerequis: 'Une promotion cumulable appliquée à des lignes déjà remisées par la grille.',
+            etapes: [
+              'Ouvrir l’onglet « Promotions »',
+              'Choisir l’origine « Cumul »',
+              'Ouvrir l’onglet « Remises produit » et retrouver le même ticket',
+            ],
+            resultatAttendu:
+              'Chaque ligne affichée est d’origine « Promotion et remise produit », et sa remise se partage entre les deux journaux.',
+          },
+          {
+            id: 'VTE-80',
+            titre: 'Valoriser les UG vendues',
+            besoin:
+              'Mesurer ce que les unités gratuites du fournisseur ont rapporté : elles n’ont rien coûté, et les états de marge les comptent pourtant au prix d’achat.',
+            fonctionnement:
+              'Le journal des UG liste les lignes portant des unités gratuites : la quantité, dont UG, leur valeur au tarif, la part de la remise qui leur revient au prorata des unités, leur marge (le HT net des UG), le coût d’achat évité et la marge réelle de la ligne. Les unités offertes d’une offre N+M ne sont pas des UG : elles sont au journal des promotions. Le bandeau totalise la période ; la synthèse chiffre l’écart des états de marge, qui comptent le coût des UG.',
+            prerequis: 'Des ventes portant des unités gratuites sur la période.',
+            etapes: ['Ouvrir l’onglet « UG vendues »', 'Choisir la période', 'Lire la valeur, la marge et le coût évité des UG'],
+            resultatAttendu: 'Chaque ligne porte au moins une UG, et le bandeau donne leur valeur, leur marge et le coût d’achat évité.',
+          },
+          {
+            id: 'VTE-81',
+            titre: 'Exporter le journal des remises',
+            besoin: 'Transmettre le bilan des remises au titulaire ou au comptable, ou le retravailler dans un tableur.',
+            fonctionnement:
+              '« Exporter » propose le PDF, le classeur Excel et le CSV, avec le droit d’export de l’onglet. Depuis la synthèse, le fichier porte la synthèse et les trois journaux ; depuis un journal, ce journal seul. Les filtres appliqués à l’écran sont repris, et les totaux du fichier sont ceux de l’écran. Le classeur a une feuille par partie ; le CSV enchaîne les tableaux, séparés par une ligne vide.',
+            prerequis: 'Le droit d’export du journal.',
+            etapes: [
+              'Afficher la synthèse sur la période',
+              'Choisir le format dans le menu « Exporter »',
+              'Enregistrer le fichier téléchargé',
+            ],
+            resultatAttendu: 'Le fichier, nommé d’après la période, porte la synthèse et les trois journaux.',
+          },
+        ],
+      },
+      {
         nom: 'Gestion de caisse — mouvements et clôture',
         accesCode: 'mvt-caisse',
         scenarios: [
@@ -1479,11 +1544,11 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
             besoin:
               'Retrouver tous les règlements reçus sur une période, par tiers payant ou par groupe de tiers payants, sans devoir rouvrir chaque facture une par une.',
             fonctionnement:
-              'L’historique liste tous les règlements enregistrés, filtrables par date et par tiers payant ou par groupe de tiers payants (mode groupé), avec ouverture du détail d’un règlement (vue simple ou vue groupée listant les factures couvertes).',
+              'L’historique liste tous les règlements enregistrés, filtrables par date et par tiers payant ou par groupe de tiers payants (mode groupé), avec le détail d’un règlement affiché à droite de la liste, sans la quitter : les dossiers qu’il a soldés pour un règlement simple ; pour un règlement groupé, les factures couvertes, puis les dossiers de celle qu’on choisit.',
             etapes: [
               'Ouvrir l’historique des règlements',
               'Filtrer par date et par tiers payant ou groupe',
-              'Ouvrir le détail d’un règlement pour voir les factures couvertes',
+              'Cliquer sur un règlement pour afficher son détail à droite de la liste',
             ],
             resultatAttendu:
               'Les règlements affichés correspondent exactement aux filtres appliqués, et le détail d’un règlement liste les factures qu’il couvre réellement.',
@@ -4087,9 +4152,9 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
             id: 'RFD-30',
             titre: 'Une promotion cumulable avec la remise produit',
             besoin:
-              'Laisser une opération « −10 % sur les pansements » s’ajouter à la remise produit qu’un client obtient déjà, sans que l’une efface l’autre — et sans risquer de vendre à perte.',
+              'Deux remises peuvent viser le même article : la remise produit (la « grille »), remise habituelle de l’officine que le caissier choisit pour la vente — un client fidèle, par exemple —, et la promotion, opération datée, souvent à l’initiative d’un laboratoire. Un client qui a déjà sa remise habituelle doit-il profiter en plus de la promotion du moment ? Par défaut non : empiler les remises est la première cause de perte de marge. Mais quand l’opération doit toucher tout le monde — une promotion financée par le laboratoire, comme « −10 % sur les pansements » —, le pharmacien la déclare cumulable : elle s’ajoute alors à la remise produit sans que l’une efface l’autre, et sans risquer de vendre à perte.',
             fonctionnement:
-              'Par défaut, une promotion ne s’applique pas à une ligne déjà remisée par le caissier. Cochée « Cumulable avec la remise produit de la vente », elle s’applique après elle, sur le prix déjà remisé : la remise de la ligne est la somme des deux. Au comptoir, la promotion cède ce qu’il faut pour que l’article reste vendu au-dessus de son prix d’achat ; la remise du caissier n’est jamais réduite. Seules les promotions en pourcentage, en montant ou à prix fixe se cumulent : une offre, un pack ou une remise de panier répartissent leur remise sur les prix normaux. Une ligne porte toujours une seule promotion.',
+              'Par défaut, une promotion ne s’applique pas à une ligne déjà remisée par le caissier. Cochée « Cumulable avec la remise produit de la vente », elle s’applique après elle, sur le prix déjà remisé : la remise de la ligne est la somme des deux. Exemple : un article à 10 000 F, une remise produit de 5 % et une promotion cumulable de −10 %. La remise produit passe d’abord (500 F, reste 9 500 F), puis la promotion sur ce prix (950 F) : le client paie 8 550 F et la ligne porte 1 450 F de remise. Au comptoir, la promotion cède ce qu’il faut pour que l’article reste vendu au-dessus de son prix d’achat ; la remise du caissier n’est jamais réduite. Seules les promotions en pourcentage, en montant ou à prix fixe se cumulent : une offre N+M, un pack ou une remise par seuil d’achat ne s’appliquent jamais à une ligne remisée par la grille, et répartissent leur remise sur les prix normaux. Le cumul ne joue qu’avec la remise produit : une ligne porte toujours une seule promotion, la plus avantageuse pour le client. Chaque part est enregistrée séparément, ce qui permet au journal des remises de dire ce que chacune a coûté (VTE-79).',
             prerequis: 'Une promotion cumulable, validée et en cours ; une remise produit (grille) paramétrée.',
             etapes: ['Ajouter l’article en promotion au panier', 'Choisir la remise produit de la vente'],
             resultatAttendu: 'La ligne garde sa promotion, et sa remise s’ajoute à celle de la grille.',
@@ -4104,6 +4169,16 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
             prerequis: 'Une promotion validée, commencée.',
             etapes: ['Ouvrir le détail de la promotion', 'Lire le bilan', 'Exporter le bilan'],
             resultatAttendu: 'Le bilan compare l’opération à la période précédente ; le fichier CSV liste chaque article.',
+          },
+          {
+            id: 'RFD-32',
+            titre: 'Le journal des promotions, depuis le module',
+            besoin: 'Passer de la liste des opérations à ce qu’elles ont remisé, ticket par ticket, sans changer d’écran.',
+            fonctionnement:
+              'Le module Promotions a deux onglets : la liste des promotions, puis leur journal. Ce journal est celui de Gestion Courante ▸ Journal des remises, onglet Promotions : les mêmes lignes, les mêmes filtres, le même export. Chaque onglet suit ses propres droits : on peut ouvrir le journal sans pouvoir créer de promotion.',
+            prerequis: 'Une promotion appliquée à des ventes clôturées.',
+            etapes: ['Ouvrir le module Promotions', 'Ouvrir l’onglet « Journal »', 'Choisir la période'],
+            resultatAttendu: 'Le journal liste les lignes remisées par les promotions sur la période, avec le nom de chaque opération.',
           },
         ],
       },
@@ -4313,6 +4388,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
             etapes: [
               'Ouvrir l’historique des ajustements',
               'Cliquer sur « Écarts à régulariser »',
+              'Lire ce que compte une colonne avec son bouton ⓘ, à la souris ou au clavier',
               'Corriger chaque écart par un nouvel ajustement ou à l’inventaire',
             ],
             resultatAttendu: 'Seuls les produits dont le stock négatif dépasse les avoirs ouverts apparaissent, avec l’écart à corriger.',
@@ -5936,6 +6012,44 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
             ],
             resultatAttendu:
               'Le fichier est généré dans un format disponible sur le rapport et restitue le périmètre demandé sans promettre un format absent de l’écran.',
+          },
+        ],
+      },
+      {
+        nom: 'Menu Exports — éditions et exports de données',
+        accesCode: 'exports',
+        description:
+          'Les éditions et les extractions de données au même endroit : réglées sur place et téléchargées aussitôt, ou enregistrées en modèle et programmées.',
+        scenarios: [
+          {
+            id: 'RPT-49',
+            titre: 'Éditer le journal des remises depuis le menu Exports',
+            besoin: 'Sortir le journal des remises sans ouvrir son écran, avec les autres éditions de fin de mois.',
+            fonctionnement:
+              'Le catalogue propose l’édition « Journal des remises, promotions et UG », en PDF, Excel ou CSV, à qui a les droits du journal. Ses réglages : la période ; une partie (Promotions, Remises produit, UG), ou aucune pour la synthèse et les trois journaux ; la nature de la vente, le caissier, le vendeur et la promotion. Le fichier est celui de l’écran du journal.',
+            prerequis: 'Les droits du journal des remises.',
+            etapes: [
+              'Ouvrir le menu Exports',
+              'Préparer l’export « Journal des remises, promotions et UG »',
+              'Choisir la période, la partie et le format, puis cliquer « Exporter »',
+            ],
+            resultatAttendu: 'Le fichier se télécharge aussitôt, dans le format choisi.',
+          },
+          {
+            id: 'RPT-50',
+            titre: 'Programmer l’export des lignes remisées',
+            besoin:
+              'Recevoir chaque mois, sans y penser, le détail des lignes remisées et des UG, pour suivre la politique commerciale ou le contrôle de gestion.',
+            fonctionnement:
+              'L’export de données « Lignes remisées et UG » donne une ligne par ligne de vente portant une promotion, une remise produit ou des UG : la part de chaque remise, la valeur des UG. Enregistré comme modèle, il se règle une fois — période relative, filtres (famille, nature de la vente, vendeur, caissier, promotion, magasin), format — et se programme chaque jour, semaine ou mois, à une heure donnée. Le fichier arrive dans l’historique de l’auteur du modèle ; « Exporter maintenant » le produit aussitôt.',
+            prerequis: 'Le droit d’export.',
+            etapes: [
+              'Préparer l’export « Lignes remisées et UG » et cliquer « Enregistrer comme modèle »',
+              'Nommer le modèle, choisir la fréquence et l’heure, puis enregistrer',
+              'Cliquer « Exporter maintenant » et ouvrir l’historique',
+            ],
+            resultatAttendu:
+              'Le modèle affiche sa programmation et sa prochaine exécution ; le fichier produit apparaît dans l’historique.',
           },
         ],
       },

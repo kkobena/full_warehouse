@@ -117,7 +117,7 @@ public interface PromotionRepository extends JpaRepository<Promotion, Long> {
             SELECT sl.produit.id AS produitId,
                    COALESCE(SUM(sl.quantityRequested), 0) AS unites,
                    COALESCE(SUM(sl.salesAmount - sl.discountAmount), 0) AS chiffreAffaires,
-                   COALESCE(SUM(sl.salesAmount - sl.discountAmount - sl.quantityRequested * sl.costAmount), 0) AS marge,
+                   COALESCE(SUM(sl.salesAmount - sl.discountAmount - cast(function('cout_achat_ligne', sl.quantityRequested, sl.quantityUg, sl.costAmount) as Long)), 0) AS marge,
                    COALESCE(SUM(CASE WHEN sl.promotionId = :promotionId THEN sl.discountAmount ELSE 0 END), 0) AS remise,
                    COALESCE(SUM(CASE WHEN sl.promotionId = :promotionId THEN sl.quantitePromo ELSE 0 END), 0)
                        AS unitesRemisees

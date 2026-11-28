@@ -134,11 +134,39 @@
         <th style="width: 15px; text-align: center; padding: 6px 5px">#</th>
         <th>CODE</th>
         <th>LIBELLÉ</th>
-        <th style="width: 130px; text-align: center" title="Quantité servie / demandée (une seule valeur quand elles sont égales)">QTÉ</th>
+        <th style="width: 130px; text-align: center">
+          QTÉ
+          <button
+            type="button"
+            class="btn btn-link p-0 ms-1 th-info"
+            aria-label="À propos de la colonne QTÉ"
+            ngbTooltip="Quantité servie / demandée (une seule valeur quand elles sont égales)"
+            triggers="mouseenter:mouseleave focus:blur"
+            placement="top"
+            container="body"
+            (click)="$event.stopPropagation()"
+          >
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+          </button>
+        </th>
         <th style="width: 130px; text-align: right">PU</th>
         <th style="width: 130px; text-align: right">TOTAL</th>
         @if (nonRembourseDisponible()) {
-          <th style="width: 56px; text-align: center" title="Non remboursé : le patient règle cette ligne en totalité">NR</th>
+          <th style="width: 56px; text-align: center">
+            NR
+            <button
+              type="button"
+              class="btn btn-link p-0 ms-1 th-info"
+              aria-label="À propos de la colonne NR"
+              ngbTooltip="Non remboursé : le patient règle cette ligne en totalité"
+              triggers="mouseenter:mouseleave focus:blur"
+              placement="top"
+              container="body"
+              (click)="$event.stopPropagation()"
+            >
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          </th>
         }
         @if (isEditable()) {
           <th style="width: 96px; text-align: center"></th>

@@ -8,6 +8,16 @@ import { SemoisService } from 'app/entities/semois/semois.service';
 @Component({
   selector: 'app-semois-exclusion-panel',
   templateUrl: './semois-exclusion-panel.component.html',
+  // Le thème commun des modales : en-tête aux couleurs de l'application, corps et pied.
+  styles: [
+    `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, ButtonComponent, DataTableComponent, NgbTooltip],
 })

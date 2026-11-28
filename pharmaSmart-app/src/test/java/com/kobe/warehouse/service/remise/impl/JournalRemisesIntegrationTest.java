@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.kobe.warehouse.domain.AppUserNames;
 import com.kobe.warehouse.domain.CashSale;
 import com.kobe.warehouse.domain.Produit;
 import com.kobe.warehouse.domain.Promotion;
@@ -47,6 +48,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.parser.PdfTextExtractor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -224,8 +227,10 @@ class JournalRemisesIntegrationTest extends AbstractFinancialTransactionIntegrat
             assertThat(l.htNetUg()).isEqualTo(3_000);
             assertThat(l.margeUg()).isEqualTo(3_000);
             assertThat(l.coutEviteUg()).isEqualTo(3 * 708);
-            // L'écart entre les deux marges est le coût des UG, compté à tort par les états.
-            assertThat(l.margeReelle() - l.margeComptabilisee()).isEqualTo(3 * 708);
+            // Les états ne comptent plus le coût des UG (V2.1.70) : la marge qu'ils comptabilisent est
+            // la marge réelle, sur les sept unités payées.
+            assertThat(l.margeComptabilisee()).isEqualTo(l.margeReelle());
+            assertThat(l.coutAchatReel()).isEqualTo(7 * 708);
 
             SyntheseJournalDTO synthese = service.calculerSynthese(duJour());
             assertThat(synthese.ug().unites()).isEqualTo(3);
@@ -329,6 +334,24 @@ class JournalRemisesIntegrationTest extends AbstractFinancialTransactionIntegrat
         }
 
         @Test
+        @DisplayName("le PDF numérote ses pages dans l'en-tête, comme les autres états")
+        void pdfNumeroteLesPages() throws IOException {
+            vendreAvecUg(produit(unique("DOLIPRANE"), 1_180, 18), 10, 3, 0);
+
+            // Synthèse et trois journaux, chacun sur sa page : plusieurs pages à numéroter.
+            byte[] pdf = service.exporter(FormatExport.PDF, null, duJour());
+
+            try (PdfReader reader = new PdfReader(pdf)) {
+                int pages = reader.getNumberOfPages();
+                assertThat(pages).isGreaterThan(1);
+                PdfTextExtractor extracteur = new PdfTextExtractor(reader);
+                for (int page = 1; page <= pages; page++) {
+                    assertThat(extracteur.getTextFromPage(page)).contains(page + "/" + pages);
+                }
+            }
+        }
+
+        @Test
         @DisplayName("le nom du fichier dit le journal et la période")
         void nomDeFichier() {
             assertThat(service.nommerFichier(
@@ -403,7 +426,10 @@ class JournalRemisesIntegrationTest extends AbstractFinancialTransactionIntegrat
 
             assertThat(lues).hasSize(1);
             LigneJournalDTO ligne = lues.getFirst();
-            assertThat(ligne.caissier()).isNotBlank().isEqualTo(ligne.vendeur());
+            // Le nom abrégé des autres écrans, « K.Awa ».
+            assertThat(ligne.caissier())
+                    .isEqualTo(AppUserNames.shortName(utilisateur))
+                    .isEqualTo(ligne.vendeur());
             assertThat(ligne.produit()).isEqualTo(creme.getLibelle());
             assertThat(ligne.partPromotion()).isEqualTo(380);
         }

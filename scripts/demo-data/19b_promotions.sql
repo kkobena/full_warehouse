@@ -43,6 +43,10 @@
 
 SET search_path = :schema, public;
 
+-- Une seule transaction : les tables temporaires sont en ON COMMIT DROP, et psql est en
+-- autocommit ; sans elle, chacune disparaît dès sa création.
+BEGIN;
+
 -- Repartir propre.
 UPDATE sales_line
    SET promotion_id = NULL, promotion_libelle = NULL, quantite_promo = NULL, remise_promotion = 0
@@ -110,6 +114,8 @@ UPDATE sales_line sl
   JOIN tmp_promo_article a ON a.produit_id = c.produit_id
   JOIN promotion p ON p.code = 'DEMO-SOINS'
  WHERE sl.id = c.id AND sl.sale_date = c.sale_date;
+
+COMMIT;
 
 DO $$
 DECLARE

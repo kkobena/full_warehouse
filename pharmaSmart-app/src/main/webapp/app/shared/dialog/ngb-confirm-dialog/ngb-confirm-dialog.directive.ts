@@ -54,20 +54,16 @@ export class NgbConfirmDialogService {
         instance.icon = config.icon;
       }
 
-      modalRef.result.then(
-        () => {
-          if (this.activeModalRef === modalRef) {
-            this.activeModalRef = null;
-          }
-          onAccept();
-        },
-        () => {
-          if (this.activeModalRef === modalRef) {
-            this.activeModalRef = null;
-          }
-          onReject();
-        },
-      );
+      // En se fermant, la boîte rend le focus au champ qui l'avait avant elle — par un
+      // `setTimeout`, programmé avant que le résultat ne soit livré. La suite (une modale qui
+      // s'ouvre, un champ à remplir) passe donc après ce rendu, sinon il lui reprendrait le focus.
+      const apresLeRenduDuFocus = (suite: () => void) => (): void => {
+        if (this.activeModalRef === modalRef) {
+          this.activeModalRef = null;
+        }
+        setTimeout(() => this.zone.run(suite));
+      };
+      modalRef.result.then(apresLeRenduDuFocus(onAccept), apresLeRenduDuFocus(onReject));
     });
   }
 }

@@ -15,6 +15,16 @@ export interface SemoisCommandeLine {
 @Component({
   selector: 'app-semois-commander-modal',
   templateUrl: './semois-commander-modal.component.html',
+  // Le thème commun des modales : en-tête aux couleurs de l'application, corps et pied.
+  styles: [
+    `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+    `,
+  ],
   imports: [CommonModule, DecimalPipe, BadgeComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

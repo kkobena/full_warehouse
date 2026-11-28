@@ -40,16 +40,15 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
  * autres états.
  *
  * <p>Le socle lit ses variables dans {@link #getParameters()}, état d'un service partagé : elles
- * sont
- * donc propres au fil d'exécution, et effacées après chaque PDF. Deux journaux peuvent s'exporter
- * en même temps.
+ * sont donc propres au fil d'exécution, et effacées après chaque PDF. Deux journaux peuvent
+ * s'exporter en même temps.
  */
 @Component
 public class JournalRemisesExports extends AbstractStatistiqueReportService {
 
     private static final String GABARIT = "reports/journal-remises/main";
     private static final DateTimeFormatter JOUR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DATE_HEURE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final SpringTemplateEngine templateEngine;
     private final ReportExcelExportService excelExportService;
@@ -119,21 +118,26 @@ public class JournalRemisesExports extends AbstractStatistiqueReportService {
      * @param groupe sépare les milliers (PDF) ; le CSV garde des nombres que le tableur relit
      */
     static String formaterTexte(Object v, TypeCellule type, boolean groupe) {
-        if (v == null) {
-            return "";
-        }
-        if (v instanceof LocalDate d) {
-            return d.format(JOUR);
-        }
-        if (v instanceof LocalDateTime t) {
-            return t.format(type == TypeCellule.DATE ? JOUR : HEURE);
-        }
-        if (v instanceof Number n && type.estNumerique()) {
-            NumberFormat nf = NumberFormat.getNumberInstance(Locale.FRANCE);
-            nf.setGroupingUsed(groupe);
-            nf.setMaximumFractionDigits(type == TypeCellule.TAUX ? 2 : 0);
-            // L'espace insécable du format français se lit mal hors d'un navigateur.
-            return nf.format(n).replace(' ', ' ').replace(' ', ' ');
+        switch (v) {
+            case null -> {
+                return "";
+            }
+            case LocalDate d -> {
+                return d.format(JOUR);
+            }
+            case LocalDateTime t -> {
+                return t.format(type == TypeCellule.DATE_HEURE ? DATE_HEURE : JOUR);
+            }
+            case Number n
+            when type.estNumerique() -> {
+                NumberFormat nf = NumberFormat.getNumberInstance(Locale.FRANCE);
+                nf.setGroupingUsed(groupe);
+                nf.setMaximumFractionDigits(type == TypeCellule.TAUX ? 2 : 0);
+                // L'espace insécable du format français se lit mal hors d'un navigateur.
+                return nf.format(n).replace(' ', ' ').replace(' ', ' ');
+                // L'espace insécable du format français se lit mal hors d'un navigateur.
+            }
+            default -> {}
         }
         return v.toString();
     }

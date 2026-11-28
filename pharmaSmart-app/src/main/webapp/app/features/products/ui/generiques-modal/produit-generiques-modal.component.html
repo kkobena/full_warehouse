@@ -26,7 +26,7 @@
     }
 
     @if (!loading() && substituts().length > 0) {
-      <app-data-table [value]="substituts()" [scrollable]="true" scrollHeight="350px">
+      <app-data-table [value]="substituts()" [scrollable]="true">
         <ng-template #header>
           <tr>
             <th style="width: 35%">Libellé</th>

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { IAuthority, INavRole, NavApiService } from 'app/core/data-access/nav-api.service';
 import { NotificationService } from 'app/shared/services/notification.service';
 import { INavNode, NavItemAssignment } from 'app/shared/model/nav-item.model';
@@ -18,7 +18,7 @@ interface FlatNavNode extends INavNode {
   templateUrl: './nav-manager.component.html',
   styleUrl: './nav-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [NgbTooltip, 
     CardComponent,
     CommonModule,
     FormsModule,

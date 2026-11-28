@@ -26,6 +26,7 @@ import {
   RowTogglerDirective,
 } from 'app/shared/ui';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-import-suggestion-modal',
   templateUrl: './import-suggestion-modal.component.html',
@@ -35,7 +36,9 @@ import {
     CommonModule,
     FormsModule,
     ButtonComponent,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    LigneNavigableDirective,
     BadgeComponent,
     NgbTooltip,
     EtaProduitComponent,

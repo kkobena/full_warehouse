@@ -1,5 +1,6 @@
 package com.kobe.warehouse.service.remise.impl;
 
+import com.kobe.warehouse.domain.AppUserNames;
 import com.kobe.warehouse.domain.enumeration.NatureVente;
 import com.kobe.warehouse.service.remise.dto.LigneJournalDTO;
 import com.kobe.warehouse.service.remise.dto.OrigineRemise;
@@ -38,16 +39,18 @@ final class LignesJournal {
         int valeurUg = quantiteUg * prix;
         int remiseUg = quantite == 0 ? 0 : (int) Math.round((double) remise * quantiteUg / quantite);
         int htNetUg = SaleAmountCalculator.montantHt(valeurUg - remiseUg, tva);
-        int coutComptabilise = quantite * prixAchat;
-        int coutReel = Math.max(0, quantite - quantiteUg) * prixAchat;
+        // Les états comptent désormais les seules unités payées (docs/PLAN-COUT-ACHAT-UG.md) : le coût
+        // qu'ils comptabilisent est le coût réel, et l'écart que le journal montrait s'annule.
+        int coutReel = SaleAmountCalculator.calculerCoutAchat(quantite, quantiteUg, prixAchat);
+        int coutComptabilise = coutReel;
 
         return new LigneJournalDTO(
                 l.get(Colonne.DATE, LocalDate.class),
                 l.get(Colonne.HEURE, LocalDateTime.class),
                 l.get(Colonne.TICKET, String.class),
                 l.get(Colonne.NATURE_VENTE, NatureVente.class),
-                nommer(l, Colonne.CAISSIER_PRENOM, Colonne.CAISSIER_NOM),
-                nommer(l, Colonne.VENDEUR_PRENOM, Colonne.VENDEUR_NOM),
+                nommerUtilisateur(l, Colonne.CAISSIER_PRENOM, Colonne.CAISSIER_NOM),
+                nommerUtilisateur(l, Colonne.VENDEUR_PRENOM, Colonne.VENDEUR_NOM),
                 nommer(l, Colonne.CLIENT_PRENOM, Colonne.CLIENT_NOM),
                 l.get(Colonne.CIP, String.class),
                 l.get(Colonne.PRODUIT, String.class),
@@ -92,6 +95,12 @@ final class LignesJournal {
     }
 
     /** Prénom et nom, l'un ou l'autre pouvant manquer ; nul si les deux manquent. */
+    /** Caissier et vendeur : le nom abrégé des autres écrans, « K.Awa ». */
+    private static String nommerUtilisateur(Tuple ligne, String prenom, String nom) {
+        String court = AppUserNames.shortName(ligne.get(nom, String.class), ligne.get(prenom, String.class));
+        return court.isEmpty() ? null : court;
+    }
+
     private static String nommer(Tuple ligne, String prenom, String nom) {
         String complet = String.join(
                         " ",

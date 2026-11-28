@@ -46,7 +46,7 @@ public interface JournalExclusionRepository extends JpaRepository<SalesLine, Sal
             sl.quantityRequested, sl.quantityUg,
             sl.quantityRequested * sl.regularUnitPrice,
             sl.quantityRequested * sl.regularUnitPrice - coalesce(sl.amountToBeTakenIntoAccount, 0),
-            sl.salesAmount - sl.quantityRequested * sl.costAmount)
+            sl.salesAmount - cast(function('cout_achat_ligne', sl.quantityRequested, sl.quantityUg, sl.costAmount) as Integer))
         from SalesLine sl
         join sl.sales s
         join sl.produit p
@@ -83,7 +83,7 @@ public interface JournalExclusionRepository extends JpaRepository<SalesLine, Sal
             sl.quantityRequested, sl.quantityUg,
             sl.quantityRequested * sl.regularUnitPrice,
             sl.quantityRequested * sl.regularUnitPrice - coalesce(sl.amountToBeTakenIntoAccount, 0),
-            sl.salesAmount - sl.quantityRequested * sl.costAmount)
+            sl.salesAmount - cast(function('cout_achat_ligne', sl.quantityRequested, sl.quantityUg, sl.costAmount) as Integer))
         from SalesLine sl
         join sl.sales s
         join sl.produit p
@@ -115,7 +115,7 @@ public interface JournalExclusionRepository extends JpaRepository<SalesLine, Sal
             concat(c.firstName, ' ', c.lastName),
             sum(sl.quantityRequested * sl.regularUnitPrice),
             sum(sl.quantityRequested * sl.regularUnitPrice - coalesce(sl.amountToBeTakenIntoAccount, 0)),
-            sum(sl.salesAmount - sl.quantityRequested * sl.costAmount),
+            sum(sl.salesAmount - cast(function('cout_achat_ligne', sl.quantityRequested, sl.quantityUg, sl.costAmount) as Long)),
             count(sl))
         from SalesLine sl
         join sl.sales s
@@ -178,7 +178,7 @@ public interface JournalExclusionRepository extends JpaRepository<SalesLine, Sal
             coalesce(sum(cast(sl.quantityRequested * sl.regularUnitPrice as Long)), 0L),
             coalesce(sum(cast(sl.quantityRequested * sl.regularUnitPrice
                               - coalesce(sl.amountToBeTakenIntoAccount, 0) as Long)), 0L),
-            coalesce(sum(cast(sl.salesAmount - sl.quantityRequested * sl.costAmount as Long)), 0L))
+            coalesce(sum(cast(sl.salesAmount - cast(function('cout_achat_ligne', sl.quantityRequested, sl.quantityUg, sl.costAmount) as Long) as Long)), 0L))
         from SalesLine sl
         join sl.sales s
         join sl.produit p

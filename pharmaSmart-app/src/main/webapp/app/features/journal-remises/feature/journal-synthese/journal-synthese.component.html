@@ -37,7 +37,7 @@
     iconClass="text-danger"
     label="Remises accordées"
     info="Promotions et remises produit réunies, TTC. Une ligne qui cumule les deux ne compte qu'une fois : chaque part dans sa colonne."
-    suffix="F"
+    [suffix]="'' | devise"
     valueClass="text-danger"
   />
   <app-kpi-item
@@ -47,7 +47,7 @@
     iconClass="text-primary"
     label="Par les promotions"
     info="Part de la remise due aux promotions, unités offertes des offres N+M comprises."
-    suffix="F"
+    [suffix]="'' | devise"
     valueClass="text-primary"
   >
     <ng-container ngProjectAs="[kpiSub]">{{ synthese()?.promotions?.tickets | number }} ticket(s)</ng-container>
@@ -59,7 +59,7 @@
     iconClass="text-secondary"
     label="Par les remises produit"
     info="Part de la remise due aux grilles de remise des produits, seules ou cumulées à une promotion."
-    suffix="F"
+    [suffix]="'' | devise"
   >
     <ng-container ngProjectAs="[kpiSub]">{{ synthese()?.remisesProduit?.tickets | number }} ticket(s)</ng-container>
   </app-kpi-item>
@@ -70,7 +70,7 @@
     iconClass="text-success"
     label="Marge des UG vendues"
     info="HT net des unités gratuites du fournisseur vendues : elles n'ont rien coûté, tout leur prix est marge."
-    suffix="F"
+    [suffix]="'' | devise"
     valueClass="text-success"
   >
     <ng-container ngProjectAs="[kpiSub]">{{ synthese()?.ug?.unites | number }} UG vendue(s)</ng-container>
@@ -133,44 +133,44 @@
             </tr>
             <tr>
               <td>Valeur au tarif</td>
-              <td class="text-end">{{ s.ug.valeur | number: '1.0-0' }} F</td>
+              <td class="text-end">{{ s.ug.valeur | number: '1.0-0' }} {{ '' | devise }}</td>
             </tr>
             <tr>
               <td>Dont remise</td>
-              <td class="text-end text-danger">{{ s.ug.remise | number: '1.0-0' }} F</td>
+              <td class="text-end text-danger">{{ s.ug.remise | number: '1.0-0' }} {{ '' | devise }}</td>
             </tr>
             <tr>
               <td>HT net, soit la marge des UG</td>
-              <td class="text-end text-success fw-semibold">{{ s.ug.marge | number: '1.0-0' }} F</td>
+              <td class="text-end text-success fw-semibold">{{ s.ug.marge | number: '1.0-0' }} {{ '' | devise }}</td>
             </tr>
             <tr>
               <td>Coût d'achat évité</td>
-              <td class="text-end">{{ s.ug.coutEvite | number: '1.0-0' }} F</td>
+              <td class="text-end">{{ s.ug.coutEvite | number: '1.0-0' }} {{ '' | devise }}</td>
             </tr>
             <tr>
               <td>Marge des lignes, comme les états la comptent</td>
-              <td class="text-end">{{ s.ug.margeComptabilisee | number: '1.0-0' }} F</td>
+              <td class="text-end">{{ s.ug.margeComptabilisee | number: '1.0-0' }} {{ '' | devise }}</td>
             </tr>
             <tr>
               <td>Marge réelle des lignes</td>
-              <td class="text-end">{{ s.ug.margeReelle | number: '1.0-0' }} F</td>
+              <td class="text-end">{{ s.ug.margeReelle | number: '1.0-0' }} {{ '' | devise }}</td>
             </tr>
           </tbody>
         </table>
-        @if (ecartMarge() > 0) {
-          <div class="alert alert-warning py-2 small mt-2 mb-0">
-            <i class="pi pi-exclamation-triangle me-1"></i>
-            Les états de marge comptent le coût d'achat des UG : ils sous-estiment la marge de
-            <strong>{{ ecartMarge() | number: '1.0-0' }} F</strong> sur la période. Défaut connu, en cours de correction.
-          </div>
-        }
       </app-card>
     </div>
 
     <!-- ── Par promotion ───────────────────────────────────────────────────── -->
     <div class="col-12 col-xl-7">
       <app-card header="Par promotion" icon="pi pi-tags" [withHeader]="true">
-        <app-data-table [stripedRows]="true" [value]="s.parPromotion" emptyMessage="Aucune promotion appliquée sur la période" size="small">
+        <app-data-table
+          [paginator]="true"
+          [rows]="15"
+          [stripedRows]="true"
+          [value]="s.parPromotion"
+          emptyMessage="Aucune promotion appliquée sur la période"
+          size="small"
+        >
           <ng-template #header>
             <tr class="pharma-table-head">
               <th>Promotion</th>
@@ -200,7 +200,14 @@
     <!-- ── Par grille ──────────────────────────────────────────────────────── -->
     <div class="col-12 col-xl-5">
       <app-card header="Par grille de remise" icon="pi pi-percentage" [withHeader]="true">
-        <app-data-table [stripedRows]="true" [value]="s.parGrille" emptyMessage="Aucune remise produit sur la période" size="small">
+        <app-data-table
+          [paginator]="true"
+          [rows]="15"
+          [stripedRows]="true"
+          [value]="s.parGrille"
+          emptyMessage="Aucune remise produit sur la période"
+          size="small"
+        >
           <ng-template #header>
             <tr class="pharma-table-head">
               <th>Grille</th>

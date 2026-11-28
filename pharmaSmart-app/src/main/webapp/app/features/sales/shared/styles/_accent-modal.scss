@@ -1,28 +1,24 @@
 // Fenêtres modales de la vente : elles sont rendues hors de `app-sales-home` et ne peuvent donc pas hériter de l'accent du type de vente.
-// L'accent est celui du thème de couleur du poste, hérité de la racine ; ce partiel en tire les dérivés et l'en-tête.
+// L'accent est celui du thème de couleur du poste, hérité de la racine ; ce partiel en tire les dérivés, que le
+// contenu emploie (onglet actif…). L'en-tête, lui, est celui de toutes les modales : `modal-theme`.
 // Mêmes variables et mêmes dérivés que `sales-home.component.scss` et `_comptoir-sales.scss`.
 //
 // Usage, dans le scss du composant :
 //   @use '../../shared/styles/accent-modal' as accent;
 //   @include accent.accent-modal;
 
+@use 'app/shared/scss/modal-theme' as *;
+
 @mixin accent-modal {
   :host {
     --comptoir-accent-dark: color-mix(in srgb, var(--comptoir-accent) 78%, black);
     --comptoir-accent-tint: color-mix(in srgb, var(--comptoir-accent) 14%, white);
     display: block;
+
+    @include modal-theme;
   }
 
-  // En-tête sobre : teinte très claire, filet d'accent, titre et icône à l'accent.
   .modal-header {
-    background: var(--comptoir-accent-tint);
-    border-bottom: 2px solid var(--comptoir-accent);
-    color: var(--comptoir-accent-dark);
-
-    .pi {
-      color: var(--comptoir-accent);
-    }
-
     // Cible tactile de « Fermer » : 44 px, l'icône garde sa taille.
     .btn-close {
       box-sizing: border-box;

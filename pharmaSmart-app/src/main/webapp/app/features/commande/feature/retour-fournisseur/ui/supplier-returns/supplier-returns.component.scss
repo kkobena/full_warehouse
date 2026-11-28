@@ -223,3 +223,18 @@ tr {
     color: #e6a817;
   }
 }
+
+// Sous le motif, après une tentative d'ajout sans lui : dit ce qui manque, sans décaler la ligne.
+.motif-select-input {
+  position: relative;
+
+  .motif-manquant {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: var(--bs-form-invalid-color);
+    white-space: nowrap;
+  }
+}

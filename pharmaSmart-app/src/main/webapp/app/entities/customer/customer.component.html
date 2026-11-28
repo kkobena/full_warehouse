@@ -123,7 +123,21 @@
                   <th style="width: 12%">Numéro assuré</th>
                   <th style="width: 10%">Téléphone</th>
                 }
-                <th container="body" ngbTooltip="Reste dû sur les ventes différées" style="width: 10%">Encours</th>
+                <th style="width: 10%">
+                  Encours
+                  <button
+                    type="button"
+                    class="btn btn-link p-0 ms-1 th-info"
+                    aria-label="À propos de la colonne Encours"
+                    ngbTooltip="Reste dû sur les ventes différées"
+                    triggers="mouseenter:mouseleave focus:blur"
+                    placement="top"
+                    container="body"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <i class="pi pi-info-circle" aria-hidden="true"></i>
+                  </button>
+                </th>
 
                 <th style="width: 15%"></th>
               </tr>

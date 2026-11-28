@@ -13,7 +13,7 @@
         <ng-template #caption>
           <div class="d-flex justify-content-end">
             <app-icon-field [overlay]="true" icon="pi pi-search">
-              <input (input)="onFilter($event)" class="form-control" placeholder="Rechercher…" type="text" />
+              <input appChampRechercheTableau (input)="onFilter($event)" class="form-control" placeholder="Rechercher…" type="text" />
             </app-icon-field>
           </div>
         </ng-template>
@@ -30,7 +30,7 @@
         </ng-template>
 
         <ng-template #body let-user>
-          <tr>
+          <tr [appLigneNavigable]="user">
             <td>
               <a [routerLink]="['./', user.login, 'view']" class="fw-semibold">{{ user.login }}</a>
             </td>

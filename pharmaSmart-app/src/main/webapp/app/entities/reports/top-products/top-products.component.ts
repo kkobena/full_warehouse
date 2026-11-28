@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { ITopProduct } from 'app/shared/model/report/top-product.model';
 import { TopProductsReportService } from '../services/top-products-report.service';
@@ -30,7 +30,7 @@ interface ITopProductRanked extends ITopProduct {
   templateUrl: './top-products.component.html',
   styleUrls: ['./top-products.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [NgbTooltip, 
     DeviseDirective,
     CommonModule,
     FormsModule,

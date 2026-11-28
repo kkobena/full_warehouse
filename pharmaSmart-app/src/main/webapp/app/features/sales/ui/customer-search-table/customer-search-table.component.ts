@@ -1,8 +1,14 @@
-import { afterNextRender, Component, ElementRef, inject, model, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, model, output, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { ButtonComponent, DataTableComponent, IconFieldComponent } from '../../../../shared/ui';
+import {
+  ButtonComponent,
+  ChampRechercheTableauDirective,
+  DataTableComponent,
+  IconFieldComponent,
+  LigneNavigableDirective,
+} from '../../../../shared/ui';
 import { ICustomer } from '../../../../shared/model';
 import { CustomerSearchService } from '../../data-access/services/customer-search.service';
 import { UninsuredCustomerFormComponent } from '../../../../entities/customer/uninsured-customer-form/uninsured-customer-form.component';
@@ -16,7 +22,16 @@ import { showCommonModal } from '../../../../entities/sales/selling-home/sale-he
  */
 @Component({
   selector: 'app-customer-search-table',
-  imports: [CommonModule, FormsModule, ButtonComponent, DataTableComponent, IconFieldComponent, NgbTooltip],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonComponent,
+    ChampRechercheTableauDirective,
+    DataTableComponent,
+    IconFieldComponent,
+    LigneNavigableDirective,
+    NgbTooltip,
+  ],
   templateUrl: './customer-search-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
@@ -36,15 +51,21 @@ export class CustomerSearchTableComponent {
   customers = model<ICustomer[]>([]);
   loading = signal(false);
 
-  protected searchInput = viewChild<ElementRef>('searchInput');
+  protected searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   private readonly customerSearchService = inject(CustomerSearchService);
   private readonly modalService = inject(NgbModal);
 
   constructor() {
-    afterNextRender(() => {
-      this.searchInput()?.nativeElement.focus();
-    });
+    afterNextRender(() => this.placerLeCurseur());
+  }
+
+  /**
+   * Met le curseur dans la recherche. Le conteneur le rappelle quand il a fini de s'afficher
+   * (popover, modale animée) : au premier rendu, il n'est pas toujours encore focusable.
+   */
+  placerLeCurseur(): void {
+    this.searchInput()?.nativeElement.focus({ preventScroll: true });
   }
 
   onSearchChange(term: string): void {

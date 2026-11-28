@@ -50,24 +50,6 @@
   vertical-align: middle;
 }
 
-// Icône d'aide dans l'en-tête : de la couleur du texte d'en-tête du thème (blanche sous « Actuel »), plus grande pour qu'on la repère.
-.th-info {
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
-  color: var(--pharma-chrome-head-fg);
-  opacity: 0.95;
-  font-size: 1.05rem;
-  vertical-align: middle;
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
 // .form-check réserve la hauteur d'une ligne de texte et un retrait à gauche : la case sort du centre de la cellule.
 :host ::ng-deep tbody td app-checkbox .form-check {
   min-height: 0;

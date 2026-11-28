@@ -114,11 +114,10 @@ describe('Journal des remises — journal ligne à ligne', () => {
     expect(cellules).toContain('Promotion et remise produit');
   });
 
-  it('recharge à « Afficher », avec les filtres saisis', () => {
+  it("recharge dès qu'un filtre change, sans attendre « Afficher »", () => {
     creer('PROMOTIONS');
     const store = TestBed.inject(JournalRemisesFiltresStore);
     store.natureVente.set('ASSURANCE');
-    store.appliquer();
     fixture.detectChanges();
 
     const page = http.expectOne(r => r.url.endsWith('/journal-remises/lignes'));

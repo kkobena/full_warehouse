@@ -1,4 +1,4 @@
-<div class="pharma-smart-content py-1">
+<div class="pharma-smart-content">
   <!-- HEADER TOOLBAR -->
   <div class="pharma-sales-header">
     <div class="header-left">
@@ -125,7 +125,7 @@
         <div class="meta-item">
           <i class="pi pi-building"></i>
           <span
-            >Dépôt: <strong>{{ selectedDepot()?.name }}</strong></span
+          >Dépôt: <strong>{{ selectedDepot()?.name }}</strong></span
           >
         </div>
 
@@ -133,14 +133,16 @@
           <div class="meta-item">
             <i class="pi pi-box"></i>
             <span
-              >CIP: <strong>{{ selectedProduct()?.codeCip }}</strong></span
+            >CIP: <strong>{{ selectedProduct()?.codeCip }}</strong></span
             >
           </div>
 
-          <div class="meta-item" style="background-color: #e3f2fd; padding: 0.5rem; border-radius: 4px">
+          <div class="meta-item"
+               style="background-color: #e3f2fd; padding: 0.5rem; border-radius: 4px">
             <i class="pi pi-inbox text-primary"></i>
             <span class="text-primary"
-              >Stock Dépôt: <strong style="font-size: 1.1rem">{{ selectedProduct()?.totalQuantity | number }}</strong></span
+            >Stock Dépôt: <strong
+              style="font-size: 1.1rem">{{ selectedProduct()?.totalQuantity | number }}</strong></span
             >
           </div>
         }
@@ -175,7 +177,8 @@
                 <td>
                   <span class="pharma-product-name">{{ item.produitLibelle }}</span>
                 </td>
-                <td class="text-end" style="background-color: #f5f9fc; font-weight: 600; color: #1976d2">
+                <td class="text-end"
+                    style="background-color: #f5f9fc; font-weight: 600; color: #1976d2">
                   {{ getMaxReturnQuantity(item) | number }}
                 </td>
                 <td class="text-end pharma-qty-value">

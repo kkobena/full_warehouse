@@ -79,6 +79,11 @@ export class QuantiteProdutSaisieComponent {
   showSteppers = input<boolean>(false);
   /** Stock disponible du produit sélectionné ; renseigné, il déclenche l'avertissement quand la saisie le dépasse. */
   stockDisponible = input<number | null>(null);
+  /**
+   * Valider un champ vide émet 0 au lieu de ne rien faire : l'écran peut alors dire ce qui
+   * manque. Faux par défaut, les autres écrans attendant une quantité saisie.
+   */
+  signalerSaisieVide = input<boolean>(false);
   addQuantite = output<number>();
   enterPressed = output();
   readonly quantite = signal<number | null>(null);
@@ -112,8 +117,13 @@ export class QuantiteProdutSaisieComponent {
 
   protected onAdd(): void {
     const value = this.quantite();
-    if (this.isValid() && value != null) {
+    if (!this.isValid()) {
+      return;
+    }
+    if (value != null && String(value) !== '') {
       this.addQuantite.emit(value);
+    } else if (this.signalerSaisieVide()) {
+      this.addQuantite.emit(0);
     }
   }
 

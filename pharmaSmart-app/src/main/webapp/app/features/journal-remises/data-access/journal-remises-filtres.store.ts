@@ -8,8 +8,8 @@ import { IFiltreJournal, NatureVente, OrigineRemise } from '../models/journal-re
  * la période choisie. Fourni par l'écran qui porte les onglets (sous-menu ou module Promotions), pas
  * à la racine : deux écrans ouverts l'un après l'autre ne se transmettent pas leurs filtres.
  *
- * <p>Ce qui est saisi ne s'applique qu'à « Afficher » ({@link appliquer}) : les onglets lisent
- * {@link demande}, jamais la saisie en cours.
+ * <p>Ce qui est saisi s'applique aussitôt : les onglets lisent {@link demande} et se rechargent quand
+ * il change. « Afficher » ({@link appliquer}) relance la lecture sans rien changer aux filtres.
  */
 @Injectable()
 export class JournalRemisesFiltresStore {
@@ -20,8 +20,16 @@ export class JournalRemisesFiltresStore {
   /** Nulle : toutes les origines. Ne filtre que les journaux des promotions et des remises. */
   readonly origine = signal<OrigineRemise | null>(null);
 
-  /** Le filtre appliqué : les onglets se rechargent quand il change. */
-  readonly demande = computed(() => this.applique());
+  /**
+   * Le filtre appliqué : les onglets se rechargent quand il change. Un nouvel objet à chaque
+   * {@link appliquer}, pour que la relance soit vue même quand rien n'a bougé.
+   */
+  readonly demande = computed<IFiltreJournal>(() => {
+    this.relances();
+    return { ...this.saisie() };
+  });
+
+  private readonly relances = signal(0);
 
   private readonly saisie = computed<IFiltreJournal>(() => {
     const nature = this.natureVente();
@@ -34,10 +42,9 @@ export class JournalRemisesFiltresStore {
     };
   });
 
-  private readonly applique = signal<IFiltreJournal>(this.saisie());
-
+  /** « Afficher » : relit la période et les filtres courants. */
   appliquer(): void {
-    this.applique.set(this.saisie());
+    this.relances.update(n => n + 1);
   }
 }
 

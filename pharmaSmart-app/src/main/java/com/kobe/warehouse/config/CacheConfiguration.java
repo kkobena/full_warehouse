@@ -97,7 +97,6 @@ public class CacheConfiguration {
                 buildCache("produits", 15, TimeUnit.MINUTES, 100),
                 buildCache("dashboardAlertCounts", 5, TimeUnit.MINUTES, 100),
                 buildCache("dashboardCA", 15, TimeUnit.MINUTES, 100),
-                buildCache("profitability", 15, TimeUnit.MINUTES, 100),
                 buildCache("margeReport", 30, TimeUnit.MINUTES, 100),
                 buildCache("comparativeReports", 15, TimeUnit.MINUTES, 100),
                 buildCache("marketBasketCache", 15, TimeUnit.MINUTES, 100),

@@ -16,7 +16,11 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Implementation of MobileSalesRepository using native SQL queries.
- * Note: Margin is calculated from sales_line.cost_amount (not sales.cost_amount which is @Transient).
+ *
+ * <p>La marge est le montant de la vente moins le coût d'achat de ses lignes, calculé par
+ * {@code cout_achat_ligne} (unités payées × prix d'achat : une UG n'a rien coûté, cf.
+ * docs/PLAN-COUT-ACHAT-UG.md). Le coût est agrégé vente par vente dans une sous-requête : joindre
+ * les lignes à la vente répéterait ses montants autant de fois qu'elle a de lignes.
  */
 @Repository
 public class MobileSalesRepositoryImpl implements MobileSalesRepository {
@@ -29,20 +33,22 @@ public class MobileSalesRepositoryImpl implements MobileSalesRepository {
 
     @Override
     public DailySalesSummaryProjection getDailySalesSummary(LocalDate date) {
-        // Note: cost_amount is in sales_line, not in sales table
         String sql = """
             SELECT
                 COALESCE(SUM(s.sales_amount), 0) as ca_total,
-                COUNT(DISTINCT s.id) as transactions_count,
+                COUNT(s.id) as transactions_count,
                 COUNT(DISTINCT s.customer_id) as customers_count,
                 COALESCE(SUM(
                     CASE WHEN s.rest_to_pay = 0 AND s.part_tiers_payant = 0
                     THEN s.sales_amount ELSE 0 END
                 ), 0) as amount_collected,
                 COALESCE(SUM(s.rest_to_pay + s.part_tiers_payant), 0) as amount_credit,
-                COALESCE(SUM(s.sales_amount) - SUM(sl.cost_amount), 0) as margin_amount
+                COALESCE(SUM(s.sales_amount - COALESCE((SELECT SUM(cout_achat_ligne(sl.quantity_requested, sl.quantity_ug, sl.cost_amount))
+                              FROM sales_line sl
+                             WHERE sl.sales_id = s.id
+                               AND sl.sales_sale_date = s.sale_date
+                               AND sl.sale_date >= :date), 0)), 0) as margin_amount
             FROM sales s
-            LEFT JOIN sales_line sl ON sl.sales_id = s.id AND sl.sale_date = s.sale_date
             WHERE s.sale_date = :date
               AND s.statut = :statut
               AND s.canceled = false
@@ -86,11 +92,14 @@ public class MobileSalesRepositoryImpl implements MobileSalesRepository {
         String sql = """
             SELECT
                 COALESCE(SUM(s.sales_amount), 0) as ca_total,
-                COUNT(DISTINCT s.id) as transactions_count,
+                COUNT(s.id) as transactions_count,
                 COUNT(DISTINCT s.customer_id) as customers_count,
-                COALESCE(SUM(s.sales_amount) - SUM(sl.cost_amount), 0) as margin_amount
+                COALESCE(SUM(s.sales_amount - COALESCE((SELECT SUM(cout_achat_ligne(sl.quantity_requested, sl.quantity_ug, sl.cost_amount))
+                              FROM sales_line sl
+                             WHERE sl.sales_id = s.id
+                               AND sl.sales_sale_date = s.sale_date
+                               AND sl.sale_date >= :startDate), 0)), 0) as margin_amount
             FROM sales s
-            LEFT JOIN sales_line sl ON sl.sales_id = s.id AND sl.sale_date = s.sale_date
             WHERE s.sale_date BETWEEN :startDate AND :endDate
               AND s.statut = :statut
               AND s.canceled = false
@@ -117,10 +126,13 @@ public class MobileSalesRepositoryImpl implements MobileSalesRepository {
         String sql = """
             SELECT
                 COALESCE(SUM(s.sales_amount), 0) as total_ca,
-                COUNT(DISTINCT s.id) as sales_count,
-                COALESCE(SUM(s.sales_amount) - SUM(sl.cost_amount), 0) as margin_amount
+                COUNT(s.id) as sales_count,
+                COALESCE(SUM(s.sales_amount - COALESCE((SELECT SUM(cout_achat_ligne(sl.quantity_requested, sl.quantity_ug, sl.cost_amount))
+                              FROM sales_line sl
+                             WHERE sl.sales_id = s.id
+                               AND sl.sales_sale_date = s.sale_date
+                               AND sl.sale_date >= :date), 0)), 0) as margin_amount
             FROM sales s
-            LEFT JOIN sales_line sl ON sl.sales_id = s.id AND sl.sale_date = s.sale_date
             WHERE s.sale_date = :date
               AND s.seller_id = :userId
               AND s.statut = :statut
@@ -165,10 +177,11 @@ public class MobileSalesRepositoryImpl implements MobileSalesRepository {
                 SUM(sl.sales_amount) as sales_amount,
                 SUM(sl.quantity_sold) as quantity_sold
             FROM sales_line sl
-            INNER JOIN sales s ON sl.sales_id = s.id AND sl.sale_date = s.sale_date
+            INNER JOIN sales s ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
             INNER JOIN produit p ON sl.produit_id = p.id
             LEFT JOIN fournisseur_produit fp ON p.fournisseur_produit_principal_id = fp.id
             WHERE s.sale_date BETWEEN :startDate AND :endDate
+              AND sl.sale_date >= :startDate
               AND s.statut = :statut
               AND s.canceled = false
               AND s.ca = :caType

@@ -15,7 +15,6 @@
       <app-card [header]="'Produits dormants (sans vente depuis ' + s.seuilDormant + ' jours)'" icon="pi pi-moon">
         <app-data-table
           [scrollable]="true"
-          scrollHeight="22rem"
           [stripedRows]="true"
           [value]="s.dormants"
           emptyMessage="Aucun produit dormant"
@@ -43,7 +42,6 @@
     <app-card header="Par famille" icon="pi pi-sitemap">
       <app-data-table
         [scrollable]="true"
-        scrollHeight="22rem"
         [stripedRows]="true"
         [value]="s.familles"
         emptyMessage="Pas de photographie pour ce mois"

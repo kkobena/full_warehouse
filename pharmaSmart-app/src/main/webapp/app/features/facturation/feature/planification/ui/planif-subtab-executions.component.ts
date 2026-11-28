@@ -32,7 +32,6 @@ import { PlanificationStateService } from '../planification-state.service';
       <app-data-table
         [value]="state.getHistoriqueForPlan(planId())"
         [scrollable]="true"
-        scrollHeight="calc(100vh - 430px)"
         [size]="'small'"
         [stripedRows]="true"
       >

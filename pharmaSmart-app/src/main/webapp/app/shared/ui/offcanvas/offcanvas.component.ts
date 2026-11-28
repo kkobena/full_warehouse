@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, model, signal, untracked } from '@angular/core';
 
 /**
  * Panneau latéral — remplace `p-drawer` pour un contenu statique (guide, aide),
@@ -32,6 +32,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
       [class.offcanvas-end]="position() === 'right'"
       [class.offcanvas-start]="position() === 'left'"
       [style.width]="width()"
+      [style.left]="position() === 'left' ? decalageGauche() : null"
       tabindex="-1"
     >
       <div class="offcanvas-header">
@@ -56,6 +57,28 @@ export class OffcanvasComponent {
 
   /** Largeur du panneau, ex. `600px`. Bootstrap impose `400px` par défaut sur `.offcanvas-end`. */
   readonly width = input<string>('');
+
+  /**
+   * En mode barre latérale, la barre (fixe, au-dessus des panneaux) couvrirait le bord gauche d'un
+   * panneau ouvert à gauche : il s'ouvre à droite d'elle. Relever le panneau au-dessus de la barre
+   * le ferait aussi passer au-dessus du fond des modales qu'il ouvre.
+   */
+  protected readonly decalageGauche = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      if (this.visible() && this.position() === 'left') {
+        untracked(() => this.decalageGauche.set(this.mesurerBarreLaterale()));
+      }
+    });
+  }
+
+  /** Le bord droit de la barre latérale, quand elle est affichée ; nul en mode barre de navigation. */
+  private mesurerBarreLaterale(): string | null {
+    const barre = document.querySelector('aside.sidebar');
+    const droite = barre?.getBoundingClientRect().right ?? 0;
+    return droite > 0 ? `${Math.round(droite)}px` : null;
+  }
 
   protected fermerAuClavier(): void {
     if (this.visible() && !document.querySelector('ngb-modal-window')) {

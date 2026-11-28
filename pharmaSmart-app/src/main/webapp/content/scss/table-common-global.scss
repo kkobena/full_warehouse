@@ -769,3 +769,25 @@ tr.ligne-selected {
     background-color: var(--pharma-row-selected-hover-bg, #b9daff) !important;
   }
 }
+
+// Bouton « ⓘ » d'un en-tête de colonne, qui porte l'explication de la colonne (`ngbTooltip`).
+// Un bouton plutôt qu'une infobulle ou un `title` sur le <th> : il s'atteint au clavier, se lit au
+// lecteur d'écran, et l'explication s'affiche sans délai. De la couleur du texte de l'en-tête, qu'il
+// soit thémé ou clair ; un peu plus grand que le texte pour qu'on le repère.
+.th-info {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.95;
+  font-size: 1.05rem;
+  vertical-align: middle;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}

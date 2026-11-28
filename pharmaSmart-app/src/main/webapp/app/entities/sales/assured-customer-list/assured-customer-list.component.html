@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h4 class="modal-title">{{ headerLibelle }}</h4>
-  <button (click)="cancel()" aria-label="Fermer" class="btn-close" data-dismiss="modal" type="button">&times;</button>
+  <button class="btn-close" aria-label="Fermer" (click)="cancel()" type="button"></button>
 </div>
 
 <div (keydown)="onKeydown($event)" class="modal-body">
@@ -20,6 +20,9 @@
         <div class="d-flex justify-content-between align-items-center gap-2">
           <app-icon-field [icon]="loading() ? 'pi pi-spinner pi-spin' : 'pi pi-search'" [overlay]="true" class="flex-grow-1">
             <input
+              ngbAutofocus
+              appChampRechercheTableau
+              aria-label="Rechercher un client assuré"
               (input)="onSearchInput()"
               [(ngModel)]="searchString"
               class="form-control"
@@ -52,6 +55,9 @@
       </ng-template>
       <ng-template #body let-customer>
         <tr
+          [appLigneNavigable]="customer"
+          (activer)="onSelect(customer)"
+          (focus)="onRowSelect(customer)"
           (click)="onRowSelect(customer)"
           (dblclick)="onDbleClick(customer)"
           [class.ligne-selected]="selectedCustomer()?.id === customer.id"
@@ -90,8 +96,10 @@
               [rounded]="true"
               icon="pi pi-check"
               ngbTooltip="Sélectionner (ou double-clic)"
+              ariaLabel="Sélectionner ce client"
               severity="primary"
               size="small"
+              [tabIndex]="-1"
             />
           </td>
         </tr>

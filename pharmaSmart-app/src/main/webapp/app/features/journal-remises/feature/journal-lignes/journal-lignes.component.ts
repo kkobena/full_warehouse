@@ -12,6 +12,7 @@ import { KpiItemComponent } from 'app/shared/ui/kpi-strip/kpi-item.component';
 import { KpiStripComponent } from 'app/shared/ui/kpi-strip/kpi-strip.component';
 import { SplitButtonComponent } from 'app/shared/ui/split-button/split-button.component';
 import { ToolbarComponent } from 'app/shared/ui/toolbar/toolbar.component';
+import { DevisePipe } from 'app/shared/utils/devise';
 import { JournalRemisesApiService } from '../../data-access/journal-remises-api.service';
 import { JournalRemisesFiltresStore } from '../../data-access/journal-remises-filtres.store';
 import { JournalRemisesTelechargementService } from '../../data-access/journal-remises-telechargement.service';
@@ -63,6 +64,7 @@ const EXPLICATIONS: Record<NatureJournal, string> = {
     SplitButtonComponent,
     ToolbarComponent,
     JournalFiltresComponent,
+    DevisePipe,
   ],
   templateUrl: './journal-lignes.component.html',
   styleUrl: './journal-lignes.component.scss',
@@ -76,7 +78,7 @@ export class JournalRemisesLignesComponent {
   protected readonly filtres = inject(JournalRemisesFiltresStore);
   protected readonly telechargement = inject(JournalRemisesTelechargementService);
 
-  protected readonly lignesParPage = 50;
+  protected readonly lignesParPage = signal(15);
   protected readonly first = signal(0);
   protected readonly lignes = signal<ILigneJournal[]>([]);
   protected readonly total = signal(0);
@@ -120,9 +122,10 @@ export class JournalRemisesLignesComponent {
     this.filtres.appliquer();
   }
 
-  /** Changement de page : la position vient de l'événement, le tableau ne la renvoie pas d'abord. */
+  /** Changement de page ou de taille : la position vient de l'événement, le tableau ne la renvoie pas d'abord. */
   protected onLazyLoad(event: AppTableLazyLoadEvent): void {
     this.first.set(event.first);
+    this.lignesParPage.set(event.rows);
     this.chargerPage();
   }
 
@@ -136,8 +139,9 @@ export class JournalRemisesLignesComponent {
 
   private chargerPage(): void {
     this.chargement.set(true);
-    const page = Math.floor(this.first() / this.lignesParPage);
-    this.api.lignes(this.nature(), this.filtres.demande(), page, this.lignesParPage).subscribe({
+    const taille = this.lignesParPage();
+    const page = Math.floor(this.first() / taille);
+    this.api.lignes(this.nature(), this.filtres.demande(), page, taille).subscribe({
       next: res => {
         this.lignes.set(res.body ?? []);
         this.total.set(Number(res.headers.get('X-Total-Count') ?? 0));

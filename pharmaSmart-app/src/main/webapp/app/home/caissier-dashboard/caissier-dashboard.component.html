@@ -292,7 +292,7 @@
           </div>
           <div class="card-body p-0">
             @if (ventesRecentes().length > 0) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="ventesRecentes()" scrollHeight="320px">
+              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="ventesRecentes()">
                 <ng-template #header>
                   <tr class="pharma-table-head">
                     <th>N° Ticket</th>

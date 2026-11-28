@@ -100,7 +100,6 @@
           [value]="rows()"
           currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} lignes"
           dataKey="tiersPayantId"
-          scrollHeight="flex"
           selectionMode="single"
         >
           <ng-template #header>
@@ -254,7 +253,7 @@
                   format="montant"
                   [tone]="(selectedRow()?.soldePrecedent ?? 0) > 0 ? 'warning' : 'none'"
                 />
-                <app-data-table [scrollable]="true" [size]="'small'" [value]="detailLignes(selectedRow()!)" scrollHeight="flex">
+                <app-data-table [scrollable]="true" [size]="'small'" [value]="detailLignes(selectedRow()!)">
                   <ng-template #header>
                     <tr class="pharma-table-head">
                       <th>N° Facture</th>

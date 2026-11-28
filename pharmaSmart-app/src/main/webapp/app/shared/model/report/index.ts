@@ -12,10 +12,7 @@ export * from './customer-segmentation.model';
 export * from './supplier-performance.model';
 
 // Phase 3 Models
-export * from './bcg-category.enum';
 export * from './classe-pareto.enum';
-export * from './product-profitability.model';
-export * from './profitability-summary.model';
 export * from './abc-pareto.model';
 export * from './abc-pareto-summary.model';
 export * from './marge.model';

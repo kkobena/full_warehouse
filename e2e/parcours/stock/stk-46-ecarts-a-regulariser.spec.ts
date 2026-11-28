@@ -7,7 +7,8 @@ import { scenario } from '../../src/scenario';
  * c'est-à-dire des boîtes sorties sans que la machine le sache — la liste de travail avant un
  * ajustement ou un inventaire.
  *
- * Parcours en LECTURE : le contenu dépend du jeu de démonstration, on vérifie la structure.
+ * Parcours en LECTURE. Le jeu de démonstration pose deux écarts (24_mouvements.sql, §2 bis), sauf un
+ * jour sans vente depuis la veille au soir ; l'assertion tolère donc encore la liste vide.
  */
 scenario('STK-46', async ({ etape, page }) => {
   await etape(1, async () => {
@@ -25,6 +26,13 @@ scenario('STK-46', async ({ etape, page }) => {
   });
 
   await etape(3, async () => {
+    // Chaque colonne s'explique par son « ⓘ », atteignable au clavier : l'écart n'est pas le stock
+    // négatif lui-même, mais ce qu'il reste une fois les avoirs déduits.
+    await page.getByRole('button', { name: 'À propos de la colonne Écart' }).focus();
+    await expect(page.getByRole('tooltip')).toContainText('les avoirs ne couvrent pas');
+  });
+
+  await etape(4, async () => {
     // Vide ou non, la liste mène au geste correctif.
     await expect(page.locator('app-data-table')).toContainText(/Aucun écart|\d/);
     await page.getByRole('button', { name: 'Nouvel ajustement' }).click();

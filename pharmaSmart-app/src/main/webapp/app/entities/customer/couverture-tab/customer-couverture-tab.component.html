@@ -28,11 +28,51 @@
             <th>Carte valable jusqu'au</th>
             <th>Rang</th>
             <th class="text-end">Taux</th>
-            <th class="text-end" title="Défini sur le tiers payant, commun à tous ses adhérents">Plafond conso. (organisme)</th>
-            <th class="text-end" title="Depuis la dernière facture définitive ; si le plafond est absolu, ce qui reste à régler">
-              Consommation
+            <th class="text-end">
+              Plafond conso. (organisme)
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Plafond conso. (organisme)"
+                ngbTooltip="Défini sur le tiers payant, commun à tous ses adhérents"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
             </th>
-            <th class="text-end" title="Défini sur le tiers payant, commun à tous ses adhérents">Plafond vente (organisme)</th>
+            <th class="text-end">
+              Consommation
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Consommation"
+                ngbTooltip="Depuis la dernière facture définitive ; si le plafond est absolu, ce qui reste à régler"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
+            <th class="text-end">
+              Plafond vente (organisme)
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Plafond vente (organisme)"
+                ngbTooltip="Défini sur le tiers payant, commun à tous ses adhérents"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
             <th>Statut</th>
             <th>Historique du taux</th>
             @if (canEdit()) {

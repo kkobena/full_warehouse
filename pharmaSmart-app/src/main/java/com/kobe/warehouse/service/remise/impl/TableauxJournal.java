@@ -22,7 +22,8 @@ final class TableauxJournal {
     enum TypeCellule {
         TEXTE,
         DATE,
-        HEURE,
+        /** Le jour et l'heure dans une même colonne, « 12/11/2026 14:05 ». */
+        DATE_HEURE,
         ENTIER,
         MONTANT,
         TAUX;
@@ -190,8 +191,11 @@ final class TableauxJournal {
 
     private static List<Champ> listerChamps(NatureJournal nature) {
         List<Champ> champs = new ArrayList<>(List.of(
-                new Champ(new Colonne("Date", TypeCellule.DATE), LigneJournalDTO::date, false),
-                new Champ(new Colonne("Heure", TypeCellule.HEURE), LigneJournalDTO::heure, false),
+                // Une seule colonne pour le jour et l'heure de la vente ; le jour seul à défaut d'heure.
+                new Champ(
+                        new Colonne("Date", TypeCellule.DATE_HEURE),
+                        l -> l.heure() != null ? l.heure() : l.date(),
+                        false),
                 new Champ(creerColonneTexte("Ticket"), LigneJournalDTO::ticket, false),
                 new Champ(creerColonneTexte("Vente"), l -> libellerNatureVente(l.natureVente()), false),
                 new Champ(creerColonneTexte("Caissier"), LigneJournalDTO::caissier, false)));
@@ -216,7 +220,6 @@ final class TableauxJournal {
                         new Champ(creerColonneTexte("Client"), LigneJournalDTO::client, false),
                         new Champ(creerColonneTexte("Produit"), LigneJournalDTO::produit, false),
                         new Champ(creerColonneTexte("CIP"), LigneJournalDTO::cip, false),
-                        new Champ(creerColonneTexte("Grille"), LigneJournalDTO::grille, false),
                         new Champ(
                                 creerColonneTexte("Origine"),
                                 l -> l.origine() == null ? null : l.origine().getLibelle(),

@@ -33,6 +33,7 @@ import {
   SwitchComponent,
 } from '../../../../shared/ui';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-facturation-edition',
   providers: [{ provide: NgbDateParserFormatter, useClass: FrenchDateParserFormatter }],
@@ -43,7 +44,9 @@ import {
     PharmaDatePickerComponent,
     PharmaDatePickerComponent,
     ButtonComponent,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    LigneNavigableDirective,
     FloatLabelComponent,
     HeaderCheckboxComponent,
     IconFieldComponent,

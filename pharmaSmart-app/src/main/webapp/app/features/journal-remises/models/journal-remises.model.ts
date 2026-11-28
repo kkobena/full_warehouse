@@ -157,11 +157,3 @@ export function nomFichier(format: FormatExport, nature: NatureJournal | null, f
   const jour = (iso: string): string => iso.replaceAll('-', '');
   return `${objet}-${jour(filtre.du)}-${jour(filtre.au)}.${format.toLowerCase()}`;
 }
-
-/**
- * L'écart que la gratuité des UG creuse dans la marge des états : ils comptent le coût d'achat sur
- * toute la quantité, UG comprises (docs/PLAN-COUT-ACHAT-UG.md).
- */
-export function ecartMargeUg(ug: ITotauxUg): number {
-  return ug.margeReelle - ug.margeComptabilisee;
-}

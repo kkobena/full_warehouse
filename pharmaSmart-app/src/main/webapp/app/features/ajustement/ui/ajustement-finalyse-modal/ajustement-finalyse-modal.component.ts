@@ -1,4 +1,4 @@
-import { afterNextRender, Component, ElementRef, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ButtonComponent } from '../../../../shared/ui';
@@ -14,6 +14,8 @@ export class AjustementFinalyseModalComponent {
   readonly activeModal = inject(NgbActiveModal);
   private commentaireInput = viewChild.required<ElementRef>('commentaireInput');
   protected commentaire = '';
+  /** Vrai après une validation sans commentaire : le champ s'affiche en erreur. */
+  protected readonly commentaireManquant = signal(false);
 
   constructor() {
     afterNextRender(() => {
@@ -22,7 +24,11 @@ export class AjustementFinalyseModalComponent {
   }
 
   protected confirm(): void {
-    if (!this.commentaire.trim()) return;
+    if (!this.commentaire.trim()) {
+      this.commentaireManquant.set(true);
+      this.commentaireInput().nativeElement.focus();
+      return;
+    }
     this.activeModal.close(this.commentaire.trim());
   }
 

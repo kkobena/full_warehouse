@@ -35,7 +35,7 @@ public class SaleAmountCalculator {
 
         for (SalesLine salesLine : c.getSalesLines()) {
             int saleItemAmount = salesLine.getQuantityRequested() * salesLine.getRegularUnitPrice();
-            int costAmountItem = salesLine.getQuantityRequested() * salesLine.getCostAmount();
+            int costAmountItem = calculerCoutAchat(salesLine);
             salesAmount += saleItemAmount;
             costAmount += costAmountItem;
             discount += Objects.requireNonNullElse(salesLine.getDiscountAmount(), 0);
@@ -87,7 +87,7 @@ public class SaleAmountCalculator {
     }
 
     public void computeSaleLazyAmountOnRemovingItem(Sales c, SalesLine saleLine) {
-        c.setCostAmount(c.getCostAmount() - (saleLine.getQuantityRequested() * saleLine.getCostAmount()));
+        c.setCostAmount(c.getCostAmount() - calculerCoutAchat(saleLine));
     }
 
     /** La ligne a déjà quitté la vente : HT et TVA se refont sur les lignes restantes. */
@@ -118,6 +118,28 @@ public class SaleAmountCalculator {
         return Objects.requireNonNullElse(salesLine.getQuantityRequested(), 0)
                         * Objects.requireNonNullElse(salesLine.getRegularUnitPrice(), 0)
                 - Objects.requireNonNullElse(salesLine.getDiscountAmount(), 0);
+    }
+
+    /**
+     * Le coût d'achat de la ligne : ses seules unités PAYÉES au fournisseur, au prix d'achat
+     * enregistré à la vente. Une UG (unité gratuite du fournisseur) n'a rien coûté : la compter
+     * au prix d'achat sous-estimait toute marge d'autant (docs/PLAN-COUT-ACHAT-UG.md). C'est la
+     * seule définition, partagée avec la fonction SQL {@code cout_achat_ligne} des états.
+     *
+     * <p>Les unités payées sont bornées entre zéro et la quantité, au signe de la quantité : la
+     * contre-passation d'une annulation porte quantité et UG en négatif.
+     */
+    public static int calculerCoutAchat(SalesLine salesLine) {
+        return calculerCoutAchat(
+                salesLine.getQuantityRequested(), salesLine.getQuantityUg(), salesLine.getCostAmount());
+    }
+
+    /** {@link #calculerCoutAchat(SalesLine)} sur ses trois valeurs, nulles comptées pour zéro. */
+    public static int calculerCoutAchat(Integer quantite, Integer quantiteUg, Integer prixAchat) {
+        int q = Objects.requireNonNullElse(quantite, 0);
+        int ug = Math.abs(Objects.requireNonNullElse(quantiteUg, 0));
+        int payees = Integer.signum(q) * Math.max(Math.abs(q) - ug, 0);
+        return payees * Objects.requireNonNullElse(prixAchat, 0);
     }
 
     /** HT d'un montant TTC (arrondi au franc supérieur, comme à l'enregistrement). */

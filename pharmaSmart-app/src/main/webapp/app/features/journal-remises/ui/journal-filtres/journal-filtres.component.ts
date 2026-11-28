@@ -1,13 +1,23 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PharmaDatePickerComponent } from 'app/shared/date-picker/pharma-date-picker.component';
 import { AppPillOption, PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
 import { JournalRemisesFiltresStore } from '../../data-access/journal-remises-filtres.store';
-import { NATURE_VENTE_LIBELLES, NatureVente, ORIGINE_LIBELLES, OrigineRemise } from '../../models/journal-remises.model';
+import { NATURE_VENTE_LIBELLES, NatureJournal, NatureVente, ORIGINE_LIBELLES, OrigineRemise } from '../../models/journal-remises.model';
+
+/**
+ * Les origines qu'un journal peut contenir. Une ligne du journal des promotions porte une promotion,
+ * seule ou cumulée ; une ligne des remises produit, une remise de grille, seule ou cumulée. Proposer
+ * l'autre origine ne mènerait qu'à une page vide.
+ */
+const ORIGINES_PAR_JOURNAL: Partial<Record<NatureJournal, OrigineRemise[]>> = {
+  PROMOTIONS: ['PROMOTION', 'CUMUL'],
+  REMISES: ['REMISE_PRODUIT', 'CUMUL'],
+};
 
 /**
  * La barre de filtres d'un onglet du journal, à projeter dans `[toolbarFilters]`. Elle écrit dans
- * l'état partagé des onglets ; rien ne se recharge avant « Afficher ».
+ * l'état partagé des onglets, qui se rechargent aussitôt.
  */
 @Component({
   selector: 'app-journal-filtres',
@@ -36,10 +46,10 @@ import { NATURE_VENTE_LIBELLES, NatureVente, ORIGINE_LIBELLES, OrigineRemise } f
         [ngModel]="filtres.natureVente()"
         ariaLabel="Nature de la vente"
       />
-      @if (avecOrigine()) {
+      @if (origines().length) {
         <app-pill-selector
           (ngModelChange)="filtres.origine.set($event)"
-          [items]="origines"
+          [items]="origines()"
           [ngModel]="filtres.origine()"
           ariaLabel="Origine de la remise"
         />
@@ -51,8 +61,11 @@ import { NATURE_VENTE_LIBELLES, NatureVente, ORIGINE_LIBELLES, OrigineRemise } f
 export class JournalFiltresComponent {
   /** Préfixe des identifiants de champ : deux onglets ouverts n'en partagent pas. */
   readonly idPrefixe = input.required<string>();
-  /** L'origine qualifie une remise : elle n'a pas de sens pour les UG ni pour la synthèse. */
-  readonly avecOrigine = input(false);
+  /**
+   * Le journal filtré : il décide des origines proposées. Aucune pour les UG ni pour la synthèse,
+   * où l'origine d'une remise n'a pas de sens.
+   */
+  readonly nature = input<NatureJournal | null>(null);
 
   protected readonly filtres = inject(JournalRemisesFiltresStore);
 
@@ -61,11 +74,33 @@ export class JournalFiltresComponent {
     ...(Object.keys(NATURE_VENTE_LIBELLES) as NatureVente[]).map(n => ({ label: NATURE_VENTE_LIBELLES[n], value: n })),
   ];
 
-  protected readonly origines: AppPillOption[] = [
-    { label: 'Toutes origines', value: null },
-    ...(Object.keys(ORIGINE_LIBELLES) as OrigineRemise[]).map(o => ({
-      label: o === 'CUMUL' ? 'Cumul' : ORIGINE_LIBELLES[o],
-      value: o,
-    })),
-  ];
+  protected readonly origines = computed<AppPillOption[]>(() => {
+    const possibles = this.originesPossibles();
+    if (!possibles.length) {
+      return [];
+    }
+    return [
+      { label: 'Toutes origines', value: null },
+      ...possibles.map(o => ({ label: o === 'CUMUL' ? 'Cumul' : ORIGINE_LIBELLES[o], value: o })),
+    ];
+  });
+
+  private readonly originesPossibles = computed(() => {
+    const nature = this.nature();
+    return (nature && ORIGINES_PAR_JOURNAL[nature]) ?? [];
+  });
+
+  constructor() {
+    // Le filtre est partagé par les onglets : « Promotion » choisi sur les promotions n'a pas de sens
+    // sur les remises produit. On revient alors à toutes les origines ; « Cumul » vaut des deux côtés.
+    effect(() => {
+      const possibles = this.originesPossibles();
+      untracked(() => {
+        const origine = this.filtres.origine();
+        if (possibles.length && origine && !possibles.includes(origine)) {
+          this.filtres.origine.set(null);
+        }
+      });
+    });
+  }
 }

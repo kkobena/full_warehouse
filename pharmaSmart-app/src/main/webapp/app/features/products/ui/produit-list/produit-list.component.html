@@ -5,13 +5,11 @@
   [paginator]="true"
   [rowsPerPageOptions]="[10, 15, 20, 25, 30, 50]"
   [rows]="effectiveRows()"
-  [scrollable]="true"
   [showCurrentPageReport]="true"
   [totalRecords]="totalItems()"
   [value]="produits()"
   class="pharma-table-sm"
   currentPageReportTemplate="{first}–{last} / {totalRecords}"
-  scrollHeight="calc(100vh - 220px)"
 >
   <ng-template #header>
     <tr class="pharma-table-head">

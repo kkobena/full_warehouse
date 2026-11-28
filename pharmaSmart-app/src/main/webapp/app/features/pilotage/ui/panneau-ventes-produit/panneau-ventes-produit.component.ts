@@ -46,7 +46,6 @@ const VENTES_MAX = 100;
 
         <app-data-table
           [scrollable]="true"
-          scrollHeight="calc(100vh - 16rem)"
           [loading]="ventes.isLoading()"
           [stripedRows]="true"
           [value]="ventes.value() ?? []"

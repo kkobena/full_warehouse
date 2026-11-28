@@ -323,6 +323,7 @@
                 <div class="d-flex">
                   <app-icon-field [overlay]="true" icon="pi pi-search">
                     <input
+                      appChampRechercheTableau
                       (input)="tbReglementTiersPayants.filterGlobal($event.target.value)"
                       [(ngModel)]="searchReglement"
                       class="form-control"
@@ -343,7 +344,7 @@
                 </tr>
               </ng-template>
               <ng-template #body let-reglement>
-                <tr>
+                <tr [appLigneNavigable]="reglement">
                   <td>
                     <span class="pharma-entity-name">{{ reglement.libelle }}</span>
                   </td>
@@ -394,6 +395,7 @@
                 <div class="d-flex">
                   <app-icon-field [overlay]="true" icon="pi pi-search">
                     <input
+                      appChampRechercheTableau
                       (input)="tb.filterGlobal($event.target.value)"
                       [(ngModel)]="searchAchat"
                       class="form-control"
@@ -413,7 +415,7 @@
                 </tr>
               </ng-template>
               <ng-template #body let-tp>
-                <tr>
+                <tr [appLigneNavigable]="tp">
                   <td>
                     <span class="pharma-entity-name">{{ tp.libelle }}</span>
                   </td>

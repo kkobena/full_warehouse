@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDateStruct, NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateStruct, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { NGB_DATE_TO_ISO, TODAY_NGB_DATE } from '../../../../shared/util/warehouse-util';
 import { TauriPrinterService } from '../../../../shared/services/tauri-printer.service';
@@ -18,13 +18,12 @@ import { TiersPayantService } from '../../../../entities/tiers-payant/tierspayan
 import { GroupeTiersPayantService } from '../../../../entities/groupe-tiers-payant/groupe-tierspayant.service';
 import { ReglementService } from '../../../../entities/reglement/reglement.service';
 import { InvoicePaymentParam, Reglement } from '../../../../entities/reglement/model/reglement.model';
-import { DetailSingleReglementComponent } from '../../../../entities/reglement/detail-single-reglement/detail-single-reglement.component';
-import { DetailGroupReglementComponent } from '../../../../entities/reglement/detail-group-reglement/detail-group-reglement.component';
 import { BlobDownloadService } from '../../../../shared/services/blob-download.service';
 import { CardComponent } from 'app/shared/ui';
 import {
   ButtonComponent,
   DataTableComponent,
+  DetailGridComponent,
   FloatLabelComponent,
   HeaderCheckboxComponent,
   IconFieldComponent,
@@ -33,8 +32,12 @@ import {
   SwitchComponent,
   ToolbarComponent,
 } from '../../../../shared/ui';
+import { HintComponent } from 'app/shared/ui/hint/hint.component';
+import { DetailSingleReglementComponent } from '../../../../entities/reglement/detail-single-reglement/detail-single-reglement.component';
+import { DetailGroupReglementComponent } from '../../../../entities/reglement/detail-group-reglement/detail-group-reglement.component';
 import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-historique-reglements',
   imports: [
@@ -42,7 +45,13 @@ import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma
     CommonModule,
     FormsModule,
     ButtonComponent,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    DetailGridComponent,
+    DetailGroupReglementComponent,
+    DetailSingleReglementComponent,
+    HintComponent,
+    LigneNavigableDirective,
     FloatLabelComponent,
     HeaderCheckboxComponent,
     IconFieldComponent,
@@ -82,11 +91,17 @@ export class HistoriqueReglementsComponent implements OnInit {
   protected selectedTiersPayant: ITiersPayant | undefined;
   protected readonly minLength = 2;
 
+  /** Le règlement dont le panneau de droite montre le détail ; nul, la liste occupe toute la largeur. */
+  protected readonly selectedRow = signal<Reglement | null>(null);
+  protected readonly panelOpen = computed(() => this.selectedRow() !== null);
+  /** Le détail suit le mode de la recherche qui a produit la liste, pas l'interrupteur s'il a bougé depuis. */
+  protected readonly detailGroupe = signal(false);
+  private listeGroupee = false;
+
   private readonly confirmDialog = inject(NgbConfirmDialogService);
   private readonly reglementService = inject(ReglementService);
   private readonly tiersPayantService = inject(TiersPayantService);
   private readonly groupeTiersPayantService = inject(GroupeTiersPayantService);
-  private readonly modalService = inject(NgbModal);
   private readonly tauriPrinterService = inject(TauriPrinterService);
   private readonly notificationService = inject(NotificationService);
   private readonly errorService = inject(ErrorService);
@@ -107,24 +122,21 @@ export class HistoriqueReglementsComponent implements OnInit {
     this.fetchData();
   }
 
-  onView(item: Reglement): void {
-    if (this.factureGroup) {
-      const ref = this.modalService.open(DetailGroupReglementComponent, {
-        backdrop: 'static',
-        size: 'xl',
-        centered: true,
-        modalDialogClass: 'facture-modal-dialog',
-      });
-      ref.componentInstance.reglement = item;
-    } else {
-      const ref = this.modalService.open(DetailSingleReglementComponent, {
-        backdrop: 'static',
-        size: 'xl',
-        centered: true,
-        modalDialogClass: 'facture-modal-dialog',
-      });
-      ref.componentInstance.reglement = item;
+  /** Ouvre le détail du règlement ; un second clic sur la même ligne le laisse ouvert. */
+  onRowSelect(item: Reglement): void {
+    if (this.estSelectionne(item)) {
+      return;
     }
+    this.detailGroupe.set(this.listeGroupee);
+    this.selectedRow.set(item);
+  }
+
+  closePanel(): void {
+    this.selectedRow.set(null);
+  }
+
+  estSelectionne(item: Reglement): boolean {
+    return this.selectedRow()?.id?.id === item.id?.id;
   }
 
   onPrint(item: Reglement): void {
@@ -228,6 +240,8 @@ export class HistoriqueReglementsComponent implements OnInit {
   }
 
   private fetchData(): void {
+    // Une nouvelle liste (filtres, mode groupé, suppression) ne contient plus forcément le règlement affiché.
+    this.closePanel();
     this.loadingBtn.set(true);
     this.reglementService
       .query(this.buildParams())
@@ -237,6 +251,7 @@ export class HistoriqueReglementsComponent implements OnInit {
       )
       .subscribe({
         next: (res: HttpResponse<Reglement[]>) => {
+          this.listeGroupee = this.factureGroup;
           this.datas.set(res.body ?? []);
         },
         error: err => this.notificationService.error(this.errorService.getErrorMessage(err), 'Chargement'),

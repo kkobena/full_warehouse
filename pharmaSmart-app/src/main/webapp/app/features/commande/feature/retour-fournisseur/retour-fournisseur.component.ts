@@ -1,39 +1,24 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal
-} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {CommonModule} from '@angular/common';
-import {HttpResponse} from '@angular/common/http';
-import {FormsModule} from '@angular/forms';
-import {Router} from '@angular/router';
-import {NgbDateStruct, NgbModal, NgbNavModule, NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
-import {NotificationService} from 'app/shared/services/notification.service';
-import {
-  NgbConfirmDialogService
-} from 'app/shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
-import {IRetourBon} from 'app/shared/model/retour-bon.model';
-import {IRetourBonGroupe} from 'app/shared/model/retour-bon-groupe.model';
-import {IAvoirFournisseur} from 'app/shared/model/avoir-fournisseur.model';
-import {RetourBonStatut} from 'app/shared/model/enumerations/retour-bon-statut.model';
-import {ITEMS_PER_PAGE} from 'app/shared/constants/pagination.constants';
-import {NGB_DATE_TO_ISO} from 'app/shared/util/warehouse-util';
-import {
-  RetourBonService
-} from '../../../../entities/commande/retour_fournisseur/retour-bon.service';
-import {
-  SupplierResponseModalComponent
-} from '../../../../entities/commande/retour_fournisseur/supplier-response-modal.component';
-import {showCommonModal} from '../../../../entities/sales/selling-home/sale-helper';
-import {AvoirEncoursComponent} from './avoir-encours/avoir-encours.component';
-import {
-  AvoirFournisseurService
-} from '../../../../entities/commande/retour_fournisseur/avoir-fournisseur.service';
-import {BlobDownloadService} from '../../../../shared/services/blob-download.service';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
+import { HttpResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { NgbDateStruct, NgbModal, NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NotificationService } from 'app/shared/services/notification.service';
+import { NgbConfirmDialogService } from 'app/shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
+import { IRetourBon } from 'app/shared/model/retour-bon.model';
+import { IRetourBonGroupe } from 'app/shared/model/retour-bon-groupe.model';
+import { IAvoirFournisseur } from 'app/shared/model/avoir-fournisseur.model';
+import { RetourBonStatut } from 'app/shared/model/enumerations/retour-bon-statut.model';
+import { ITEMS_PER_PAGE } from 'app/shared/constants/pagination.constants';
+import { NGB_DATE_TO_ISO } from 'app/shared/util/warehouse-util';
+import { RetourBonService } from '../../../../entities/commande/retour_fournisseur/retour-bon.service';
+import { SupplierResponseModalComponent } from '../../../../entities/commande/retour_fournisseur/supplier-response-modal.component';
+import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { AvoirEncoursComponent } from './avoir-encours/avoir-encours.component';
+import { AvoirFournisseurService } from '../../../../entities/commande/retour_fournisseur/avoir-fournisseur.service';
+import { BlobDownloadService } from '../../../../shared/services/blob-download.service';
 import {
   ActionBarComponent,
   AppSplitButtonItem,
@@ -46,11 +31,10 @@ import {
   SelectComponent,
   SplitButtonComponent,
 } from '../../../../shared/ui';
-import {
-  PharmaDatePickerComponent
-} from '../../../../shared/date-picker/pharma-date-picker.component';
-import {DevisePipe} from 'app/shared/utils/devise';
-import {CardComponent} from 'app/shared/ui';
+import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
+import { DevisePipe } from 'app/shared/utils/devise';
+import { CardComponent } from 'app/shared/ui';
+import { AppTableLazyLoadEvent } from 'app/shared/ui/data-table/table.types';
 
 export type RetourTab = 'EN_ATTENTE' | 'HISTORIQUE' | 'AVOIRS' | 'GROUPE';
 
@@ -77,7 +61,6 @@ export type RetourTab = 'EN_ATTENTE' | 'HISTORIQUE' | 'AVOIRS' | 'GROUPE';
     SelectComponent,
     SplitButtonComponent,
     DevisePipe,
-
   ],
 })
 export class AppRetourFournisseurComponent implements OnInit {
@@ -94,9 +77,9 @@ export class AppRetourFournisseurComponent implements OnInit {
 
   /** Options de filtre selon l'onglet actif */
   protected readonly enAttenteStatutOptions = [
-    {label: 'En attente de réponse', value: RetourBonStatut.VALIDATED},
-    {label: 'En cours de traitement', value: RetourBonStatut.PROCESSING},
-    {label: 'Partiellement accepté', value: RetourBonStatut.PARTIALLY_ACCEPTED},
+    { label: 'En attente de réponse', value: RetourBonStatut.VALIDATED },
+    { label: 'En cours de traitement', value: RetourBonStatut.PROCESSING },
+    { label: 'Partiellement accepté', value: RetourBonStatut.PARTIALLY_ACCEPTED },
   ];
 
   protected retourBons = signal<IRetourBon[]>([]);
@@ -235,8 +218,10 @@ export class AppRetourFournisseurComponent implements OnInit {
     });
   }
 
-  protected onPageChange(event: any): void {
-    this.page.set(event.page);
+  protected onPageChange(event: AppTableLazyLoadEvent): void {
+    // L'événement donne la première ligne et la taille de page, pas le numéro de page.
+    this.itemsPerPage = event.rows;
+    this.page.set(Math.floor(event.first / event.rows));
     this.loadAll();
   }
 
@@ -306,16 +291,14 @@ export class AppRetourFournisseurComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: count => this.countEnAttente.set(count),
-        error() {
-        },
+        error() {},
       });
     this.avoirFournisseurService
       .countEnAttente()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: count => this.countAvoirs.set(count),
-        error() {
-        },
+        error() {},
       });
   }
 

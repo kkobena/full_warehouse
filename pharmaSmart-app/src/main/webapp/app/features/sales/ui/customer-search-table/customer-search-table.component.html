@@ -16,8 +16,11 @@
             #searchInput
             type="text"
             class="form-control"
+            ngbAutofocus
+            appChampRechercheTableau
             [(ngModel)]="searchTerm"
             (input)="onSearchChange(searchTerm)"
+            aria-label="Rechercher un client"
             placeholder="Rechercher un client (nom, prénom)..."
             style="width: 350px"
           />
@@ -41,7 +44,7 @@
   </ng-template>
 
   <ng-template #body let-customer let-rowIndex="rowIndex">
-    <tr (click)="selectCustomer(customer)" style="cursor: pointer">
+    <tr class="ligne-client" [appLigneNavigable]="customer" (activer)="selectCustomer(customer)" (click)="selectCustomer(customer)">
       <td style="text-align: left">
         <span class="pharma-code">{{ rowIndex + 1 }}</span>
       </td>
@@ -55,9 +58,11 @@
           [rounded]="true"
           icon="pi pi-check-circle"
           ngbTooltip="Sélectionner ce client"
+          ariaLabel="Sélectionner ce client"
           severity="success"
           size="small"
           [text]="true"
+          [tabIndex]="-1"
         ></app-button>
       </td>
     </tr>

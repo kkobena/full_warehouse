@@ -407,7 +407,7 @@
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
-            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="rowAmount()" scrollHeight="400px">
+            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="rowAmount()">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th style="width: 40px">#</th>
@@ -482,7 +482,7 @@
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
-            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="rowQuantity()" scrollHeight="400px">
+            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="rowQuantity()">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th style="width: 40px">#</th>
@@ -550,7 +550,7 @@
         <div class="card-body p-0">
           @if (activePareto === 'qty') {
             @if (!showGraphs()) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="row20x80()" scrollHeight="400px">
+              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="row20x80()">
                 <ng-template #header>
                   <tr class="pharma-table-head">
                     <th>Libellé</th>
@@ -594,7 +594,7 @@
             }
           } @else {
             @if (!showGraphs()) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="row20x80Montant()" scrollHeight="400px">
+              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="row20x80Montant()">
                 <ng-template #header>
                   <tr class="pharma-table-head">
                     <th>Libellé</th>

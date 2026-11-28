@@ -69,7 +69,7 @@
 
           <!-- Panneau droit : lignes de commande (lecture seule) -->
           <div class="lb-split__right">
-            <app-data-table [value]="closedOrderLines()" class="p-datatable-sm" scrollHeight="flex">
+            <app-data-table [value]="closedOrderLines()" class="p-datatable-sm">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th style="width: 110px">Code</th>
@@ -235,7 +235,7 @@
       </div>
 
       <div class="lb-grid-wrap">
-        <app-data-table [loading]="loading()" [value]="deliveries()" class="p-datatable-sm" dataKey="id" scrollHeight="flex">
+        <app-data-table [loading]="loading()" [value]="deliveries()" class="p-datatable-sm" dataKey="id">
           <ng-template #header>
             <tr class="pharma-table-head">
               <th appSortableHeader="receiptDate" style="width: 105px">Date BL</th>

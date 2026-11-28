@@ -1028,6 +1028,65 @@
         ]
       },
       {
+        "nom": "Journal des remises, promotions et UG",
+        "accesCode": "journal-remises",
+        "description": "Ce que les remises ont coûté et à qui on les doit — promotion ou grille du produit —, et ce que les unités gratuites du fournisseur ont rapporté : une synthèse et trois journaux, ligne à ligne.",
+        "scenarios": [
+          {
+            "id": "VTE-78",
+            "titre": "Lire la synthèse des remises de la période",
+            "besoin": "Savoir, pour un mois ou une opération, combien les remises ont coûté, ce qui revient aux promotions et ce qui revient aux grilles de remise, sans additionner les tickets.",
+            "fonctionnement": "La synthèse porte sur les ventes clôturées et non annulées du magasin, datées de la période ; une vente dépôt, qui est un transfert, n’entre pas. Le total des remises réunit les promotions et les remises produit : une ligne qui cumule les deux compte une fois, chaque part dans sa colonne. Les unités gratuites du fournisseur (UG) ne sont pas une remise : elles sont présentées à part, avec leur valeur et leur marge. Le détail par promotion donne ses tickets, ses unités remisées, les unités offertes d’une offre N+M et sa remise ; le détail par grille, la remise de chaque taux.",
+            "prerequis": "Des ventes clôturées portant une promotion, une remise produit ou des UG sur la période.",
+            "etapes": [
+              "Ouvrir le journal des remises",
+              "Choisir la période",
+              "Lire les remises par nature, les UG et le détail par promotion"
+            ],
+            "resultatAttendu": "Les remises accordées égalent la part des promotions plus celle des remises produit ; chaque promotion de la période a sa ligne."
+          },
+          {
+            "id": "VTE-79",
+            "titre": "Répartir la remise d’une ligne cumulée",
+            "besoin": "Une ligne remisée à la fois par une promotion et par la grille du produit : savoir ce que chacune a coûté, pour juger l’opération sans lui imputer la remise habituelle du client.",
+            "fonctionnement": "Le journal des promotions liste chaque ligne vendue avec une promotion : le ticket, l’article, la promotion, le montant brut, la part de la remise qui revient à la promotion et l’origine. L’origine dit qui a remisé la ligne : la promotion seule (« Promotion »), la grille seule (« Remise produit », au journal des remises produit), ou les deux (« Promotion et remise produit ») quand une promotion cumulable s’est ajoutée à la remise produit (RFD-30). Sur une ligne cumulée, l’autre part figure au journal des remises produit : la même ligne apparaît dans les deux, chaque fois pour sa seule part, et la synthèse ne la compte qu’une fois. Avec l’exemple de RFD-30, 950 F au journal des promotions, 500 F à celui des remises produit, et 1 450 F au total des remises, pas 2 900. C’est ce qui répond au besoin : le coût réel de la promotion, pour juger l’opération ou la refacturer au laboratoire, et celui de la politique de remise habituelle de l’officine, chacun sans l’autre. Le filtre d’origine isole les lignes cumulées (bouton « Cumul ») : là où l’officine a accepté de donner deux remises sur le même article, le chiffre à surveiller pour vérifier que les promotions cumulables ne rognent pas trop la marge. Les filtres s’appliquent dès qu’on les change et suivent d’un onglet à l’autre.",
+            "prerequis": "Une promotion cumulable appliquée à des lignes déjà remisées par la grille.",
+            "etapes": [
+              "Ouvrir l’onglet « Promotions »",
+              "Choisir l’origine « Cumul »",
+              "Ouvrir l’onglet « Remises produit » et retrouver le même ticket"
+            ],
+            "resultatAttendu": "Chaque ligne affichée est d’origine « Promotion et remise produit », et sa remise se partage entre les deux journaux."
+          },
+          {
+            "id": "VTE-80",
+            "titre": "Valoriser les UG vendues",
+            "besoin": "Mesurer ce que les unités gratuites du fournisseur ont rapporté : elles n’ont rien coûté, et les états de marge les comptent pourtant au prix d’achat.",
+            "fonctionnement": "Le journal des UG liste les lignes portant des unités gratuites : la quantité, dont UG, leur valeur au tarif, la part de la remise qui leur revient au prorata des unités, leur marge (le HT net des UG), le coût d’achat évité et la marge réelle de la ligne. Les unités offertes d’une offre N+M ne sont pas des UG : elles sont au journal des promotions. Le bandeau totalise la période ; la synthèse chiffre l’écart des états de marge, qui comptent le coût des UG.",
+            "prerequis": "Des ventes portant des unités gratuites sur la période.",
+            "etapes": [
+              "Ouvrir l’onglet « UG vendues »",
+              "Choisir la période",
+              "Lire la valeur, la marge et le coût évité des UG"
+            ],
+            "resultatAttendu": "Chaque ligne porte au moins une UG, et le bandeau donne leur valeur, leur marge et le coût d’achat évité."
+          },
+          {
+            "id": "VTE-81",
+            "titre": "Exporter le journal des remises",
+            "besoin": "Transmettre le bilan des remises au titulaire ou au comptable, ou le retravailler dans un tableur.",
+            "fonctionnement": "« Exporter » propose le PDF, le classeur Excel et le CSV, avec le droit d’export de l’onglet. Depuis la synthèse, le fichier porte la synthèse et les trois journaux ; depuis un journal, ce journal seul. Les filtres appliqués à l’écran sont repris, et les totaux du fichier sont ceux de l’écran. Le classeur a une feuille par partie ; le CSV enchaîne les tableaux, séparés par une ligne vide.",
+            "prerequis": "Le droit d’export du journal.",
+            "etapes": [
+              "Afficher la synthèse sur la période",
+              "Choisir le format dans le menu « Exporter »",
+              "Enregistrer le fichier téléchargé"
+            ],
+            "resultatAttendu": "Le fichier, nommé d’après la période, porte la synthèse et les trois journaux."
+          }
+        ]
+      },
+      {
         "nom": "Gestion de caisse — mouvements et clôture",
         "accesCode": "mvt-caisse",
         "scenarios": [
@@ -1315,11 +1374,11 @@
             "id": "FAC-40",
             "titre": "Consulter l’historique des règlements reçus",
             "besoin": "Retrouver tous les règlements reçus sur une période, par tiers payant ou par groupe de tiers payants, sans devoir rouvrir chaque facture une par une.",
-            "fonctionnement": "L’historique liste tous les règlements enregistrés, filtrables par date et par tiers payant ou par groupe de tiers payants (mode groupé), avec ouverture du détail d’un règlement (vue simple ou vue groupée listant les factures couvertes).",
+            "fonctionnement": "L’historique liste tous les règlements enregistrés, filtrables par date et par tiers payant ou par groupe de tiers payants (mode groupé), avec le détail d’un règlement affiché à droite de la liste, sans la quitter : les dossiers qu’il a soldés pour un règlement simple ; pour un règlement groupé, les factures couvertes, puis les dossiers de celle qu’on choisit.",
             "etapes": [
               "Ouvrir l’historique des règlements",
               "Filtrer par date et par tiers payant ou groupe",
-              "Ouvrir le détail d’un règlement pour voir les factures couvertes"
+              "Cliquer sur un règlement pour afficher son détail à droite de la liste"
             ],
             "resultatAttendu": "Les règlements affichés correspondent exactement aux filtres appliqués, et le détail d’un règlement liste les factures qu’il couvre réellement."
           },
@@ -3787,6 +3846,149 @@
         ]
       },
       {
+        "nom": "Promotions",
+        "accesCode": "promotions",
+        "description": "Des remises datées sur une liste d’articles, appliquées par le comptoir sans aucune saisie, et qui s’arrêtent seules à leur échéance.",
+        "scenarios": [
+          {
+            "id": "RFD-22",
+            "titre": "Créer et valider une promotion",
+            "besoin": "Lancer une opération commerciale — « −15 % sur les pansements jusqu’à la fin du mois » — sans compter sur la mémoire de chaque caissier.",
+            "fonctionnement": "La promotion se prépare en brouillon : mécanique (pourcentage, montant par unité ou prix fixe par article), période, seuil « à partir de N unités », plafonds par ticket et « dans la limite de N unités », et liste d’articles. Un médicament à prix administré et un article vendu au prix d’achat ou en dessous sont acceptés, mais signalés — dans la liste des articles, dans la liste des promotions, et par une confirmation à la validation : c’est au pharmacien d’en décider. Elle ne s’applique qu’une fois validée, aux ventes au comptant, aux ventes carnet et aux lignes non remboursées d’une vente assurance.",
+            "etapes": [
+              "Ouvrir « Nouvelle promotion » et saisir le libellé, le taux et la date de fin",
+              "Rechercher l’article et vérifier son prix en promotion",
+              "Enregistrer en brouillon",
+              "Valider la promotion"
+            ],
+            "resultatAttendu": "La promotion apparaît « En cours » dans la liste : le comptoir l’appliquera dès la vente suivante."
+          },
+          {
+            "id": "RFD-23",
+            "titre": "Une promotion s’applique au comptoir sans saisie",
+            "besoin": "Faire payer le prix promotionnel sans qu’un caissier ait à se souvenir de l’opération ni à saisir une remise à la main.",
+            "fonctionnement": "À chaque changement du panier, le comptoir cherche les promotions validées du magasin, en vigueur à la date de la vente, qui couvrent l’article. Il retient la plus avantageuse pour le client et pose la remise sur la ligne. Une remise saisie à la main n’est jamais écrasée. Le libellé de la promotion est imprimé sur le ticket.",
+            "prerequis": "Une promotion validée et en cours sur l’article vendu (RFD-22).",
+            "etapes": [
+              "Ajouter l’article en promotion au panier",
+              "Lire la ligne : prix normal barré, prix remisé et nom de la promotion"
+            ],
+            "resultatAttendu": "La ligne affiche le montant normal barré, le montant remisé et le libellé de la promotion, sans aucune saisie."
+          },
+          {
+            "id": "RFD-24",
+            "titre": "Une promotion s’arrête d’elle-même à son échéance",
+            "besoin": "Ne pas continuer à vendre au prix promotionnel parce que personne n’a pensé à arrêter l’opération.",
+            "fonctionnement": "L’état « à venir, en cours, terminée » n’est pas enregistré : il se lit sur les dates à chaque vente. Le lendemain de la date de fin, la promotion passe d’elle-même à « Terminée » et le comptoir revient au prix normal, sans tâche planifiée ni intervention — même si le serveur est resté éteint à minuit.",
+            "prerequis": "Une promotion validée dont la date de fin est passée.",
+            "etapes": [
+              "Consulter la liste des promotions : l’opération est « Terminée »",
+              "Ajouter l’article au panier : il est vendu au prix normal"
+            ],
+            "resultatAttendu": "La promotion échue est « Terminée » et ne remise plus aucune vente."
+          },
+          {
+            "id": "RFD-25",
+            "titre": "Imprimer les étiquettes de rayon d’une promotion",
+            "besoin": "Montrer la promotion en rayon : une promotion que la cliente ne voit pas ne fait rien vendre.",
+            "fonctionnement": "Une étiquette « PROMO » par article remisé, avec le prix normal barré, le prix remisé et la date de fin (et le seuil « dès N » s’il y en a un), sur tous les formats de planche et de rouleau. Seule une promotion validée, en cours ou à venir, s’étiquette : afficher un prix que la caisse ne ferait pas payer est refusé.",
+            "prerequis": "Une promotion validée, en cours ou à venir.",
+            "etapes": [
+              "Ouvrir les étiquettes de rayon de la promotion",
+              "Choisir le format et le nombre d’étiquettes, puis imprimer"
+            ],
+            "resultatAttendu": "Le PDF des étiquettes « PROMO » est produit, une étiquette par article et par exemplaire demandé."
+          },
+          {
+            "id": "RFD-26",
+            "titre": "Une offre « 2 achetés + 1 offert » au comptoir",
+            "besoin": "Proposer « le troisième offert » sur une gamme sans que le caissier ait à compter ni à saisir une ligne gratuite.",
+            "fonctionnement": "L’offre N+M met en commun les unités de tous ses articles : la cliente peut mêler deux références. Par groupe de N+M unités, les M moins chères sont offertes ; les unités en surplus restent au prix normal. La remise du groupe se répartit sur toutes ses lignes, au prorata de leur montant : rendre ensuite l’article payé ne laisse pas l’article offert gratuit. Les unités gratuites du fournisseur ne sont jamais employées. L’étiquette de rayon porte le prix normal et l’offre en toutes lettres.",
+            "prerequis": "Une offre N+M validée et en cours sur l’article vendu.",
+            "etapes": [
+              "Ajouter deux unités : le groupe est incomplet, rien n’est offert",
+              "Ajouter la troisième : une unité est offerte"
+            ],
+            "resultatAttendu": "Avec trois unités, la ligne affiche le montant normal barré, le prix de deux unités et le libellé de l’offre."
+          },
+          {
+            "id": "RFD-27",
+            "titre": "Vendre un pack en scannant son étiquette",
+            "besoin": "Vendre ensemble des articles différents à un prix de lot (« pansements + sparadrap = 2 000 F »), emballés par l’officine, sans saisir chaque article ni calculer la remise.",
+            "fonctionnement": "Le pack n’est pas un article stocké : chaque article garde sa ligne, sort de son propre stock et garde sa TVA. Le pack porte un code-barres, imprimé sur l’étiquette collée sur l’emballage. Au scan, le comptoir ajoute ses articles l’un après l’autre, à leur quantité. Le serveur reconnaît le pack complet et répartit la remise entre les lignes, au prorata de leur montant et au franc près. Un pack incomplet ne remise rien ; deux packs complets, deux fois. Saisis un à un, les articles sont reconnus de la même façon.",
+            "prerequis": "Un pack validé et en cours, son étiquette imprimée (Étiquettes du pack).",
+            "etapes": [
+              "Scanner l’étiquette du pack dans le champ produit",
+              "Lire les lignes : chaque article porte le pack, et le tout fait le prix du pack"
+            ],
+            "resultatAttendu": "Les articles du pack sont au panier, chacun sur sa ligne, et leur total remisé est le prix du pack."
+          },
+          {
+            "id": "RFD-28",
+            "titre": "Mettre tout un rayon en promotion",
+            "besoin": "Lancer « −10 % sur tout le rayon accessoires » sans rechercher les articles un par un.",
+            "fonctionnement": "Sous la recherche d’article, une liste propose les rayons du magasin et les familles, avec leur nombre d’articles actifs. « Ajouter ses articles » les verse dans la liste de la promotion, sans doublon ; les médicaments à prix administré y entrent, signalés par un badge, et « Les retirer » les enlève d’un clic si on ne veut pas les promouvoir. C’est la liste qui s’enregistre, pas le rayon : chaque article passe les contrôles ordinaires, et un article rangé plus tard dans le rayon n’entre pas dans une promotion déjà validée. Si des articles tomberaient sous leur prix d’achat, « Les retirer » les enlève d’un clic.",
+            "prerequis": "Un rayon qui range des articles à prix libre.",
+            "etapes": [
+              "Ouvrir « Nouvelle promotion » et saisir le libellé, le taux et la date de fin",
+              "Choisir le rayon et cliquer « Ajouter ses articles »",
+              "Retirer les articles qui seraient vendus à perte, puis enregistrer en brouillon"
+            ],
+            "resultatAttendu": "Le brouillon porte tous les articles promouvables du rayon, et seulement eux."
+          },
+          {
+            "id": "RFD-29",
+            "titre": "Une remise dès un montant d’achat",
+            "besoin": "Récompenser un panier plutôt qu’un article : « −10 % sur les soins dès 20 000 F d’achat », sans que le caissier ait à additionner ni à saisir la remise.",
+            "fonctionnement": "Le seuil se lit sur le prix normal des articles de la promotion présents dans le panier, pas sur tout le ticket : un article hors de la promotion ne l’aide pas à l’atteindre et n’est pas remisé. Atteint, le taux vaut pour tout ce montant, pas pour l’excédent. La remise est répartie sur les lignes au prorata de leur montant, au franc près : chacune garde sa TVA exacte, et un article rendu emporte sa part. Si un article est déjà mieux remisé par une autre promotion, la remise de panier ne s’applique que si elle fait gagner davantage. En rayon, l’étiquette porte le prix normal et « −10 % dès 20 000 CFA d’achat ».",
+            "prerequis": "Une remise dès un montant d’achat validée et en cours, sur des articles à prix libre.",
+            "etapes": [
+              "Ajouter des articles de l’opération sous le seuil : rien n’est remisé",
+              "Ajouter l’article qui franchit le seuil : toutes les lignes de l’opération sont remisées"
+            ],
+            "resultatAttendu": "Les lignes de l’opération portent la promotion, et leur remise totale fait le taux de leur montant."
+          },
+          {
+            "id": "RFD-30",
+            "titre": "Une promotion cumulable avec la remise produit",
+            "besoin": "Deux remises peuvent viser le même article : la remise produit (la « grille »), remise habituelle de l’officine que le caissier choisit pour la vente — un client fidèle, par exemple —, et la promotion, opération datée, souvent à l’initiative d’un laboratoire. Un client qui a déjà sa remise habituelle doit-il profiter en plus de la promotion du moment ? Par défaut non : empiler les remises est la première cause de perte de marge. Mais quand l’opération doit toucher tout le monde — une promotion financée par le laboratoire, comme « −10 % sur les pansements » —, le pharmacien la déclare cumulable : elle s’ajoute alors à la remise produit sans que l’une efface l’autre, et sans risquer de vendre à perte.",
+            "fonctionnement": "Par défaut, une promotion ne s’applique pas à une ligne déjà remisée par le caissier. Cochée « Cumulable avec la remise produit de la vente », elle s’applique après elle, sur le prix déjà remisé : la remise de la ligne est la somme des deux. Exemple : un article à 10 000 F, une remise produit de 5 % et une promotion cumulable de −10 %. La remise produit passe d’abord (500 F, reste 9 500 F), puis la promotion sur ce prix (950 F) : le client paie 8 550 F et la ligne porte 1 450 F de remise. Au comptoir, la promotion cède ce qu’il faut pour que l’article reste vendu au-dessus de son prix d’achat ; la remise du caissier n’est jamais réduite. Seules les promotions en pourcentage, en montant ou à prix fixe se cumulent : une offre N+M, un pack ou une remise par seuil d’achat ne s’appliquent jamais à une ligne remisée par la grille, et répartissent leur remise sur les prix normaux. Le cumul ne joue qu’avec la remise produit : une ligne porte toujours une seule promotion, la plus avantageuse pour le client. Chaque part est enregistrée séparément, ce qui permet au journal des remises de dire ce que chacune a coûté (VTE-79).",
+            "prerequis": "Une promotion cumulable, validée et en cours ; une remise produit (grille) paramétrée.",
+            "etapes": [
+              "Ajouter l’article en promotion au panier",
+              "Choisir la remise produit de la vente"
+            ],
+            "resultatAttendu": "La ligne garde sa promotion, et sa remise s’ajoute à celle de la grille."
+          },
+          {
+            "id": "RFD-31",
+            "titre": "Le bilan d’une promotion",
+            "besoin": "Savoir, à la fin d’une opération (ou en cours de route), ce qu’elle a coûté et ce qu’elle a rapporté, pour décider de la reconduire.",
+            "fonctionnement": "Le détail d’une promotion porte son bilan dès son premier jour : le coût de l’opération (la remise des lignes qu’elle a posées) et les unités remisées, les tickets et les clients identifiés qui en ont profité ; puis, pour ses articles, toutes ventes confondues, les unités vendues, le chiffre d’affaires net et la marge, comparés à la période précédente de même durée — celle qui finit la veille de l’opération. Seules les ventes clôturées et non annulées du magasin comptent ; une vente dépôt, qui est un transfert, n’entre pas. La marge déduit le coût d’achat enregistré à la vente. « Exporter » donne le même bilan en CSV, une ligne par article, avec le droit d’export.",
+            "prerequis": "Une promotion validée, commencée.",
+            "etapes": [
+              "Ouvrir le détail de la promotion",
+              "Lire le bilan",
+              "Exporter le bilan"
+            ],
+            "resultatAttendu": "Le bilan compare l’opération à la période précédente ; le fichier CSV liste chaque article."
+          },
+          {
+            "id": "RFD-32",
+            "titre": "Le journal des promotions, depuis le module",
+            "besoin": "Passer de la liste des opérations à ce qu’elles ont remisé, ticket par ticket, sans changer d’écran.",
+            "fonctionnement": "Le module Promotions a deux onglets : la liste des promotions, puis leur journal. Ce journal est celui de Gestion Courante ▸ Journal des remises, onglet Promotions : les mêmes lignes, les mêmes filtres, le même export. Chaque onglet suit ses propres droits : on peut ouvrir le journal sans pouvoir créer de promotion.",
+            "prerequis": "Une promotion appliquée à des ventes clôturées.",
+            "etapes": [
+              "Ouvrir le module Promotions",
+              "Ouvrir l’onglet « Journal »",
+              "Choisir la période"
+            ],
+            "resultatAttendu": "Le journal liste les lignes remisées par les promotions sur la période, avec le nom de chaque opération."
+          }
+        ]
+      },
+      {
         "nom": "Rayons",
         "accesCode": "rayon",
         "scenarios": [
@@ -3997,6 +4199,7 @@
             "etapes": [
               "Ouvrir l’historique des ajustements",
               "Cliquer sur « Écarts à régulariser »",
+              "Lire ce que compte une colonne avec son bouton ⓘ, à la souris ou au clavier",
               "Corriger chaque écart par un nouvel ajustement ou à l’inventaire"
             ],
             "resultatAttendu": "Seuls les produits dont le stock négatif dépasse les avoirs ouverts apparaissent, avec l’écart à corriger."
@@ -5605,6 +5808,39 @@
               "Télécharger ou ouvrir le document généré"
             ],
             "resultatAttendu": "Le fichier est généré dans un format disponible sur le rapport et restitue le périmètre demandé sans promettre un format absent de l’écran."
+          }
+        ]
+      },
+      {
+        "nom": "Menu Exports — éditions et exports de données",
+        "accesCode": "exports",
+        "description": "Les éditions et les extractions de données au même endroit : réglées sur place et téléchargées aussitôt, ou enregistrées en modèle et programmées.",
+        "scenarios": [
+          {
+            "id": "RPT-49",
+            "titre": "Éditer le journal des remises depuis le menu Exports",
+            "besoin": "Sortir le journal des remises sans ouvrir son écran, avec les autres éditions de fin de mois.",
+            "fonctionnement": "Le catalogue propose l’édition « Journal des remises, promotions et UG », en PDF, Excel ou CSV, à qui a les droits du journal. Ses réglages : la période ; une partie (Promotions, Remises produit, UG), ou aucune pour la synthèse et les trois journaux ; la nature de la vente, le caissier, le vendeur et la promotion. Le fichier est celui de l’écran du journal.",
+            "prerequis": "Les droits du journal des remises.",
+            "etapes": [
+              "Ouvrir le menu Exports",
+              "Préparer l’export « Journal des remises, promotions et UG »",
+              "Choisir la période, la partie et le format, puis cliquer « Exporter »"
+            ],
+            "resultatAttendu": "Le fichier se télécharge aussitôt, dans le format choisi."
+          },
+          {
+            "id": "RPT-50",
+            "titre": "Programmer l’export des lignes remisées",
+            "besoin": "Recevoir chaque mois, sans y penser, le détail des lignes remisées et des UG, pour suivre la politique commerciale ou le contrôle de gestion.",
+            "fonctionnement": "L’export de données « Lignes remisées et UG » donne une ligne par ligne de vente portant une promotion, une remise produit ou des UG : la part de chaque remise, la valeur des UG. Enregistré comme modèle, il se règle une fois — période relative, filtres (famille, nature de la vente, vendeur, caissier, promotion, magasin), format — et se programme chaque jour, semaine ou mois, à une heure donnée. Le fichier arrive dans l’historique de l’auteur du modèle ; « Exporter maintenant » le produit aussitôt.",
+            "prerequis": "Le droit d’export.",
+            "etapes": [
+              "Préparer l’export « Lignes remisées et UG » et cliquer « Enregistrer comme modèle »",
+              "Nommer le modèle, choisir la fréquence et l’heure, puis enregistrer",
+              "Cliquer « Exporter maintenant » et ouvrir l’historique"
+            ],
+            "resultatAttendu": "Le modèle affiche sa programmation et sa prochaine exécution ; le fichier produit apparaît dans l’historique."
           }
         ]
       },

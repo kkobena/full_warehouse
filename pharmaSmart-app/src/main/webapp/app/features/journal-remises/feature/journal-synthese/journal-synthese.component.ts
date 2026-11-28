@@ -11,10 +11,11 @@ import { KpiItemComponent } from 'app/shared/ui/kpi-strip/kpi-item.component';
 import { KpiStripComponent } from 'app/shared/ui/kpi-strip/kpi-strip.component';
 import { SplitButtonComponent } from 'app/shared/ui/split-button/split-button.component';
 import { ToolbarComponent } from 'app/shared/ui/toolbar/toolbar.component';
+import { DevisePipe } from 'app/shared/utils/devise';
 import { JournalRemisesApiService } from '../../data-access/journal-remises-api.service';
 import { JournalRemisesFiltresStore } from '../../data-access/journal-remises-filtres.store';
 import { JournalRemisesTelechargementService } from '../../data-access/journal-remises-telechargement.service';
-import { ecartMargeUg, ISyntheseJournal, MECANIQUE_LIBELLES, TypePromotion } from '../../models/journal-remises.model';
+import { ISyntheseJournal, MECANIQUE_LIBELLES, TypePromotion } from '../../models/journal-remises.model';
 import { JournalFiltresComponent } from '../../ui/journal-filtres/journal-filtres.component';
 
 /**
@@ -35,6 +36,7 @@ import { JournalFiltresComponent } from '../../ui/journal-filtres/journal-filtre
     SplitButtonComponent,
     ToolbarComponent,
     JournalFiltresComponent,
+    DevisePipe,
   ],
   templateUrl: './journal-synthese.component.html',
   styleUrl: '../journal-lignes/journal-lignes.component.scss',
@@ -52,10 +54,6 @@ export class JournalSyntheseComponent {
 
   protected readonly peutExporter = computed(() => !this.navCode() || this.ability.can('export', this.navCode()));
   protected readonly formats = this.telechargement.formats(null, () => this.filtres.demande());
-  protected readonly ecartMarge = computed(() => {
-    const s = this.synthese();
-    return s ? ecartMargeUg(s.ug) : 0;
-  });
 
   private readonly api = inject(JournalRemisesApiService);
   private readonly notification = inject(NotificationService);

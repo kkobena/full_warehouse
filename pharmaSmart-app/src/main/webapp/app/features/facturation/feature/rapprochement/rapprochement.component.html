@@ -76,7 +76,6 @@
           [size]="'small'"
           [value]="rapprochements()"
           currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} lignes"
-          scrollHeight="flex"
         >
           <ng-template #header>
             <tr class="pharma-table-head">
@@ -204,7 +203,6 @@
                 [size]="'small'"
                 [value]="selectedRappr()?.lignes ?? []"
                 dataKey="numFacture"
-                scrollHeight="flex"
               >
                 <ng-template #header>
                   <tr class="pharma-table-head">

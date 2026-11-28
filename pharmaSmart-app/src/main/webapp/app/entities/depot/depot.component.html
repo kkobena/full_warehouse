@@ -40,6 +40,7 @@
         <div class="table-header">
           <app-icon-field [overlay]="true" icon="pi pi-search">
             <input
+              appChampRechercheTableau
               #searchInput
               (input)="dt.filterGlobal($any($event.target).value)"
               class="form-control"
@@ -64,7 +65,7 @@
       </ng-template>
 
       <ng-template #body let-depot>
-        <tr>
+        <tr [appLigneNavigable]="depot">
           <td>
             <strong>{{ depot.name }}</strong>
           </td>

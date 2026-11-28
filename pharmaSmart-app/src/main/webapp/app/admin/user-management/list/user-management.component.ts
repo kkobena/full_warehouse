@@ -12,6 +12,7 @@ import { ButtonComponent, DataTableComponent, IconFieldComponent, ToolbarCompone
 import { CommonModule } from '@angular/common';
 import { NgbConfirmDialogService } from '../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'jhi-user-mgmt',
   templateUrl: './user-management.component.html',
@@ -24,7 +25,9 @@ import { NotificationService } from '../../../shared/services/notification.servi
     ButtonComponent,
     ToolbarComponent,
     NgbTooltip,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    LigneNavigableDirective,
     IconFieldComponent,
   ],
 })

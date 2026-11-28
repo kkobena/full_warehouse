@@ -23,27 +23,48 @@
             <th>Description</th>
             <th>
               Coeff. sécurité
-              <i
-                class="pi pi-info-circle ml-1"
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Coeff. sécurité"
                 ngbTooltip="Multiplicateur appliqué au VMM pour calculer la marge de sécurité. Plage : 0.1 – 2.0"
-                placement="auto"
-              ></i>
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
             </th>
             <th>
               Mois d'historique
-              <i
-                class="pi pi-info-circle ml-1"
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Mois d'historique"
                 ngbTooltip="Nombre de mois pris en compte pour calculer la VMM pondérée"
-                placement="auto"
-              ></i>
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
             </th>
             <th>
               Limite péremption
-              <i
-                class="pi pi-info-circle ml-1"
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Limite péremption"
                 ngbTooltip="Si activé, le stock objectif est plafonné à 3× la VMM pour éviter les invendus périméables"
-                placement="auto"
-              ></i>
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
             </th>
             <th style="width: 80px"></th>
           </tr>

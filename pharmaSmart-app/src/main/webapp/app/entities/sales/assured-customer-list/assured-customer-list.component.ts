@@ -9,14 +9,32 @@ import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
-import { AppTableLazyLoadEvent, ButtonComponent, CardComponent, DataTableComponent, IconFieldComponent } from '../../../shared/ui';
+import {
+  AppTableLazyLoadEvent,
+  ButtonComponent,
+  CardComponent,
+  ChampRechercheTableauDirective,
+  DataTableComponent,
+  LigneNavigableDirective,
+  IconFieldComponent,
+} from '../../../shared/ui';
 
 @Component({
   selector: 'app-assured-customer-list',
   templateUrl: './assured-customer-list.component.html',
   styleUrls: ['./assured-customer-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ButtonComponent, DataTableComponent, IconFieldComponent, CardComponent, NgbTooltip],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonComponent,
+    ChampRechercheTableauDirective,
+    DataTableComponent,
+    LigneNavigableDirective,
+    IconFieldComponent,
+    CardComponent,
+    NgbTooltip,
+  ],
 })
 export class AssuredCustomerListComponent implements OnInit, OnDestroy {
   protected readonly customers = signal<ICustomer[]>([]);

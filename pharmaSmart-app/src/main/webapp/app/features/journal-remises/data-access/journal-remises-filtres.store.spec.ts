@@ -16,14 +16,20 @@ describe('Journal des remises — filtres partagés', () => {
     expect(demande.origines).toEqual([]);
   });
 
-  it("n'applique la saisie qu'à « Afficher »", () => {
+  it('applique la saisie aussitôt', () => {
     store.du.set({ year: 2026, month: 11, day: 3 });
     store.natureVente.set('ASSURANCE');
     store.origine.set('PROMOTION');
-    expect(store.demande().naturesVente).toEqual([]);
+
+    expect(store.demande()).toEqual(expect.objectContaining({ du: '2026-11-03', naturesVente: ['ASSURANCE'], origines: ['PROMOTION'] }));
+  });
+
+  it('relance la lecture à « Afficher », filtres inchangés', () => {
+    const avant = store.demande();
 
     store.appliquer();
 
-    expect(store.demande()).toEqual(expect.objectContaining({ du: '2026-11-03', naturesVente: ['ASSURANCE'], origines: ['PROMOTION'] }));
+    expect(store.demande()).not.toBe(avant);
+    expect(store.demande()).toEqual(avant);
   });
 });

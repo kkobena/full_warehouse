@@ -40,7 +40,7 @@ public class CashFlowBfrRepository {
 
     // Cost of goods sold for last 12 months — denominator for DIO
     private static final String COGS_12M_SQL = """
-        SELECT COALESCE(SUM(sl.cost_amount * sl.quantity_requested), 0)
+        SELECT COALESCE(SUM(cout_achat_ligne(sl.quantity_requested, sl.quantity_ug, sl.cost_amount)), 0)
         FROM sales_line sl
         INNER JOIN sales s ON s.id = sl.sales_id
         WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'

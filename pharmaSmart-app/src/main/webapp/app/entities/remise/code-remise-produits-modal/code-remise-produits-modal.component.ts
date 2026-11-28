@@ -23,6 +23,7 @@ import {
   SelectComponent,
 } from '../../../shared/ui';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-code-remise-produits-modal',
   imports: [
@@ -30,7 +31,9 @@ import {
     BadgeComponent,
     ButtonComponent,
     CardComponent,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    LigneNavigableDirective,
     HeaderCheckboxComponent,
     RowCheckboxComponent,
     SelectComponent,

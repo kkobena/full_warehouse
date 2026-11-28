@@ -9,10 +9,21 @@ import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/
 import { NotificationService } from '../../shared/services/notification.service';
 import { ButtonComponent, DataTableComponent, IconFieldComponent, ToolbarComponent } from '../../shared/ui';
 import { CardComponent } from 'app/shared/ui';
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-depot',
 
-  imports: [CardComponent, RouterModule, ButtonComponent, DataTableComponent, ToolbarComponent, NgbTooltip, IconFieldComponent],
+  imports: [
+    CardComponent,
+    RouterModule,
+    ButtonComponent,
+    ChampRechercheTableauDirective,
+    DataTableComponent,
+    LigneNavigableDirective,
+    ToolbarComponent,
+    NgbTooltip,
+    IconFieldComponent,
+  ],
   templateUrl: './depot.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './depot.component.scss',

@@ -1,4 +1,4 @@
-<div class="pharma-smart-content p-1">
+<div class="pharma-smart-content">
   <!-- ── Toolbar ──────────────────────────────────────────────────────────── -->
   <app-toolbar icon="pi pi-sliders-h" title="Historique des ajustements">
     <ng-container ngProjectAs="[toolbarFilters]">
@@ -9,6 +9,7 @@
           [(ngModel)]="fromDate"
           [labelPosition]="'inline'"
           [maxDate]="toDate"
+          [style]="{ 'max-width': '170px' }"
           id="dateDebut"
           label="Du"
         />
@@ -17,6 +18,7 @@
           [(ngModel)]="toDate"
           [labelPosition]="'inline'"
           [minDate]="fromDate"
+          [style]="{ 'max-width': '170px' }"
           id="dateFin"
           label="Au"
         />
@@ -27,13 +29,15 @@
           [(ngModel)]="user"
           [appendTo]="appendTo"
           [items]="users()"
+          [style]="{ 'min-width': '210px' }"
           bindLabel="abbrName"
           inputId="userFilter"
           placeholder="Opérateur"
         />
 
         <!-- Sens -->
-        <app-pill-selector (selectionChange)="onSearch()" [(ngModel)]="typeFilter" [items]="typeOptions" />
+        <app-pill-selector (selectionChange)="onSearch()" [(ngModel)]="typeFilter"
+                           [items]="typeOptions" />
 
         <!-- Recherche texte -->
         <app-icon-field [overlay]="true" icon="pi pi-search">
@@ -76,15 +80,15 @@
   <!-- ── Table historique ─────────────────────────────────────────────────── -->
   <app-card>
     <app-data-table
-      [loading]="facade.loadingHistory()"
-      [value]="facade.history()"
-      [lazy]="true"
-      [paginator]="true"
-      [totalRecords]="facade.totalHistory()"
-      [rows]="itemsPerPage"
-      [(first)]="first"
-      [showCurrentPageReport]="true"
       (onLazyLoad)="onLazyLoad($event)"
+      [(first)]="first"
+      [lazy]="true"
+      [loading]="facade.loadingHistory()"
+      [paginator]="true"
+      [rows]="itemsPerPage"
+      [showCurrentPageReport]="true"
+      [totalRecords]="facade.totalHistory()"
+      [value]="facade.history()"
       dataKey="id"
     >
       <ng-template #header>
@@ -172,15 +176,15 @@
                 @if ((ajust.ajustements ?? []).length) {
                   <table class="table table-sm ajust-detail-table mb-0">
                     <thead>
-                      <tr class="pharma-table-head">
-                        <th>Code CIP</th>
-                        <th>Produit</th>
-                        <th class="text-right">Qté</th>
-                        <th class="text-right">Stock avant</th>
-                        <th class="text-right">Stock après</th>
-                        <th>Motif</th>
-                        <th>Commentaire</th>
-                      </tr>
+                    <tr class="pharma-table-head">
+                      <th>Code CIP</th>
+                      <th>Produit</th>
+                      <th class="text-right">Qté</th>
+                      <th class="text-right">Stock avant</th>
+                      <th class="text-right">Stock après</th>
+                      <th>Motif</th>
+                      <th>Commentaire</th>
+                    </tr>
                     </thead>
                     <tbody>
                       @for (detail of ajust.ajustements; track detail.id) {
@@ -190,7 +194,8 @@
                           </td>
                           <td>{{ detail.produitLibelle ?? '–' }}</td>
                           <td class="text-right">
-                            <span [class.ajust-qty-in]="(detail.qtyMvt ?? 0) >= 0" [class.ajust-qty-out]="(detail.qtyMvt ?? 0) < 0">
+                            <span [class.ajust-qty-in]="(detail.qtyMvt ?? 0) >= 0"
+                                  [class.ajust-qty-out]="(detail.qtyMvt ?? 0) < 0">
                               {{ (detail.qtyMvt ?? 0) >= 0 ? '+' : '' }}{{ detail.qtyMvt | number }}
                             </span>
                           </td>
@@ -203,7 +208,8 @@
                     </tbody>
                   </table>
                 } @else {
-                  <div class="text-muted small text-center py-2">Aucune ligne pour cet ajustement</div>
+                  <div class="text-muted small text-center py-2">Aucune ligne pour cet ajustement
+                  </div>
                 }
               </app-card>
             </div>
@@ -224,7 +230,9 @@
 
       <ng-template #footer>
         <tr>
-          <td class="text-muted small" colspan="9">Total : {{ facade.totalHistory() }} ajustement(s)</td>
+          <td class="text-muted small" colspan="9">Total : {{ facade.totalHistory() }}
+            ajustement(s)
+          </td>
         </tr>
       </ng-template>
     </app-data-table>

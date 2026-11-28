@@ -30,7 +30,7 @@
                 type="text"
               />
             </div>
-            <app-data-table [scrollable]="true" [size]="'small'" [value]="produitsSource()" scrollHeight="calc(100vh - 480px)">
+            <app-data-table [scrollable]="true" [size]="'small'" [value]="produitsSource()">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th>Code CIP</th>
@@ -88,7 +88,7 @@
                 type="text"
               />
             </div>
-            <app-data-table [scrollable]="true" [size]="'small'" [value]="produitsTarget()" scrollHeight="calc(100vh - 480px)">
+            <app-data-table [scrollable]="true" [size]="'small'" [value]="produitsTarget()">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th style="width: 50px"></th>

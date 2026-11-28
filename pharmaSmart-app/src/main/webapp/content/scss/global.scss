@@ -1321,3 +1321,15 @@ app-nav-tabs .pharma-nav-tabs {
 .modal-content {
   --pharma-haut-collant: 0;
 }
+
+// En mode barre latérale, aucune barre de navigation ne coiffe l'écran : les en-têtes des écrans de
+// saisie (`pharma-sales-header` : vente, vente dépôt, retours, ajustement) reprennent son liseré, en
+// haut. Un pseudo-élément plutôt qu'un `border-image`, qui teinterait aussi leur bordure basse.
+.main-content.with-sidebar .pharma-sales-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--pharma-nav-rainbow);
+  pointer-events: none;
+}

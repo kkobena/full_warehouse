@@ -17,9 +17,22 @@ export const DROIT_FORCER_ALERTE_SANTE = 'pr-forcer-alerte-sante';
   selector: 'app-alerte-sante-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, ButtonComponent, PasswordComponent],
+  // En-tête commun des modales ; l'alerte rouge du corps porte seule le danger.
+  styles: [
+    `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+    `,
+  ],
   template: `
-    <div class="modal-header bg-danger text-white">
-      <h5 class="modal-title"><i class="pi pi-exclamation-triangle me-2"></i>Alerte santé</h5>
+    <div class="modal-header">
+      <h4 class="modal-title">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        Alerte santé
+      </h4>
     </div>
     <div class="modal-body">
       <p class="mb-2">

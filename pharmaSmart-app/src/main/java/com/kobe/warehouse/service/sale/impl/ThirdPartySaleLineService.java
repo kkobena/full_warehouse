@@ -66,6 +66,17 @@ public class ThirdPartySaleLineService {
                 clientTiersPayantId, saleId.getId(), saleId.getSaleDate());
     }
 
+    /**
+     * Fenêtre du contrôle de doublon d'un numéro de bon, contre la fraude : un bon déjà présenté au même compte
+     * tiers payant dans les six derniers mois est refusé, pour qu'une même ordonnance ne soit pas facturée deux fois
+     * à l'organisme.
+     *
+     * <p>Elle borne à la fois la date du dossier et celle de sa vente. La seconde borne est ce qui permet à
+     * PostgreSQL d'écarter les partitions annuelles anciennes de {@code sales} ; elle ne retire en pratique rien,
+     * un dossier n'étant jamais antérieur à sa vente.
+     */
+    static final int FENETRE_CONTROLE_DOUBLON_MOIS = 6;
+
     @Transactional(readOnly = true)
     public long countThirdPartySaleLineByNumBonAndClientTiersPayantIdAndSaleId(
             String numBon, Long saleId, Integer clientTiersPayantId, SalesStatut salesStatut) {
@@ -74,13 +85,18 @@ public class ThirdPartySaleLineService {
                 saleId,
                 clientTiersPayantId,
                 salesStatut,
-                LocalDate.now().minusMonths(3));
+                LocalDate.now().minusMonths(FENETRE_CONTROLE_DOUBLON_MOIS),
+                LocalDate.now().minusMonths(FENETRE_CONTROLE_DOUBLON_MOIS));
     }
 
     @Transactional(readOnly = true)
     public long countThirdPartySaleLineByNumBonAndClientTiersPayantId(
             String numBon, Integer clientTiersPayantId, SalesStatut salesStatut) {
         return thirdPartySaleLineRepository.countThirdPartySaleLineByNumBonAndClientTiersPayantId(
-                numBon, clientTiersPayantId, salesStatut, LocalDate.now().minusMonths(3));
+                numBon,
+                clientTiersPayantId,
+                salesStatut,
+                LocalDate.now().minusMonths(FENETRE_CONTROLE_DOUBLON_MOIS),
+                LocalDate.now().minusMonths(FENETRE_CONTROLE_DOUBLON_MOIS));
     }
 }

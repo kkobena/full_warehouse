@@ -63,12 +63,17 @@ public interface CommandeRepository
             @Param("paid") PaimentStatut paid,
             @Param("fournisseurId") Integer fournisseurId);
 
+    /**
+     * Commandes non soldées sur une période de réception, bornes facultatives. Le {@code cast} est indispensable :
+     * sans lui, PostgreSQL ne sait pas typer le paramètre du test {@code IS NULL} et refuse la requête (« could not
+     * determine data type of parameter »).
+     */
     @Query("SELECT c FROM Commande c " + "JOIN FETCH c.fournisseur f "
             + "LEFT JOIN FETCH f.parent "
             + "WHERE c.orderStatus IN :statuts "
             + "AND c.paimentStatut != :paid "
-            + "AND (:fromDate IS NULL OR c.receiptDate >= :fromDate) "
-            + "AND (:toDate IS NULL OR c.receiptDate <= :toDate) "
+            + "AND (cast(:fromDate as LocalDate) IS NULL OR c.receiptDate >= :fromDate) "
+            + "AND (cast(:toDate as LocalDate) IS NULL OR c.receiptDate <= :toDate) "
             + "ORDER BY c.receiptDate ASC")
     List<Commande> findUnpaidCommandesApByPeriod(
             @Param("statuts") Set<OrderStatut> statuts,
@@ -81,8 +86,8 @@ public interface CommandeRepository
             + "WHERE c.orderStatus IN :statuts "
             + "AND c.paimentStatut != :paid "
             + "AND f.id = :fournisseurId "
-            + "AND (:fromDate IS NULL OR c.receiptDate >= :fromDate) "
-            + "AND (:toDate IS NULL OR c.receiptDate <= :toDate) "
+            + "AND (cast(:fromDate as LocalDate) IS NULL OR c.receiptDate >= :fromDate) "
+            + "AND (cast(:toDate as LocalDate) IS NULL OR c.receiptDate <= :toDate) "
             + "ORDER BY c.receiptDate ASC")
     List<Commande> findUnpaidCommandesApByFournisseurAndPeriod(
             @Param("statuts") Set<OrderStatut> statuts,
@@ -226,6 +231,7 @@ public interface CommandeRepository
         WHERE c.fournisseur_id = :fournisseurId
           AND c.order_status   = 'CLOSED'
           AND c.order_date     >= :fromDate
+          AND ol.order_date    >= :fromDate
           AND c.date_envoi     IS NOT NULL
           AND c.receipt_date   IS NOT NULL
         """, nativeQuery = true)

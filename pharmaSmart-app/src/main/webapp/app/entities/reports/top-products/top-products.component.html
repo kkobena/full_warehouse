@@ -3,7 +3,8 @@
   <app-toolbar [code]="navCode()" icon="pi pi-star-fill" title="Top Produits">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters flex gap-2">
-        <app-month-picker (ngModelChange)="onFilterChange()" [(ngModel)]="selectedMonth" style="max-width: 160px" />
+        <app-month-picker (ngModelChange)="onFilterChange()" [(ngModel)]="selectedMonth"
+                          style="max-width: 160px" />
         <app-select
           (selectionChange)="onFilterChange()"
           [(ngModel)]="limit"
@@ -20,7 +21,8 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div>
-        <app-button (clicked)="loadTopProducts()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-button (clicked)="loadTopProducts()" icon="pi pi-refresh" label="Rafraîchir"
+                    severity="info" size="small" />
       </div>
     </ng-container>
   </app-toolbar>
@@ -32,8 +34,8 @@
       [value]="getTotalRevenue() | number: '1.0-0'"
       icon="pi pi-money-bill"
       iconClass="text-success"
-      label="CA Total"
       info="CA du mois pour les seuls produits du palmarès par chiffre d'affaires, pas pour toute l'officine. Ventes clôturées, non annulées, remise de ligne déduite. Les trois tuiles décrivent ces mêmes produits."
+      label="CA Total"
       valueClass="text-success"
     >
       <span ngProjectAs="[kpiValue]">&ngsp;<small appDevise></small></span>
@@ -44,8 +46,8 @@
       [value]="getTotalQuantity() | number"
       icon="pi pi-box"
       iconClass="text-primary"
-      label="Quantité vendue"
       info="Unités vendues par les produits du palmarès par chiffre d'affaires — les mêmes que ceux du CA affiché à côté. Le palmarès par quantité, lui, porte sur d'autres produits et n'entre pas dans ce total."
+      label="Quantité vendue"
       valueClass="text-primary"
     >
       <ng-container ngProjectAs="[kpiSub]">unités</ng-container>
@@ -55,8 +57,8 @@
       [value]="getTotalSales() | number"
       icon="pi pi-shopping-cart"
       iconClass="text-warning"
-      label="Nombre de ventes"
       info="Somme, produit par produit, du nombre de ventes où il apparaît. Une même vente portant trois produits du classement y est donc comptée trois fois : ce n'est pas un nombre de tickets."
+      label="Nombre de ventes"
       valueClass="text-warning"
     >
       <ng-container ngProjectAs="[kpiSub]">cumulées produit par produit</ng-container>
@@ -67,8 +69,8 @@
         [value]="getMonthLabel()"
         icon="pi pi-calendar"
         iconClass="text-primary"
-        label="Période"
         info="Mois analysé. Les classements ne remontent que sur six mois : au-delà, le mois n'est plus calculé."
+        label="Période"
         valueClass="text-primary"
       />
     }
@@ -111,16 +113,16 @@
                         <th class="text-center">
                           Δ Rang M-1
                           <button
-                            type="button"
-                            class="btn btn-link p-0 ms-1 th-info"
-                            aria-label="À propos de la colonne Δ Rang M-1"
-                            ngbTooltip="Évolution du rang vs mois précédent"
-                            triggers="mouseenter:mouseleave focus:blur"
-                            placement="top"
-                            container="body"
                             (click)="$event.stopPropagation()"
+                            aria-label="À propos de la colonne Δ Rang M-1"
+                            class="btn btn-link p-0 ms-1 th-info"
+                            container="body"
+                            ngbTooltip="Évolution du rang vs mois précédent"
+                            placement="top"
+                            triggers="mouseenter:mouseleave focus:blur"
+                            type="button"
                           >
-                            <i class="pi pi-info-circle" aria-hidden="true"></i>
+                            <i aria-hidden="true" class="pi pi-info-circle"></i>
                           </button>
                         </th>
                         <th>Code CIP</th>
@@ -146,13 +148,16 @@
                         </td>
                         <td class="text-center">
                           @if (product.rankDelta === null) {
-                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem">Nouveau</span>
+                            <span class="badge bg-primary-subtle text-primary"
+                                  style="font-size: 0.7rem">Nouveau</span>
                           } @else if (product.rankDelta === 0) {
                             <span class="text-muted">—</span>
                           } @else if (product.rankDelta > 0) {
-                            <span class="text-success fw-semibold"> <i class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
+                            <span class="text-success fw-semibold"> <i
+                              class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
                           } @else {
-                            <span class="text-danger fw-semibold"> <i class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
+                            <span class="text-danger fw-semibold"> <i
+                              class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
                           }
                         </td>
                         <td>
@@ -164,7 +169,9 @@
                         <td class="text-end fw-bold text-success pharma-total">
                           {{ product.caGenere | number }}
                         </td>
-                        <td class="text-end pharma-price">{{ product.prixMoyen | number: '1.0-2' }}</td>
+                        <td
+                          class="text-end pharma-price">{{ product.prixMoyen | number: '1.0-2' }}
+                        </td>
                       </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -200,16 +207,16 @@
                         <th class="text-center">
                           Δ Rang M-1
                           <button
-                            type="button"
-                            class="btn btn-link p-0 ms-1 th-info"
-                            aria-label="À propos de la colonne Δ Rang M-1"
-                            ngbTooltip="Évolution du rang vs mois précédent"
-                            triggers="mouseenter:mouseleave focus:blur"
-                            placement="top"
-                            container="body"
                             (click)="$event.stopPropagation()"
+                            aria-label="À propos de la colonne Δ Rang M-1"
+                            class="btn btn-link p-0 ms-1 th-info"
+                            container="body"
+                            ngbTooltip="Évolution du rang vs mois précédent"
+                            placement="top"
+                            triggers="mouseenter:mouseleave focus:blur"
+                            type="button"
                           >
-                            <i class="pi pi-info-circle" aria-hidden="true"></i>
+                            <i aria-hidden="true" class="pi pi-info-circle"></i>
                           </button>
                         </th>
                         <th>Code CIP</th>
@@ -235,13 +242,16 @@
                         </td>
                         <td class="text-center">
                           @if (product.rankDelta === null) {
-                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem">NEW</span>
+                            <span class="badge bg-primary-subtle text-primary"
+                                  style="font-size: 0.7rem">Nouveau</span>
                           } @else if (product.rankDelta === 0) {
                             <span class="text-muted">—</span>
                           } @else if (product.rankDelta > 0) {
-                            <span class="text-success fw-semibold"> <i class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
+                            <span class="text-success fw-semibold"> <i
+                              class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
                           } @else {
-                            <span class="text-danger fw-semibold"> <i class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
+                            <span class="text-danger fw-semibold"> <i
+                              class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
                           }
                         </td>
                         <td>
@@ -249,15 +259,16 @@
                         </td>
                         <td>{{ product.libelle }}</td>
                         <td class="text-end pharma-qty-value">{{ product.nbVentes || 0 }}</td>
-                        <td class="text-end fw-bold text-primary pharma-qty-value">{{ product.qteVendue || 0 }}</td>
+                        <td class="text-end fw-bold text-primary pharma-qty-value">{{
+                            product.qteVendue || 0
+                          }}
+                        </td>
                         <td class="text-end pharma-total">
-                          {{ product.caGenere | devise }}
-                          CFA
+                          {{ product.caGenere }}
                         </td>
                         <td class="text-end pharma-price">
                           {{ product.prixMoyen | number: '1.0-2' }}
-                          <span appDevise></span>
-                          CFA
+
                         </td>
                       </tr>
                     </ng-template>

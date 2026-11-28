@@ -95,7 +95,7 @@ public interface SalesLineRepository
 
     @Query(
             value =
-                    "SELECT SUM(o.quantity_requested) AS quantite  FROM sales_line o JOIN sales s ON o.sales_id = s.id  WHERE o.produit_id =:produitId AND s.statut IN(:statuts) AND s.sale_date BETWEEN :startDate AND :endDate AND o.sales_sale_date=s.sale_date",
+                    "SELECT SUM(o.quantity_requested) AS quantite  FROM sales_line o JOIN sales s ON o.sales_id = s.id  WHERE o.produit_id =:produitId AND s.statut IN(:statuts) AND s.sale_date BETWEEN :startDate AND :endDate AND o.sales_sale_date=s.sale_date AND o.sale_date >= :startDate",
             nativeQuery = true)
     HistoriqueProduitVenteMensuelleSummary getHistoriqueVenteMensuelleSummary(
             @Param("produitId") Integer produitId,
@@ -117,8 +117,15 @@ public interface SalesLineRepository
         };
     }
 
+    /**
+     * Ventes de la période. La borne basse est répétée sur la date de la ligne, clé de partition de
+     * {@code sales_line} : une ligne n'est jamais antérieure à sa vente, la borne ne retire donc rien, mais elle
+     * écarte les années passées que le filtre sur la vente seule laissait parcourir.
+     */
     default Specification<SalesLine> filterByPeriode(LocalDate fromDate, LocalDate toDate) {
-        return (root, query, cb) -> cb.between(root.get(SalesLine_.sales).get(Sales_.saleDate), fromDate, toDate);
+        return (root, query, cb) -> cb.and(
+                cb.between(root.get(SalesLine_.sales).get(Sales_.saleDate), fromDate, toDate),
+                cb.greaterThanOrEqualTo(root.get(SalesLine_.saleDate), fromDate));
     }
 
     default Specification<SalesLine> filterByStatut(EnumSet<SalesStatut> statuts) {
@@ -177,7 +184,7 @@ public interface SalesLineRepository
     @Query("select distinct new com.kobe.warehouse.service.dto.controle.ProduitLibelleDTO(p.id, p.libelle) "
             + "from SalesLine sl join sl.sales s join sl.produit p "
             + "where s.customer.id = :customerId and s.statut = :statut and s.canceled = false "
-            + "and s.saleDate >= :depuis and sl.quantitySold > 0")
+            + "and s.saleDate >= :depuis and sl.saleDate >= :depuis and sl.quantitySold > 0")
     List<ProduitLibelleDTO> findProduitsAchetes(
             @Param("customerId") Integer customerId,
             @Param("statut") SalesStatut statut,

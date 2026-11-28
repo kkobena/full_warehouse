@@ -64,6 +64,12 @@ public final class IntegrationPostgresDatabase {
         return context().getBean(type);
     }
 
+    /** Le journal du serveur PostgreSQL (sortie du conteneur) : c'est là qu'{@link EspionDePlans} lit les plans. */
+    public static String journalDuServeur() {
+        context();
+        return postgres.getLogs();
+    }
+
     public static PlatformTransactionManager transactionManager() {
         return bean(PlatformTransactionManager.class);
     }
@@ -149,7 +155,8 @@ public final class IntegrationPostgresDatabase {
             dataSource.setUrl(url + (url.contains("?") ? "&" : "?") + "currentSchema=" + SCHEMA);
             dataSource.setUsername(postgres.getUsername());
             dataSource.setPassword(postgres.getPassword());
-            return dataSource;
+            // Inerte tant qu'aucun test ne l'arme : voir EspionDePlans.
+            return EspionDePlans.envelopper(dataSource);
         }
 
         @Bean

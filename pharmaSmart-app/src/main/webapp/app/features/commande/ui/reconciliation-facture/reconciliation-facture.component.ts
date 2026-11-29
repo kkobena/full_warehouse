@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
@@ -6,6 +6,7 @@ import type { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { ButtonComponent, InputNumberComponent, KeyFilterDirective } from 'app/shared/ui';
 import { PharmaDatePickerComponent } from 'app/shared/date-picker/pharma-date-picker.component';
 import { NGB_DATE_TO_ISO } from 'app/shared/util/warehouse-util';
+import { bornesDateDeLivraison, dateIsoVersNgbDate, erreurDateDeLivraison } from 'app/shared/util/date-livraison';
 import { ICommande } from '../../../../shared/model/commande.model';
 import { DeliveryService } from '../../../../entities/commande/delevery/delivery.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -28,19 +29,20 @@ export class ReconciliationFactureComponent implements OnInit {
   protected readonly factureMontantHT = signal<number | null>(null);
   protected readonly factureTVA = signal<number | null>(null);
   protected readonly saving = signal(false);
+  /** La date du bon va de sa création à aujourd'hui, comme au serveur. */
+  protected readonly bornes = signal(bornesDateDeLivraison({}));
+  protected readonly erreurDate = computed(() => erreurDateDeLivraison(this.factureDate(), this.bornes()));
 
   private readonly activeModal = inject(NgbActiveModal);
   private readonly deliveryService = inject(DeliveryService);
   private readonly notificationService = inject(NotificationService);
   private readonly errorService = inject(ErrorService);
 
-  private static toNgbDate(date: Date): NgbDateStruct {
-    return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
-  }
-
   ngOnInit(): void {
     this.factureReference.set(this.commande.receiptReference ?? '');
-    this.factureDate.set(this.commande.receiptDate ? ReconciliationFactureComponent.toNgbDate(new Date(this.commande.receiptDate)) : null);
+    this.bornes.set(bornesDateDeLivraison(this.commande));
+    // la date du jour par défaut
+    this.factureDate.set(dateIsoVersNgbDate(this.commande.receiptDate) ?? this.bornes().max);
     // receiptAmount = ce que le fournisseur a facturé (htAmount en base) ; grossAmount = calculé des lignes
     this.factureMontantHT.set(this.commande.receiptAmount ?? this.commande.grossAmount ?? null);
     this.factureTVA.set(this.commande.taxAmount ?? null);
@@ -78,7 +80,7 @@ export class ReconciliationFactureComponent implements OnInit {
   }
 
   protected get canSave(): boolean {
-    return !!this.factureReference()?.trim() && this.factureMontantHT() !== null;
+    return !!this.factureReference()?.trim() && this.factureMontantHT() !== null && !this.erreurDate();
   }
 
   protected onSubmit(): void {

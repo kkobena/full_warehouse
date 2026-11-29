@@ -206,7 +206,10 @@ class SemoisStockActuelIntegrationTest {
         poserLeStockDEssai(produit);
 
         List<SemoisEligibleItem> lignes =
-                produitRepository.findSemoisEligibleItemsSlice(MAGASIN_ID, PageRequest.of(0, 10_000)).getContent().stream()
+                produitRepository
+                        .findSemoisEligibleItemsSlice(MAGASIN_ID, PageRequest.of(0, 10_000))
+                        .getContent()
+                        .stream()
                         .filter(i -> i.produitId().equals(produit.getId()))
                         .toList();
 

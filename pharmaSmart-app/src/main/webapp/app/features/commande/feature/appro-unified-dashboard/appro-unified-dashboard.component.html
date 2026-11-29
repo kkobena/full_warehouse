@@ -1,6 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-th-large"
-               title="Tableau de bord Approvisionnement">
+  <app-toolbar [code]="navCode()" icon="pi pi-th-large" title="Tableau de bord Approvisionnement">
     <ng-container ngProjectAs="[toolbarFilters]">
       @if (lastRefresh()) {
         <small class="text-muted">Mis à jour : {{ lastRefresh() | date: 'HH:mm:ss' }}</small>
@@ -229,13 +228,8 @@
                   <td [ngClass]="getCouvertureClass(produit)" class="text-end">
                     {{ produit.stockActuel | number }}
                   </td>
-                  <td [ngClass]="getCouvertureClass(produit)" class="text-end">{{
-                      getCouvertureMois(produit) | number: '1.1-1'
-                    }} mois
-                  </td>
-                  <td
-                    class="text-end fw-bold pharma-price">{{ produit.quantiteACommander | number }}
-                  </td>
+                  <td [ngClass]="getCouvertureClass(produit)" class="text-end">{{ getCouvertureMois(produit) | number: '1.1-1' }} mois</td>
+                  <td class="text-end fw-bold pharma-price">{{ produit.quantiteACommander | number }}</td>
                 </tr>
               </ng-template>
               <ng-template #emptymessage>
@@ -274,8 +268,7 @@
             <div class="mb-3">
               <div class="d-flex justify-content-between mb-1">
                 <span class="text-danger fw-semibold small">Produits à risque</span>
-                <span class="text-danger fw-bold small">{{ getTauxRisque() | number: '1.0-1' }}
-                  %</span>
+                <span class="text-danger fw-bold small">{{ getTauxRisque() | number: '1.0-1' }} %</span>
               </div>
               <div class="progress" style="height: 6px">
                 <div [style.width.%]="getTauxRisque()" class="progress-bar bg-danger"></div>
@@ -336,14 +329,11 @@
                   <td>
                     <span class="fw-medium small">{{ row.fournisseurLibelle }}</span>
                     @if (row.reliquatDeCommandeId != null) {
-                      <app-badge class="ms-1" label="RELIQUAT" severity="warn"
-                                 style="font-size: 0.6rem" />
+                      <app-badge class="ms-1" label="RELIQUAT" severity="warn" style="font-size: 0.6rem" />
                     }
                   </td>
                   <td class="text-end pharma-price small">{{ row.grossAmount | number }}</td>
-                  <td
-                    class="text-center text-muted small">{{ row.orderDate | date: 'dd/MM/yyyy' }}
-                  </td>
+                  <td class="text-center text-muted small">{{ row.orderDate | date: 'dd/MM/yyyy' }}</td>
                   <td class="text-end">
                     <app-button
                       (clicked)="openCommande(row)"
@@ -358,9 +348,7 @@
               </ng-template>
               <ng-template #emptymessage>
                 <tr>
-                  <td class="text-center text-muted py-3 small" colspan="4">Aucune commande en
-                    cours
-                  </td>
+                  <td class="text-center text-muted py-3 small" colspan="4">Aucune commande en cours</td>
                 </tr>
               </ng-template>
             </app-data-table>
@@ -379,8 +367,7 @@
             <app-badge [label]="db.totalReceived.toString()" severity="warn" />
           </div>
           <div class="card-body p-0">
-            <app-data-table [paginator]="db.commandesReceived.length > 6" [rows]="6"
-                            [value]="db.commandesReceived" class="p-datatable-sm">
+            <app-data-table [paginator]="db.commandesReceived.length > 6" [rows]="6" [value]="db.commandesReceived" class="p-datatable-sm">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th>Fournisseur</th>
@@ -393,9 +380,7 @@
                 <tr (click)="openCommande(row)" class="cursor-pointer pharma-row-hover">
                   <td class="small">{{ row.fournisseurLibelle }}</td>
                   <td class="text-muted small">{{ row.orderReference ?? '—' }}</td>
-                  <td
-                    class="text-center text-muted small">{{ row.orderDate | date: 'dd/MM/yyyy' }}
-                  </td>
+                  <td class="text-center text-muted small">{{ row.orderDate | date: 'dd/MM/yyyy' }}</td>
                   <td class="text-end">
                     <app-button
                       (clicked)="openCommande(row)"
@@ -411,9 +396,7 @@
               </ng-template>
               <ng-template #emptymessage>
                 <tr>
-                  <td class="text-center text-muted py-3 small" colspan="4">Aucune réception en
-                    attente
-                  </td>
+                  <td class="text-center text-muted py-3 small" colspan="4">Aucune réception en attente</td>
                 </tr>
               </ng-template>
             </app-data-table>

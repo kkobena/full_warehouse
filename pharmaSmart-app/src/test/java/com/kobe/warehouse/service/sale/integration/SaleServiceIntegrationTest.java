@@ -13,17 +13,23 @@ import com.kobe.warehouse.domain.SaleLineId;
 import com.kobe.warehouse.domain.SalesLine;
 import com.kobe.warehouse.domain.StockProduit;
 import com.kobe.warehouse.domain.UninsuredCustomer;
+import com.kobe.warehouse.domain.enumeration.CategorieChiffreAffaire;
 import com.kobe.warehouse.domain.enumeration.NatureVente;
 import com.kobe.warehouse.domain.enumeration.SalesStatut;
 import com.kobe.warehouse.domain.enumeration.TypePrescription;
+import com.kobe.warehouse.repository.CashRegisterRepository;
 import com.kobe.warehouse.service.dto.CashSaleDTO;
 import com.kobe.warehouse.service.dto.PaymentDTO;
 import com.kobe.warehouse.service.dto.PaymentModeDTO;
 import com.kobe.warehouse.service.dto.SaleLineDTO;
 import com.kobe.warehouse.service.dto.records.UpdateSaleInfo;
 import com.kobe.warehouse.service.errors.PaymentAmountException;
+import com.kobe.warehouse.test.IntegrationPostgresDatabase;
 import jakarta.persistence.OptimisticLockException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.hibernate.StaleStateException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -349,6 +355,97 @@ class SaleServiceIntegrationTest extends AbstractSaleIntegrationTest {
 
     private void cloturer(SaleId saleId, int montant) {
         services.saleService.save(clotureDe(saleId, montant));
+    }
+
+    @Test
+    @DisplayName("La clôture de caisse totalise les règlements des ventes clôturées de la caisse, et d'elles seules")
+    void clotureDeCaisseVentesParMode() {
+        Produit produit = produitEnStock("DOLIPRANE CAISSE", 1_000, 600, 0, 20);
+        CashSaleDTO premiere = services.saleService.createCashSale(venteDe(produit, 2));
+        services.saleService.save(clotureEnEspeces(premiere.getSaleId(), 2_000));
+        CashSaleDTO seconde = services.saleService.createCashSale(venteDe(produit, 3));
+        services.saleService.save(clotureEnEspeces(seconde.getSaleId(), 3_000));
+        // Une vente encore en cours n'a ni statut CLOSED ni règlement : elle ne compte pas.
+        services.saleService.createCashSale(venteDe(produit, 1));
+        viderLeCache();
+
+        var parMode = IntegrationPostgresDatabase.bean(CashRegisterRepository.class)
+                .findCashRegisterSalesDataById(
+                        caisse.getId(), Set.of(CategorieChiffreAffaire.CA.name()), Set.of(SalesStatut.CLOSED.name()));
+
+        assertEquals(1, parMode.size(), "un seul mode (espèces) et un seul type de transaction");
+        assertEquals("CASH", parMode.getFirst().getPaymentModeCode());
+        assertEquals(5_000, parMode.getFirst().getPaidAmount().intValue());
+        // La requête d'origine, qui partait des ventes de la caisse : la réécriture doit lui donner raison.
+        Object[] origine = (Object[])
+                em.createNativeQuery("""
+                        SELECT SUM(p.paid_amount), SUM(p.reel_amount) FROM sales s
+                        JOIN payment_transaction p ON s.id = p.sale_id
+                        WHERE s.ca = 'CA' AND s.cash_register_id = :caisse AND s.statut = 'CLOSED'""").setParameter("caisse", caisse.getId()).getSingleResult();
+        assertEquals(
+                ((Number) origine[0]).intValue(),
+                parMode.getFirst().getPaidAmount().intValue());
+        assertEquals(
+                ((Number) origine[1]).intValue(),
+                parMode.getFirst().getReelAmount().intValue());
+        assertEquals(
+                0,
+                IntegrationPostgresDatabase.bean(CashRegisterRepository.class)
+                        .findCashRegisterSalesDataById(
+                                caisse.getId(),
+                                Set.of(CategorieChiffreAffaire.CA.name()),
+                                Set.of(SalesStatut.CANCELED.name()))
+                        .size(),
+                "aucune vente annulée sur la caisse");
+    }
+
+    /**
+     * La couverture de stock d'une page du catalogue (couverture_stock_produits, V2.1.73) applique aux seuls
+     * produits demandés la formule de la vue v_stock_rotation des rapports : les deux doivent donner le même
+     * nombre de jours.
+     */
+    @Test
+    void couvertureDeStockIdentiqueALaVue() {
+        Produit vendu = produitEnStock("COUVERTURE VENDU", 1_000, 600, 0, 40);
+        Produit invendu = produitEnStock("COUVERTURE INVENDU", 1_000, 600, 0, 40);
+        em.createNativeQuery("UPDATE produit SET type_produit = 'PACKAGE' WHERE id IN (:ids)")
+                .setParameter("ids", List.of(vendu.getId(), invendu.getId()))
+                .executeUpdate();
+        CashSaleDTO premiere = services.saleService.createCashSale(venteDe(vendu, 2));
+        services.saleService.save(clotureEnEspeces(premiere.getSaleId(), 2_000));
+        CashSaleDTO seconde = services.saleService.createCashSale(venteDe(vendu, 3));
+        services.saleService.save(clotureEnEspeces(seconde.getSaleId(), 3_000));
+        viderLeCache();
+
+        List<Integer> ids = List.of(vendu.getId(), invendu.getId());
+        Map<Integer, Object> vue = new HashMap<>();
+        for (Object[] ligne : (List<Object[]>) em.createNativeQuery(
+                        "SELECT produit_id, couverture_stock_jours FROM v_stock_rotation WHERE produit_id IN (:ids)")
+                .setParameter("ids", ids)
+                .getResultList()) {
+            vue.put(((Number) ligne[0]).intValue(), ligne[1]);
+        }
+        Map<Integer, Object> fonction = new HashMap<>();
+        for (Object[] ligne : (List<Object[]>) em.createNativeQuery(
+                        "SELECT produit_id, couverture_stock_jours FROM couverture_stock_produits(ARRAY(SELECT p.id FROM produit p WHERE p.id IN (:ids)))")
+                .setParameter("ids", ids)
+                .getResultList()) {
+            fonction.put(((Number) ligne[0]).intValue(), ligne[1]);
+        }
+
+        assertEquals(2, vue.size(), "les deux produits figurent dans la vue");
+        assertNotNull(vue.get(vendu.getId()), "un produit vendu en stock a une couverture");
+        assertNull(vue.get(invendu.getId()), "un produit jamais vendu n'en a pas");
+        assertEquals(vue.keySet(), fonction.keySet());
+        assertEquals(((Number) vue.get(vendu.getId())).intValue(), ((Number) fonction.get(vendu.getId())).intValue());
+        assertNull(fonction.get(invendu.getId()));
+    }
+
+    /** Une clôture réglée en espèces : le montant retenu d'un règlement espèces est le montant versé. */
+    private CashSaleDTO clotureEnEspeces(SaleId saleId, int montant) {
+        CashSaleDTO dto = clotureDe(saleId, montant);
+        dto.getPayments().forEach(p -> p.setMontantVerse(montant));
+        return dto;
     }
 
     private CashSaleDTO clotureDe(SaleId saleId, int montant) {

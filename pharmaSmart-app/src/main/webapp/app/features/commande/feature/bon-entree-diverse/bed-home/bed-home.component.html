@@ -7,7 +7,9 @@
         <span class="su-title">Bons d'Entrée Diverses</span>
       </div>
 
-      <app-subtab-bar ariaLabel="Bons d'entrée diverses" [tabs]="onglets()" [active]="activeTab()" (activeChange)="setTab($any($event))" />
+      <app-subtab-bar (activeChange)="setTab($any($event))" [active]="activeTab()"
+                      [tabs]="onglets()"
+                      ariaLabel="Bons d'entrée diverses" />
     </div>
 
     <!-- ─── Barre de filtres ─────────────────────────────────────────────── -->
@@ -30,6 +32,7 @@
           [clearable]="true"
           [items]="motifOptions"
           [ngModel]="filterMotif()"
+          [style]="{ 'min-width': '230px' }"
           bindLabel="label"
           bindValue="value"
           placeholder="Tous les motifs"
@@ -39,23 +42,26 @@
           (ngModelChange)="dtStart.set($event)"
           (selectionChange)="onSearch()"
           [ngModel]="dtStart()"
+          [style]="{ 'max-width': '180px' }"
           class="lb-date"
           id="bedDtStart"
-          label="Début"
+          label="Du"
         />
 
         <pharma-date-picker
           (ngModelChange)="dtEnd.set($event)"
           (selectionChange)="onSearch()"
           [ngModel]="dtEnd()"
+          [style]="{ 'max-width': '180px' }"
           class="lb-date"
           id="bedDtEnd"
-          label="Fin"
+          label="Au"
         />
       </div>
 
       <div class="su-action-bar__actions">
-        <app-button (clicked)="onNouveauBed()" icon="pi pi-plus" label="Nouveau" severity="primary" size="small" />
+        <app-button (clicked)="onNouveauBed()" icon="pi pi-plus" label="Nouveau" severity="primary"
+                    size="small" />
         <app-split-button
           [items]="importMenuItems"
           [outlined]="true"
@@ -64,14 +70,16 @@
           severity="warn"
           size="small"
         />
-        <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+        <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info"
+                    size="small" />
       </div>
     </div>
 
     <!-- Hint premier usage -->
     <app-card>
       <app-hint [visible]="activeTab() === 'BROUILLON'" storageKey="bed">
-        Cliquez sur <strong>Éditer</strong> pour modifier un BED en cours, ou utilisez <strong>Voir détail</strong> pour consulter un BED
+        Cliquez sur <strong>Éditer</strong> pour modifier un BED en cours, ou utilisez <strong>Voir
+        détail</strong> pour consulter un BED
         validé.
       </app-hint>
 
@@ -121,7 +129,8 @@
               <span class="pharma-price">{{ b.grossAmount | devise }}</span>
             </td>
             <td>
-              <app-badge [label]="getStatutLabel(b.orderStatus)" [severity]="getStatutSeverity(b.orderStatus)" />
+              <app-badge [label]="getStatutLabel(b.orderStatus)"
+                         [severity]="getStatutSeverity(b.orderStatus)" />
             </td>
             <td (click)="$event.stopPropagation()" class="text-center">
               <div class="d-flex justify-content-center gap-1">
@@ -203,7 +212,8 @@
 
   @if (editingBed()) {
     <div class="bed-detail-body">
-      <app-bed-detail (bedChange)="editingBed.set($event)" (retour)="onRetour()" [bed]="editingBed()!" />
+      <app-bed-detail (bedChange)="editingBed.set($event)" (retour)="onRetour()"
+                      [bed]="editingBed()!" />
     </div>
   }
 </div>

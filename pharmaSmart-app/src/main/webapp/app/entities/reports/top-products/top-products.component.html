@@ -3,8 +3,7 @@
   <app-toolbar [code]="navCode()" icon="pi pi-star-fill" title="Top Produits">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters flex gap-2">
-        <app-month-picker (ngModelChange)="onFilterChange()" [(ngModel)]="selectedMonth"
-                          style="max-width: 160px" />
+        <app-month-picker (ngModelChange)="onFilterChange()" [(ngModel)]="selectedMonth" style="max-width: 160px" />
         <app-select
           (selectionChange)="onFilterChange()"
           [(ngModel)]="limit"
@@ -21,8 +20,7 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div>
-        <app-button (clicked)="loadTopProducts()" icon="pi pi-refresh" label="Rafraîchir"
-                    severity="info" size="small" />
+        <app-button (clicked)="loadTopProducts()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
       </div>
     </ng-container>
   </app-toolbar>
@@ -148,16 +146,13 @@
                         </td>
                         <td class="text-center">
                           @if (product.rankDelta === null) {
-                            <span class="badge bg-primary-subtle text-primary"
-                                  style="font-size: 0.7rem">Nouveau</span>
+                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem">Nouveau</span>
                           } @else if (product.rankDelta === 0) {
                             <span class="text-muted">—</span>
                           } @else if (product.rankDelta > 0) {
-                            <span class="text-success fw-semibold"> <i
-                              class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
+                            <span class="text-success fw-semibold"> <i class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
                           } @else {
-                            <span class="text-danger fw-semibold"> <i
-                              class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
+                            <span class="text-danger fw-semibold"> <i class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
                           }
                         </td>
                         <td>
@@ -169,9 +164,7 @@
                         <td class="text-end fw-bold text-success pharma-total">
                           {{ product.caGenere | number }}
                         </td>
-                        <td
-                          class="text-end pharma-price">{{ product.prixMoyen | number: '1.0-2' }}
-                        </td>
+                        <td class="text-end pharma-price">{{ product.prixMoyen | number: '1.0-2' }}</td>
                       </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -242,16 +235,13 @@
                         </td>
                         <td class="text-center">
                           @if (product.rankDelta === null) {
-                            <span class="badge bg-primary-subtle text-primary"
-                                  style="font-size: 0.7rem">Nouveau</span>
+                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem">Nouveau</span>
                           } @else if (product.rankDelta === 0) {
                             <span class="text-muted">—</span>
                           } @else if (product.rankDelta > 0) {
-                            <span class="text-success fw-semibold"> <i
-                              class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
+                            <span class="text-success fw-semibold"> <i class="pi pi-arrow-up"></i> +{{ product.rankDelta }} </span>
                           } @else {
-                            <span class="text-danger fw-semibold"> <i
-                              class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
+                            <span class="text-danger fw-semibold"> <i class="pi pi-arrow-down"></i> {{ product.rankDelta }} </span>
                           }
                         </td>
                         <td>
@@ -259,16 +249,12 @@
                         </td>
                         <td>{{ product.libelle }}</td>
                         <td class="text-end pharma-qty-value">{{ product.nbVentes || 0 }}</td>
-                        <td class="text-end fw-bold text-primary pharma-qty-value">{{
-                            product.qteVendue || 0
-                          }}
-                        </td>
+                        <td class="text-end fw-bold text-primary pharma-qty-value">{{ product.qteVendue || 0 }}</td>
                         <td class="text-end pharma-total">
                           {{ product.caGenere }}
                         </td>
                         <td class="text-end pharma-price">
                           {{ product.prixMoyen | number: '1.0-2' }}
-
                         </td>
                       </tr>
                     </ng-template>

@@ -647,6 +647,7 @@ public class StockEntryServiceImpl implements StockEntryService {
     }
 
     private Commande buildDeliveryReceipt(DeliveryReceiptLiteDTO deliveryReceiptLite, Commande commande) {
+        verifierDateDeLivraison(deliveryReceiptLite.getReceiptDate(), commande.getOrderDate());
         commande.setReceiptDate(deliveryReceiptLite.getReceiptDate());
         commande.setUpdatedAt(LocalDateTime.now());
         commande.setGrossAmount(deliveryReceiptLite.getReceiptAmount());
@@ -656,6 +657,30 @@ public class StockEntryServiceImpl implements StockEntryService {
         commande.setHtAmount(deliveryReceiptLite.getReceiptAmount());
         commande.setFinalAmount(commande.getHtAmount());
         return commande;
+    }
+
+    /**
+     * La date de livraison va de la création du bon à aujourd'hui. Un bon n'est pas livré avant d'avoir été créé : les
+     * achats se comptent à la date de livraison, la table des commandes est partitionnée par date de création, et les
+     * rapports bornent la date de création par la date de livraison. Ni dans le futur : un achat de demain fausserait
+     * le tableau du jour. Le formulaire applique les mêmes bornes.
+     */
+    static void verifierDateDeLivraison(LocalDate dateDeLivraison, LocalDate dateDeCreation) {
+        if (dateDeLivraison == null) {
+            return;
+        }
+        if (dateDeCreation != null && dateDeLivraison.isBefore(dateDeCreation)) {
+            throw new GenericError(
+                    String.format(
+                            "La date de livraison (%s) ne peut pas être antérieure à la date de création du bon (%s)",
+                            dateDeLivraison, dateDeCreation),
+                    "dateLivraisonAnterieure");
+        }
+        if (dateDeLivraison.isAfter(LocalDate.now())) {
+            throw new GenericError(
+                    String.format("La date de livraison (%s) ne peut pas être dans le futur", dateDeLivraison),
+                    "dateLivraisonFuture");
+        }
     }
 
     private DeliveryReceiptLiteDTO fromEntity(Commande commande) {
@@ -680,6 +705,7 @@ public class StockEntryServiceImpl implements StockEntryService {
         commande.setUser(storageService.getUser());
         commande.setFournisseur(this.fournisseurRepository.getReferenceById(uploadDeleiveryReceipt.getFournisseurId()));
         commande.setOrderReference(referenceService.buildNumCommande());
+        verifierDateDeLivraison(deliveryReceipt.getReceiptDate(), commande.getOrderDate());
         commande.setReceiptDate(deliveryReceipt.getReceiptDate());
         commande.setUpdatedAt(LocalDateTime.now());
         commande.setGrossAmount(deliveryReceipt.getReceiptAmount());

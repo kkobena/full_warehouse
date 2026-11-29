@@ -1,6 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [subtitle]="sousTitre()"
-               icon="pi pi-exclamation-circle" title="Écarts à régulariser">
+  <app-toolbar [subtitle]="sousTitre()" icon="pi pi-exclamation-circle" title="Écarts à régulariser">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
         <div class="pharma-button-group">
@@ -12,18 +11,15 @@
             label="Actualiser"
             severity="secondary"
           />
-          <app-button (clicked)="retour()" [outlined]="true" icon="pi pi-arrow-left"
-                      label="Ajustements" severity="secondary" />
-          <app-button (clicked)="nouvelAjustement()" [raised]="true" icon="pi pi-plus"
-                      label="Nouvel ajustement" severity="primary" />
+          <app-button (clicked)="retour()" [outlined]="true" icon="pi pi-arrow-left" label="Ajustements" severity="secondary" />
+          <app-button (clicked)="nouvelAjustement()" [raised]="true" icon="pi pi-plus" label="Nouvel ajustement" severity="primary" />
         </div>
       </div>
     </ng-container>
   </app-toolbar>
   <app-card>
     <app-hint storageKey="ecarts-a-regulariser-hint">
-      Un stock négatif est normal tant qu'il correspond aux avoirs ouverts : c'est ce que l'officine
-      doit à ses clients. Au-delà, des boîtes
+      Un stock négatif est normal tant qu'il correspond aux avoirs ouverts : c'est ce que l'officine doit à ses clients. Au-delà, des boîtes
       sont sorties sans être connues de la machine — à corriger par un ajustement ou à l'inventaire.
     </app-hint>
 
@@ -93,13 +89,10 @@
       <ng-template #emptymessage>
         <tr>
           <td class="text-center text-muted py-4" colspan="5">
-            <i class="pi pi-check-circle text-success me-2"></i>Aucun écart : chaque stock négatif
-            est
-            couvert par un avoir ouvert.
+            <i class="pi pi-check-circle text-success me-2"></i>Aucun écart : chaque stock négatif est couvert par un avoir ouvert.
           </td>
         </tr>
       </ng-template>
     </app-data-table>
   </app-card>
-
 </div>

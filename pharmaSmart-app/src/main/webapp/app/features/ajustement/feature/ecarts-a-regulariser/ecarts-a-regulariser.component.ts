@@ -1,25 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal
-} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {DecimalPipe} from '@angular/common';
-import {Router} from '@angular/router';
-import {NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
-import {AjustementApiService} from '../../data-access/services/ajustement-api.service';
-import {IEcartStock} from '../../models';
-import {
-  ButtonComponent,
-  CardComponent,
-  DataTableComponent,
-  HintComponent,
-  ToolbarComponent
-} from '../../../../shared/ui';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DecimalPipe } from '@angular/common';
+import { Router } from '@angular/router';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { AjustementApiService } from '../../data-access/services/ajustement-api.service';
+import { IEcartStock } from '../../models';
+import { ButtonComponent, CardComponent, DataTableComponent, HintComponent, ToolbarComponent } from '../../../../shared/ui';
 
 @Component({
   selector: 'app-ecarts-a-regulariser',

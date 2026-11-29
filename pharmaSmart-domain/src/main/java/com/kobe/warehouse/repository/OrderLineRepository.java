@@ -89,6 +89,11 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
 
     int countByCommande(Commande commande);
 
+    /** Le nombre de lignes de chaque bon, pour une page de bons en une requête : [id, date du bon, nombre]. */
+    @Query("SELECT ol.commande.id, ol.commande.orderDate, count(ol) FROM OrderLine ol"
+            + " WHERE ol.commande IN :commandes GROUP BY ol.commande.id, ol.commande.orderDate")
+    List<Object[]> compterLignesParCommande(@Param("commandes") Collection<Commande> commandes);
+
     /**
      * Première ligne d'une commande dont un code correspond au code scanné : CIP fournisseur, EAN
      * fournisseur, EAN laboratoire ou code alternatif mémorisé dans {@code produit_code_alias} —
@@ -145,6 +150,51 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
     List<Object[]> findPendingQtyByProduitIds(@Param("produitIds") Collection<Integer> produitIds);
 
     List<OrderLine> findAllByIdInAndOrderDate(Set<Integer> ids, LocalDate orderDate);
+
+    /**
+     * Les trois indicateurs de l'état d'une liste de produits, en une requête : [produitId, nombre de lignes de
+     * suggestion, nombre de lignes de commandes transmises en attente, une réception depuis {@code dateRetention}].
+     * Mêmes règles que {@code countByFournisseurProduitProduitId} (suggestions),
+     * {@link #countCommandesEnvoyeesEnAttente} et
+     * {@link #existsByFournisseurProduitProduitIdAndCommandeOrderStatusAndCommandeOrderDateGreaterThan} (RECEIVED).
+     *
+     * <p>Native, non JPQL : une liste IN de taille variable oblige Hibernate à retraduire une requête JPQL en SQL à
+     * chaque appel, ce qui coûtait davantage que son exécution. Tout part des références des produits, matérialisées
+     * (quelques dizaines), puis les lignes de chaque référence par l'index de order_line sur fournisseur_produit_id,
+     * au lieu de lire toutes les lignes des commandes du mois pour les rapprocher des produits. La borne sur la date de la ligne
+     * écarte les partitions anciennes de order_line.
+     */
+    @Query(value = """
+            WITH fp AS MATERIALIZED (SELECT id, produit_id FROM fournisseur_produit WHERE produit_id IN (:produitIds)),
+                 suggestions AS (SELECT fp.produit_id, count(*) AS nombre
+                                 FROM fp
+                                        JOIN suggestion_line sl ON sl.fournisseur_produit_id = fp.id
+                                 GROUP BY fp.produit_id),
+                 -- OFFSET 0 : les lignes de chaque référence, lues par l'index de order_line. Aplati, PostgreSQL part
+                 -- des commandes en cours, qu'il sous-estime (statut et date récente sont liés), et les lit toutes.
+                 commandes AS (SELECT fp.produit_id,
+                                      count(*) FILTER (WHERE l.order_status = 'REQUESTED'
+                                                         AND l.date_envoi IS NOT NULL) AS en_attente,
+                                      bool_or(l.order_status = 'RECEIVED') AS entree
+                               FROM fp
+                                      CROSS JOIN LATERAL (SELECT c.order_status, c.date_envoi
+                                                          FROM order_line ol
+                                                                 JOIN commande c ON c.id = ol.commande_id
+                                                                   AND c.order_date = ol.commande_order_date
+                                                          WHERE ol.fournisseur_produit_id = fp.id
+                                                            AND ol.order_date > :dateRetention
+                                                            AND c.order_date > :dateRetention
+                                                            AND c.order_status IN ('REQUESTED', 'RECEIVED')
+                                                          OFFSET 0) l
+                               GROUP BY fp.produit_id)
+            SELECT p.id, coalesce(s.nombre, 0), coalesce(c.en_attente, 0), coalesce(c.entree, false)
+            FROM produit p
+                   LEFT JOIN suggestions s ON s.produit_id = p.id
+                   LEFT JOIN commandes c ON c.produit_id = p.id
+            WHERE p.id IN (:produitIds)
+            """, nativeQuery = true)
+    List<Object[]> calculerIndicateursEtat(
+            @Param("produitIds") Collection<Integer> produitIds, @Param("dateRetention") LocalDate dateRetention);
 
     /**
      * Commandes en attente de livraison et réellement transmises, pour un produit. Un brouillon

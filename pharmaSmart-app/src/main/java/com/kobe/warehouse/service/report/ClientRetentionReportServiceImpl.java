@@ -25,7 +25,7 @@ public class ClientRetentionReportServiceImpl implements ClientRetentionReportSe
             + "  SELECT s.customer_id,"
             + "    COALESCE(SUM(sl.sales_amount), 0) AS ca_total"
             + "  FROM sales s"
-            + "  JOIN sales_line sl ON sl.sales_id = s.id"
+            + "  JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
             + "  WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
             + "    AND s.customer_id IS NOT NULL"
             + "  GROUP BY s.customer_id"
@@ -48,7 +48,7 @@ public class ClientRetentionReportServiceImpl implements ClientRetentionReportSe
             + "  (CURRENT_DATE - MAX(s.sale_date))                  AS jours_absence"
             + " FROM customer c"
             + " JOIN sales s ON s.customer_id = c.id"
-            + " JOIN sales_line sl ON sl.sales_id = s.id"
+            + " JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
             + " WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
             + " GROUP BY c.id, c.first_name, c.last_name"
             + " ORDER BY jours_absence DESC";

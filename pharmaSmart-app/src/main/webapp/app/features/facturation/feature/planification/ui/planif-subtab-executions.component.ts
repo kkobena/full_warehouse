@@ -29,12 +29,7 @@ import { PlanificationStateService } from '../planification-state.service';
         Aucune exécution enregistrée
       </div>
     } @else {
-      <app-data-table
-        [value]="state.getHistoriqueForPlan(planId())"
-        [scrollable]="true"
-        [size]="'small'"
-        [stripedRows]="true"
-      >
+      <app-data-table [value]="state.getHistoriqueForPlan(planId())" [scrollable]="true" [size]="'small'" [stripedRows]="true">
         <ng-template #header>
           <tr class="pharma-table-head">
             <th>Début</th>

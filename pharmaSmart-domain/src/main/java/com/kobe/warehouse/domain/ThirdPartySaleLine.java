@@ -140,7 +140,19 @@ public class ThirdPartySaleLine implements Persistable<AssuranceSaleId>, Seriali
 
     public ThirdPartySaleLine setSale(ThirdPartySales sale) {
         this.sale = sale;
+        alignerSurLaDateDeLaVente();
         return this;
+    }
+
+    /**
+     * Une ligne neuve prend la date de sa vente, et non celle du jour où on l'ajoute : une vente reprise le lendemain
+     * aurait sinon une part tiers-payant datée après elle, que les rapports, joints sur l'égalité des dates, laisseraient
+     * de côté. Une ligne déjà enregistrée garde sa date : elle fait partie de sa clé.
+     */
+    private void alignerSurLaDateDeLaVente() {
+        if (isNew && sale != null && sale.getSaleDate() != null) {
+            this.saleDate = sale.getSaleDate();
+        }
     }
 
     public short getTauxVente() {

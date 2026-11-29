@@ -69,13 +69,7 @@
               <i class="pi pi-exclamation-circle me-1"></i>
               Lignes en erreur ({{ importResult()!.errors.length }})
             </h6>
-            <app-data-table
-              [scrollable]="true"
-              [showGridlines]="true"
-              [value]="importResult()!.errors"
-              dataKey="lineNumber"
-              size="small"
-            >
+            <app-data-table [scrollable]="true" [showGridlines]="true" [value]="importResult()!.errors" dataKey="lineNumber" size="small">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th>Ligne</th>

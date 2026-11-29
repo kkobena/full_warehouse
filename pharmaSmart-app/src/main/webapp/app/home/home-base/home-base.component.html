@@ -230,24 +230,32 @@
             Total par mode de règlement
           </h5>
         </div>
-        <div class="card-body py-2">
+        <div class="card-body p-0">
           @if (!showGraphs()) {
-            <ul class="list-group list-group-flush">
-              @for (mode of venteModePaiments(); track mode.libelle) {
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                  {{ mode.libelle }}
-                  <span class="fw-semibold text-primary fs-6">{{ mode?.paidAmount | number }}</span>
-                </li>
-              }
-              @if (venteModePaiments().length === 0) {
-                <li class="list-group-item text-center text-muted py-2">
-                  <div class="pharma-empty-content">
-                    <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem"></i>
-                    <p class="mt-2 mb-0">Aucune donnée sur la période</p>
-                  </div>
-                </li>
-              }
-            </ul>
+            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="venteModePaiments()" scrollHeight="400px">
+              <ng-template #header>
+                <tr class="pharma-table-head">
+                  <th>Mode de règlement</th>
+                  <th class="text-end">Montant</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-mode>
+                <tr>
+                  <td>{{ mode.libelle }}</td>
+                  <td class="text-end fw-bold text-primary">{{ mode.paidAmount | number }}</td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr>
+                  <td class="pharma-empty-message" colspan="2">
+                    <div class="pharma-empty-content">
+                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <p class="mt-2 text-muted mb-0">Aucune donnée sur la période</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </app-data-table>
           } @else {
             <div class="d-flex justify-content-center align-items-center h-100">
               <app-chart [data]="modePaimentChartData()" [options]="modePaimentChartOptions()" height="300" type="pie"></app-chart>
@@ -273,35 +281,44 @@
             bindLabel="label"
           ></app-select>
         </div>
-        <div class="card-body py-2">
+        <div class="card-body p-0">
           @if (!showGraphs()) {
-            <ul class="list-group list-group-flush">
-              @for (tp of tiersPayantAchat(); track tp.tiersPayantName; let i = $index) {
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                  <div class="d-flex align-items-center gap-2">
-                    @if (i === 0) {
+            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="tiersPayantAchat()" scrollHeight="400px">
+              <ng-template #header>
+                <tr class="pharma-table-head">
+                  <th style="width: 40px">#</th>
+                  <th>Tiers payant</th>
+                  <th class="text-end">Montant TTC</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-tp let-rowIndex="rowIndex">
+                <tr>
+                  <td>
+                    @if (rowIndex === 0) {
                       <span class="rank-gold">#1</span>
-                    } @else if (i === 1) {
+                    } @else if (rowIndex === 1) {
                       <span class="rank-silver">#2</span>
-                    } @else if (i === 2) {
+                    } @else if (rowIndex === 2) {
                       <span class="rank-bronze">#3</span>
                     } @else {
-                      <span class="text-muted small">{{ i + 1 }}</span>
+                      <span class="text-muted small">{{ rowIndex + 1 }}</span>
                     }
-                    {{ tp.tiersPayantName }}
-                  </div>
-                  <span class="fw-semibold text-success fs-6">{{ tp?.montantTtc | number }}</span>
-                </li>
-              }
-              @if (tiersPayantAchat().length === 0) {
-                <li class="list-group-item text-center text-muted py-2">
-                  <div class="pharma-empty-content">
-                    <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem"></i>
-                    <p class="mt-2 mb-0">Aucune donnée sur la période</p>
-                  </div>
-                </li>
-              }
-            </ul>
+                  </td>
+                  <td>{{ tp.tiersPayantName }}</td>
+                  <td class="text-end fw-bold text-success">{{ tp.montantTtc | number }}</td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr>
+                  <td class="pharma-empty-message" colspan="3">
+                    <div class="pharma-empty-content">
+                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <p class="mt-2 text-muted mb-0">Aucune donnée sur la période</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </app-data-table>
           } @else {
             <div class="d-flex justify-content-center align-items-center h-100">
               <app-chart [data]="tiersPayantChartData()" [options]="tiersPayantChartOptions()" height="300" type="doughnut"></app-chart>
@@ -329,48 +346,55 @@
             bindLabel="label"
           ></app-select>
         </div>
-        <div class="card-body py-2">
+        <div class="card-body p-0">
           @if (!showGraphs()) {
-            <ul class="list-group list-group-flush">
-              @for (f of topFournisseurs(); track f.fournisseurId; let i = $index) {
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                  <div class="d-flex align-items-center gap-2">
-                    @if (i === 0) {
+            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="topFournisseurs()" scrollHeight="400px">
+              <ng-template #header>
+                <tr class="pharma-table-head">
+                  <th style="width: 40px">#</th>
+                  <th>Fournisseur</th>
+                  <th class="text-end">Score</th>
+                  <th class="text-end">Délai (j)</th>
+                  <th class="text-end">Montant</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-f let-rowIndex="rowIndex">
+                <tr>
+                  <td>
+                    @if (rowIndex === 0) {
                       <span class="rank-gold">#1</span>
-                    } @else if (i === 1) {
+                    } @else if (rowIndex === 1) {
                       <span class="rank-silver">#2</span>
-                    } @else if (i === 2) {
+                    } @else if (rowIndex === 2) {
                       <span class="rank-bronze">#3</span>
                     } @else {
-                      <span class="text-muted small">{{ i + 1 }}</span>
+                      <span class="text-muted small">{{ rowIndex + 1 }}</span>
                     }
-                    <div>
-                      <div class="fw-semibold">{{ f.fournisseurName }}</div>
-                      <small class="text-muted">
-                        Score :
-                        <span
-                          [class.text-danger]="(f.performanceScore ?? 0) < 50"
-                          [class.text-success]="(f.performanceScore ?? 0) >= 70"
-                          [class.text-warning]="(f.performanceScore ?? 0) >= 50 && (f.performanceScore ?? 0) < 70"
-                        >
-                          {{ f.performanceScore | number: '1.0-0' }}
-                        </span>
-                        · {{ f.avgDeliveryDays }}j délai
-                      </small>
+                  </td>
+                  <td>{{ f.fournisseurName }}</td>
+                  <td
+                    class="text-end"
+                    [class.text-danger]="(f.performanceScore ?? 0) < 50"
+                    [class.text-success]="(f.performanceScore ?? 0) >= 70"
+                    [class.text-warning]="(f.performanceScore ?? 0) >= 50 && (f.performanceScore ?? 0) < 70"
+                  >
+                    {{ f.performanceScore | number: '1.0-0' }}
+                  </td>
+                  <td class="text-end">{{ f.avgDeliveryDays }}</td>
+                  <td class="text-end fw-bold text-warning">{{ f.montantAchat | number }}</td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr>
+                  <td class="pharma-empty-message" colspan="5">
+                    <div class="pharma-empty-content">
+                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <p class="mt-2 text-muted mb-0">Aucun achat sur la période sélectionnée</p>
                     </div>
-                  </div>
-                  <span class="fw-semibold text-warning fs-6">{{ f.montantAchat | number }}</span>
-                </li>
-              }
-              @if (topFournisseurs().length === 0) {
-                <li class="list-group-item text-center text-muted py-2">
-                  <div class="pharma-empty-content">
-                    <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem"></i>
-                    <p class="mt-2 mb-0">Aucun achat sur la période sélectionnée</p>
-                  </div>
-                </li>
-              }
-            </ul>
+                  </td>
+                </tr>
+              </ng-template>
+            </app-data-table>
           } @else {
             <div class="d-flex justify-content-center align-items-center h-100">
               <app-chart [data]="fournisseurChartData()" [options]="fournisseurChartOptions()" height="300" type="doughnut"></app-chart>
@@ -407,7 +431,7 @@
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
-            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="rowAmount()">
+            <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="rowAmount()">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th style="width: 40px">#</th>
@@ -482,7 +506,7 @@
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
-            <app-data-table [scrollable]="true" [stripedRows]="true" [value]="rowQuantity()">
+            <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="rowQuantity()">
               <ng-template #header>
                 <tr class="pharma-table-head">
                   <th style="width: 40px">#</th>
@@ -550,7 +574,7 @@
         <div class="card-body p-0">
           @if (activePareto === 'qty') {
             @if (!showGraphs()) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="row20x80()">
+              <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="row20x80()">
                 <ng-template #header>
                   <tr class="pharma-table-head">
                     <th>Libellé</th>
@@ -594,7 +618,7 @@
             }
           } @else {
             @if (!showGraphs()) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" [value]="row20x80Montant()">
+              <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="row20x80Montant()">
                 <ng-template #header>
                   <tr class="pharma-table-head">
                     <th>Libellé</th>

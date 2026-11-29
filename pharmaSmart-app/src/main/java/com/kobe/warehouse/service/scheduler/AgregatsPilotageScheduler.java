@@ -16,6 +16,12 @@ import org.springframework.stereotype.Component;
  * Tient les agrégats du pilotage à jour pendant que l'application tourne : les postes d'officine sont éteints la nuit,
  * une tâche nocturne ne passerait pas. Toute modification se fait application allumée, d'où la règle : recalculer les
  * jours modifiés récemment, et rattraper au démarrage.
+ *
+ * <p>La photographie du stock a son propre rythme, horaire : elle reconstitue le stock de tous les produits (environ
+ * 1 s sur 15 000 produits et 600 000 mouvements, davantage avec l'historique) et réécrit le mois entier de
+ * {@code pilotage_stock_mensuel}. Le stock du mois n'a pas besoin d'être plus frais. Elle reste dans l'application et
+ * non dans {@code pharmaSmart-batch} : le batch est facultatif et ne passe qu'une fois par jour, et tout le travail se
+ * fait de toute façon dans PostgreSQL.
  */
 @Component
 public class AgregatsPilotageScheduler {
@@ -40,18 +46,33 @@ public class AgregatsPilotageScheduler {
     }
 
     @Async
+    @Scheduled(cron = "${pharma-smart.pilotage.photographie-stock-cron:0 0 * * * *}")
+    public void photographierLeStock() {
+        photographier();
+    }
+
+    @Async
     @EventListener(ApplicationReadyEvent.class)
     public void rattraperAuDemarrage() {
         actualiserDepuis(LocalDateTime.now().minus(FENETRE_RATTRAPAGE));
+        photographier();
     }
 
     private void actualiserDepuis(LocalDateTime depuis) {
         try {
             int jours = agregatsPilotageService.actualiserJoursModifiesDepuis(depuis);
-            agregatsPilotageService.photographierStock(LocalDate.now());
-            LOG.debug("Agrégats du pilotage : {} jour(s) recalculé(s), stock photographié", jours);
+            LOG.debug("Agrégats du pilotage : {} jour(s) recalculé(s)", jours);
         } catch (RuntimeException e) {
             LOG.warn("Actualisation des agrégats du pilotage en échec", e);
+        }
+    }
+
+    private void photographier() {
+        try {
+            agregatsPilotageService.photographierStock(LocalDate.now());
+            LOG.debug("Pilotage : stock photographié");
+        } catch (RuntimeException e) {
+            LOG.warn("Photographie du stock du pilotage en échec", e);
         }
     }
 }

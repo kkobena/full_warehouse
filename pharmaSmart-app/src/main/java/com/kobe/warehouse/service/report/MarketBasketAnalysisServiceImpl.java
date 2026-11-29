@@ -35,10 +35,10 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
                     s.id as sale_id,
                     sl.produit_id as product_id
                 FROM sales s
-                INNER JOIN sales_line sl ON s.id = sl.sales_id
+                INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
                 WHERE s.statut = 'CLOSED'
                   AND s.canceled = false
-                  AND s.sale_date BETWEEN :startDate AND :endDate
+                  AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate
             ),
             product_pairs AS (
                 SELECT
@@ -124,11 +124,11 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
             WITH target_product_sales AS (
                 SELECT DISTINCT s.id as sale_id
                 FROM sales s
-                INNER JOIN sales_line sl ON s.id = sl.sales_id
+                INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
                 WHERE sl.produit_id = :productId
                   AND s.statut = 'CLOSED'
                   AND s.canceled = false
-                  AND s.sale_date BETWEEN :startDate AND :endDate
+                  AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate
             ),
             associated_products AS (
                 SELECT
@@ -136,8 +136,9 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
                     COUNT(DISTINCT s.id) as transactions_with_both
                 FROM sales s
                 INNER JOIN target_product_sales tps ON s.id = tps.sale_id
-                INNER JOIN sales_line sl ON s.id = sl.sales_id
+                INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
                 WHERE sl.produit_id != :productId
+                  AND sl.sale_date >= :startDate
                 GROUP BY sl.produit_id
             ),
             product_counts AS (
@@ -145,10 +146,10 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
                     sl.produit_id,
                     COUNT(DISTINCT s.id) as transactions_with_product
                 FROM sales s
-                INNER JOIN sales_line sl ON s.id = sl.sales_id
+                INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
                 WHERE s.statut = 'CLOSED'
                   AND s.canceled = false
-                  AND s.sale_date BETWEEN :startDate AND :endDate
+                  AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate
                 GROUP BY sl.produit_id
             ),
             target_count AS (
@@ -236,10 +237,10 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
         String productsSql = """
             SELECT COUNT(DISTINCT sl.produit_id)
             FROM sales s
-            INNER JOIN sales_line sl ON s.id = sl.sales_id
+            INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
             WHERE s.statut = 'CLOSED'
               AND s.canceled = false
-              AND s.sale_date BETWEEN :startDate AND :endDate
+              AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate
             """;
 
         Long totalProducts = ((Number) entityManager
@@ -255,10 +256,10 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
             FROM (
                 SELECT COUNT(DISTINCT sl.produit_id) as items_per_sale
                 FROM sales s
-                INNER JOIN sales_line sl ON s.id = sl.sales_id
+                INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date
                 WHERE s.statut = 'CLOSED'
                   AND s.canceled = false
-                  AND s.sale_date BETWEEN :startDate AND :endDate
+                  AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate
                 GROUP BY s.id
             ) basket_sizes
             """;

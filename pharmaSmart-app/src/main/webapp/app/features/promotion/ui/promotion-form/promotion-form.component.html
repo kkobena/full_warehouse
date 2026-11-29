@@ -255,12 +255,7 @@
           </div>
         }
 
-        <app-data-table
-          [scrollable]="true"
-          [value]="lignes()"
-          emptyMessage="Recherchez ou scannez un article pour l'ajouter."
-          size="small"
-        >
+        <app-data-table [scrollable]="true" [value]="lignes()" emptyMessage="Recherchez ou scannez un article pour l'ajouter." size="small">
           <ng-template #header>
             <tr class="pharma-table-head">
               <th>Article</th>

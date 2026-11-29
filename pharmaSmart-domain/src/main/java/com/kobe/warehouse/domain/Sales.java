@@ -42,14 +42,8 @@ import org.springframework.data.domain.Persistable;
 @Table(
         name = "sales",
         indexes = {
-            @Index(columnList = "dtype", name = "vente_dtype_index"),
             @Index(columnList = "sale_date", name = "vente_sale_date_index"),
-            @Index(columnList = "statut", name = "vente_statut_index"),
             @Index(columnList = "number_transaction", name = "vente_number_transaction_index"),
-            @Index(columnList = "ca", name = "vente_ca_index"),
-            @Index(columnList = "imported", name = "vente_imported_index"),
-            @Index(columnList = "to_ignore", name = "vente_to_ignore_index"),
-            @Index(columnList = "payment_status", name = "vente_payment_status_index"),
         })
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @IdClass(SaleId.class)
@@ -475,7 +469,9 @@ public class Sales implements Persistable<SaleId>, Serializable, Cloneable {
         return this;
     }
 
-    /** Lecture seule : la valeur est posée par le traitement de ponction, jamais par l'entité. */
+    /**
+     * Lecture seule : la valeur est posée par le traitement de ponction, jamais par l'entité.
+     */
     public Integer getPonctionId() {
         return ponctionId;
     }

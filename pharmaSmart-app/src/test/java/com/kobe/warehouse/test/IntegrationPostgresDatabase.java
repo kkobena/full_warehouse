@@ -49,6 +49,15 @@ public final class IntegrationPostgresDatabase {
     public static final String SCHEMA = "pharma_smart";
 
     private static PostgreSQLContainer<?> postgres;
+
+    /**
+     * Le journal du serveur, reçu au fil de l'eau depuis le démarrage du conteneur. Le relire par
+     * {@code getLogs()} renvoyait à chaque appel tout le journal depuis le démarrage : sur une mesure
+     * de plusieurs centaines de cas, chacun écrivant ses plans, chaque lecture coûtait plus que la
+     * précédente et la mesure finissait par ne plus avancer.
+     */
+    private static final StringBuffer JOURNAL = new StringBuffer();
+
     private static AnnotationConfigApplicationContext context;
 
     private IntegrationPostgresDatabase() {}
@@ -67,7 +76,13 @@ public final class IntegrationPostgresDatabase {
     /** Le journal du serveur PostgreSQL (sortie du conteneur) : c'est là qu'{@link EspionDePlans} lit les plans. */
     public static String journalDuServeur() {
         context();
-        return postgres.getLogs();
+        return JOURNAL.toString();
+    }
+
+    /** Oublie ce que le journal a reçu jusqu'ici : une mesure qui enchaîne les cas n'a à garder que celui en cours. */
+    public static void oublierLeJournal() {
+        context();
+        JOURNAL.setLength(0);
     }
 
     public static PlatformTransactionManager transactionManager() {
@@ -78,6 +93,7 @@ public final class IntegrationPostgresDatabase {
     private static void demarrer() {
         postgres = new PostgreSQLContainer<>("postgres:18-alpine").withDatabaseName("pharma_smart_integration_test");
         postgres.start();
+        postgres.followOutput(trame -> JOURNAL.append(trame.getUtf8String()));
 
         Flyway.configure()
                 .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())

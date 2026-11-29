@@ -2,7 +2,6 @@ package com.kobe.warehouse.repository;
 
 import static java.util.Objects.nonNull;
 
-import com.kobe.warehouse.domain.Dci;
 import com.kobe.warehouse.domain.Dci_;
 import com.kobe.warehouse.domain.FamilleProduit;
 import com.kobe.warehouse.domain.FamilleProduit_;
@@ -17,7 +16,6 @@ import com.kobe.warehouse.domain.GammeProduit_;
 import com.kobe.warehouse.domain.Laboratoire;
 import com.kobe.warehouse.domain.Laboratoire_;
 import com.kobe.warehouse.domain.Magasin;
-import com.kobe.warehouse.domain.Magasin_;
 import com.kobe.warehouse.domain.Produit;
 import com.kobe.warehouse.domain.ProduitDci;
 import com.kobe.warehouse.domain.ProduitDci_;
@@ -38,6 +36,7 @@ import com.kobe.warehouse.domain.enumeration.SalesStatut;
 import com.kobe.warehouse.domain.enumeration.TypeProduit;
 import com.kobe.warehouse.service.EtatProduitService;
 import com.kobe.warehouse.service.StorageService;
+import com.kobe.warehouse.service.dto.EtatProduit;
 import com.kobe.warehouse.service.dto.ProduitCriteria;
 import com.kobe.warehouse.service.dto.ProduitDTO;
 import com.kobe.warehouse.service.dto.StockProduitDTO;
@@ -142,8 +141,8 @@ public class CustomizedProductRepository implements CustomizedProductService {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Produit> cq = cb.createQuery(Produit.class);
         Root<Produit> root = cq.from(Produit.class);
-        cq.select(root).distinct(true).orderBy(cb.asc(root.get(Produit_.libelle)));
-        List<Predicate> predicates = produitPredicate(cb, root, produitCriteria);
+        cq.select(root).orderBy(cb.asc(root.get(Produit_.libelle)));
+        List<Predicate> predicates = produitPredicate(cb, cq, root, produitCriteria);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Produit> q = em.createQuery(cq);
 
@@ -196,23 +195,30 @@ public class CustomizedProductRepository implements CustomizedProductService {
 
         Storage userStorage = magasin.getPrimaryStorage();
 
+        // Lus une fois pour le comptage et la page
+        List<Integer> emplacements = listerEmplacementsDuMagasin(produitCriteria.getMagasinId());
         long total = 0;
         if (pageable.isPaged()) {
-            total = findAllCount(produitCriteria);
+            total = findAllCount(produitCriteria, emplacements);
         }
 
-        return new PageImpl<>(getProduits(produitCriteria, magasin, userStorage, pageable), pageable, total);
+        return new PageImpl<>(
+                getProduits(produitCriteria, magasin, userStorage, pageable, emplacements), pageable, total);
     }
 
     // TODO: refactorise pour utiliser une requete sql native, pour plus de performance, eviter les requete multiples
     private List<ProduitDTO> getProduits(
-            ProduitCriteria produitCriteria, Magasin magasin, Storage userStorage, Pageable pageable) {
+            ProduitCriteria produitCriteria,
+            Magasin magasin,
+            Storage userStorage,
+            Pageable pageable,
+            List<Integer> emplacements) {
         List<ProduitDTO> list = new ArrayList<>();
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Produit> cq = cb.createQuery(Produit.class);
         Root<Produit> root = cq.from(Produit.class);
-        cq.select(root).distinct(true).orderBy(cb.asc(root.get(Produit_.libelle)));
-        List<Predicate> predicates = produitPredicate(cb, root, produitCriteria);
+        cq.select(root).orderBy(cb.asc(root.get(Produit_.libelle)));
+        List<Predicate> predicates = produitPredicate(cb, cq, root, produitCriteria, emplacements);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Produit> q = em.createQuery(cq);
         if (pageable.isPaged()) {
@@ -220,28 +226,28 @@ public class CustomizedProductRepository implements CustomizedProductService {
             q.setMaxResults(pageable.getPageSize());
         }
 
-        q.getResultList().forEach(p -> {
-            ProduitDTO dto = ProduitBuilder.buildFromProduit(
-                    p,
-                    magasin,
-                    p.getStockProduits().stream()
-                            .filter(s -> s.getStorage().equals(userStorage))
-                            .findFirst()
-                            .orElse(null));
-            if (!produitCriteria.isDepot()) {
-                produitCriteria.setId(p.getId());
+        q.getResultList()
+                .forEach(p -> list.add(ProduitBuilder.buildFromProduit(
+                        p,
+                        magasin,
+                        p.getStockProduits().stream()
+                                .filter(s -> s.getStorage().equals(userStorage))
+                                .findFirst()
+                                .orElse(null))));
 
-                dto.setEtatProduit(this.etatProduitService.getEtatProduit(p.getId(), dto.getTotalQuantity()));
-            }
+        // État de toute la page en une requête, et non trois par produit.
+        if (!produitCriteria.isDepot() && !list.isEmpty()) {
+            Map<Integer, Integer> stockParProduit = new HashMap<>();
+            list.forEach(dto -> stockParProduit.put(dto.getId(), dto.getTotalQuantity()));
+            Map<Integer, EtatProduit> etats = this.etatProduitService.calculerEtatsProduits(stockParProduit);
+            list.forEach(dto -> dto.setEtatProduit(etats.get(dto.getId())));
+        }
 
-            list.add(dto);
-        });
-
-        // Enrichissement batch : couvertureStockJours depuis v_stock_rotation (1 seule requête)
+        // Enrichissement batch : couvertureStockJours des seuls produits de la page (formule de v_stock_rotation)
         if (!list.isEmpty()) {
             List<Integer> ids = list.stream().map(ProduitDTO::getId).toList();
             List<Object[]> rotationRows = em.createNativeQuery(
-                            "SELECT vsr.produit_id, vsr.couverture_stock_jours FROM v_stock_rotation vsr WHERE vsr.produit_id IN :ids")
+                            "SELECT c.produit_id, c.couverture_stock_jours FROM couverture_stock_produits(ARRAY(SELECT p.id FROM produit p WHERE p.id IN (:ids))) c")
                     .setParameter("ids", ids)
                     .getResultList();
             Map<Integer, Integer> couvertureMap = new HashMap<>();
@@ -304,49 +310,68 @@ public class CustomizedProductRepository implements CustomizedProductService {
         }
     }
 
-    private List<Predicate> produitPredicate(CriteriaBuilder cb, Root<Produit> root, ProduitCriteria produitCriteria) {
+    /**
+     * Les critères du catalogue. Ceux qui portent sur une collection du produit (références fournisseur, molécules,
+     * stocks, rayons) sont des sous-requêtes, non des jointures : une jointure multiplie les lignes du produit,
+     * qu'un DISTINCT sur toutes ses colonnes devait ensuite dédoublonner avant le tri — sur tout le catalogue, pour
+     * n'en garder qu'une page.
+     */
+    private List<Predicate> produitPredicate(
+            CriteriaBuilder cb, CriteriaQuery<?> cq, Root<Produit> root, ProduitCriteria produitCriteria) {
+        return produitPredicate(cb, cq, root, produitCriteria, null);
+    }
+
+    /** @param emplacementsDuMagasin ceux du magasin du critère s'ils sont déjà lus, sinon {@code null} */
+    private List<Predicate> produitPredicate(
+            CriteriaBuilder cb,
+            CriteriaQuery<?> cq,
+            Root<Produit> root,
+            ProduitCriteria produitCriteria,
+            List<Integer> emplacementsDuMagasin) {
         List<Predicate> predicates = new ArrayList<>();
         if (StringUtils.hasLength(produitCriteria.getSearch())) {
             String search = produitCriteria.getSearch().toUpperCase() + "%";
-            SetJoin<Produit, FournisseurProduit> fp = root.joinSet(Produit_.FOURNISSEUR_PRODUITS, JoinType.LEFT);
-            // Toutes les molécules d'une association ; le distinct des requêtes appelantes évite les doublons.
-            Join<ProduitDci, Dci> dci =
-                    root.join(Produit_.produitDcis, JoinType.LEFT).join(ProduitDci_.dci, JoinType.LEFT);
-            predicates.add(cb.or(
-                    cb.like(cb.upper(fp.get(FournisseurProduit_.codeEan)), search),
-                    cb.like(cb.upper(fp.get(FournisseurProduit_.codeCip)), search),
-                    cb.like(cb.upper(root.get(Produit_.libelle)), search),
-                    cb.like(cb.upper(root.get(Produit_.codeEanLaboratoire)), search),
-                    cb.like(cb.upper(dci.get(Dci_.libelle)), search)));
+            // Les produits candidats d'abord, chaque critère par son index : le OR des critères, entre plusieurs
+            // tables, n'en sert aucun, et PostgreSQL l'estime à une grande part du catalogue.
+            List<Integer> candidats = listerProduitsParPrefixe(search);
+            if (candidats.size() <= MAX_CANDIDATS_RECHERCHE) {
+                predicates.add(
+                        candidats.isEmpty()
+                                ? cb.disjunction()
+                                : root.get(Produit_.id).in(candidats));
+            } else {
+                // Un préfixe qui retient une grande part du catalogue : le parcours complet est alors le bon plan.
+                predicates.add(predicatRechercheParPrefixe(cb, cq, root, search));
+            }
         }
-        if (produitCriteria.getMagasinId() != null) {
-            SetJoin<Produit, StockProduit> st = root.joinSet(Produit_.STOCK_PRODUITS, JoinType.INNER);
-            Join<StockProduit, Storage> storageJoin = st.join(StockProduit_.storage, JoinType.INNER);
-            Join<Storage, Magasin> magasinJoin = storageJoin.join(Storage_.magasin, JoinType.INNER);
-            predicates.add(cb.equal(magasinJoin.get(Magasin_.id), produitCriteria.getMagasinId()));
-
-            if (produitCriteria.getStorageId() != null || produitCriteria.getRayonId() != null) {
-                if (produitCriteria.getStorageId() != null) {
-                    predicates.add(
-                            cb.equal(st.get(StockProduit_.storage).get(Storage_.id), produitCriteria.getStorageId()));
-                }
-                if (produitCriteria.getRayonId() != null) {
-                    SetJoin<Produit, RayonProduit> rp = root.joinSet(Produit_.RAYON_PRODUITS, JoinType.INNER);
-                    predicates.add(cb.equal(rp.get(RayonProduit_.rayon).get(Rayon_.id), produitCriteria.getRayonId()));
-                }
+        if (produitCriteria.getMagasinId() != null
+                || produitCriteria.getStorageId() != null
+                || produitCriteria.getRayonId() != null) {
+            // Un stock du produit, dans le magasin et l'emplacement demandés
+            Subquery<Integer> enStock = cq.subquery(Integer.class);
+            Root<StockProduit> st = enStock.from(StockProduit.class);
+            List<Predicate> stock = new ArrayList<>();
+            stock.add(cb.equal(st.get(StockProduit_.produit), root));
+            if (produitCriteria.getMagasinId() != null) {
+                // Les emplacements du magasin en liste, non par une jointure sur storage : PostgreSQL estime alors
+                // juste, par les statistiques de stock_produit.storage_id, que presque tout le catalogue est retenu,
+                // et lit la page dans l'ordre de l'index du libellé au lieu de trier tout le catalogue.
+                List<Integer> emplacements = emplacementsDuMagasin != null
+                        ? emplacementsDuMagasin
+                        : listerEmplacementsDuMagasin(produitCriteria.getMagasinId());
+                stock.add(
+                        emplacements.isEmpty()
+                                ? cb.disjunction()
+                                : st.get(StockProduit_.storage).get(Storage_.id).in(emplacements));
             }
-        } else {
-            if (produitCriteria.getStorageId() != null || produitCriteria.getRayonId() != null) {
-                SetJoin<Produit, StockProduit> st = root.joinSet(Produit_.STOCK_PRODUITS, JoinType.INNER);
-                if (produitCriteria.getStorageId() != null) {
-                    predicates.add(
-                            cb.equal(st.get(StockProduit_.storage).get(Storage_.id), produitCriteria.getStorageId()));
-                }
-                if (produitCriteria.getRayonId() != null) {
-                    SetJoin<Produit, RayonProduit> rp = root.joinSet(Produit_.RAYON_PRODUITS, JoinType.INNER);
-                    predicates.add(cb.equal(rp.get(RayonProduit_.rayon).get(Rayon_.id), produitCriteria.getRayonId()));
-                }
+            if (produitCriteria.getStorageId() != null) {
+                stock.add(cb.equal(st.get(StockProduit_.storage).get(Storage_.id), produitCriteria.getStorageId()));
             }
+            enStock.select(st.get(StockProduit_.id)).where(stock.toArray(new Predicate[0]));
+            predicates.add(cb.exists(enStock));
+        }
+        if (produitCriteria.getRayonId() != null) {
+            predicates.add(cb.exists(produitDuRayon(cb, cq, root, produitCriteria.getRayonId())));
         }
         if (!ObjectUtils.isEmpty(produitCriteria.getStatus())) {
             predicates.add(cb.equal(root.get(Produit_.status), produitCriteria.getStatus()));
@@ -407,9 +432,13 @@ public class CustomizedProductRepository implements CustomizedProductService {
         }
 
         if (Objects.nonNull(produitCriteria.getDciId())) {
-            Join<ProduitDci, Dci> dciFiltre =
-                    root.join(Produit_.produitDcis, JoinType.INNER).join(ProduitDci_.dci, JoinType.INNER);
-            predicates.add(cb.equal(dciFiltre.get(Dci_.id), produitCriteria.getDciId()));
+            Subquery<Integer> avecDci = cq.subquery(Integer.class);
+            Root<ProduitDci> produitDci = avecDci.from(ProduitDci.class);
+            avecDci.select(produitDci.get(ProduitDci_.id))
+                    .where(
+                            cb.equal(produitDci.get(ProduitDci_.produit), root),
+                            cb.equal(produitDci.get(ProduitDci_.dci).get(Dci_.id), produitCriteria.getDciId()));
+            predicates.add(cb.exists(avecDci));
         }
         if (Objects.nonNull(produitCriteria.getCodeRemise())) {
             predicates.add(cb.equal(root.get(Produit_.codeRemise), produitCriteria.getCodeRemise()));
@@ -417,12 +446,98 @@ public class CustomizedProductRepository implements CustomizedProductService {
         return predicates;
     }
 
-    private long findAllCount(ProduitCriteria produitCriteria) {
+    /** Au-delà, la recherche filtre le catalogue directement au lieu de passer par la liste des candidats. */
+    private static final int MAX_CANDIDATS_RECHERCHE = 2_000;
+
+    /**
+     * Les produits dont un critère de recherche commence par {@code prefixe} (déjà en majuscules, suivi de %) :
+     * code EAN ou CIP d'une référence fournisseur, libellé, EAN du laboratoire, molécule. Mêmes expressions que
+     * {@link #predicatRechercheParPrefixe}, une requête indexée par critère ; au plus
+     * {@code MAX_CANDIDATS_RECHERCHE + 1} : au-delà, la liste n'est pas utilisée.
+     */
+    @SuppressWarnings("unchecked")
+    private List<Integer> listerProduitsParPrefixe(String prefixe) {
+        List<Number> ids = em.createNativeQuery("""
+                        SELECT fp.produit_id FROM fournisseur_produit fp WHERE upper(fp.code_ean) LIKE :prefixe
+                        UNION SELECT fp.produit_id FROM fournisseur_produit fp WHERE upper(fp.code_cip) LIKE :prefixe
+                        UNION SELECT p.id FROM produit p WHERE upper(p.libelle) LIKE :prefixe
+                        UNION SELECT p.id FROM produit p WHERE upper(p.code_ean_labo) LIKE :prefixe
+                        UNION SELECT pd.produit_id FROM produit_dci pd JOIN dci d ON d.id = pd.dci_id
+                              WHERE upper(d.libelle) LIKE :prefixe
+                        LIMIT :limite""")
+                .setParameter("prefixe", prefixe)
+                .setParameter("limite", MAX_CANDIDATS_RECHERCHE + 1)
+                .getResultList();
+        return ids.stream().map(Number::intValue).toList();
+    }
+
+    /**
+     * Les candidats de la liste lite : ses critères à elle, sans les molécules, et l'EAN du laboratoire comparé tel
+     * quel (la condition en majuscules ne sert qu'à atteindre l'index).
+     */
+    @SuppressWarnings("unchecked")
+    private List<Integer> listerProduitsLiteParPrefixe(String prefixe) {
+        List<Number> ids = em.createNativeQuery("""
+                        SELECT fp.produit_id FROM fournisseur_produit fp WHERE upper(fp.code_ean) LIKE :prefixe
+                        UNION SELECT fp.produit_id FROM fournisseur_produit fp WHERE upper(fp.code_cip) LIKE :prefixe
+                        UNION SELECT p.id FROM produit p WHERE upper(p.libelle) LIKE :prefixe
+                        UNION SELECT p.id FROM produit p
+                              WHERE upper(p.code_ean_labo) LIKE :prefixe AND p.code_ean_labo LIKE :prefixe
+                        LIMIT :limite""")
+                .setParameter("prefixe", prefixe)
+                .setParameter("limite", MAX_CANDIDATS_RECHERCHE + 1)
+                .getResultList();
+        return ids.stream().map(Number::intValue).toList();
+    }
+
+    private static Predicate predicatRechercheParPrefixe(
+            CriteriaBuilder cb, CriteriaQuery<?> cq, Root<Produit> root, String search) {
+        // Toutes les molécules d'une association : un produit est retenu si l'une d'elles commence par la saisie.
+        Subquery<Integer> parDci = cq.subquery(Integer.class);
+        Root<ProduitDci> produitDci = parDci.from(ProduitDci.class);
+        parDci.select(produitDci.get(ProduitDci_.produit).get(Produit_.id))
+                .where(cb.like(cb.upper(produitDci.get(ProduitDci_.dci).get(Dci_.libelle)), search));
+        return cb.or(
+                root.get(Produit_.id).in(produitsParCode(cb, cq, search)),
+                cb.like(cb.upper(root.get(Produit_.libelle)), search),
+                cb.like(cb.upper(root.get(Produit_.codeEanLaboratoire)), search),
+                root.get(Produit_.id).in(parDci));
+    }
+
+    private List<Integer> listerEmplacementsDuMagasin(Integer magasinId) {
+        return em.createQuery("SELECT s.id FROM Storage s WHERE s.magasin.id = :magasinId", Integer.class)
+                .setParameter("magasinId", magasinId)
+                .getResultList();
+    }
+
+    /** Les produits dont une référence fournisseur (code CIP ou EAN) commence par {@code prefixe}. */
+    private static Subquery<Integer> produitsParCode(CriteriaBuilder cb, CriteriaQuery<?> cq, String prefixe) {
+        Subquery<Integer> parCode = cq.subquery(Integer.class);
+        Root<FournisseurProduit> fp = parCode.from(FournisseurProduit.class);
+        parCode.select(fp.get(FournisseurProduit_.produit).get(Produit_.id))
+                .where(cb.or(
+                        cb.like(cb.upper(fp.get(FournisseurProduit_.codeEan)), prefixe),
+                        cb.like(cb.upper(fp.get(FournisseurProduit_.codeCip)), prefixe)));
+        return parCode;
+    }
+
+    private static Subquery<Integer> produitDuRayon(
+            CriteriaBuilder cb, CriteriaQuery<?> cq, Root<Produit> root, Integer rayonId) {
+        Subquery<Integer> duRayon = cq.subquery(Integer.class);
+        Root<RayonProduit> rp = duRayon.from(RayonProduit.class);
+        duRayon.select(rp.get(RayonProduit_.id))
+                .where(
+                        cb.equal(rp.get(RayonProduit_.produit), root),
+                        cb.equal(rp.get(RayonProduit_.rayon).get(Rayon_.id), rayonId));
+        return duRayon;
+    }
+
+    private long findAllCount(ProduitCriteria produitCriteria, List<Integer> emplacements) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Long> cq = cb.createQuery(Long.class);
         Root<Produit> root = cq.from(Produit.class);
-        cq.select(cb.countDistinct(root));
-        List<Predicate> predicates = produitPredicate(cb, root, produitCriteria);
+        cq.select(cb.count(root));
+        List<Predicate> predicates = produitPredicate(cb, cq, root, produitCriteria, emplacements);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Long> q = em.createQuery(cq);
         Long v = q.getSingleResult();
@@ -467,8 +582,8 @@ public class CustomizedProductRepository implements CustomizedProductService {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Produit> cq = cb.createQuery(Produit.class);
         Root<Produit> root = cq.from(Produit.class);
-        cq.select(root).distinct(true).orderBy(cb.asc(root.get(Produit_.libelle)));
-        List<Predicate> predicates = produitLitePredicate(cb, root, produitCriteria);
+        cq.select(root).orderBy(cb.asc(root.get(Produit_.libelle)));
+        List<Predicate> predicates = produitLitePredicate(cb, cq, root, produitCriteria);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Produit> q = em.createQuery(cq);
         if (pageable.isPaged()) {
@@ -488,29 +603,41 @@ public class CustomizedProductRepository implements CustomizedProductService {
     }
 
     private List<Predicate> produitLitePredicate(
-            CriteriaBuilder cb, Root<Produit> root, ProduitCriteria produitCriteria) {
+            CriteriaBuilder cb, CriteriaQuery<?> cq, Root<Produit> root, ProduitCriteria produitCriteria) {
         List<Predicate> predicates = new ArrayList<>();
         if (StringUtils.hasLength(produitCriteria.getSearch())) {
             String search = produitCriteria.getSearch().toUpperCase() + "%";
-            SetJoin<Produit, FournisseurProduit> fp = root.joinSet(Produit_.FOURNISSEUR_PRODUITS, JoinType.LEFT);
-            predicates.add(cb.or(
-                    cb.like(cb.upper(fp.get(FournisseurProduit_.codeEan)), search),
-                    cb.like(cb.upper(fp.get(FournisseurProduit_.codeCip)), search),
-                    cb.like(cb.upper(root.get(Produit_.libelle)), search),
-                    cb.like(root.get(Produit_.codeEanLaboratoire), search)));
+            // Comme le catalogue : les candidats d'abord, chaque critère par son index
+            List<Integer> candidats = listerProduitsLiteParPrefixe(search);
+            if (candidats.size() <= MAX_CANDIDATS_RECHERCHE) {
+                predicates.add(
+                        candidats.isEmpty()
+                                ? cb.disjunction()
+                                : root.get(Produit_.id).in(candidats));
+            } else {
+                predicates.add(cb.or(
+                        root.get(Produit_.id).in(produitsParCode(cb, cq, search)),
+                        cb.like(cb.upper(root.get(Produit_.libelle)), search),
+                        cb.like(root.get(Produit_.codeEanLaboratoire), search)));
+            }
         }
         if (!ObjectUtils.isEmpty(produitCriteria.getStatus())) {
             predicates.add(cb.equal(root.get(Produit_.status), produitCriteria.getStatus()));
         }
         if (produitCriteria.getStorageId() != null || produitCriteria.getRayonId() != null) {
-            SetJoin<Produit, StockProduit> st = root.joinSet(Produit_.STOCK_PRODUITS, JoinType.INNER);
+            // Un stock du produit (dans l'emplacement demandé, s'il l'est) : la jointure d'origine l'exigeait aussi
+            // pour le seul filtre par rayon.
+            Subquery<Integer> enStock = cq.subquery(Integer.class);
+            Root<StockProduit> st = enStock.from(StockProduit.class);
+            List<Predicate> stock = new ArrayList<>();
+            stock.add(cb.equal(st.get(StockProduit_.produit), root));
             if (produitCriteria.getStorageId() != null) {
-                predicates.add(
-                        cb.equal(st.get(StockProduit_.storage).get(Storage_.id), produitCriteria.getMagasinId()));
+                stock.add(cb.equal(st.get(StockProduit_.storage).get(Storage_.id), produitCriteria.getStorageId()));
             }
+            enStock.select(st.get(StockProduit_.id)).where(stock.toArray(new Predicate[0]));
+            predicates.add(cb.exists(enStock));
             if (produitCriteria.getRayonId() != null) {
-                SetJoin<Produit, RayonProduit> rp = root.joinSet(Produit_.RAYON_PRODUITS, JoinType.INNER);
-                predicates.add(cb.equal(rp.get(RayonProduit_.rayon).get(Rayon_.id), produitCriteria.getRayonId()));
+                predicates.add(cb.exists(produitDuRayon(cb, cq, root, produitCriteria.getRayonId())));
             }
         }
 

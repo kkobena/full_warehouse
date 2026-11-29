@@ -78,13 +78,13 @@ public class DashboardCARepository {
                     + "  SUM(sl.sales_amount) AS ca,"
                     + "  AVG(sl.sales_amount / NULLIF(sl.quantity_requested, 0)) AS prix_moyen"
                     + " FROM sales s"
-                    + " INNER JOIN sales_line sl ON s.id = sl.sales_id"
+                    + " INNER JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
                     + " INNER JOIN produit p ON sl.produit_id = p.id"
                     + " LEFT JOIN fournisseur_produit fp ON p.fournisseur_produit_principal_id = fp.id"
                     + " WHERE s.statut = 'CLOSED'"
                     + "   AND s.canceled = false"
                     + "   AND s.ca = 'CA'"
-                    + "   AND s.sale_date BETWEEN :startDate AND :endDate"
+                    + "   AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate"
                     + " GROUP BY p.id, p.libelle, fp.code_cip"
                     + " ORDER BY ca DESC";
 
@@ -144,19 +144,19 @@ public class DashboardCARepository {
             + "  COUNT(DISTINCT CASE WHEN sl.discount_amount > 0 THEN sl.sales_id END) AS nb_ventes_avec_remise,"
             + "  COUNT(DISTINCT sl.sales_id) AS nb_ventes_total"
             + " FROM sales s"
-            + " JOIN sales_line sl ON s.id = sl.sales_id"
+            + " JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
             + " WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
-            + "   AND s.sale_date BETWEEN :startDate AND :endDate";
+            + "   AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate";
 
     private static final String REMISES_TOP_PRODUCTS_SQL =
             "SELECT p.libelle," + "  COALESCE(SUM(sl.discount_amount), 0) AS montant_remise,"
                     + "  COUNT(DISTINCT sl.sales_id) AS nb_ventes"
                     + " FROM sales s"
-                    + " JOIN sales_line sl ON s.id = sl.sales_id"
+                    + " JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
                     + " JOIN produit p ON sl.produit_id = p.id"
                     + " WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
                     + "   AND sl.discount_amount > 0"
-                    + "   AND s.sale_date BETWEEN :startDate AND :endDate"
+                    + "   AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate"
                     + " GROUP BY p.id, p.libelle"
                     + " ORDER BY montant_remise DESC";
 
@@ -171,9 +171,9 @@ public class DashboardCARepository {
             + "    / NULLIF(SUM(sl.sales_amount + sl.discount_amount), 0), 2) AS taux_remise"
             + " FROM sales s"
             + " JOIN app_user u ON s.seller_id = u.id"
-            + " JOIN sales_line sl ON s.id = sl.sales_id"
+            + " JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
             + " WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
-            + "   AND s.sale_date BETWEEN :startDate AND :endDate"
+            + "   AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate"
             + " GROUP BY u.id, u.first_name, u.last_name, u.login"
             + " ORDER BY montant_total DESC";
 
@@ -185,11 +185,11 @@ public class DashboardCARepository {
                     + "  COALESCE(SUM(CASE WHEN sub_g.id IS NOT NULL THEN sl.sales_amount ELSE 0 END), 0) AS ca_generiques,"
                     + "  COALESCE(SUM(CASE WHEN sub_p.id IS NOT NULL THEN sl.sales_amount ELSE 0 END), 0) AS ca_princeps"
                     + " FROM sales s"
-                    + " JOIN sales_line sl ON s.id = sl.sales_id"
+                    + " JOIN sales_line sl ON sl.sales_id = s.id AND sl.sales_sale_date = s.sale_date"
                     + " LEFT JOIN substitut sub_g ON sub_g.substitut_id = sl.produit_id AND sub_g.type_substitut = 'GENERIQUE'"
                     + " LEFT JOIN substitut sub_p ON sub_p.produit_id = sl.produit_id AND sub_p.type_substitut = 'GENERIQUE'"
                     + " WHERE s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
-                    + "   AND s.sale_date BETWEEN :startDate AND :endDate";
+                    + "   AND s.sale_date BETWEEN :startDate AND :endDate AND sl.sale_date >= :startDate";
 
     private final EntityManager entityManager;
 

@@ -33,13 +33,7 @@ const COLONNE_MARGE: Colonne = {
   selector: 'app-tableau-remises',
   imports: [AideComponent, DataTableComponent, BadgeComponent, VariationComponent, ValeurIndicateurPipe],
   template: `
-    <app-data-table
-      [scrollable]="true"
-      [stripedRows]="true"
-      [value]="lignes()"
-      emptyMessage="Aucune remise sur la période"
-      size="small"
-    >
+    <app-data-table [scrollable]="true" [stripedRows]="true" [value]="lignes()" emptyMessage="Aucune remise sur la période" size="small">
       <ng-template #header>
         <tr class="pharma-table-head">
           <th scope="col">{{ entete() }}</th>

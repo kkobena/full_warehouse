@@ -116,7 +116,7 @@ public class CommandeDataServiceImpl implements CommandeDataService {
         List<Integer> ids = lines.stream().map(OrderLineDTO::getProduitId).toList();
         @SuppressWarnings("unchecked")
         List<Object[]> rows = em.createNativeQuery(
-                        "SELECT vsr.produit_id, vsr.couverture_stock_jours FROM v_stock_rotation vsr WHERE vsr.produit_id IN :ids")
+                        "SELECT c.produit_id, c.couverture_stock_jours FROM couverture_stock_produits(ARRAY(SELECT p.id FROM produit p WHERE p.id IN (:ids))) c")
                 .setParameter("ids", ids)
                 .getResultList();
         Map<Integer, Integer> map = new HashMap<>();
@@ -206,11 +206,19 @@ public class CommandeDataServiceImpl implements CommandeDataService {
     public Page<CommandeLiteDTO> fetchCommandes(CommandeFilterDTO commandeFilterDTO, Pageable pageable) {
         long count = customizedCommandeService.countfetchCommandes(commandeFilterDTO);
         if (count == 0) {
-            new PageImpl<>(Collections.emptyList(), pageable, count);
+            return new PageImpl<>(Collections.emptyList(), pageable, count);
+        }
+        List<Commande> commandes = customizedCommandeService.fetchCommandes(commandeFilterDTO, pageable);
+        // Le nombre de lignes de toute la page en une requête, et non une par bon
+        Map<CommandeId, Long> lignes = new HashMap<>();
+        if (!commandes.isEmpty()) {
+            for (Object[] ligne : orderLineRepository.compterLignesParCommande(commandes)) {
+                lignes.put(new CommandeId((Integer) ligne[0], (LocalDate) ligne[1]), (Long) ligne[2]);
+            }
         }
         return new PageImpl<>(
-                customizedCommandeService.fetchCommandes(commandeFilterDTO, pageable).stream()
-                        .map(commande -> new CommandeLiteDTO(commande, orderLineRepository.countByCommande((commande))))
+                commandes.stream()
+                        .map(commande -> new CommandeLiteDTO(commande, lignes.getOrDefault(commande.getId(), 0L)))
                         .toList(),
                 pageable,
                 count);

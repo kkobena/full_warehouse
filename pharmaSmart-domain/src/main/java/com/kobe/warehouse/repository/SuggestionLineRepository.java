@@ -43,6 +43,17 @@ public interface SuggestionLineRepository
     List<SuggestionLine> findAllByTypeSuggessionAndFournisseurProduitIdIn(
             @Param("type") TypeSuggession type, @Param("ids") Collection<Integer> ids);
 
+    /**
+     * Les lignes AUTO existantes d'un seul magasin : un même produit fournisseur a une ligne par magasin
+     * commandeur, et le batch SEMOIS ne doit toucher que celles du magasin qu'il traite.
+     */
+    @Query("SELECT l FROM SuggestionLine l WHERE l.suggestion.typeSuggession = :type"
+            + " AND l.suggestion.magasin.id = :magasinId AND l.fournisseurProduit.id IN :ids")
+    List<SuggestionLine> findAllByTypeSuggessionAndMagasinIdAndFournisseurProduitIdIn(
+            @Param("type") TypeSuggession type,
+            @Param("magasinId") Integer magasinId,
+            @Param("ids") Collection<Integer> ids);
+
     default Specification<SuggestionLine> filterBySuggestionId(Integer suggestionId) {
         return (root, query, cb) ->
                 cb.equal(root.get(SuggestionLine_.suggestion).get(Suggestion_.id), suggestionId);

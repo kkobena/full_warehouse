@@ -32,8 +32,8 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
             @UniqueConstraint(columnNames = {"code_cip", "fournisseur_id"}),
         },
         indexes = {
-            @Index(columnList = "code_cip ASC", name = "code_cip_index"),
-            @Index(columnList = "code_ean", name = "code_ean_index")
+            @Index(columnList = "code_ean", name = "code_ean_index"),
+            @Index(columnList = "fournisseur_id", name = "fournisseur_produit_fournisseur_idx")
         })
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class FournisseurProduit implements Serializable {

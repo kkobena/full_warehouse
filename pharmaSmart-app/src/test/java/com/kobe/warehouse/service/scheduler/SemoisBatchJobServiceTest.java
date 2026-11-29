@@ -477,8 +477,8 @@ class SemoisBatchJobServiceTest {
     }
 
     private void lignesExistantes(SuggestionLine... lignes) {
-        when(suggestionLineRepository.findAllByTypeSuggessionAndFournisseurProduitIdIn(
-                        eq(TypeSuggession.AUTO), anySet()))
+        when(suggestionLineRepository.findAllByTypeSuggessionAndMagasinIdAndFournisseurProduitIdIn(
+                        eq(TypeSuggession.AUTO), eq(MAGASIN_ID), anySet()))
                 .thenReturn(List.of(lignes));
     }
 

@@ -18,12 +18,15 @@ import com.kobe.warehouse.domain.enumeration.Status;
 import com.kobe.warehouse.domain.enumeration.StorageType;
 import com.kobe.warehouse.domain.enumeration.TypeMagasin;
 import com.kobe.warehouse.domain.enumeration.TypeProduit;
+import com.kobe.warehouse.repository.ProduitRepository;
 import com.kobe.warehouse.repository.SemoisSuggestionViewRepository;
 import com.kobe.warehouse.repository.StockProduitRepository;
+import com.kobe.warehouse.service.scheduler.dto.SemoisEligibleItem;
 import com.kobe.warehouse.test.IntegrationPostgresDatabase;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +34,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
@@ -68,6 +72,7 @@ class SemoisStockActuelIntegrationTest {
     private static EntityManager em;
     private static StockProduitRepository stockProduitRepository;
     private static SemoisSuggestionViewRepository vueRepository;
+    private static ProduitRepository produitRepository;
 
     private TransactionStatus transaction;
     private Magasin magasin;
@@ -78,6 +83,7 @@ class SemoisStockActuelIntegrationTest {
                 IntegrationPostgresDatabase.bean(EntityManagerFactory.class));
         stockProduitRepository = IntegrationPostgresDatabase.bean(StockProduitRepository.class);
         vueRepository = IntegrationPostgresDatabase.bean(SemoisSuggestionViewRepository.class);
+        produitRepository = IntegrationPostgresDatabase.bean(ProduitRepository.class);
     }
 
     @BeforeEach
@@ -172,6 +178,42 @@ class SemoisStockActuelIntegrationTest {
         assertThat(vue.getStockActuel()).isEqualTo(13L);
         assertThat(vue.getStockActuel()).isEqualTo(calculJava.longValue());
         assertThat(vue.getQuantiteACommander()).isEqualTo(17L);
+    }
+
+    /**
+     * Depuis V2.1.53, un produit a une configuration SEMOIS par magasin commandeur. La liste des produits du batch
+     * joignait la configuration sans filtrer le magasin : le produit sortait une fois par configuration, et le batch
+     * créait deux lignes pour le même produit fournisseur dans la même suggestion — violation d'unicité
+     * (suggestion_id, fournisseur_produit_id), batch arrêté au démarrage.
+     */
+    @Test
+    @DisplayName("le batch ne voit un produit qu'une fois, avec la configuration de son magasin")
+    void uneConfigurationParMagasin() {
+        Produit produit = produitSuggerable();
+        semoisConfiguration(produit, 10, 5, 30);
+        Magasin autre = new Magasin();
+        String nom = unique("OFFICINE");
+        autre.setName(nom);
+        autre.setFullName("OFFICINE " + nom);
+        autre.setTypeMagasin(TypeMagasin.OFFICINE);
+        em.persist(autre);
+        SemoisConfiguration configurationDeLAutre = new SemoisConfiguration();
+        configurationDeLAutre.setProduit(produit);
+        configurationDeLAutre.setMagasin(autre);
+        configurationDeLAutre.setClasseCriticite(ClasseCriticite.B);
+        configurationDeLAutre.updateCalculs(40, 5, 99);
+        em.persist(configurationDeLAutre);
+        poserLeStockDEssai(produit);
+
+        List<SemoisEligibleItem> lignes =
+                produitRepository.findSemoisEligibleItemsSlice(MAGASIN_ID, PageRequest.of(0, 10_000)).getContent().stream()
+                        .filter(i -> i.produitId().equals(produit.getId()))
+                        .toList();
+
+        assertThat(lignes).hasSize(1);
+        assertThat(lignes.getFirst().stockObjectifCalcule()).isEqualTo(30);
+        // Rayon, réserve, toxiques et quarantaine du magasin : le stock n'est pas compté deux fois.
+        assertThat(lignes.getFirst().totalStock()).isEqualTo(113L);
     }
 
     @Test

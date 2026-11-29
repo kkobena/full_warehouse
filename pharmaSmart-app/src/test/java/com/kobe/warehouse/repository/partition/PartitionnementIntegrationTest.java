@@ -333,13 +333,13 @@ class PartitionnementIntegrationTest {
                         periode,
                         () -> commande.countByTypeAndOrderDate(TypeDeliveryReceipt.values()[0], DEBUT)),
                 new Cas(
-                        "Commande.fetchAchats (page)",
-                        Attente.ELAGUEE,
+                        "Commande.fetchAchats (page, receiptDate)",
+                        Attente.AUTRE_DATE,
                         periode,
                         () -> commande.fetchAchats(DEBUT, FIN, statutCommande, PageRequest.of(0, 10))),
                 new Cas(
-                        "Commande.fetchAchats (total)",
-                        Attente.ELAGUEE,
+                        "Commande.fetchAchats (total, receiptDate)",
+                        Attente.AUTRE_DATE,
                         periode,
                         () -> commande.fetchAchats(DEBUT, FIN, statutCommande)),
                 new Cas(
@@ -353,13 +353,13 @@ class PartitionnementIntegrationTest {
                         depuis,
                         () -> commande.fetchStatsService(1, DEBUT)),
                 new Cas(
-                        "fn tableau_pharmacien_commandes_report",
-                        Attente.ELAGUEE,
+                        "fn tableau_pharmacien_commandes_report (receiptDate)",
+                        Attente.AUTRE_DATE,
                         periode,
                         () -> commande.fetchTableauPharmacienReport(DEBUT, FIN, "CLOSED")),
                 new Cas(
-                        "fn tableau_pharmacien_commandes_mois_report",
-                        Attente.ELAGUEE,
+                        "fn tableau_pharmacien_commandes_mois_report (receiptDate)",
+                        Attente.AUTRE_DATE,
                         periode,
                         () -> commande.fetchTableauPharmacienReportMensuel(DEBUT, FIN, "CLOSED")),
                 new Cas(

@@ -23,7 +23,8 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
   templateUrl: './semois-dashboard.component.html',
   styleUrls: ['./semois-dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgbTooltip, 
+  imports: [
+    NgbTooltip,
     DatePipe,
     DecimalPipe,
     NgClass,

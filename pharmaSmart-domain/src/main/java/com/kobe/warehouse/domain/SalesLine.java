@@ -396,6 +396,19 @@ public class SalesLine implements Persistable<SaleLineId>, Serializable, Cloneab
 
     public void setSales(Sales sales) {
         this.sales = sales;
+        alignerSurLaDateDeLaVente();
+    }
+
+    /**
+     * Une ligne neuve prend la date de sa vente, et non celle du jour où on l'ajoute : une vente mise en attente puis
+     * reprise le lendemain aurait sinon des lignes datées après elle, que les rapports, joints sur
+     * {@code sl.sale_date = s.sale_date}, laisseraient de côté. Une ligne déjà enregistrée garde sa date : elle fait
+     * partie de sa clé.
+     */
+    private void alignerSurLaDateDeLaVente() {
+        if (isNew && sales != null && sales.getSaleDate() != null) {
+            this.saleDate = sales.getSaleDate();
+        }
     }
 
     public @NotNull Produit getProduit() {
@@ -518,7 +531,7 @@ public class SalesLine implements Persistable<SaleLineId>, Serializable, Cloneab
     }
 
     public SalesLine sales(Sales sales) {
-        this.sales = sales;
+        setSales(sales);
         return this;
     }
 

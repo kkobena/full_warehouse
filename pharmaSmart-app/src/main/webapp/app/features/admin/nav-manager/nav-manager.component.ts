@@ -18,7 +18,8 @@ interface FlatNavNode extends INavNode {
   templateUrl: './nav-manager.component.html',
   styleUrl: './nav-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgbTooltip, 
+  imports: [
+    NgbTooltip,
     CardComponent,
     CommonModule,
     FormsModule,

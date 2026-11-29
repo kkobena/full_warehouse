@@ -282,7 +282,7 @@ public interface ProduitRepository
         JOIN fp.fournisseur f
         LEFT JOIN p.stockProduits sp
         LEFT JOIN sp.storage st
-        LEFT JOIN SemoisConfiguration sc ON sc.produit = p
+        LEFT JOIN SemoisConfiguration sc ON sc.produit = p AND sc.magasin.id = :magasinId
         WHERE p.status = com.kobe.warehouse.domain.enumeration.Status.ENABLE
           AND p.typeProduit = com.kobe.warehouse.domain.enumeration.TypeProduit.PACKAGE
         GROUP BY p.id, fp.id, f.id, fp.qteColis, fp.qteMinimaleCommande,

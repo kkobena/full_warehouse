@@ -6,7 +6,7 @@
     </h4>
   </div>
 
-  <button (click)="cancel()" aria-hidden="true" class="btn-close" data-dismiss="modal" type="button">&times;</button>
+  <button class="btn-close" aria-label="Fermer" (click)="cancel()" type="button"></button>
 </div>
 <div class="modal-body">
   <app-card [variant]="'form'">
@@ -37,6 +37,7 @@
           </div>
           <div class="col-md-5">
             <input
+              appChampRechercheTableau
               (input)="loadData()"
               [(ngModel)]="search"
               [style]="{ 'min-width': '300px' }"
@@ -59,7 +60,7 @@
         </tr>
       </ng-template>
       <ng-template #body let-produit let-rowIndex="rowIndex">
-        <tr>
+        <tr [appLigneNavigable]="produit">
           <td style="text-align: left">
             <span class="pharma-row-number">{{ rowIndex + 1 }}</span>
           </td>

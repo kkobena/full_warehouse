@@ -13,14 +13,7 @@
         <app-courbe-series [libelles]="libelles()" [series]="series()" description="Valeur du stock en fin de mois, et au même mois N-1" />
       </app-card>
       <app-card [header]="'Produits dormants (sans vente depuis ' + s.seuilDormant + ' jours)'" icon="pi pi-moon">
-        <app-data-table
-          [scrollable]="true"
-          scrollHeight="22rem"
-          [stripedRows]="true"
-          [value]="s.dormants"
-          emptyMessage="Aucun produit dormant"
-          size="small"
-        >
+        <app-data-table [scrollable]="true" [stripedRows]="true" [value]="s.dormants" emptyMessage="Aucun produit dormant" size="small">
           <ng-template #header>
             <tr class="pharma-table-head">
               <th scope="col">Produit</th>
@@ -43,7 +36,6 @@
     <app-card header="Par famille" icon="pi pi-sitemap">
       <app-data-table
         [scrollable]="true"
-        scrollHeight="22rem"
         [stripedRows]="true"
         [value]="s.familles"
         emptyMessage="Pas de photographie pour ce mois"

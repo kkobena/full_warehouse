@@ -117,59 +117,283 @@
     }
 
     <!-- ── Tableau mouvements ─────────────────────────────────── -->
-    <app-data-table [loading]="loading()" [scrollable]="true" [showGridlines]="true" [value]="entites()" scrollHeight="calc(100vh - 480px)">
+    <app-data-table [loading]="loading()" [scrollable]="true" [showGridlines]="true" [value]="entites()">
       <ng-template #header>
         <!-- Ligne 1 : en-têtes de groupes -->
         <tr class="pharma-table-head">
           <th rowspan="2">Date</th>
-          <th class="text-end" rowspan="2" title="Stock au début de la journée">Qté init</th>
+          <th class="text-end" rowspan="2">
+            Qté init
+            <button
+              type="button"
+              class="btn btn-link p-0 ms-1 th-info"
+              aria-label="À propos de la colonne Qté init"
+              ngbTooltip="Stock au début de la journée"
+              triggers="mouseenter:mouseleave focus:blur"
+              placement="top"
+              container="body"
+              (click)="$event.stopPropagation()"
+            >
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          </th>
           @if (outColspan > 0) {
             <th [attr.colspan]="outColspan" class="text-center">Sorties</th>
           }
           @if (inColspan > 0) {
             <th [attr.colspan]="inColspan" class="text-center">Entrées</th>
           }
-          <th class="text-end" rowspan="2" title="Quantité comptée lors du dernier inventaire">Qté inv.</th>
-          <th class="text-end" rowspan="2" title="Écart entre stock théorique et inventaire physique">Écart</th>
-          <th class="text-end" rowspan="2" title="Stock en fin de journée">Stock final</th>
+          <th class="text-end" rowspan="2">
+            Qté inv.
+            <button
+              type="button"
+              class="btn btn-link p-0 ms-1 th-info"
+              aria-label="À propos de la colonne Qté inv."
+              ngbTooltip="Quantité comptée lors du dernier inventaire"
+              triggers="mouseenter:mouseleave focus:blur"
+              placement="top"
+              container="body"
+              (click)="$event.stopPropagation()"
+            >
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          </th>
+          <th class="text-end" rowspan="2">
+            Écart
+            <button
+              type="button"
+              class="btn btn-link p-0 ms-1 th-info"
+              aria-label="À propos de la colonne Écart"
+              ngbTooltip="Écart entre stock théorique et inventaire physique"
+              triggers="mouseenter:mouseleave focus:blur"
+              placement="top"
+              container="body"
+              (click)="$event.stopPropagation()"
+            >
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          </th>
+          <th class="text-end" rowspan="2">
+            Stock final
+            <button
+              type="button"
+              class="btn btn-link p-0 ms-1 th-info"
+              aria-label="À propos de la colonne Stock final"
+              ngbTooltip="Stock en fin de journée"
+              triggers="mouseenter:mouseleave focus:blur"
+              placement="top"
+              container="body"
+              (click)="$event.stopPropagation()"
+            >
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          </th>
         </tr>
         <!-- Ligne 2 : colonnes détaillées -->
         <tr class="pharma-table-head">
           @if (isFieldVisible('saleQuantity')) {
-            <th class="text-end" title="Quantité vendue (comptant + tiers-payant)">Vente</th>
+            <th class="text-end">
+              Vente
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Vente"
+                ngbTooltip="Quantité vendue (comptant + tiers-payant)"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('retourFournisseurQuantity')) {
-            <th class="text-end" title="Quantité retournée au fournisseur">Ret. four.</th>
+            <th class="text-end">
+              Ret. four.
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Ret. four."
+                ngbTooltip="Quantité retournée au fournisseur"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('perimeQuantity')) {
-            <th class="text-end" title="Quantité retirée pour péremption">Périmée</th>
+            <th class="text-end">
+              Périmée
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Périmée"
+                ngbTooltip="Quantité retirée pour péremption"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('ajustementNegatifQuantity')) {
-            <th class="text-end" title="Ajustement négatif de stock">Ajust.−</th>
+            <th class="text-end">
+              Ajust.−
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Ajust.−"
+                ngbTooltip="Ajustement négatif de stock"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('deconNegatifQuantity')) {
-            <th class="text-end" title="Déconditionnement sortant (boîte → unités)">Décon.−</th>
+            <th class="text-end">
+              Décon.−
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Décon.−"
+                ngbTooltip="Déconditionnement sortant (boîte → unités)"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('mouvementStockOut')) {
-            <th class="text-end" title="Déplacement de stock sortant (vers réserve)">Transf.↓</th>
+            <th class="text-end">
+              Transf.↓
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Transf.↓"
+                ngbTooltip="Déplacement de stock sortant (vers réserve)"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('deleveryQuantity')) {
-            <th class="text-end" title="Entrée en stock (réception fournisseur)">Entrée</th>
+            <th class="text-end">
+              Entrée
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Entrée"
+                ngbTooltip="Entrée en stock (réception fournisseur)"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('ajustementPositifQuantity')) {
-            <th class="text-end" title="Ajustement positif de stock">Ajust.+</th>
+            <th class="text-end">
+              Ajust.+
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Ajust.+"
+                ngbTooltip="Ajustement positif de stock"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('deconPositifQuantity')) {
-            <th class="text-end" title="Déconditionnement entrant (retour en boîte)">Décon.+</th>
+            <th class="text-end">
+              Décon.+
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Décon.+"
+                ngbTooltip="Déconditionnement entrant (retour en boîte)"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('canceledQuantity')) {
-            <th class="text-end" title="Vente annulée — quantité remise en stock">Annulée</th>
+            <th class="text-end">
+              Annulée
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Annulée"
+                ngbTooltip="Vente annulée — quantité remise en stock"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (isFieldVisible('mouvementStockIn')) {
-            <th class="text-end" title="Déplacement de stock entrant (depuis rayon)">Transf.↑</th>
+            <th class="text-end">
+              Transf.↑
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Transf.↑"
+                ngbTooltip="Déplacement de stock entrant (depuis rayon)"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
           @if (hasDepot() && isFieldVisible('retourDepot')) {
-            <th class="text-end" title="Retour depuis le dépôt">Ret. dépôt</th>
+            <th class="text-end">
+              Ret. dépôt
+              <button
+                type="button"
+                class="btn btn-link p-0 ms-1 th-info"
+                aria-label="À propos de la colonne Ret. dépôt"
+                ngbTooltip="Retour depuis le dépôt"
+                triggers="mouseenter:mouseleave focus:blur"
+                placement="top"
+                container="body"
+                (click)="$event.stopPropagation()"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            </th>
           }
         </tr>
       </ng-template>

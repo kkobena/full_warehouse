@@ -6,10 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 /**
- * Service de rapport de marges produit, sans classification BCG.
- * <p>
- * Contrairement à {@link ProfitabilityReportService} qui repose sur
- * {@code EntityManager} et renvoie des listes non paginées, ce service :
+ * Service de rapport de marges produit, sur la vue {@code mv_marge_produit}. Il remplace l'ancien
+ * rapport de rentabilité à classification BCG, dont la vue {@code mv_product_profitability} a été
+ * supprimée en V1.2.1. Ce service :
  * <ul>
  *   <li>expose une pagination native via {@link Page}</li>
  *   <li>accepte des filtres optionnels famille / rayon</li>

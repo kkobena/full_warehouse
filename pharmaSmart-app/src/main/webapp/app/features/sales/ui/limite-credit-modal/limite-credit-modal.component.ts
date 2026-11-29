@@ -21,16 +21,30 @@ export interface DepassementLimiteCredit {
 }
 
 /**
- * Vente à crédit refusée pour dépassement de la limite (fiche client, lot 3). La vente n'est
+ * Vente à crédit refusée pour dépassement de la limite . La vente n'est
  * finalisée que si la dérogation est enregistrée côté serveur, avec son motif.
  */
 @Component({
   selector: 'app-limite-credit-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, DecimalPipe, ButtonComponent, PasswordComponent],
+  // Le thème commun des modales : l'en-tête suit les couleurs de l'application, l'alerte du corps
+  // porte seule l'avertissement.
+  styles: [
+    `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+    `,
+  ],
   template: `
-    <div class="modal-header bg-warning">
-      <h5 class="modal-title"><i class="pi pi-credit-card me-2"></i>Limite de crédit dépassée</h5>
+    <div class="modal-header">
+      <h4 class="modal-title">
+        <i class="pi pi-credit-card" aria-hidden="true"></i>
+        Limite de crédit dépassée
+      </h4>
     </div>
     <div class="modal-body">
       <div class="alert alert-warning">
@@ -49,6 +63,7 @@ export interface DepassementLimiteCredit {
         [(ngModel)]="motif"
         class="form-control mb-3"
         id="motifLimiteCredit"
+        ngbAutofocus
         rows="2"
         placeholder="Client régulier, règlement promis…"
       ></textarea>

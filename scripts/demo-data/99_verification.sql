@@ -1219,9 +1219,31 @@ SELECT pg_temp.verif_vide('stock', 'Colonnes obligatoires renseignées', $q$
         OR version IS NULL OR created_at IS NULL OR updated_at IS NULL
 $q$);
 
+-- Sauf les écarts à régulariser posés par 24 (§2 bis) : rayon, produit hors gestion de lot.
 SELECT pg_temp.verif_vide('stock', 'Aucune quantité négative', $q$
-    SELECT id FROM stock_produit
-     WHERE qty_stock < 0 OR qty_virtual < 0 OR qty_ug < 0
+    SELECT id FROM stock_produit sp
+     WHERE (qty_stock < 0 OR qty_virtual < 0 OR qty_ug < 0)
+       AND (qty_ug < 0 OR NOT EXISTS (SELECT 1 FROM produit p JOIN storage s ON s.storage_type = 'PRINCIPAL' AND s.magasin_id = 1
+                    WHERE p.id = sp.produit_id AND NOT p.gestion_lot AND s.id = sp.storage_id))
+$q$);
+
+SELECT pg_temp.verif_vide('stock', 'Stocks négatifs : les deux écarts de démonstration, pas davantage', $q$
+    SELECT 1 WHERE (SELECT count(*) FROM stock_produit WHERE qty_stock < 0) > 2
+$q$);
+
+-- L'écran « Écarts à régulariser » a quelque chose à montrer (même requête que l'application), dès lors qu'il
+-- y a eu des ventes depuis la veille au soir : sans elles, 24 n'a pas de candidat (le lundi, l'officine est fermée).
+SELECT pg_temp.verif_vide('stock', 'Écarts à régulariser à l''écran', $q$
+    SELECT 1
+     WHERE EXISTS (SELECT 1 FROM sales_line WHERE created_at > (CURRENT_DATE - 1) + TIME '21:30:00')
+       AND NOT EXISTS (
+           SELECT 1
+             FROM (SELECT sp.produit_id, SUM(sp.qty_stock + sp.qty_ug) AS stock
+                     FROM stock_produit sp JOIN storage st ON st.id = sp.storage_id
+                    WHERE st.magasin_id = 1 GROUP BY sp.produit_id) s
+             LEFT JOIN (SELECT produit_id, SUM(quantite) AS due FROM avoir_client
+                         WHERE statut = 'OUVERT' GROUP BY produit_id) a ON a.produit_id = s.produit_id
+            WHERE s.stock + COALESCE(a.due, 0) < 0)
 $q$);
 
 -- Le stock est PHYSIQUE : il compte tous les emplacements, y compris ceux des
@@ -1471,6 +1493,36 @@ SELECT pg_temp.verif_compte('ventes', 'Des ventes remisées existent', $q$
     SELECT id FROM sales WHERE discount_amount > 0
 $q$, 100);
 
+-- Journal des remises (19b) : la promotion passée a des lignes entièrement promues ET des lignes
+-- cumulées avec la grille — sans les secondes, la répartition d'une remise ne se démontre pas.
+SELECT pg_temp.verif_compte('ventes', 'Lignes promues (journal des remises)', $q$
+    SELECT 1 FROM sales_line sl JOIN promotion p ON p.id = sl.promotion_id
+     WHERE p.code = 'DEMO-SOINS' AND sl.remise_promotion = sl.discount_amount
+$q$, 5);
+
+SELECT pg_temp.verif_compte('ventes', 'Lignes cumulant promotion et grille', $q$
+    SELECT 1 FROM sales_line sl JOIN promotion p ON p.id = sl.promotion_id
+     WHERE p.code = 'DEMO-SOINS' AND sl.remise_promotion BETWEEN 1 AND sl.discount_amount - 1
+$q$, 5);
+
+-- La part de la promotion ne dépasse jamais la remise de la ligne, et une ligne sans promotion
+-- n'en porte aucune. En valeur absolue : la contre-passation d'une annulation les porte en négatif.
+SELECT pg_temp.verif_vide('ventes', 'Part de la promotion dans la remise', $q$
+    SELECT id FROM sales_line
+     WHERE abs(remise_promotion) > abs(discount_amount)
+        OR (promotion_id IS NULL AND remise_promotion <> 0)
+$q$);
+
+-- La promotion de démonstration est terminée : elle ne remise rien au comptoir.
+SELECT pg_temp.verif_vide('ventes', 'Promotion de démonstration terminée', $q$
+    SELECT id FROM promotion WHERE code = 'DEMO-SOINS' AND date_fin >= CURRENT_DATE
+$q$);
+
+SELECT pg_temp.verif_compte('ventes', 'UG vendues sur les quatre dernières semaines', $q$
+    SELECT 1 FROM sales_line sl JOIN sales s ON s.id = sl.sales_id AND s.sale_date = sl.sales_sale_date
+     WHERE sl.quantity_ug > 0 AND s.statut = 'CLOSED' AND s.sale_date >= CURRENT_DATE - 28
+$q$, 1);
+
 -- Contrôle V2 de AuditDeclarationCaService : le montant déclarable de la vente
 -- égale la somme de celui de ses lignes.
 SELECT pg_temp.verif_vide('ventes', 'Montant déclarable = somme des lignes', $q$
@@ -1696,7 +1748,9 @@ $q$);
 -- Le stock a effectivement été décrémenté : il ne reste jamais plus que ce qui
 -- a été reçu moins ce qui a été vendu.
 SELECT pg_temp.verif_vide('fefo', 'Aucun stock négatif après les ventes', $q$
-    SELECT id FROM stock_produit WHERE qty_stock < 0
+    SELECT id FROM stock_produit sp WHERE qty_stock < 0
+       AND NOT EXISTS (SELECT 1 FROM produit p JOIN storage s ON s.storage_type = 'PRINCIPAL' AND s.magasin_id = 1
+                    WHERE p.id = sp.produit_id AND NOT p.gestion_lot AND s.id = sp.storage_id)
 $q$);
 
 SELECT pg_temp.verif_vide('fefo', 'Aucun lot négatif après les ventes', $q$
@@ -2338,8 +2392,9 @@ SELECT pg_temp.verif_vide('mouvements', 'Le mouvement se referme', $q$
 $q$);
 
 SELECT pg_temp.verif_vide('mouvements', 'Quantités valides', $q$
-    SELECT id FROM inventory_transaction
-     WHERE quantity_befor < 0 OR quantity_after < 0
+    SELECT id FROM inventory_transaction it
+     WHERE ((quantity_befor < 0 OR quantity_after < 0) AND NOT EXISTS (SELECT 1 FROM produit p JOIN storage s ON s.storage_type = 'PRINCIPAL' AND s.magasin_id = 1
+                    WHERE p.id = it.produit_id AND NOT p.gestion_lot AND s.id = it.storage_id))
         OR (quantity = 0 AND mouvement_type <> 'INVENTAIRE')
 $q$);
 

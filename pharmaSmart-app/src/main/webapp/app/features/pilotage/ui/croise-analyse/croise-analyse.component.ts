@@ -15,7 +15,6 @@ import { VariationComponent } from '../variation/variation.component';
   template: `
     <app-data-table
       [scrollable]="true"
-      scrollHeight="22rem"
       [showGridlines]="true"
       [value]="croise().lignes"
       emptyMessage="Aucune vente sur ce périmètre"

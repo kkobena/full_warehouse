@@ -11,6 +11,16 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
   templateUrl: './categorie-delete-dialog.component.html',
+  // Le thème commun des modales : en-tête aux couleurs de l'application, corps et pied.
+  styles: [
+    `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, AlertErrorComponent, TranslateDirective, FaIconComponent],
 })

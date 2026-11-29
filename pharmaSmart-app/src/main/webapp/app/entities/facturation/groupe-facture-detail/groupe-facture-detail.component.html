@@ -28,12 +28,12 @@
           [stripedRows]="true"
           [value]="groupeFactureSignal().factures"
           dataKey="saleId"
-          scrollHeight="500px"
         >
           <ng-template #caption>
             <div class="d-flex">
               <app-icon-field [overlay]="true" icon="pi pi-search">
                 <input
+                  appChampRechercheTableau
                   (input)="fact.filterGlobal($event.target.value)"
                   [(ngModel)]="searchValue"
                   class="form-control"
@@ -50,7 +50,7 @@
             <th>Montant payé</th>
           </tr>
           <ng-template #body let-factureDetail>
-            <tr (click)="onRowSelect(factureDetail)">
+            <tr [appLigneNavigable]="factureDetail" (activer)="onRowSelect(factureDetail)" (click)="onRowSelect(factureDetail)">
               <td>{{ factureDetail.numFacture }}</td>
               <td>{{ factureDetail.tiersPayantName }}</td>
               <td class="text-right">{{ factureDetail.montant | number }}</td>

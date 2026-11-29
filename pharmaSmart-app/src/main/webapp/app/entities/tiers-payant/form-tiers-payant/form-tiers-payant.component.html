@@ -5,7 +5,7 @@
       <app-badge [label]="libelleCategorie" severity="info" class="ms-2 align-middle" data-testid="categorie-tiers-payant" />
     }
   </h4>
-  <button (click)="cancel()" class="btn-close" data-dismiss="modal" type="button">&times;</button>
+  <button class="btn-close" aria-label="Fermer" (click)="cancel()" type="button"></button>
 </div>
 
 <form (ngSubmit)="save()" [formGroup]="editForm" name="editForm" novalidate role="form">

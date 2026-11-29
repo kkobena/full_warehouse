@@ -96,6 +96,11 @@ export class ExportsPageComponent {
   }
 
   protected changerOnglet(id: string): void {
+    // Le modèle préparé ne sert qu'une fois. L'onglet Modèles est recréé à chaque retour : s'il le
+    // recevait encore, il rouvrirait le panneau « Nouveau modèle » sans qu'on l'ait demandé.
+    if (id !== 'modeles') {
+      this.modeleAPreparer = null;
+    }
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { onglet: id },

@@ -11,6 +11,7 @@ export * from './checkbox/checkbox.component';
 export * from './data-table/data-table.component';
 export * from './data-table/editable-cell.component';
 export * from './data-table/frozen-column.directive';
+export * from './data-table/navigation-clavier-tableau';
 export * from './data-table/row-toggler.directive';
 export * from './data-table/selection-checkbox.component';
 export * from './data-table/selectable-row.directive';

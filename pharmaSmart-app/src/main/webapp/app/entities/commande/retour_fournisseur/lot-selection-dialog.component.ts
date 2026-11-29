@@ -117,6 +117,12 @@ export interface LotSelection {
   `,
   styles: [
     `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+
       .lot-selection-content {
         padding: 0.5rem 0;
       }

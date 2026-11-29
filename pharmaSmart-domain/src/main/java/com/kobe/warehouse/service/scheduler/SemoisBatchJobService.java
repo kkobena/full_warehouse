@@ -243,13 +243,12 @@ public class SemoisBatchJobService {
             }
             Map<Integer, Integer> pendingQtyByProduitId = loadPendingOrderQty(produitIds);
 
-            // Batch-load existing AUTO suggestion lines for this page's FP IDs
-            Map<Integer, SuggestionLine> existingLineByFpId =
-                    suggestionLineRepository
-                            .findAllByTypeSuggessionAndFournisseurProduitIdIn(TypeSuggession.AUTO, fpIds)
-                            .stream()
-                            .collect(Collectors.toMap(
-                                    l -> l.getFournisseurProduit().getId(), Function.identity(), (a, b) -> a));
+            // Les lignes AUTO existantes de CE magasin : celles des autres magasins ne le concernent pas.
+            Map<Integer, SuggestionLine> existingLineByFpId = suggestionLineRepository
+                    .findAllByTypeSuggessionAndMagasinIdAndFournisseurProduitIdIn(TypeSuggession.AUTO, magasinId, fpIds)
+                    .stream()
+                    .collect(
+                            Collectors.toMap(l -> l.getFournisseurProduit().getId(), Function.identity(), (a, b) -> a));
 
             // Group items by fournisseur for suggestion management
             Map<Integer, List<SemoisEligibleItem>> byFournisseurId =

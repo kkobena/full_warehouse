@@ -17,6 +17,7 @@ import { NgbDateStruct, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { BadgeComponent, ButtonComponent, DataTableComponent, SelectComponent, ToolbarComponent } from '../../../shared/ui';
 import { PharmaDatePickerComponent } from '../../../shared/date-picker/pharma-date-picker.component';
 import { CardComponent } from 'app/shared/ui';
+import { AppTableLazyLoadEvent } from 'app/shared/ui/data-table/table.types';
 
 @Component({
   selector: 'app-gestion-caisse',
@@ -51,7 +52,7 @@ export class GestionCaisseComponent implements OnInit {
   protected readonly btnLoading = signal(false);
   protected readonly page = signal(0);
   protected readonly ngbPaginationPage = signal(1);
-  protected readonly itemsPerPage = ITEMS_PER_PAGE;
+  protected itemsPerPage = ITEMS_PER_PAGE;
   protected readonly fromDate = signal<NgbDateStruct | null>(null);
   protected readonly toDate = signal<NgbDateStruct | null>(null);
   protected readonly selectedUser = signal<IUser | null>(null);
@@ -109,6 +110,13 @@ export class GestionCaisseComponent implements OnInit {
 
   protected onPrint(): void {
     this.notificationService.warning('Fonctionnalité non implémentée');
+  }
+
+  /** Changement de page ou de taille : le tableau ne le signalait à personne, la page restait figée. */
+  protected onLazyLoad(event: AppTableLazyLoadEvent): void {
+    this.itemsPerPage = event.rows;
+    this.page.set(Math.floor(event.first / event.rows));
+    this.loadPage();
   }
 
   protected onSuccess(data: CashRegister[] | null, headers: HttpHeaders, page: number): void {

@@ -17,6 +17,7 @@ import { PharmaDatePickerComponent } from '../../../shared/date-picker/pharma-da
 
 import { DeviseDirective } from 'app/shared/utils/devise';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 @Component({
   selector: 'app-activity-summary',
   imports: [
@@ -25,7 +26,9 @@ import { DeviseDirective } from 'app/shared/utils/devise';
     FormsModule,
     RouterLink,
     ButtonComponent,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    LigneNavigableDirective,
     IconFieldComponent,
     ToolbarComponent,
     PharmaDatePickerComponent,

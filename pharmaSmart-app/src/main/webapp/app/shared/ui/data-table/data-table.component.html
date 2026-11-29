@@ -4,7 +4,23 @@
   </div>
 }
 
-<div class="app-table__scroller" [class.app-table__scroller--scrollable]="scrollable()" [style.max-height]="scrollHeight() || null">
+@if (aideClavier() && navigationClavier.avecChampDeRecherche()) {
+  <app-hint class="app-table__aide-clavier" storageKey="pharma-smart.table.aide-clavier" icon="pi pi-info-circle">
+    <span class="app-table__raccourcis" aria-label="Raccourcis clavier du tableau">
+      <span><kbd>Tab</kbd><kbd>↓</kbd> aller aux lignes</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> choisir</span>
+      <span><kbd>↑</kbd> sur la première ligne : retour à la recherche</span>
+    </span>
+  </app-hint>
+}
+
+<div
+  #scroller
+  class="app-table__scroller"
+  [class.app-table__scroller--scrollable]="scrollable()"
+  [style.max-height]="scrollHeight() || hauteurAuto()"
+>
   <table [class]="tableClasses()">
     @if (headerTemplate()) {
       <thead [class.app-table__head--sticky]="scrollable()">
@@ -60,7 +76,7 @@
 </div>
 
 @if (paginator() && pageCount() > 0) {
-  <div class="app-table__paginator">
+  <div #piedDePagination class="app-table__paginator">
     @if (showCurrentPageReport()) {
       <span class="text-muted small">{{ currentPageReport() }}</span>
     }
@@ -76,7 +92,7 @@
       (pageChange)="goToPage($event)"
     />
 
-    @if (rowsPerPageOptions().length) {
+    @if (afficherTaillesDePage()) {
       <!--
         `appendTo="body"` : le sélecteur vit dans le pied de la table, souvent placée
         dans un conteneur en overflow caché. Sans cela son panneau serait rogné.
@@ -84,7 +100,7 @@
       <app-select
         (selectionChange)="changePageSize($event)"
         [clearable]="false"
-        [items]="rowsPerPageOptions()"
+        [items]="pageSizeOptions()"
         [ngModel]="rows()"
         [searchable]="false"
         [small]="true"

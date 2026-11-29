@@ -27,7 +27,7 @@ import { UtilisationCleSecurite } from '../../../../entities/action-autorisation
     <div class="authorization-modal">
       <div class="modal-header">
         <h4 class="modal-title">
-          <i class="pi pi-shield"></i>
+          <i class="pi pi-shield" aria-hidden="true"></i>
           Autorisation requise
         </h4>
       </div>
@@ -86,28 +86,15 @@ import { UtilisationCleSecurite } from '../../../../entities/action-autorisation
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
-      .authorization-modal {
-        min-width: 400px;
+      @use 'app/shared/scss/modal-theme' as *;
+
+      // En-tête commun des modales ; l'avertissement est dans le corps.
+      :host {
+        @include modal-theme;
       }
 
-      .modal-header {
-        display: flex;
-        align-items: center;
-        padding: 1.5rem;
-        border-bottom: 1px solid #dee2e6;
-
-        .modal-title {
-          margin: 0;
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          font-size: 1.25rem;
-          font-weight: 600;
-
-          i {
-            color: #f59e0b;
-          }
-        }
+      .authorization-modal {
+        min-width: 400px;
       }
 
       .modal-body {

@@ -24,9 +24,22 @@ const LIBELLES_NIVEAU: Record<NiveauControle, string> = {
   selector: 'app-controle-ordonnance-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, ButtonComponent, PasswordComponent],
+  // En-tête commun des modales ; chaque alerte du corps garde sa couleur, bloquante ou non.
+  styles: [
+    `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+    `,
+  ],
   template: `
-    <div class="modal-header text-white" [class.bg-danger]="exigeMotif()" [class.bg-warning]="!exigeMotif()">
-      <h5 class="modal-title"><i class="pi pi-exclamation-triangle me-2"></i>Contrôle de l'ordonnance</h5>
+    <div class="modal-header">
+      <h4 class="modal-title">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        Contrôle de l'ordonnance
+      </h4>
     </div>
     <div class="modal-body">
       <p class="mb-2">

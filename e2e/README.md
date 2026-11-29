@@ -40,6 +40,8 @@ Tous par variable d'environnement, tous facultatifs :
 | `E2E_TIMEZONE`                               | `Europe/Paris`                                         | **doit rester fixe** : sinon les colonnes de date changent d'une machine à l'autre |
 | `E2E_COMPTES_DROITS`                         | `kkone`, `ybrou`, `rkouassi` (mot de passe de l'admin) | comptes du contrôle des droits, `login:motDePasse,…`                               |
 | `E2E_WORKERS`                                | `1`                                                    | voir l'avertissement ci-dessous                                                    |
+| `E2E_DB_CONTAINER` / `E2E_DB_NAME`           | `pharma_smart_postgres` / `pharma_smart`               | conteneur Docker et base où les parcours préparent et vérifient leurs données      |
+| `E2E_DB_URL`                                 | —                                                      | URL libpq d'une base hors conteneur (`psql` local) ; prend le pas sur le conteneur |
 
 ### Taille des captures
 

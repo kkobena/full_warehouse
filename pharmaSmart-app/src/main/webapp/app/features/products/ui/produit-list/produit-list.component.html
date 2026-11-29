@@ -5,13 +5,11 @@
   [paginator]="true"
   [rowsPerPageOptions]="[10, 15, 20, 25, 30, 50]"
   [rows]="effectiveRows()"
-  [scrollable]="true"
   [showCurrentPageReport]="true"
   [totalRecords]="totalItems()"
   [value]="produits()"
   class="pharma-table-sm"
   currentPageReportTemplate="{first}–{last} / {totalRecords}"
-  scrollHeight="calc(100vh - 220px)"
 >
   <ng-template #header>
     <tr class="pharma-table-head">
@@ -114,6 +112,9 @@
         }
         @if (produit.estProduitGarde) {
           <span class="badge-garde ms-1" ngbTooltip="Produit de garde">G</span>
+        }
+        @if (promotions().get(produit.id!); as promo) {
+          <app-badge-promo [article]="promo" class="ms-1" />
         }
       </td>
       <td class="text-end">

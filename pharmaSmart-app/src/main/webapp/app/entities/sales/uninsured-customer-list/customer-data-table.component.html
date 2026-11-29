@@ -12,6 +12,9 @@
         <app-icon-field icon="pi pi-search">
           <input
             #searchInput
+            ngbAutofocus
+            appChampRechercheTableau
+            aria-label="Rechercher un client"
             (input)="loadCustomers()"
             [(ngModel)]="searchString"
             class="form-control"
@@ -37,7 +40,7 @@
     </tr>
   </ng-template>
   <ng-template #body let-customer let-rowIndex="rowIndex">
-    <tr (click)="onSelect(customer)" style="cursor: pointer">
+    <tr [appLigneNavigable]="customer" (activer)="onSelect(customer)" (click)="onSelect(customer)">
       <td style="text-align: left">
         <span class="pharma-code"> {{ rowIndex + 1 }}</span>
       </td>
@@ -47,11 +50,12 @@
       <td>{{ customer.phone }}</td>
       <td style="text-align: right">
         <app-button
-          (clicked)="onSelect(customer)"
+          (clicked)="onSelect(customer); $event.stopPropagation()"
           [rounded]="true"
-          class="p-mb-3"
+          [tabIndex]="-1"
           icon="pi pi-check"
-          ngbTooltip="Séléctionner"
+          ngbTooltip="Sélectionner"
+          ariaLabel="Sélectionner ce client"
           severity="info"
           size="small"
         />

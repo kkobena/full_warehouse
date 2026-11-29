@@ -27,12 +27,15 @@
           <app-icon-field [icon]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-search'" [overlay]="true" class="flex-grow-1">
             <input
               #searchInput
+              ngbAutofocus
+              appChampRechercheTableau
               (input)="onSearchInput()"
               (ngModelChange)="searchString.set($event)"
               [ngModel]="searchString()"
               class="form-control w-100"
               placeholder="Rechercher par nom, prénom, code ou numéro..."
               type="text"
+              aria-label="Rechercher un client assuré"
             />
           </app-icon-field>
           @if (searchString()) {
@@ -63,6 +66,9 @@
 
       <ng-template #body let-customer>
         <tr
+          [appLigneNavigable]="customer"
+          (activer)="onSelect(customer)"
+          (focus)="onRowSelect(customer)"
           (click)="onRowSelect(customer)"
           (dblclick)="onDblClick(customer)"
           [class.ligne-selected]="selectedCustomer()?.id === customer.id"
@@ -109,6 +115,7 @@
               placement="left"
               severity="success"
               size="small"
+              [tabIndex]="-1"
             />
           </td>
         </tr>
@@ -138,7 +145,7 @@
 
     <div class="hint-bar">
       <i class="pi pi-info-circle"></i>
-      <small>Double-cliquez sur une ligne ou clicker le bouton pour sélectionner</small>
+      <small>Double-cliquez sur une ligne, ou cliquez sur son bouton, pour sélectionner le client</small>
     </div>
   </app-card>
 </div>

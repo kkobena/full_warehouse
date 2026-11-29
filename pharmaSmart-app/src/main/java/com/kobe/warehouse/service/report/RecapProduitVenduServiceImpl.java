@@ -103,7 +103,7 @@ public class RecapProduitVenduServiceImpl implements RecapProduitVenduService {
             " (SELECT sl.produit_id," + "         SUM(sl.quantity_requested) AS quantity_sold,"
                     + "         SUM(sl.quantity_avoir) AS quantity_avoir,"
                     + "         SUM(sl.sales_amount) AS total_sales_amount,"
-                    + "         SUM(sl.cost_amount * sl.quantity_requested) AS total_purchase_amount"
+                    + "         SUM(cout_achat_ligne(sl.quantity_requested, sl.quantity_ug, sl.cost_amount)) AS total_purchase_amount"
                     + "  FROM sales_line sl"
                     + "  JOIN sales s ON s.id = sl.sales_id AND s.sale_date = sl.sales_sale_date"
                     + "  %s"

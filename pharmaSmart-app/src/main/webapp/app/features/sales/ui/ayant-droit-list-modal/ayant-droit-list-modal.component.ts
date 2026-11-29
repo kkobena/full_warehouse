@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal, NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { ButtonComponent, CardComponent, DataTableComponent, ToolbarComponent } from '../../../../shared/ui';
+import { ButtonComponent, CardComponent, DataTableComponent, LigneNavigableDirective, ToolbarComponent } from '../../../../shared/ui';
 import { ICustomer } from '../../../../shared/model';
 import { CustomerService } from '../../../../entities/customer/customer.service';
 import { FormAyantDroitComponent } from '../../../../entities/customer/form-ayant-droit/form-ayant-droit.component';
@@ -13,7 +13,7 @@ import { showCommonModal } from '../../../../entities/sales/selling-home/sale-he
   templateUrl: './ayant-droit-list-modal.component.html',
   styleUrls: ['./ayant-droit-list.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ButtonComponent, DataTableComponent, NgbTooltip, ToolbarComponent, CardComponent],
+  imports: [CommonModule, ButtonComponent, DataTableComponent, LigneNavigableDirective, NgbTooltip, ToolbarComponent, CardComponent],
 })
 export class AyantDroitListModalComponent implements OnInit {
   assure: ICustomer;

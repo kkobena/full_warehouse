@@ -6,11 +6,26 @@ import { UninsuredCustomerFormComponent } from '../../customer/uninsured-custome
 import { SelectedCustomerService } from '../service/selected-customer.service';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { showCommonModal } from '../selling-home/sale-helper';
-import { ButtonComponent, DataTableComponent, IconFieldComponent } from '../../../shared/ui';
+import {
+  ButtonComponent,
+  ChampRechercheTableauDirective,
+  DataTableComponent,
+  LigneNavigableDirective,
+  IconFieldComponent,
+} from '../../../shared/ui';
 
 @Component({
   selector: 'app-customer-data-table',
-  imports: [ReactiveFormsModule, FormsModule, ButtonComponent, DataTableComponent, IconFieldComponent, NgbTooltip],
+  imports: [
+    ReactiveFormsModule,
+    FormsModule,
+    ButtonComponent,
+    ChampRechercheTableauDirective,
+    DataTableComponent,
+    LigneNavigableDirective,
+    IconFieldComponent,
+    NgbTooltip,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-data-table.component.html',
   styleUrls: ['./customer-data-table.scss'],

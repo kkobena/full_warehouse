@@ -35,7 +35,7 @@
         <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement…</span></div>
       </div>
     } @else {
-      <app-data-table [value]="avoirs()" [stripedRows]="true" [size]="'small'" [scrollable]="true" scrollHeight="flex">
+      <app-data-table [value]="avoirs()" [stripedRows]="true" [size]="'small'" [scrollable]="true">
         <ng-template #header>
           <tr class="pharma-table-head">
             <th>N° Avoir</th>
@@ -138,7 +138,6 @@
             [stripedRows]="true"
             class="p-datatable-sm aw-lignes-table"
             [scrollable]="true"
-            scrollHeight="flex"
           >
             <ng-template #header>
               <tr class="pharma-table-head">

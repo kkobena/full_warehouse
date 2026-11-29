@@ -20,6 +20,7 @@ import {
   SelectSearchComponent,
 } from '../../../../shared/ui';
 
+import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
 interface ProduitInRayon extends IProduit {
   rayonProduitId?: number;
   otherStorageLabels?: string[];
@@ -32,7 +33,9 @@ interface ProduitInRayon extends IProduit {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    ChampRechercheTableauDirective,
     DataTableComponent,
+    LigneNavigableDirective,
     DetailGridComponent,
     DetailSectionComponent,
     ButtonComponent,

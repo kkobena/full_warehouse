@@ -102,7 +102,19 @@
     </div>
     <div class="rf-meta__field">
       <label class="form-label small fw-semibold">Date facture</label>
-      <pharma-date-picker [ngModel]="factureDate()" (ngModelChange)="factureDate.set($event)" id="factureDate" />
+      <pharma-date-picker
+        [ngModel]="factureDate()"
+        (ngModelChange)="factureDate.set($event)"
+        [minDate]="bornes().min"
+        [maxDate]="bornes().max"
+        id="factureDate"
+      />
+      @if (erreurDate()?.dateAvantCreation) {
+        <small class="text-danger">La date ne peut pas être antérieure à la création du bon.</small>
+      }
+      @if (erreurDate()?.dateFuture) {
+        <small class="text-danger">La date ne peut pas être dans le futur.</small>
+      }
     </div>
   </div>
 </div>

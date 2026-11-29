@@ -43,8 +43,11 @@ scenario('FAC-40', async ({ etape, page }) => {
   });
 
   await etape(3, async () => {
-    // Le détail d'un règlement : les factures qu'il couvre, et dans quelle proportion.
-    await reglements.first().locator('button:has(.pi-eye)').first().click();
-    await expect(page.locator('.modal-content')).toBeVisible();
+    // Le détail d'un règlement s'ouvre à droite de la liste, sans la quitter : les dossiers que
+    // le règlement a soldés, avec ce qui était attendu et ce qui reste sur chacun.
+    await reglements.first().locator('td').nth(1).click();
+    const detail = page.locator('.detail-column');
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText(/Dossiers de la facture|Factures réglées/);
   });
 });

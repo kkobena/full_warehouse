@@ -111,13 +111,7 @@
               Top 10 produits par montant remisé
             </h5>
           </div>
-          <app-data-table
-            [scrollable]="true"
-            [size]="'small'"
-            [stripedRows]="true"
-            [value]="topProducts()"
-            scrollHeight="calc(100vh - 420px)"
-          >
+          <app-data-table [scrollable]="true" [size]="'small'" [stripedRows]="true" [value]="topProducts()">
             <ng-template #header>
               <tr class="pharma-table-head">
                 <th>Produit</th>

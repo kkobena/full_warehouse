@@ -764,22 +764,19 @@ $normal-color-light: color.adjust($pharma-primary, $lightness: 38%);
   align-items: center;
   gap: 1rem;
 
-  i {
-    color: var(--pharma-chrome-tab, #{$pharma-primary});
-  }
-
+  // Posé sur l'en-tête thémé du panneau : titre, icône et sous-titre en prennent la couleur.
   .drawer-header-text {
     h3 {
       margin: 0;
       font-size: 1.25rem;
       font-weight: 600;
-      color: $gray-900;
+      color: inherit;
     }
 
     .drawer-subtitle {
       font-size: 0.875rem;
-      color: $gray-600;
       font-weight: 400;
+      opacity: 0.8;
     }
   }
 }

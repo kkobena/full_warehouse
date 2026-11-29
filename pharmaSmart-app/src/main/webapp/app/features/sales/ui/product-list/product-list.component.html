@@ -134,11 +134,39 @@
         <th style="width: 15px; text-align: center; padding: 6px 5px">#</th>
         <th>CODE</th>
         <th>LIBELLÉ</th>
-        <th style="width: 130px; text-align: center" title="Quantité servie / demandée (une seule valeur quand elles sont égales)">QTÉ</th>
+        <th style="width: 130px; text-align: center">
+          QTÉ
+          <button
+            type="button"
+            class="btn btn-link p-0 ms-1 th-info"
+            aria-label="À propos de la colonne QTÉ"
+            ngbTooltip="Quantité servie / demandée (une seule valeur quand elles sont égales)"
+            triggers="mouseenter:mouseleave focus:blur"
+            placement="top"
+            container="body"
+            (click)="$event.stopPropagation()"
+          >
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+          </button>
+        </th>
         <th style="width: 130px; text-align: right">PU</th>
         <th style="width: 130px; text-align: right">TOTAL</th>
         @if (nonRembourseDisponible()) {
-          <th style="width: 56px; text-align: center" title="Non remboursé : le patient règle cette ligne en totalité">NR</th>
+          <th style="width: 56px; text-align: center">
+            NR
+            <button
+              type="button"
+              class="btn btn-link p-0 ms-1 th-info"
+              aria-label="À propos de la colonne NR"
+              ngbTooltip="Non remboursé : le patient règle cette ligne en totalité"
+              triggers="mouseenter:mouseleave focus:blur"
+              placement="top"
+              container="body"
+              (click)="$event.stopPropagation()"
+            >
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          </th>
         }
         @if (isEditable()) {
           <th style="width: 96px; text-align: center"></th>
@@ -326,9 +354,17 @@
           }
         </td>
 
-        <!-- TOTAL -->
+        <!-- TOTAL : une ligne en promotion montre le montant barré, le montant remisé et le libellé de l'opération -->
         <td style="text-align: right">
-          <span class="pharma-total">{{ line.salesAmount | number }}</span>
+          @if (line.promotionLibelle && line.discountAmount) {
+            <span class="pharma-total-barre">{{ line.salesAmount | number }}</span>
+            <span class="pharma-total">{{ line.salesAmount - line.discountAmount | number }}</span>
+            <span [ngbTooltip]="'Promotion appliquée automatiquement : - ' + (line.discountAmount | number)" class="promo-ligne">
+              <i aria-hidden="true" class="pi pi-tag"></i>{{ line.promotionLibelle }}
+            </span>
+          } @else {
+            <span class="pharma-total">{{ line.salesAmount | number }}</span>
+          }
         </td>
 
         <!-- NON REMBOURSÉ : le patient règle la ligne en totalité (ventes à tiers payant) -->
@@ -444,7 +480,7 @@
         </div>
         @if (line.discountAmount) {
           <div>
-            <dt>Remise sur la ligne</dt>
+            <dt>{{ line.promotionLibelle ? 'Promotion « ' + line.promotionLibelle + ' »' : 'Remise sur la ligne' }}</dt>
             <dd>- {{ line.discountAmount | number }}</dd>
           </div>
         }

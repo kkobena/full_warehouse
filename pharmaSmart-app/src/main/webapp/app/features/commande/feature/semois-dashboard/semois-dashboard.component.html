@@ -159,7 +159,7 @@
           </h5>
         </div>
         <div class="card-body p-0">
-          <app-data-table [value]="d.parClasse" scrollHeight="200px">
+          <app-data-table [value]="d.parClasse">
             <ng-template #header>
               <tr class="pharma-table-head">
                 <th>Classe</th>
@@ -218,7 +218,21 @@
                 <th class="text-end">Marge séc.</th>
                 <th class="text-end">Stock act.</th>
                 <th class="text-end">Qté à cmd</th>
-                <th class="text-end" title="Couverture actuelle / Couverture cible (en mois de ventes)">Couv. act / cible</th>
+                <th class="text-end">
+                  Couv. act / cible
+                  <button
+                    type="button"
+                    class="btn btn-link p-0 ms-1 th-info"
+                    aria-label="À propos de la colonne Couv. act / cible"
+                    ngbTooltip="Couverture actuelle / Couverture cible (en mois de ventes)"
+                    triggers="mouseenter:mouseleave focus:blur"
+                    placement="top"
+                    container="body"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <i class="pi pi-info-circle" aria-hidden="true"></i>
+                  </button>
+                </th>
               </tr>
             </ng-template>
             <ng-template #body let-p>

@@ -35,33 +35,50 @@ public interface ThirdPartySaleLineRepository
 
     List<ThirdPartySaleLine> findAllBySaleIdAndSaleSaleDate(Long saleId, LocalDate saleDate);
 
+    /**
+     * Dossiers d'un compte tiers payant portant déjà ce numéro de bon : ceux saisis depuis {@code startOfDay}, sur
+     * une vente du statut donné datée depuis {@code debutVente}.
+     *
+     * <p>La borne sur la vente est ce qui permet à PostgreSQL de n'en lire que les partitions récentes : la date
+     * de la vente ne découle pas de celle du dossier (une vente peut être plus ancienne que ses dossiers). Elle se lit
+     * sur la vente jointe — {@code o.sale.saleDate} serait la clé étrangère du dossier, qui n'élague rien.
+     */
     @Query(
             value =
-                    "SELECT  count(o) FROM ThirdPartySaleLine o WHERE o.numBon=:numBon AND o.clientTiersPayant.id=:clientTiersPayantId AND o.sale.statut=:statut AND o.saleDate>=:startOfDay  ")
+                    "SELECT count(o) FROM ThirdPartySaleLine o JOIN o.sale s WHERE o.numBon=:numBon AND o.clientTiersPayant.id=:clientTiersPayantId AND s.statut=:statut AND s.saleDate>=:debutVente AND o.saleDate>=:startOfDay")
     long countThirdPartySaleLineByNumBonAndClientTiersPayantId(
             @Param("numBon") String numBon,
             @Param("clientTiersPayantId") Integer clientTiersPayantId,
             @Param("statut") SalesStatut statut,
-            @Param("startOfDay") LocalDate startOfDay);
+            @Param("startOfDay") LocalDate startOfDay,
+            @Param("debutVente") LocalDate debutVente);
 
+    /** Même contrôle que {@link #countThirdPartySaleLineByNumBonAndClientTiersPayantId}, la vente en cours exclue. */
     @Query(
             value =
-                    "SELECT  count(o) FROM ThirdPartySaleLine o WHERE o.numBon=:numBon AND o.clientTiersPayant.id=:clientTiersPayantId AND o.sale.statut=:statut AND o.sale.id <>:saleId AND o.saleDate>=:startOfDay ")
+                    "SELECT count(o) FROM ThirdPartySaleLine o JOIN o.sale s WHERE o.numBon=:numBon AND o.clientTiersPayant.id=:clientTiersPayantId AND s.statut=:statut AND s.id <> :saleId AND s.saleDate>=:debutVente AND o.saleDate>=:startOfDay")
     long countThirdPartySaleLineByNumBonAndClientTiersPayantIdAndSaleId(
             @Param("numBon") String numBon,
-            @Param("clientTiersPayantId") Long saleId,
-            @Param("saleId") Integer clientTiersPayantId,
+            @Param("saleId") Long saleId,
+            @Param("clientTiersPayantId") Integer clientTiersPayantId,
             @Param("statut") SalesStatut statut,
-            @Param("startOfDay") LocalDate startOfDay);
+            @Param("startOfDay") LocalDate startOfDay,
+            @Param("debutVente") LocalDate debutVente);
 
     @Query(
             "SELECT o FROM ThirdPartySaleLine o WHERE o.clientTiersPayant.id=:clientTiersPayantId AND o.sale.id=:saleId AND o.saleDate=:saleDate")
     Optional<ThirdPartySaleLine> findFirstByClientTiersPayantIdAndSaleIdAndSaleSaleDate(
             Integer clientTiersPayantId, Long saleId, LocalDate saleDate);
 
+    /**
+     * Dossiers des ventes de la période. La borne basse est répétée sur la date du dossier, clé de partition de
+     * {@code third_party_sale_line} : un dossier n'est jamais antérieur à sa vente, elle ne retire rien, mais sans
+     * elle toutes les années étaient parcourues — la date de la vente se lit ici sur la clé étrangère du dossier.
+     */
     default Specification<ThirdPartySaleLine> periodeCriteria(LocalDate startDate, LocalDate endDate) {
-        return (root, _, cb) ->
-                cb.between(root.get(ThirdPartySaleLine_.sale).get(ThirdPartySales_.saleDate), startDate, endDate);
+        return (root, _, cb) -> cb.and(
+                cb.between(root.get(ThirdPartySaleLine_.sale).get(ThirdPartySales_.saleDate), startDate, endDate),
+                cb.greaterThanOrEqualTo(root.get(ThirdPartySaleLine_.saleDate), startDate));
     }
 
     default Specification<ThirdPartySaleLine> selectionBonCriteria(Set<Long> ids) {

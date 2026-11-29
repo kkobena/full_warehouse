@@ -50,6 +50,7 @@
           <div class="rpt-caption">
             <app-icon-field [overlay]="true" icon="pi pi-search">
               <input
+                appChampRechercheTableau
                 (input)="onFilterChange($any($event.target).value)"
                 class="form-control"
                 placeholder="Filtrer par code CIP ou libellé..."
@@ -81,7 +82,7 @@
         </ng-template>
 
         <ng-template #body let-produit>
-          <tr>
+          <tr [appLigneNavigable]="produit">
             <td style="text-align: center">
               <app-row-checkbox [row]="produit" />
             </td>

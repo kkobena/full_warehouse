@@ -81,8 +81,20 @@
                   <th class="text-center" style="width: 9%">Modifier</th>
                   <th class="text-center" style="width: 9%">Supprimer</th>
                   <th class="text-center" style="width: 9%">Exporter</th>
-                  <th class="text-center execute-col" style="width: 9%" title="Uniquement pour les actions métier (type ACTION)">
+                  <th class="text-center execute-col" style="width: 9%">
                     Exécuter <i class="pi pi-bolt ms-1 text-warning small"></i>
+                    <button
+                      type="button"
+                      class="btn btn-link p-0 ms-1 th-info"
+                      aria-label="À propos de la colonne Exécuter"
+                      ngbTooltip="Uniquement pour les actions métier (type ACTION)"
+                      triggers="mouseenter:mouseleave focus:blur"
+                      placement="top"
+                      container="body"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <i class="pi pi-info-circle" aria-hidden="true"></i>
+                    </button>
                   </th>
                 </tr>
               </ng-template>

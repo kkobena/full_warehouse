@@ -27,7 +27,7 @@
       </ng-template>
 
       <ng-template #body let-ayantDroit let-i="rowIndex">
-        <tr (dblclick)="onSelect(ayantDroit)" style="cursor: pointer">
+        <tr [appLigneNavigable]="ayantDroit" (activer)="onSelect(ayantDroit)" (dblclick)="onSelect(ayantDroit)">
           <td>{{ i + 1 }}</td>
           <td>
             <strong>{{ ayantDroit.firstName }}</strong>
@@ -47,7 +47,9 @@
               size="small"
               [rounded]="true"
               [text]="true"
+              [tabIndex]="-1"
               ngbTooltip="Sélectionner"
+              ariaLabel="Sélectionner cet ayant droit"
             />
           </td>
         </tr>

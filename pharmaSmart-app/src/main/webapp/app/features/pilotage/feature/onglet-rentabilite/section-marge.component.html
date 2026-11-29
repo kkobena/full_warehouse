@@ -34,7 +34,6 @@
     <app-card [header]="'Faibles marges (sous ' + (marge.value()?.seuilFaibleMarge ?? '') + ' %)'" icon="pi pi-exclamation-circle">
       <app-data-table
         [scrollable]="true"
-        scrollHeight="22rem"
         [loading]="marge.isLoading()"
         [stripedRows]="true"
         [value]="marge.value()?.faiblesMarges ?? []"
@@ -75,7 +74,6 @@
     />
     <app-data-table
       [scrollable]="true"
-      scrollHeight="22rem"
       [loading]="marge.isLoading()"
       [stripedRows]="true"
       [paginator]="(marge.value()?.lignes?.length ?? 0) > 25"
@@ -123,7 +121,6 @@
   <app-card header="Ventes à marge négative" icon="pi pi-arrow-down">
     <app-data-table
       [scrollable]="true"
-      scrollHeight="22rem"
       [loading]="marge.isLoading()"
       [stripedRows]="true"
       [paginator]="(marge.value()?.ventesAMargeNegative?.length ?? 0) > 25"

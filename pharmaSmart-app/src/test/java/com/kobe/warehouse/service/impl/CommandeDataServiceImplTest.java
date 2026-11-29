@@ -395,7 +395,8 @@ class CommandeDataServiceImplTest {
             Pageable pageable = PageRequest.of(0, 1);
             when(customizedCommandeService.countfetchCommandes(filtre)).thenReturn(4L);
             when(customizedCommandeService.fetchCommandes(filtre, pageable)).thenReturn(List.of(commande));
-            when(orderLineRepository.countByCommande(commande)).thenReturn(3);
+            when(orderLineRepository.compterLignesParCommande(List.of(commande)))
+                    .thenReturn(List.<Object[]>of(new Object[] {12, ORDER_DATE, 3L}));
 
             var page = service.fetchCommandes(filtre, pageable);
 

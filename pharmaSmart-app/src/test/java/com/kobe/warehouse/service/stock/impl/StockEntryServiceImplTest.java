@@ -990,6 +990,46 @@ class StockEntryServiceImplTest {
             assertThat(dto.getReceiptReference()).isEqualTo("BL-NEW");
             verify(orderLineService, never()).saveAll(org.mockito.ArgumentMatchers.<List<OrderLine>>any());
         }
+
+        @Test
+        @DisplayName("refuse une date de livraison antérieure à la création du bon")
+        void dateDeLivraisonAnterieure() {
+            Commande commande = commande(OrderStatut.REQUESTED);
+            when(commandeRepository.getReferenceById(COMMANDE_ID)).thenReturn(commande);
+            DeliveryReceiptLiteDTO dto = liteDTO().setReceiptDate(ORDER_DATE.minusDays(1));
+
+            assertThatThrownBy(() -> service.createBon(dto))
+                    .isInstanceOf(GenericError.class)
+                    .hasMessageContaining("ne peut pas être antérieure");
+            assertThatThrownBy(() -> service.updateBon(dto))
+                    .isInstanceOf(GenericError.class)
+                    .hasMessageContaining("ne peut pas être antérieure");
+            verify(commandeRepository, never()).saveAndFlush(any(Commande.class));
+        }
+
+        @Test
+        @DisplayName("refuse une date de livraison dans le futur")
+        void dateDeLivraisonFuture() {
+            Commande commande = commande(OrderStatut.REQUESTED);
+            when(commandeRepository.getReferenceById(COMMANDE_ID)).thenReturn(commande);
+            DeliveryReceiptLiteDTO dto =
+                    liteDTO().setReceiptDate(LocalDate.now().plusDays(1));
+
+            assertThatThrownBy(() -> service.createBon(dto))
+                    .isInstanceOf(GenericError.class)
+                    .hasMessageContaining("dans le futur");
+        }
+
+        @Test
+        @DisplayName("accepte une livraison le jour même de la création du bon")
+        void livraisonLeJourDeLaCreation() {
+            Commande commande = commande(OrderStatut.REQUESTED);
+            when(commandeRepository.getReferenceById(COMMANDE_ID)).thenReturn(commande);
+
+            service.createBon(liteDTO().setReceiptDate(ORDER_DATE));
+
+            assertThat(commande.getReceiptDate()).isEqualTo(ORDER_DATE);
+        }
     }
 
     @Nested
@@ -1589,7 +1629,8 @@ class StockEntryServiceImplTest {
             return new UploadDeleiveryReceiptDTO()
                     .setModel(model)
                     .setFournisseurId(3)
-                    .setDeliveryReceipt(liteDTO());
+                    // le bon importe est cree le jour de l'import : son BL ne peut pas etre date d'avant
+                    .setDeliveryReceipt(liteDTO().setReceiptDate(LocalDate.now()));
         }
 
         private void stubFichier(String nom, String contenu) throws IOException {

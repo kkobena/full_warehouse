@@ -44,6 +44,7 @@ export class CustomerOverlayPanelComponent {
   // ViewChild
   readonly editPopover = viewChild<NgbPopover>('editPopover');
   readonly addPopover = viewChild<NgbPopover>('addPopover');
+  private readonly rechercheClient = viewChild(CustomerSearchTableComponent);
 
   // Computed - utilise soit l'input soit le store selon le mode
   protected readonly customer = computed(() => {
@@ -55,6 +56,10 @@ export class CustomerOverlayPanelComponent {
 
   protected getLabel(): string {
     return 'Choisir un client';
+  }
+
+  protected placerLeCurseur(): void {
+    this.rechercheClient()?.placerLeCurseur();
   }
 
   protected onClose(): void {

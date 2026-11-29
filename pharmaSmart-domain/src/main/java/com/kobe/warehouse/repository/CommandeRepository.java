@@ -45,6 +45,14 @@ import org.springframework.util.StringUtils;
 @Repository
 public interface CommandeRepository
         extends JpaRepository<Commande, CommandeId>, JpaSpecificationExecutor<Commande>, CustomCommandeRepository {
+
+    /**
+     * Le délai maximal entre la création d'un bon et sa réception. Les achats se comptent à la date de réception, mais
+     * la table est partitionnée par date de commande : ce délai borne la date de commande pour écarter les partitions
+     * anciennes. Le même délai est écrit dans les fonctions du tableau pharmacien (V2.1.79).
+     */
+    int MOIS_ENTRE_CREATION_ET_RECEPTION = 12;
+
     @Query("SELECT c FROM Commande c " + "JOIN FETCH c.fournisseur f "
             + "LEFT JOIN FETCH f.parent "
             + "WHERE c.orderStatus IN :statuts "
@@ -63,12 +71,17 @@ public interface CommandeRepository
             @Param("paid") PaimentStatut paid,
             @Param("fournisseurId") Integer fournisseurId);
 
+    /**
+     * Commandes non soldées sur une période de réception, bornes facultatives. Le {@code cast} est indispensable :
+     * sans lui, PostgreSQL ne sait pas typer le paramètre du test {@code IS NULL} et refuse la requête (« could not
+     * determine data type of parameter »).
+     */
     @Query("SELECT c FROM Commande c " + "JOIN FETCH c.fournisseur f "
             + "LEFT JOIN FETCH f.parent "
             + "WHERE c.orderStatus IN :statuts "
             + "AND c.paimentStatut != :paid "
-            + "AND (:fromDate IS NULL OR c.receiptDate >= :fromDate) "
-            + "AND (:toDate IS NULL OR c.receiptDate <= :toDate) "
+            + "AND (cast(:fromDate as LocalDate) IS NULL OR c.receiptDate >= :fromDate) "
+            + "AND (cast(:toDate as LocalDate) IS NULL OR c.receiptDate <= :toDate) "
             + "ORDER BY c.receiptDate ASC")
     List<Commande> findUnpaidCommandesApByPeriod(
             @Param("statuts") Set<OrderStatut> statuts,
@@ -81,8 +94,8 @@ public interface CommandeRepository
             + "WHERE c.orderStatus IN :statuts "
             + "AND c.paimentStatut != :paid "
             + "AND f.id = :fournisseurId "
-            + "AND (:fromDate IS NULL OR c.receiptDate >= :fromDate) "
-            + "AND (:toDate IS NULL OR c.receiptDate <= :toDate) "
+            + "AND (cast(:fromDate as LocalDate) IS NULL OR c.receiptDate >= :fromDate) "
+            + "AND (cast(:toDate as LocalDate) IS NULL OR c.receiptDate <= :toDate) "
             + "ORDER BY c.receiptDate ASC")
     List<Commande> findUnpaidCommandesApByFournisseurAndPeriod(
             @Param("statuts") Set<OrderStatut> statuts,
@@ -153,28 +166,54 @@ public interface CommandeRepository
                 cb.like(cb.upper(root.get(Commande_.orderReference)), like));
     }
 
+    /**
+     * Les achats de la période par grossiste. Un achat compte à la date de réception du bon (celle du bon de
+     * livraison), et non à sa date de commande, qui est la date de création du bon : un bon préparé en janvier et reçu
+     * en février est un achat de février. Un bon sans date de réception n'est pas compté.
+     */
     @Query(
             value =
                     "SELECT COALESCE(pf.libelle, f.libelle) AS libelle, SUM(a.orderAmount) AS montantTtc, SUM(a.htAmount) AS montantHt, SUM(a.taxAmount) AS montantTva "
                             + "FROM Commande a JOIN a.fournisseur f LEFT JOIN f.parent pf "
-                            + "WHERE a.orderDate BETWEEN :fromDate AND :toDate AND a.orderStatus = :orderStatut "
+                            + "WHERE a.receiptDate BETWEEN :fromDate AND :toDate AND a.orderDate BETWEEN :creeDepuis AND :toDate AND a.orderStatus = :orderStatut "
                             + "GROUP BY COALESCE(pf.id, f.id), COALESCE(pf.libelle, f.libelle) ",
+            // :orderStatut, comme la requête principale : le paramètre :receiptStatut qu'elle citait n'était
+            // jamais fourni, et le comptage échouait dès que la page était paginée.
             countQuery =
                     "SELECT COUNT(DISTINCT COALESCE(pf.id, f.id)) FROM Commande a JOIN a.fournisseur f LEFT JOIN f.parent pf "
-                            + "WHERE a.orderDate BETWEEN :fromDate AND :toDate AND a.orderStatus = :receiptStatut")
+                            + "WHERE a.receiptDate BETWEEN :fromDate AND :toDate AND a.orderDate BETWEEN :creeDepuis AND :toDate AND a.orderStatus = :orderStatut")
     Page<GroupeFournisseurAchat> fetchAchats(
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
+            @Param("creeDepuis") LocalDate creeDepuis,
             @Param("orderStatut") OrderStatut orderStatut,
             Pageable pageable);
 
+    /**
+     * Un bon n'est jamais livré avant sa création, et l'est dans les {@value #MOIS_ENTRE_CREATION_ET_RECEPTION} mois
+     * qui la suivent : la date de commande, clé de partition, est bornée à [début - ce délai, fin de la période], ce
+     * qui écarte les autres partitions.
+     */
+    default Page<GroupeFournisseurAchat> fetchAchats(
+            LocalDate fromDate, LocalDate toDate, OrderStatut orderStatut, Pageable pageable) {
+        return fetchAchats(
+                fromDate, toDate, fromDate.minusMonths(MOIS_ENTRE_CREATION_ET_RECEPTION), orderStatut, pageable);
+    }
+
+    /** Le total des achats de la période, comptés à leur date de réception comme {@code fetchAchats} par grossiste. */
     @Query(
             value =
-                    "select SUM(a.orderAmount)  AS montantTtc,SUM(a.htAmount)  AS montantHt,SUM(a.taxAmount)  AS montantTva from Commande a where a.orderDate  between :fromDate and :toDate AND a.orderStatus=:orderStatut")
+                    "select SUM(a.orderAmount)  AS montantTtc,SUM(a.htAmount)  AS montantHt,SUM(a.taxAmount)  AS montantTva from Commande a where a.receiptDate between :fromDate and :toDate and a.orderDate BETWEEN :creeDepuis AND :toDate AND a.orderStatus=:orderStatut")
     ChiffreAffaireAchat fetchAchats(
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
+            @Param("creeDepuis") LocalDate creeDepuis,
             @Param("orderStatut") OrderStatut orderStatut);
+
+    /** Le total des achats de la période, la date de commande bornée comme pour le détail par grossiste. */
+    default ChiffreAffaireAchat fetchAchats(LocalDate fromDate, LocalDate toDate, OrderStatut orderStatut) {
+        return fetchAchats(fromDate, toDate, fromDate.minusMonths(MOIS_ENTRE_CREATION_ET_RECEPTION), orderStatut);
+    }
 
     @Query(value = "SELECT tableau_pharmacien_commandes_report(:startDate, :endDate, :orderStatut)", nativeQuery = true)
     String fetchTableauPharmacienReport(
@@ -226,6 +265,7 @@ public interface CommandeRepository
         WHERE c.fournisseur_id = :fournisseurId
           AND c.order_status   = 'CLOSED'
           AND c.order_date     >= :fromDate
+          AND ol.order_date    >= :fromDate
           AND c.date_envoi     IS NOT NULL
           AND c.receipt_date   IS NOT NULL
         """, nativeQuery = true)

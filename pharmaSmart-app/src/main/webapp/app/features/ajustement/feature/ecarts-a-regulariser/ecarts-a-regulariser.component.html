@@ -1,0 +1,98 @@
+<div class="pharma-smart-content">
+  <app-toolbar [subtitle]="sousTitre()" icon="pi pi-exclamation-circle" title="Écarts à régulariser">
+    <ng-container ngProjectAs="[toolbarActions]">
+      <div class="pharma-toolbar-actions py-1">
+        <div class="pharma-button-group">
+          <app-button
+            (clicked)="charger()"
+            [loading]="loading()"
+            [outlined]="true"
+            icon="pi pi-refresh"
+            label="Actualiser"
+            severity="secondary"
+          />
+          <app-button (clicked)="retour()" [outlined]="true" icon="pi pi-arrow-left" label="Ajustements" severity="secondary" />
+          <app-button (clicked)="nouvelAjustement()" [raised]="true" icon="pi pi-plus" label="Nouvel ajustement" severity="primary" />
+        </div>
+      </div>
+    </ng-container>
+  </app-toolbar>
+  <app-card>
+    <app-hint storageKey="ecarts-a-regulariser-hint">
+      Un stock négatif est normal tant qu'il correspond aux avoirs ouverts : c'est ce que l'officine doit à ses clients. Au-delà, des boîtes
+      sont sorties sans être connues de la machine — à corriger par un ajustement ou à l'inventaire.
+    </app-hint>
+
+    <app-data-table [loading]="loading()" [value]="ecarts()" dataKey="produitId">
+      <ng-template #header>
+        <tr class="pharma-table-head">
+          <th style="width: 14%">Code CIP</th>
+          <th>Produit</th>
+          <th class="text-right" style="width: 13%; white-space: nowrap">
+            Stock machine
+            <button
+              (click)="$event.stopPropagation()"
+              aria-label="À propos de la colonne Stock machine"
+              class="btn btn-link p-0 ms-1 th-info"
+              container="body"
+              ngbTooltip="Stock du magasin, réserve et UG comprises."
+              placement="top"
+              triggers="mouseenter:mouseleave focus:blur"
+              type="button"
+            >
+              <i aria-hidden="true" class="pi pi-info-circle"></i>
+            </button>
+          </th>
+          <th class="text-right" style="width: 13%; white-space: nowrap">
+            Dû aux avoirs
+            <button
+              (click)="$event.stopPropagation()"
+              aria-label="À propos de la colonne Dû aux avoirs"
+              class="btn btn-link p-0 ms-1 th-info"
+              container="body"
+              ngbTooltip="Quantité encore due aux clients, au titre des avoirs ouverts."
+              placement="top"
+              triggers="mouseenter:mouseleave focus:blur"
+              type="button"
+            >
+              <i aria-hidden="true" class="pi pi-info-circle"></i>
+            </button>
+          </th>
+          <th class="text-right" style="width: 13%; white-space: nowrap">
+            Écart
+            <button
+              (click)="$event.stopPropagation()"
+              aria-label="À propos de la colonne Écart"
+              class="btn btn-link p-0 ms-1 th-info"
+              container="body"
+              ngbTooltip="Unités sorties sans explication : le stock négatif que les avoirs ne couvrent pas."
+              placement="top"
+              triggers="mouseenter:mouseleave focus:blur"
+              type="button"
+            >
+              <i aria-hidden="true" class="pi pi-info-circle"></i>
+            </button>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-ecart>
+        <tr [attr.data-produit]="ecart.produitId" class="pharma-row-hover">
+          <td class="text-muted">{{ ecart.codeCip ?? '–' }}</td>
+          <td>
+            <span class="pharma-entity-name">{{ ecart.libelle }}</span>
+          </td>
+          <td class="text-right">{{ ecart.stock | number }}</td>
+          <td class="text-right">{{ ecart.quantiteDue | number }}</td>
+          <td class="text-right fw-semibold text-danger">{{ ecart.ecart | number }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td class="text-center text-muted py-4" colspan="5">
+            <i class="pi pi-check-circle text-success me-2"></i>Aucun écart : chaque stock négatif est couvert par un avoir ouvert.
+          </td>
+        </tr>
+      </ng-template>
+    </app-data-table>
+  </app-card>
+</div>

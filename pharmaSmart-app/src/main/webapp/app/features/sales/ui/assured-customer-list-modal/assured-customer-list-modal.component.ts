@@ -13,7 +13,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { AppTableLazyLoadEvent, ButtonComponent, CardComponent, DataTableComponent, IconFieldComponent } from '../../../../shared/ui';
+import {
+  AppTableLazyLoadEvent,
+  ButtonComponent,
+  CardComponent,
+  ChampRechercheTableauDirective,
+  DataTableComponent,
+  LigneNavigableDirective,
+  IconFieldComponent,
+} from '../../../../shared/ui';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -28,7 +36,17 @@ import { ITEMS_PER_PAGE } from '../../../../shared/constants/pagination.constant
  */
 @Component({
   selector: 'app-assured-customer-list-modal',
-  imports: [CommonModule, FormsModule, ButtonComponent, DataTableComponent, NgbTooltip, IconFieldComponent, CardComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonComponent,
+    ChampRechercheTableauDirective,
+    DataTableComponent,
+    LigneNavigableDirective,
+    NgbTooltip,
+    IconFieldComponent,
+    CardComponent,
+  ],
   templateUrl: './assured-customer-list-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./assured-customer-list-modal.component.scss'],

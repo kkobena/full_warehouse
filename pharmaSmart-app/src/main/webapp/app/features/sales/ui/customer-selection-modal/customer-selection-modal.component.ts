@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ButtonComponent } from '../../../../shared/ui';
 import { ICustomer } from '../../../../shared/model';
@@ -14,8 +14,11 @@ import { CustomerSearchTableComponent } from '../customer-search-table/customer-
   imports: [ButtonComponent, CustomerSearchTableComponent],
   template: `
     <div class="modal-header">
-      <h5 class="modal-title">{{ modalTitle }}</h5>
-      <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+      <h4 class="modal-title">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        {{ modalTitle }}
+      </h4>
+      <button type="button" class="btn-close" aria-label="Fermer" (click)="cancel()"></button>
     </div>
 
     <div class="modal-body">
@@ -27,8 +30,15 @@ import { CustomerSearchTableComponent } from '../customer-search-table/customer-
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+
   styles: [
     `
+      @use 'app/shared/scss/modal-theme' as *;
+
+      :host {
+        @include modal-theme;
+      }
+
       .modal-body {
         max-height: 70vh;
         overflow-y: auto;

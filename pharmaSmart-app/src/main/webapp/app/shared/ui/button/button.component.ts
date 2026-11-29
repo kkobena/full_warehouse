@@ -33,6 +33,7 @@ export type AppButtonSize = 'small' | 'normal' | 'large';
       [disabled]="disabled() || loading()"
       [attr.aria-label]="resolvedAriaLabel()"
       [attr.aria-busy]="loading() ? 'true' : null"
+      [attr.tabindex]="tabIndex()"
       (click)="clicked.emit($event)"
     >
       @if (loading()) {
@@ -152,6 +153,8 @@ export class ButtonComponent {
   readonly ariaLabel = input<string>('');
   /** Classes additionnelles posées sur le `<button>` (ex. `w-100`). */
   readonly buttonClass = input<string>('');
+  /** `-1` retire le bouton de l'ordre de tabulation (ex. bouton doublant une ligne focusable). */
+  readonly tabIndex = input<number | null>(null);
   readonly clicked = output<MouseEvent>();
   protected readonly buttonClasses = computed(() => {
     const variant = ButtonComponent.BOOTSTRAP_VARIANT[this.severity()];

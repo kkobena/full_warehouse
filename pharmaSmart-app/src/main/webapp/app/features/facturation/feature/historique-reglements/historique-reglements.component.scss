@@ -1,2 +1,22 @@
 @use 'app/shared/scss/pharma-toolbar' as *;
 @use 'app/shared/scss/table-common' as *;
+@use 'app/shared/scss/panel-header' as header;
+@use 'app/shared/scss/split-panel';
+
+// Split master/detail : même pattern que le récapitulatif mensuel.
+.split-container.panel-open .list-column {
+  flex: 0 0 42%;
+  max-width: 42%;
+}
+
+.detail-column {
+  flex: 0 0 58%;
+  max-width: 58%;
+  display: flex;
+  flex-direction: column;
+}
+
+.hr-detail-body {
+  flex: 1;
+  overflow: auto;
+}

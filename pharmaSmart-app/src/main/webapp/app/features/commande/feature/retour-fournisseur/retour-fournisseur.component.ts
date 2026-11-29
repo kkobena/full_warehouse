@@ -1,10 +1,10 @@
-import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { HttpResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateStruct, NgbModal, NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from 'app/shared/services/notification.service';
 import { NgbConfirmDialogService } from 'app/shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { IRetourBon } from 'app/shared/model/retour-bon.model';
@@ -19,7 +19,6 @@ import { showCommonModal } from '../../../../entities/sales/selling-home/sale-he
 import { AvoirEncoursComponent } from './avoir-encours/avoir-encours.component';
 import { AvoirFournisseurService } from '../../../../entities/commande/retour_fournisseur/avoir-fournisseur.service';
 import { BlobDownloadService } from '../../../../shared/services/blob-download.service';
-import { NgbDateStruct, NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import {
   ActionBarComponent,
   AppSplitButtonItem,
@@ -35,7 +34,7 @@ import {
 import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { CardComponent } from 'app/shared/ui';
-import AppComponent from '../../../../app.component';
+import { AppTableLazyLoadEvent } from 'app/shared/ui/data-table/table.types';
 
 export type RetourTab = 'EN_ATTENTE' | 'HISTORIQUE' | 'AVOIRS' | 'GROUPE';
 
@@ -62,7 +61,6 @@ export type RetourTab = 'EN_ATTENTE' | 'HISTORIQUE' | 'AVOIRS' | 'GROUPE';
     SelectComponent,
     SplitButtonComponent,
     DevisePipe,
-    AppComponent,
   ],
 })
 export class AppRetourFournisseurComponent implements OnInit {
@@ -92,15 +90,6 @@ export class AppRetourFournisseurComponent implements OnInit {
   protected itemsPerPage = ITEMS_PER_PAGE;
   protected page = signal<number>(0);
   protected readonly RetourBonStatut = RetourBonStatut;
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly downloadDocumentService = inject(BlobDownloadService);
-  private readonly retourBonService = inject(RetourBonService);
-  private readonly avoirFournisseurService = inject(AvoirFournisseurService);
-  private readonly notificationService = inject(NotificationService);
-  private readonly confirmDialog = inject(NgbConfirmDialogService);
-  private readonly modalService = inject(NgbModal);
-  private readonly router = inject(Router);
-
   protected exportMenus: AppSplitButtonItem[] = [
     {
       label: 'Excel',
@@ -113,6 +102,14 @@ export class AppRetourFournisseurComponent implements OnInit {
       command: () => this.exportRetourBons('csv'),
     },
   ];
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly downloadDocumentService = inject(BlobDownloadService);
+  private readonly retourBonService = inject(RetourBonService);
+  private readonly avoirFournisseurService = inject(AvoirFournisseurService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly confirmDialog = inject(NgbConfirmDialogService);
+  private readonly modalService = inject(NgbModal);
+  private readonly router = inject(Router);
 
   ngOnInit(): void {
     this.loadBadges();
@@ -221,8 +218,10 @@ export class AppRetourFournisseurComponent implements OnInit {
     });
   }
 
-  protected onPageChange(event: any): void {
-    this.page.set(event.page);
+  protected onPageChange(event: AppTableLazyLoadEvent): void {
+    // L'événement donne la première ligne et la taille de page, pas le numéro de page.
+    this.itemsPerPage = event.rows;
+    this.page.set(Math.floor(event.first / event.rows));
     this.loadAll();
   }
 
@@ -284,15 +283,6 @@ export class AppRetourFournisseurComponent implements OnInit {
 
   protected getTotalAccepted(retourBon: IRetourBon): number {
     return retourBon.retourBonItems?.reduce((sum, item) => sum + (item.acceptedQty || 0), 0) || 0;
-  }
-
-  private onSuccess(data: IRetourBon[] | null, headers: any): void {
-    this.totalRecords.set(Number(headers.get('X-Total-Count')));
-    this.retourBons.set(data || []);
-  }
-
-  private onError(): void {
-    this.notificationService.error('Erreur lors du chargement des retours');
   }
 
   protected loadBadges(): void {
@@ -430,5 +420,14 @@ export class AppRetourFournisseurComponent implements OnInit {
           this.notificationService.error("Erreur lors de l'export des retours fournisseur.", 'Erreur');
         },
       });
+  }
+
+  private onSuccess(data: IRetourBon[] | null, headers: any): void {
+    this.totalRecords.set(Number(headers.get('X-Total-Count')));
+    this.retourBons.set(data || []);
+  }
+
+  private onError(): void {
+    this.notificationService.error('Erreur lors du chargement des retours');
   }
 }

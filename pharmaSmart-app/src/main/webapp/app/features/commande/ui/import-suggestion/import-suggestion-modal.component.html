@@ -5,17 +5,12 @@
 
 <div class="modal-body">
   <app-card [variant]="'form'">
-    <app-data-table
-      [loading]="loading()"
-      [value]="suggestions()"
-      class="p-datatable-sm p-datatable-striped"
-      dataKey="id"
-      scrollHeight="450px"
-    >
+    <app-data-table [loading]="loading()" [value]="suggestions()" class="p-datatable-sm p-datatable-striped" dataKey="id">
       <ng-template #caption>
         <div class="d-flex align-items-center gap-2 py-0 flex-wrap">
           <app-icon-field [overlay]="true" icon="pi pi-search">
             <input
+              appChampRechercheTableau
               (input)="onSearchChange($any($event.target).value)"
               [value]="searchTerm()"
               class="form-control"
@@ -55,7 +50,7 @@
       </ng-template>
 
       <ng-template #body let-expanded="expanded" let-s>
-        <tr>
+        <tr [appLigneNavigable]="s">
           <td>
             <app-button
               (clicked)="onRowExpand(s)"
@@ -150,7 +145,6 @@
                   [value]="filteredLinesOf(s)"
                   class="p-datatable-sm suggestion-lines-table"
                   dataKey="id"
-                  scrollHeight="220px"
                 >
                   <ng-template #header>
                     <tr class="pharma-table-head">

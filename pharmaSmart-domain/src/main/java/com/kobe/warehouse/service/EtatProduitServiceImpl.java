@@ -9,7 +9,9 @@ import com.kobe.warehouse.service.dto.EtatProduit;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +47,26 @@ public class EtatProduitServiceImpl implements EtatProduitService {
     }
 
     @Override
+    public Map<Integer, EtatProduit> calculerEtatsProduits(Map<Integer, Integer> stockParProduit) {
+        if (stockParProduit == null || stockParProduit.isEmpty()) {
+            return Map.of();
+        }
+        Map<Integer, EtatProduit> etats = new HashMap<>();
+        for (Object[] ligne :
+                orderLineRepository.calculerIndicateursEtat(stockParProduit.keySet(), getDateRetentionCommande())) {
+            Integer id = ((Number) ligne[0]).intValue();
+            etats.put(
+                    id,
+                    construireEtat(
+                            stockParProduit.get(id),
+                            ((Number) ligne[1]).intValue(),
+                            ((Number) ligne[2]).intValue(),
+                            Boolean.TRUE.equals(ligne[3])));
+        }
+        return etats;
+    }
+
+    @Override
     public boolean canSuggere(Integer idProduit) {
         // Seule une commande transmise éteint la suggestion. Sinon un brouillon oublié
         // empêcherait indéfiniment le produit de remonter, sans que rien ne soit commandé.
@@ -61,16 +83,20 @@ public class EtatProduitServiceImpl implements EtatProduitService {
     }
 
     private EtatProduit buildEtatProduit(Integer idProduit, int currentStock) {
-        boolean stockPositif = currentStock > 0;
-        boolean stockNegatif = currentStock < 0;
-        boolean stockZero = currentStock == 0;
         int suggestionCount = suggestionLineRepository.countByFournisseurProduitProduitId(idProduit);
         int commandeCount = getCommandeEnvoyeeCount(idProduit);
         boolean entree =
                 orderLineRepository
                         .existsByFournisseurProduitProduitIdAndCommandeOrderStatusAndCommandeOrderDateGreaterThan(
                                 idProduit, OrderStatut.RECEIVED, getDateRetentionCommande());
+        return construireEtat(currentStock, suggestionCount, commandeCount, entree);
+    }
 
+    private static EtatProduit construireEtat(
+            int currentStock, int suggestionCount, int commandeCount, boolean entree) {
+        boolean stockPositif = currentStock > 0;
+        boolean stockNegatif = currentStock < 0;
+        boolean stockZero = currentStock == 0;
         return new EtatProduit(
                 stockPositif,
                 stockZero,

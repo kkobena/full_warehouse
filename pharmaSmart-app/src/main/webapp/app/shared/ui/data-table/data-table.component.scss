@@ -26,6 +26,15 @@
   cursor: pointer;
 }
 
+.app-table__row--navigable {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+  }
+}
+
 .app-table__row--expanded > td {
   background: var(--p-surface-50);
 }
@@ -55,6 +64,40 @@
   justify-content: center;
   background: rgb(255 255 255 / 65%);
   color: var(--p-text-muted-color);
+}
+
+.app-table__aide-clavier {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.app-table__raccourcis {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 0.25rem;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+
+  kbd {
+    min-width: 1.6rem;
+    padding: 0.1rem 0.4rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-bottom-width: 2px;
+    border-radius: 0.3rem;
+  }
 }
 
 .app-table__caption,

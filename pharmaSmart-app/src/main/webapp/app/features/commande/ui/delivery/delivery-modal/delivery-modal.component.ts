@@ -16,6 +16,12 @@ import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { ButtonComponent, CardComponent, InputNumberComponent, KeyFilterDirective } from 'app/shared/ui';
 import { PharmaDatePickerComponent } from 'app/shared/date-picker/pharma-date-picker.component';
 import { NGB_DATE_TO_ISO } from 'app/shared/util/warehouse-util';
+import {
+  BornesDateDeLivraison,
+  bornesDateDeLivraison,
+  dateIsoVersNgbDate,
+  validateurDateDeLivraison,
+} from 'app/shared/util/date-livraison';
 
 @Component({
   selector: 'app-form-delivery',
@@ -42,8 +48,8 @@ export class DeliveryModalComponent implements OnInit {
   protected readonly isSaving = signal(false);
   protected blockSpace = /^[a-zA-Z0-9_\-]+$/;
   protected fb = inject(FormBuilder);
-  protected readonly maxDate = signal(null);
-  protected minDate: NgbDateStruct | null = null;
+  /** De la création du bon à aujourd'hui : bornes du sélecteur et du validateur. */
+  protected readonly bornes = signal<BornesDateDeLivraison>(bornesDateDeLivraison({}));
   protected editForm = this.fb.group({
     id: new FormControl<number | null>(null, {}),
     receiptReference: new FormControl<string | null>(null, {
@@ -51,7 +57,7 @@ export class DeliveryModalComponent implements OnInit {
       nonNullable: true,
     }),
     receiptDate: new FormControl<NgbDateStruct | null>(null, {
-      validators: [Validators.required],
+      validators: [Validators.required, validateurDateDeLivraison(() => this.bornes())],
     }),
     receiptAmount: new FormControl<number | null>(null, {
       validators: [Validators.min(0), Validators.required],
@@ -69,17 +75,12 @@ export class DeliveryModalComponent implements OnInit {
   private readonly errorService = inject(ErrorService);
 
   ngOnInit(): void {
-    this.maxDate.set(DeliveryModalComponent.toNgbDate(new Date()));
+    this.bornes.set(bornesDateDeLivraison(this.commande));
     this.updateForm(this.commande);
-    this.minDate = DeliveryModalComponent.toNgbDate(new Date(this.commande.createdAt));
     this.editForm
       .get('receiptAmount')
       .setValidators([Validators.min(this.commande.grossAmount), Validators.max(this.commande.grossAmount)]);
     this.editForm.get('receiptAmount').updateValueAndValidity();
-  }
-
-  private static toNgbDate(date: Date): NgbDateStruct {
-    return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
   }
 
   updateForm(entity: ICommande): void {
@@ -88,8 +89,10 @@ export class DeliveryModalComponent implements OnInit {
       receiptReference: entity.receiptReference,
       receiptAmount: entity.grossAmount,
       taxAmount: entity.taxAmount,
-      receiptDate: entity.receiptDate ? DeliveryModalComponent.toNgbDate(new Date(entity.receiptDate)) : null,
+      // la date du jour par défaut : un bon se saisit le plus souvent le jour de sa livraison
+      receiptDate: dateIsoVersNgbDate(entity.receiptDate) ?? this.bornes().max,
     });
+    this.editForm.get('receiptDate').updateValueAndValidity();
   }
 
   save(): void {

@@ -34,6 +34,15 @@
 -- Après l'inventaire annuel, le stock se lit à rebours depuis le stock courant : le dernier mouvement de chaque
 -- ligne de stock retombe sur son stock réel, par construction.
 --
+-- DEUX ÉCARTS À RÉGULARISER, DÉLIBÉRÉS (§2 bis)
+--
+-- Sans eux, l'écran « Écarts à régulariser » s'ouvrait sur « Aucun écart » et le parcours STK-46 photographiait
+-- une liste vide. Un ou deux produits du rayon, hors gestion de lot, finissent sous zéro (autant que les ventes
+-- du jour le permettent, voir la trace « Candidats aux écarts ») : la seule exception au
+-- « jamais négatif » ci-dessus, que les contrôles d'ici et de 99 exemptent nommément. L'histoire est celle d'un
+-- vrai écart : l'inventaire annuel a compté moins de boîtes qu'il n'y en avait, et les ventes du jour ont vendu
+-- celles que la machine ne connaissait pas. L'un des deux a un avoir ouvert qui n'explique qu'une part du négatif.
+--
 -- Les pièces sources reçoivent le stock avant / après du journal (ligne de vente, ligne de commande, ajustement,
 -- retour fournisseur, répartition, déconditionnement, destruction, inventaire de 11) : ce que l'écran d'une pièce
 -- affiche concorde avec l'historique du produit.
@@ -287,8 +296,10 @@ bilan AS (
     SELECT produit_id, storage_id, sum(delta) AS d_apres, min(cumul) AS min_apres FROM apres GROUP BY 1, 2
 )
 SELECT c.produit_id, c.storage_id,
-       CASE WHEN COALESCE(sp.qty_stock, 0) - COALESCE(b.d_apres, 0) < 0
-              OR COALESCE(sp.qty_stock, 0) - COALESCE(b.d_apres, 0) + LEAST(COALESCE(b.min_apres, 0), 0) < 0
+       -- Un stock courant négatif est un écart délibéré (§2 bis, rejoué seul) : compté à l'heure comme les autres.
+       CASE WHEN COALESCE(sp.qty_stock, 0) >= 0
+             AND (COALESCE(sp.qty_stock, 0) - COALESCE(b.d_apres, 0) < 0
+              OR COALESCE(sp.qty_stock, 0) - COALESCE(b.d_apres, 0) + LEAST(COALESCE(b.min_apres, 0), 0) < 0)
             THEN (SELECT max(m.moment) FROM tmp_jr_mvt m WHERE m.produit_id = c.produit_id AND m.storage_id = c.storage_id)
                  + INTERVAL '1 minute'
             ELSE x.t_annuel
@@ -337,6 +348,124 @@ SELECT c.produit_id, c.storage_id, st.magasin_id, t.t_cle,
   LEFT JOIN stock_produit sp ON sp.produit_id = c.produit_id AND sp.storage_id = c.storage_id
   LEFT JOIN bornes b ON b.produit_id = c.produit_id AND b.storage_id = c.storage_id;
 
+-- ---------------------------------------------------------------------------
+-- 2 bis. Deux écarts à régulariser
+--
+-- Candidats : une ligne du rayon, produit actif hors gestion de lot, comptée hier à 21 h 30, sans autre stock
+-- dans l'officine (réserve, UG) ni avoir ouvert : l'écart affiché est alors exactement celui posé ici. « sortie »
+-- est la sortie nette depuis le comptage : le stock peut descendre d'autant sous zéro sans que le comptage
+-- devienne négatif.
+--
+--   B : vendu à un client ces 30 derniers jours ; stock jusqu'à -5 selon la sortie du jour, et un avoir
+--       OUVERT d'une unité de moins que le négatif sur cette vente (réglé, pas encore remis) -> l'avoir
+--       n'en explique qu'une part ;
+--   A : stock -2, sans avoir                -> écart de 2.
+--
+-- Le stock courant baisse, le comptage annuel d'autant : la suite (théorique, écart d'inventaire, journal,
+-- stock avant / après des ventes du jour) en découle comme pour toute autre ligne.
+-- Rejoué seul, le script reprend les écarts déjà posés au lieu d'en ajouter (stock courant déjà négatif).
+-- Un jour sans vente depuis la veille au soir (le lundi, l'officine est fermée), il n'y a pas de candidat.
+-- ---------------------------------------------------------------------------
+CREATE TEMP TABLE tmp_jr_ecart (produit_id int PRIMARY KEY, cible int NOT NULL, avec_avoir boolean NOT NULL);
+
+INSERT INTO tmp_jr_ecart
+SELECT c.produit_id, c.courant,
+       EXISTS (SELECT 1 FROM avoir_client a WHERE a.produit_id = c.produit_id AND a.statut = 'OUVERT')
+  FROM tmp_jr_cle c
+  JOIN produit p ON p.id = c.produit_id AND NOT p.gestion_lot
+ CROSS JOIN tmp_jr_ctx x
+ WHERE c.storage_id = x.rayon_id AND c.courant < 0;
+
+CREATE TEMP TABLE tmp_jr_candidat AS
+SELECT c.produit_id,
+       c.constate - c.courant AS sortie,
+       EXISTS (SELECT 1 FROM sales_line sl
+                 JOIN sales s ON s.id = sl.sales_id AND s.sale_date = sl.sales_sale_date
+                WHERE sl.produit_id = c.produit_id AND sl.created_at > CURRENT_DATE - 30
+                  AND sl.quantity_sold >= 1 AND s.customer_id IS NOT NULL AND s.statut = 'CLOSED') AS ligne_client
+  FROM tmp_jr_cle c
+  JOIN produit p ON p.id = c.produit_id AND NOT p.gestion_lot AND p.status = 'ENABLE'
+  JOIN stock_produit sp ON sp.produit_id = c.produit_id AND sp.storage_id = c.storage_id AND sp.qty_ug = 0
+ CROSS JOIN tmp_jr_ctx x
+ WHERE c.storage_id = x.rayon_id AND c.t_cle = x.t_annuel AND c.courant >= 0
+   AND NOT EXISTS (SELECT 1 FROM stock_produit o JOIN storage so ON so.id = o.storage_id
+                    WHERE so.magasin_id = c.magasin_id AND o.produit_id = c.produit_id
+                      AND o.storage_id <> c.storage_id AND o.qty_stock + o.qty_ug <> 0)
+   AND NOT EXISTS (SELECT 1 FROM avoir_client a WHERE a.produit_id = c.produit_id AND a.statut = 'OUVERT');
+
+DO $$
+DECLARE v_n int; v_sortie int; v_client int;
+BEGIN
+    SELECT count(*), count(*) FILTER (WHERE sortie >= 2), count(*) FILTER (WHERE sortie >= 2 AND ligne_client)
+      INTO v_n, v_sortie, v_client FROM tmp_jr_candidat;
+    RAISE NOTICE 'Candidats aux écarts : % lignes, % avec une sortie du jour >= 2, dont % vendues à un client', v_n, v_sortie, v_client;
+END $$;
+
+INSERT INTO tmp_jr_ecart
+SELECT produit_id, -LEAST(sortie, 5), true FROM tmp_jr_candidat
+ WHERE sortie >= 2 AND ligne_client
+   AND NOT EXISTS (SELECT 1 FROM tmp_jr_ecart WHERE avec_avoir)
+ ORDER BY sortie DESC, produit_id LIMIT 1;
+
+INSERT INTO tmp_jr_ecart
+SELECT c.produit_id, -2, false FROM tmp_jr_candidat c
+ WHERE c.sortie >= 2 AND (SELECT count(*) FROM tmp_jr_ecart) < 2
+   AND NOT EXISTS (SELECT 1 FROM tmp_jr_ecart e WHERE e.produit_id = c.produit_id OR NOT e.avec_avoir)
+ ORDER BY c.sortie DESC, c.produit_id LIMIT 1;
+
+DROP TABLE tmp_jr_candidat;
+
+UPDATE tmp_jr_cle c
+   SET constate = c.constate - (c.courant - e.cible), courant = e.cible
+  FROM tmp_jr_ecart e, tmp_jr_ctx x
+ WHERE c.produit_id = e.produit_id AND c.storage_id = x.rayon_id AND c.courant <> e.cible;
+
+UPDATE stock_produit sp
+   SET qty_stock = e.cible, qty_virtual = e.cible, updated_at = now()
+  FROM tmp_jr_ecart e, tmp_jr_ctx x
+ WHERE sp.produit_id = e.produit_id AND sp.storage_id = x.rayon_id AND sp.qty_stock <> e.cible;
+
+-- L'avoir de B : produit réglé mais non remis, comme ceux de 22 ; la ligne de vente porte la quantité due.
+-- Une unité de moins que le négatif : il en reste un écart, ce que l'écran doit distinguer de l'avoir.
+INSERT INTO avoir_client (
+    reference, created_at, statut, quantite, montant, commentaire,
+    customer_id, produit_id, sales_line_id, sales_line_date, created_by_id,
+    date_expiration, montant_utilise, quantite_remise
+)
+SELECT to_char(l.created_at, 'YYYYMMDD') || '9001', l.created_at, 'OUVERT',
+       LEAST(l.quantity_sold, -e.cible - 1), LEAST(l.quantity_sold, -e.cible - 1) * COALESCE(l.regular_unit_price, 0),
+       'Produit réglé au comptoir mais non remis : rupture au moment de la vente',
+       l.customer_id, e.produit_id, l.id, l.sale_date, x.admin_id,
+       l.created_at::date + 90, 0, 0
+  FROM tmp_jr_ecart e
+ CROSS JOIN tmp_jr_ctx x
+ CROSS JOIN LATERAL (
+     SELECT sl.id, sl.sale_date, sl.created_at, sl.quantity_sold, sl.regular_unit_price, s.customer_id
+       FROM sales_line sl
+       JOIN sales s ON s.id = sl.sales_id AND s.sale_date = sl.sales_sale_date
+      WHERE sl.produit_id = e.produit_id AND sl.created_at > CURRENT_DATE - 30
+        AND sl.quantity_sold >= 1 AND s.customer_id IS NOT NULL AND s.statut = 'CLOSED'
+      ORDER BY sl.quantity_sold DESC, sl.created_at DESC, sl.id
+      LIMIT 1
+ ) l
+ WHERE e.avec_avoir
+   AND NOT EXISTS (SELECT 1 FROM avoir_client a WHERE a.produit_id = e.produit_id AND a.statut = 'OUVERT')
+   AND NOT EXISTS (SELECT 1 FROM avoir_client a WHERE a.reference = to_char(l.created_at, 'YYYYMMDD') || '9001');
+
+UPDATE sales_line sl
+   SET quantity_avoir = a.quantite
+  FROM avoir_client a
+  JOIN tmp_jr_ecart e ON e.produit_id = a.produit_id
+ WHERE a.statut = 'OUVERT' AND sl.id = a.sales_line_id AND sl.sale_date = a.sales_line_date;
+
+DO $$
+DECLARE v_liste text;
+BEGIN
+    SELECT string_agg(p.libelle || ' : stock ' || e.cible, ' ; ' ORDER BY e.cible) INTO v_liste
+      FROM tmp_jr_ecart e JOIN produit p ON p.id = e.produit_id;
+    RAISE NOTICE 'Écarts à régulariser : %', COALESCE(v_liste, 'aucun (pas de vente depuis la veille au soir)');
+END $$;
+
 ALTER TABLE tmp_jr_cle ADD COLUMN ouverture int, ADD COLUMN theorique int, ADD COLUMN ecart int;
 UPDATE tmp_jr_cle
    SET ouverture = GREATEST(-LEAST(min_avant, 0), constate - d_avant, 0);
@@ -349,7 +478,12 @@ CREATE UNIQUE INDEX ON tmp_jr_cle (produit_id, storage_id);
 DO $$
 DECLARE v_n int;
 BEGIN
-    SELECT count(*) INTO v_n FROM tmp_jr_cle WHERE constate < 0 OR constate + LEAST(min_apres, 0) < 0;
+    -- Les écarts délibérés (§2 bis) finissent sous zéro ; leur comptage, lui, reste positif.
+    SELECT count(*) INTO v_n FROM tmp_jr_cle c
+     WHERE c.constate < 0
+        OR (c.constate + LEAST(c.min_apres, 0) < 0
+            AND NOT EXISTS (SELECT 1 FROM tmp_jr_ecart e, tmp_jr_ctx x
+                             WHERE e.produit_id = c.produit_id AND c.storage_id = x.rayon_id));
     IF v_n > 0 THEN
         RAISE EXCEPTION '% ligne(s) de stock négative(s) après l''inventaire annuel : le stock courant ne couvre pas les mouvements du jour', v_n;
     END IF;
@@ -594,7 +728,10 @@ BEGIN
     SELECT count(*) INTO v_mvt FROM inventory_transaction;
     IF v_mvt < 5000 THEN RAISE EXCEPTION 'Mouvements : % (attendu >= 5000)', v_mvt; END IF;
 
-    SELECT count(*) INTO v_neg FROM inventory_transaction WHERE quantity_befor < 0 OR quantity_after < 0;
+    SELECT count(*) INTO v_neg FROM inventory_transaction it
+     WHERE (it.quantity_befor < 0 OR it.quantity_after < 0)
+       AND NOT EXISTS (SELECT 1 FROM tmp_jr_ecart e, tmp_jr_ctx x
+                        WHERE e.produit_id = it.produit_id AND it.storage_id = x.rayon_id);
     IF v_neg > 0 THEN RAISE EXCEPTION '% mouvement(s) à stock négatif', v_neg; END IF;
 
     -- Le dernier mouvement de chaque ligne de stock retombe sur son stock réel.
@@ -625,6 +762,7 @@ BEGIN
 END $$;
 
 DROP TABLE tmp_jr_cle;
+DROP TABLE tmp_jr_ecart;
 DROP TABLE tmp_jr_tcle;
 DROP TABLE tmp_jr_ctx;
 

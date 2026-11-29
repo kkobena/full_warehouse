@@ -7,7 +7,7 @@
     [count]="substituts().length"
     storageKey="produit.generique.tab"
   >
-    <app-data-table [loading]="loading()" [scrollable]="true" [value]="substituts()" scrollHeight="calc(100vh - 320px)">
+    <app-data-table [loading]="loading()" [scrollable]="true" [value]="substituts()">
       <ng-template #header>
         <tr class="pharma-table-head">
           <th style="width: 38%">Libellé</th>

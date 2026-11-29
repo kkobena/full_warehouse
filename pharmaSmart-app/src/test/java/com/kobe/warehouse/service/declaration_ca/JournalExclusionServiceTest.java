@@ -295,9 +295,10 @@ class JournalExclusionServiceTest {
         assertEquals(1_000, ligne.valeurTtc(), "10 × 100");
         assertEquals(200, ligne.montantExclu(), "2 unités gratuites à 100, et rien de plus");
         assertEquals(2, ligne.quantiteUg());
-        // 1 000 vendus, 10 unités achetées 60 : la marge porte sur la vente réelle, pas sur le
-        // montant déclarable — la marchandise a bien été payée par le client.
-        assertEquals(400, ligne.marge());
+        // 1 000 vendus, dont 8 unités payées au fournisseur 60 (les 2 UG n'ont rien coûté,
+        // V2.1.70) : la marge porte sur la vente réelle, pas sur le montant déclarable — la
+        // marchandise a bien été payée par le client.
+        assertEquals(520, ligne.marge());
     }
 
     @Test
@@ -395,8 +396,8 @@ class JournalExclusionServiceTest {
         assertEquals(2L, kpi.quantiteUg());
         assertEquals(1_000L, kpi.valeurTtc());
         assertEquals(200L, kpi.montantExclu());
-        assertEquals(400L, kpi.marge());
-        assertEquals(0, kpi.tauxMarge().compareTo(new java.math.BigDecimal("40.00")), "400 / 1 000");
+        assertEquals(520L, kpi.marge());
+        assertEquals(0, kpi.tauxMarge().compareTo(new java.math.BigDecimal("52.00")), "520 / 1 000");
     }
 
     @Test

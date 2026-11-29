@@ -98,13 +98,7 @@
             <i class="pi pi-spin pi-spinner fs-2 text-muted"></i>
           </div>
         } @else {
-          <app-data-table
-            [value]="state.historiquesFne()"
-            [scrollable]="true"
-            scrollHeight="calc(100vh - 450px)"
-            [size]="'small'"
-            [stripedRows]="true"
-          >
+          <app-data-table [value]="state.historiquesFne()" [scrollable]="true" [size]="'small'" [stripedRows]="true">
             <ng-template #header>
               <tr class="pharma-table-head">
                 <th>Début</th>

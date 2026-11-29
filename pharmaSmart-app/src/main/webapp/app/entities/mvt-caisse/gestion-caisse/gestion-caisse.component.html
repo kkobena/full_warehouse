@@ -70,6 +70,7 @@
       @if (datas() && datas().length > 0) {
         <div>
           <app-data-table
+            (onLazyLoad)="onLazyLoad($event)"
             [lazy]="true"
             [loading]="loading()"
             [paginator]="true"

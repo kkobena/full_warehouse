@@ -1,4 +1,4 @@
-<div class="pharma-smart-content p-1">
+<div class="pharma-smart-content">
   <!-- ── Toolbar ──────────────────────────────────────────────────────────── -->
   <app-toolbar icon="pi pi-sliders-h" title="Historique des ajustements">
     <ng-container ngProjectAs="[toolbarFilters]">
@@ -9,6 +9,7 @@
           [(ngModel)]="fromDate"
           [labelPosition]="'inline'"
           [maxDate]="toDate"
+          [style]="{ 'max-width': '170px' }"
           id="dateDebut"
           label="Du"
         />
@@ -17,6 +18,7 @@
           [(ngModel)]="toDate"
           [labelPosition]="'inline'"
           [minDate]="fromDate"
+          [style]="{ 'max-width': '170px' }"
           id="dateFin"
           label="Au"
         />
@@ -27,6 +29,7 @@
           [(ngModel)]="user"
           [appendTo]="appendTo"
           [items]="users()"
+          [style]="{ 'min-width': '210px' }"
           bindLabel="abbrName"
           inputId="userFilter"
           placeholder="Opérateur"
@@ -76,15 +79,15 @@
   <!-- ── Table historique ─────────────────────────────────────────────────── -->
   <app-card>
     <app-data-table
-      [loading]="facade.loadingHistory()"
-      [value]="facade.history()"
-      [lazy]="true"
-      [paginator]="true"
-      [totalRecords]="facade.totalHistory()"
-      [rows]="itemsPerPage"
-      [(first)]="first"
-      [showCurrentPageReport]="true"
       (onLazyLoad)="onLazyLoad($event)"
+      [(first)]="first"
+      [lazy]="true"
+      [loading]="facade.loadingHistory()"
+      [paginator]="true"
+      [rows]="itemsPerPage"
+      [showCurrentPageReport]="true"
+      [totalRecords]="facade.totalHistory()"
+      [value]="facade.history()"
       dataKey="id"
     >
       <ng-template #header>
@@ -224,7 +227,10 @@
 
       <ng-template #footer>
         <tr>
-          <td class="text-muted small" colspan="9">Total : {{ facade.totalHistory() }} ajustement(s)</td>
+          <td class="text-muted small" colspan="9">
+            Total : {{ facade.totalHistory() }}
+            ajustement(s)
+          </td>
         </tr>
       </ng-template>
     </app-data-table>

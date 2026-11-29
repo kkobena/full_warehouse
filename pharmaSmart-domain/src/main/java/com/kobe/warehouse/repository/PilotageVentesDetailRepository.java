@@ -22,8 +22,8 @@ public interface PilotageVentesDetailRepository extends Repository<Sales, SaleId
         SELECT new com.kobe.warehouse.service.dto.pilotage.VenteMargeDTO(
             s.id, s.saleDate, s.numberTransaction, concat(u.firstName, ' ', u.lastName),
             sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))),
-            sum(coalesce(l.costAmount, 0) * l.quantityRequested * 100.0 / (100 + coalesce(l.taxValue, 0))),
-            sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))) - sum(coalesce(l.costAmount, 0) * l.quantityRequested * 100.0 / (100 + coalesce(l.taxValue, 0))))
+            sum(cast(function('cout_achat_ligne', l.quantityRequested, l.quantityUg, l.costAmount) as Long) * 100.0 / (100 + coalesce(l.taxValue, 0))),
+            sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))) - sum(cast(function('cout_achat_ligne', l.quantityRequested, l.quantityUg, l.costAmount) as Long) * 100.0 / (100 + coalesce(l.taxValue, 0))))
         FROM SalesLine l
         JOIN l.sales s
         LEFT JOIN s.seller u
@@ -32,8 +32,8 @@ public interface PilotageVentesDetailRepository extends Repository<Sales, SaleId
           AND s.canceled = false
           AND s.categorieChiffreAffaire IN :categories
         GROUP BY s.id, s.saleDate, s.numberTransaction, u.firstName, u.lastName
-        HAVING sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))) < sum(coalesce(l.costAmount, 0) * l.quantityRequested * 100.0 / (100 + coalesce(l.taxValue, 0)))
-        ORDER BY sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))) - sum(coalesce(l.costAmount, 0) * l.quantityRequested * 100.0 / (100 + coalesce(l.taxValue, 0)))
+        HAVING sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))) < sum(cast(function('cout_achat_ligne', l.quantityRequested, l.quantityUg, l.costAmount) as Long) * 100.0 / (100 + coalesce(l.taxValue, 0)))
+        ORDER BY sum(l.salesAmount * 100.0 / (100 + coalesce(l.taxValue, 0))) - sum(cast(function('cout_achat_ligne', l.quantityRequested, l.quantityUg, l.costAmount) as Long) * 100.0 / (100 + coalesce(l.taxValue, 0)))
         """)
     List<VenteMargeDTO> listerVentesAMargeNegative(
             LocalDate du, LocalDate au, SalesStatut statut, Set<CategorieChiffreAffaire> categories, Pageable page);

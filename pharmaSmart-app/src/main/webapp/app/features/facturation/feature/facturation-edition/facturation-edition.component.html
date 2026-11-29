@@ -234,6 +234,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                   <app-icon-field [overlay]="true" icon="pi pi-search">
                     <input
+                      appChampRechercheTableau
                       (input)="bonTable.filterGlobal($any($event.target).value)"
                       class="form-control"
                       placeholder="Filtrer dans la liste..."
@@ -260,7 +261,7 @@
               </ng-template>
 
               <ng-template #body let-dossier>
-                <tr>
+                <tr [appLigneNavigable]="dossier">
                   <td class="pharma-entity-name">{{ dossier.assuredCustomer?.firstName }} {{ dossier.assuredCustomer?.lastName }}</td>
                   <td class="small text-muted">{{ dossier.createdAt | date: 'dd/MM/yyyy' }}</td>
                   <td>

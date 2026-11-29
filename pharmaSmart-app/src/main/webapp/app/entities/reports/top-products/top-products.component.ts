@@ -1,14 +1,14 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { ITopProduct } from 'app/shared/model/report/top-product.model';
 import { TopProductsReportService } from '../services/top-products-report.service';
 import { DATE_FORMAT_ISO_DATE, retriveMonthLabel } from '../../../shared/util/warehouse-util';
-import { DeviseDirective, DevisePipe } from 'app/shared/utils/devise';
+import { DeviseDirective } from 'app/shared/utils/devise';
 import {
   BadgeComponent,
   ButtonComponent,
@@ -31,6 +31,7 @@ interface ITopProductRanked extends ITopProduct {
   styleUrls: ['./top-products.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgbTooltip,
     DeviseDirective,
     CommonModule,
     FormsModule,
@@ -44,7 +45,6 @@ interface ITopProductRanked extends ITopProduct {
     ToolbarComponent,
     KpiStripComponent,
     KpiItemComponent,
-    DevisePipe,
   ],
 })
 export default class TopProductsComponent implements OnInit {
@@ -78,8 +78,17 @@ export default class TopProductsComponent implements OnInit {
     this.loadTopProducts();
   }
 
+  getMonthLabel(): string {
+    if (!this.selectedMonth()) {
+      return '';
+    }
+    return retriveMonthLabel(this.selectedMonth());
+  }
+
   protected loadTopProducts(): void {
-    if (!this.selectedMonth()) return;
+    if (!this.selectedMonth()) {
+      return;
+    }
 
     this.isLoading.set(true);
     const monthStr = this.formatDate(this.selectedMonth()!);
@@ -105,11 +114,12 @@ export default class TopProductsComponent implements OnInit {
     });
   }
 
+  // Les trois totaux décrivent le MÊME palmarès, celui du chiffre d'affaires : la quantité se
+
   protected onFilterChange(): void {
     this.loadTopProducts();
   }
 
-  // Les trois totaux décrivent le MÊME palmarès, celui du chiffre d'affaires : la quantité se
   // lisait sur le palmarès par quantité, donc sur d'autres produits que le CA affiché à côté.
   protected getTotalRevenue(): number {
     return this.topProductsByRevenue().reduce((sum, p) => sum + (p.caGenere || 0), 0);
@@ -126,7 +136,9 @@ export default class TopProductsComponent implements OnInit {
   private buildRankMap(products: ITopProduct[]): Map<number, number> {
     const map = new Map<number, number>();
     products.forEach((p, i) => {
-      if (p.produitId) map.set(p.produitId, i + 1);
+      if (p.produitId) {
+        map.set(p.produitId, i + 1);
+      }
     });
     return map;
   }
@@ -140,10 +152,5 @@ export default class TopProductsComponent implements OnInit {
 
   private formatDate(date: Date): string {
     return DATE_FORMAT_ISO_DATE(date);
-  }
-
-  getMonthLabel(): string {
-    if (!this.selectedMonth()) return '';
-    return retriveMonthLabel(this.selectedMonth());
   }
 }

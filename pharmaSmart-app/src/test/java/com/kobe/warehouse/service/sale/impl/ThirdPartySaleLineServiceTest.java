@@ -78,13 +78,14 @@ class ThirdPartySaleLineServiceTest {
     }
 
     @Test
-    void compteNumeroBon_AvecEtSansVente_UtiliseUneFenetreDeTroisMois() {
-        LocalDate dateMinAvant = LocalDate.now().minusMonths(3);
+    void compteNumeroBon_AvecEtSansVente_UtiliseUneFenetreDeSixMois() {
+        LocalDate dateMinAvant = LocalDate.now().minusMonths(6);
+        LocalDate debutVente = LocalDate.now().minusMonths(6);
         when(repository.countThirdPartySaleLineByNumBonAndClientTiersPayantId(
-                        "BON", 4, SalesStatut.CLOSED, dateMinAvant))
+                        "BON", 4, SalesStatut.CLOSED, dateMinAvant, debutVente))
                 .thenReturn(2L);
         when(repository.countThirdPartySaleLineByNumBonAndClientTiersPayantIdAndSaleId(
-                        "BON", 10L, 4, SalesStatut.CLOSED, dateMinAvant))
+                        "BON", 10L, 4, SalesStatut.CLOSED, dateMinAvant, debutVente))
                 .thenReturn(1L);
 
         assertEquals(2L, service.countThirdPartySaleLineByNumBonAndClientTiersPayantId("BON", 4, SalesStatut.CLOSED));
@@ -92,6 +93,6 @@ class ThirdPartySaleLineServiceTest {
                 1L,
                 service.countThirdPartySaleLineByNumBonAndClientTiersPayantIdAndSaleId(
                         "BON", 10L, 4, SalesStatut.CLOSED));
-        assertTrue(!LocalDate.now().minusMonths(3).isBefore(dateMinAvant));
+        assertTrue(!LocalDate.now().minusMonths(6).isBefore(dateMinAvant));
     }
 }

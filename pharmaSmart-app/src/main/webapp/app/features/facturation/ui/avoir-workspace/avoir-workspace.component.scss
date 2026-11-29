@@ -1,4 +1,9 @@
 @use 'app/shared/scss/table-common' as common;
+@use 'app/shared/scss/modal-theme' as *;
+
+// Les modales de cet écran sont des `ng-template` rendus hors de l'hôte : le thème s'applique à la
+// racine (et non sous `:host`), où l'encapsulation le restreint aux éléments de ce composant.
+@include modal-theme;
 
 .avoir-workspace {
   display: flex;

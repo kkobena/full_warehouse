@@ -66,6 +66,8 @@ export class SupplierReturnsComponent implements OnInit, OnDestroy {
   protected filteredOrderLines = signal<AbstractOrderItem[]>([]);
   protected selectedOrderLine = signal<AbstractOrderItem | null>(null);
   protected selectedMotifRetourId = signal<number | null>(null);
+  /** Vrai après une tentative d'ajout sans motif : le champ s'affiche en erreur jusqu'au choix. */
+  protected readonly motifManquant = signal(false);
   protected returnQuantity = signal<number>(1);
   protected retourBonItems = signal<IRetourBonItem[]>([]);
   protected commentaire = signal<string>('');
@@ -251,6 +253,9 @@ export class SupplierReturnsComponent implements OnInit, OnDestroy {
   }
 
   protected onMotifSelect(): void {
+    if (this.selectedMotifRetourId()) {
+      this.motifManquant.set(false);
+    }
     setTimeout(() => {
       this.quantiteBox?.focusProduitControl();
     }, 100);
@@ -272,12 +277,15 @@ export class SupplierReturnsComponent implements OnInit, OnDestroy {
     }
 
     if (!motifRetourId) {
-      this.notificationService.warning('Veuillez sélectionner un motif de retour', 'Attention');
+      this.motifManquant.set(true);
+      this.notificationService.warning("Choisissez le motif du retour avant d'ajouter la ligne.", 'Motif manquant');
+      this.motifSelectEl()?.nativeElement.querySelector('input')?.focus();
       return;
     }
 
-    if (quantity < 1) {
-      this.notificationService.warning('La quantité doit être supérieure à 0', 'Attention');
+    if (!(Number(quantity) >= 1)) {
+      this.notificationService.warning('Saisissez une quantité supérieure à 0.', 'Quantité manquante');
+      this.quantiteBox?.focusProduitControl();
       return;
     }
 
@@ -444,9 +452,25 @@ export class SupplierReturnsComponent implements OnInit, OnDestroy {
     return items.every(item => item.qtyMvt && item.qtyMvt >= 1 && item.motifRetourId);
   }
 
+  /** Ce qui empêche l'enregistrement, nommé : un message générique laissait chercher la ligne fautive. */
+  private expliquerSaisieIncomplete(): string {
+    const items = this.retourBonItems();
+    if (items.length === 0) {
+      return 'Ajoutez au moins un produit à retourner.';
+    }
+    if (!this.isEditMode() && !this.selectedCommande()) {
+      return 'Sélectionnez la commande concernée par le retour.';
+    }
+    const incomplete = items.find(item => !(item.qtyMvt && item.qtyMvt >= 1 && item.motifRetourId));
+    const produit = incomplete?.produitLibelle ? ` « ${incomplete.produitLibelle} »` : '';
+    return incomplete && !incomplete.motifRetourId
+      ? `Choisissez le motif de retour de la ligne${produit}.`
+      : `Saisissez une quantité d'au moins 1 sur la ligne${produit}.`;
+  }
+
   protected save(): void {
     if (!this.canSave()) {
-      this.notificationService.error('Veuillez remplir tous les champs requis (quantité et motif de retour)');
+      this.notificationService.warning(this.expliquerSaisieIncomplete(), 'Retour incomplet');
       return;
     }
 

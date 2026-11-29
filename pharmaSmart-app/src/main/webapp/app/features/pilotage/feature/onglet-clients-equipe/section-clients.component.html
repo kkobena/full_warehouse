@@ -8,7 +8,7 @@
   @if (clients.value(); as c) {
     @if (c.enBaisse.length) {
       <app-card header="Clients en baisse" icon="pi pi-arrow-down">
-        <app-data-table [scrollable]="true" scrollHeight="22rem" [stripedRows]="true" [value]="c.enBaisse" size="small">
+        <app-data-table [scrollable]="true" [stripedRows]="true" [value]="c.enBaisse" size="small">
           <ng-template #header>
             <tr class="pharma-table-head">
               <th scope="col">Client</th>

@@ -80,6 +80,7 @@
 -- Après 18 : les favoris reçoivent leur stock de réserve, et les suggestions de réassort s'appuient sur les deux stocks.
 \i 17c_reassort.sql
 \i 19_declaration_ca.sql
+\i 19b_promotions.sql
 \i 20_referentiel_bdpm.sql
 -- Après 19 : agrégats, ruptures et classes s'appuient sur les ventes et les achats définitifs.
 \i 21_referentiels_produit.sql

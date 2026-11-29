@@ -8,7 +8,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +28,16 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
     @Override
     @Cacheable(value = "cashRegisterReport", key = "#date.toString()")
     public List<DailyCashRegisterReportDTO> getDailyReport(LocalDate date) {
-        LocalDateTime startOfDay = date.atStartOfDay();
-        LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
+        return calculerRapports(date, date);
+    }
+
+    /**
+     * Les caisses ouvertes sur la période, en deux requêtes quel que soit le nombre de jours et de caisses : les
+     * caisses avec leurs totaux, puis la ventilation par mode de paiement de toutes ces caisses.
+     */
+    private List<DailyCashRegisterReportDTO> calculerRapports(LocalDate startDate, LocalDate endDate) {
+        LocalDateTime debut = startDate.atStartOfDay();
+        LocalDateTime fin = endDate.atTime(LocalTime.MAX);
 
         String sql = "SELECT " + "cr.id as cash_register_id, "
                 + "CONCAT('Caisse ', cr.id) as caisse_libelle, "
@@ -43,21 +53,26 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
                 // jointe ici, la table des ventes démultipliait les lignes d'encaissement, et le
                 // total encaissé se trouvait multiplié par le nombre de ventes du jour — une caisse
                 // de trois ventes s'affichait avec le triple de son contenu, donc manquante d'autant.
-                "(SELECT COUNT(*) FROM sales s WHERE s.sale_date = :date AND s.user_id = cr.user_id) as number_of_transactions "
+                // Le jour est celui de l'ouverture de la caisse.
+                "(SELECT COUNT(*) FROM sales s WHERE s.sale_date = CAST(cr.begin_time AS date) AND s.user_id = cr.user_id) as number_of_transactions "
                 + "FROM cash_register cr "
                 + "INNER JOIN app_user u ON cr.user_id = u.id "
                 + "LEFT JOIN cash_register_item cri ON cr.id = cri.cash_register_id "
-                + "WHERE cr.begin_time >= :startOfDay AND cr.begin_time <= :endOfDay "
+                + "WHERE cr.begin_time >= :debut AND cr.begin_time <= :fin "
                 + "GROUP BY cr.id, cr.begin_time, cr.end_time, cr.init_amount, cr.final_amount, cr.statut, u.first_name, u.last_name "
                 + "ORDER BY cr.begin_time";
 
         Query query = entityManager.createNativeQuery(sql);
-        query.setParameter("date", date);
-        query.setParameter("startOfDay", startOfDay);
-        query.setParameter("endOfDay", endOfDay);
+        query.setParameter("debut", debut);
+        query.setParameter("fin", fin);
 
         @SuppressWarnings("unchecked")
         List<Object[]> results = query.getResultList();
+        if (results.isEmpty()) {
+            return new ArrayList<>();
+        }
+        Map<Integer, List<DailyCashRegisterReportDTO.PaymentModeBreakdown>> ventilations =
+                listerVentilations(results.stream().map(row -> (Integer) row[0]).toList());
 
         List<DailyCashRegisterReportDTO> reports = new ArrayList<>();
 
@@ -77,10 +92,6 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
 
             boolean isClosed = "CLOSED".equals(statutStr);
 
-            // Get payment mode breakdowns
-            List<DailyCashRegisterReportDTO.PaymentModeBreakdown> paymentModeBreakdowns =
-                    getPaymentModeBreakdowns(cashRegisterId);
-
             // Calculate expected balance and discrepancy
             Integer expectedBalance = (int) openingBalance + (int) totalSales;
             Integer actualClosingBalance = closingBalance != null ? closingBalance.intValue() : 0;
@@ -89,7 +100,8 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
             reports.add(new DailyCashRegisterReportDTO(
                     cashRegisterId,
                     caisseLibelle,
-                    date,
+                    // le jour d'ouverture de la caisse, celui sous lequel le rapport du jour la range
+                    openingDate != null ? openingDate.toLocalDate() : startDate,
                     openingDate,
                     closingDate,
                     (int) openingBalance,
@@ -98,7 +110,7 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
                     discrepancy,
                     (int) totalSales,
                     (int) numberOfTransactions,
-                    paymentModeBreakdowns,
+                    ventilations.getOrDefault(cashRegisterId, List.of()),
                     userName,
                     isClosed));
         }
@@ -106,30 +118,35 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
         return reports;
     }
 
-    private List<DailyCashRegisterReportDTO.PaymentModeBreakdown> getPaymentModeBreakdowns(Integer cashRegisterId) {
-        String sql = "SELECT " + "pm.libelle as mode_paiement, "
+    /** La ventilation par mode de paiement de chaque caisse, pour toutes les caisses en une requête. */
+    private Map<Integer, List<DailyCashRegisterReportDTO.PaymentModeBreakdown>> listerVentilations(
+            List<Integer> cashRegisterIds) {
+        String sql = "SELECT " + "cri.cash_register_id, "
+                + "pm.libelle as mode_paiement, "
                 + "SUM(cri.amount) as amount, "
                 + "COUNT(*) as count "
                 + "FROM cash_register_item cri "
                 + "INNER JOIN payment_mode pm ON cri.payment_mode_code = pm.code "
-                + "WHERE cri.cash_register_id = :cashRegisterId "
-                + "GROUP BY pm.libelle "
-                + "ORDER BY amount DESC";
+                + "WHERE cri.cash_register_id IN (:cashRegisterIds) "
+                + "GROUP BY cri.cash_register_id, pm.libelle "
+                + "ORDER BY cri.cash_register_id, amount DESC";
 
         Query query = entityManager.createNativeQuery(sql);
-        query.setParameter("cashRegisterId", cashRegisterId);
+        query.setParameter("cashRegisterIds", cashRegisterIds);
 
         @SuppressWarnings("unchecked")
         List<Object[]> results = query.getResultList();
 
-        return results.stream()
-                .map(row -> {
-                    String modePaiement = (String) row[0];
-                    Integer amount = row[1] != null ? ((Number) row[1]).intValue() : 0;
-                    Integer count = row[2] != null ? ((Number) row[2]).intValue() : 0;
-                    return new DailyCashRegisterReportDTO.PaymentModeBreakdown(modePaiement, amount, count);
-                })
-                .toList();
+        Map<Integer, List<DailyCashRegisterReportDTO.PaymentModeBreakdown>> ventilations = new HashMap<>();
+        for (Object[] row : results) {
+            String modePaiement = (String) row[1];
+            Integer amount = row[2] != null ? ((Number) row[2]).intValue() : 0;
+            Integer count = row[3] != null ? ((Number) row[3]).intValue() : 0;
+            ventilations
+                    .computeIfAbsent(((Number) row[0]).intValue(), id -> new ArrayList<>())
+                    .add(new DailyCashRegisterReportDTO.PaymentModeBreakdown(modePaiement, amount, count));
+        }
+        return ventilations;
     }
 
     @Override
@@ -214,15 +231,7 @@ public class CashRegisterReportServiceImpl implements CashRegisterReportService 
 
     @Override
     public List<DailyCashRegisterReportDTO> getCashRegisterSummary(LocalDate startDate, LocalDate endDate) {
-        List<DailyCashRegisterReportDTO> summaries = new ArrayList<>();
-
-        // Get reports for each day in the range
-        LocalDate currentDate = startDate;
-        while (!currentDate.isAfter(endDate)) {
-            summaries.addAll(getDailyReport(currentDate));
-            currentDate = currentDate.plusDays(1);
-        }
-
-        return summaries;
+        // Toute la période en deux requêtes, et non un rapport par jour : mêmes caisses, dans le même ordre
+        return calculerRapports(startDate, endDate);
     }
 }

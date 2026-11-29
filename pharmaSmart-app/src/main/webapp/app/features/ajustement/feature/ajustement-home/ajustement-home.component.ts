@@ -59,7 +59,7 @@ import {
 export class AjustementHomeComponent implements OnInit {
   readonly facade = inject(AjustementFacade);
   protected readonly appendTo = APPEND_TO;
-  protected readonly itemsPerPage = ITEMS_PER_PAGE;
+  protected itemsPerPage = ITEMS_PER_PAGE;
   // Filters
   protected search = '';
   protected fromDate: NgbDateStruct = TODAY_NGB_DATE();
@@ -106,8 +106,9 @@ export class AjustementHomeComponent implements OnInit {
     this.load();
   }
 
-  protected onLazyLoad(_event: AppTableLazyLoadEvent): void {
+  protected onLazyLoad(event: AppTableLazyLoadEvent): void {
     // `[(first)]` a déjà mis à jour `this.first` avant l'émission de `(onLazyLoad)`.
+    this.itemsPerPage = event.rows;
     this.load();
   }
 

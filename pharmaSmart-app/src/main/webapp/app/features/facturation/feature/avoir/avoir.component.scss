@@ -1,5 +1,10 @@
 @use 'app/shared/scss/pharma-toolbar' as *;
 @use 'app/shared/scss/table-common' as *;
+@use 'app/shared/scss/modal-theme' as *;
+
+// Les modales de cet écran sont des `ng-template` rendus hors de l'hôte : le thème s'applique à la
+// racine (et non sous `:host`), où l'encapsulation le restreint aux éléments de ce composant.
+@include modal-theme;
 
 .app-actions-toggle::after {
   display: none;

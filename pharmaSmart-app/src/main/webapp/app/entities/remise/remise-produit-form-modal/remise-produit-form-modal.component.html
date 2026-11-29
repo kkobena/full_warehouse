@@ -1,7 +1,7 @@
 <div class="modal-header">
   <h4 class="modal-title">{{ title }}</h4>
 
-  <button (click)="cancel()" aria-hidden="true" class="btn-close" data-dismiss="modal" type="button">&times;</button>
+  <button class="btn-close" aria-label="Fermer" (click)="cancel()" type="button"></button>
 </div>
 <form (ngSubmit)="save()" [formGroup]="editForm" name="editForm" novalidate role="form">
   <div class="modal-body">

@@ -44,7 +44,7 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
     List<OrderLine> findAllByCommandeIdAndCommandeOrderDate(Integer deliveryReceiptId, LocalDate orderDate);
 
     @Query(
-            "SELECT o.fournisseurProduit.produit.libelle AS produitLibelle,o.fournisseurProduit.codeCip AS produitCip,o.id AS id,o.orderDate AS orderDate,o.quantityReceived AS quantityReceived,o.quantityRequested AS quantityRequested,o.freeQty AS freeQty,o.fournisseurProduit.produit.id AS produitId,l AS lots FROM OrderLine o LEFT JOIN o.lots l WHERE o.commande.id = ?1 AND o.commande.orderDate = ?2 ORDER BY  o.fournisseurProduit.produit.libelle ASC")
+            "SELECT o.fournisseurProduit.produit.libelle AS produitLibelle,o.fournisseurProduit.codeCip AS produitCip,o.id AS id,o.orderDate AS orderDate,o.quantityReceived AS quantityReceived,o.quantityRequested AS quantityRequested,o.freeQty AS freeQty,o.fournisseurProduit.produit.id AS produitId,l AS lots FROM OrderLine o LEFT JOIN o.lots l WHERE o.commande.id = ?1 AND o.commande.orderDate = ?2 AND o.orderDate >= ?2 ORDER BY  o.fournisseurProduit.produit.libelle ASC")
     List<DeliveryReceiptItemProjection> findDetailAllByCommandeIdAndCommandeOrderDate(
             Integer commandeId, LocalDate orderDate);
 
@@ -56,10 +56,10 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
 
     @Query(
             value =
-                    "SELECT o.updated_at AS mvtDate,d.receipt_reference AS reference,o.quantity_received AS quantite,o.order_cost_amount AS prixAchat,u.first_name AS firstName,u.last_name AS lastName FROM order_line o JOIN fournisseur_produit fp ON o.fournisseur_produit_id = fp.id JOIN commande d ON o.commande_id = d.id AND o.commande_order_date=d.order_date  JOIN app_user u ON d.user_id = u.id WHERE fp.produit_id =:produitId AND d.order_status=:statut AND d.order_date BETWEEN :startDate AND :endDate ORDER BY o.updated_at  ",
+                    "SELECT o.updated_at AS mvtDate,d.receipt_reference AS reference,o.quantity_received AS quantite,o.order_cost_amount AS prixAchat,u.first_name AS firstName,u.last_name AS lastName FROM order_line o JOIN fournisseur_produit fp ON o.fournisseur_produit_id = fp.id JOIN commande d ON o.commande_id = d.id AND o.commande_order_date=d.order_date  JOIN app_user u ON d.user_id = u.id WHERE fp.produit_id =:produitId AND d.order_status=:statut AND d.order_date BETWEEN :startDate AND :endDate AND o.order_date >= :startDate ORDER BY o.updated_at  ",
             nativeQuery = true,
             countQuery =
-                    "SELECT COUNT(o.id) as orderCount  FROM order_line o JOIN fournisseur_produit fp ON o.fournisseur_produit_id = fp.id JOIN commande d ON o.commande_id = d.id AND o.commande_order_date=d.order_date  JOIN app_user u ON d.user_id = u.id WHERE fp.produit_id =:produitId AND d.order_status=:statut AND d.order_date BETWEEN :startDate AND :endDate ORDER BY o.updated_at  ")
+                    "SELECT COUNT(o.id) as orderCount  FROM order_line o JOIN fournisseur_produit fp ON o.fournisseur_produit_id = fp.id JOIN commande d ON o.commande_id = d.id AND o.commande_order_date=d.order_date  JOIN app_user u ON d.user_id = u.id WHERE fp.produit_id =:produitId AND d.order_status=:statut AND d.order_date BETWEEN :startDate AND :endDate AND o.order_date >= :startDate ORDER BY o.updated_at  ")
     Page<HistoriqueProduitAchats> getHistoriqueAchat(
             @Param("produitId") Integer produitId,
             @Param("startDate") LocalDate startDate,
@@ -79,7 +79,7 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
 
     @Query(
             value =
-                    "SELECT coalesce(SUM(o.quantity_received),0) AS quantite,coalesce(SUM(o.order_cost_amount*o.quantity_received),0) AS montantAchat  FROM order_line o JOIN fournisseur_produit fp ON o.fournisseur_produit_id = fp.id JOIN commande d ON o.commande_id = d.id WHERE fp.produit_id =:produitId AND d.order_status=:statut AND o.order_date BETWEEN :startDate AND :endDate AND o.commande_order_date = d.order_date",
+                    "SELECT coalesce(SUM(o.quantity_received),0) AS quantite,coalesce(SUM(o.order_cost_amount*o.quantity_received),0) AS montantAchat  FROM order_line o JOIN fournisseur_produit fp ON o.fournisseur_produit_id = fp.id JOIN commande d ON o.commande_id = d.id WHERE fp.produit_id =:produitId AND d.order_status=:statut AND o.order_date BETWEEN :startDate AND :endDate AND o.commande_order_date = d.order_date AND d.order_date <= :endDate",
             nativeQuery = true)
     HistoriqueProduitAchatsSummary getHistoriqueAchatSummary(
             @Param("produitId") Integer produitId,
@@ -88,6 +88,11 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
             @Param("statut") String statut);
 
     int countByCommande(Commande commande);
+
+    /** Le nombre de lignes de chaque bon, pour une page de bons en une requête : [id, date du bon, nombre]. */
+    @Query("SELECT ol.commande.id, ol.commande.orderDate, count(ol) FROM OrderLine ol"
+            + " WHERE ol.commande IN :commandes GROUP BY ol.commande.id, ol.commande.orderDate")
+    List<Object[]> compterLignesParCommande(@Param("commandes") Collection<Commande> commandes);
 
     /**
      * Première ligne d'une commande dont un code correspond au code scanné : CIP fournisseur, EAN
@@ -147,17 +152,63 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
     List<OrderLine> findAllByIdInAndOrderDate(Set<Integer> ids, LocalDate orderDate);
 
     /**
+     * Les trois indicateurs de l'état d'une liste de produits, en une requête : [produitId, nombre de lignes de
+     * suggestion, nombre de lignes de commandes transmises en attente, une réception depuis {@code dateRetention}].
+     * Mêmes règles que {@code countByFournisseurProduitProduitId} (suggestions),
+     * {@link #countCommandesEnvoyeesEnAttente} et
+     * {@link #existsByFournisseurProduitProduitIdAndCommandeOrderStatusAndCommandeOrderDateGreaterThan} (RECEIVED).
+     *
+     * <p>Native, non JPQL : une liste IN de taille variable oblige Hibernate à retraduire une requête JPQL en SQL à
+     * chaque appel, ce qui coûtait davantage que son exécution. Tout part des références des produits, matérialisées
+     * (quelques dizaines), puis les lignes de chaque référence par l'index de order_line sur fournisseur_produit_id,
+     * au lieu de lire toutes les lignes des commandes du mois pour les rapprocher des produits. La borne sur la date de la ligne
+     * écarte les partitions anciennes de order_line.
+     */
+    @Query(value = """
+            WITH fp AS MATERIALIZED (SELECT id, produit_id FROM fournisseur_produit WHERE produit_id IN (:produitIds)),
+                 suggestions AS (SELECT fp.produit_id, count(*) AS nombre
+                                 FROM fp
+                                        JOIN suggestion_line sl ON sl.fournisseur_produit_id = fp.id
+                                 GROUP BY fp.produit_id),
+                 -- OFFSET 0 : les lignes de chaque référence, lues par l'index de order_line. Aplati, PostgreSQL part
+                 -- des commandes en cours, qu'il sous-estime (statut et date récente sont liés), et les lit toutes.
+                 commandes AS (SELECT fp.produit_id,
+                                      count(*) FILTER (WHERE l.order_status = 'REQUESTED'
+                                                         AND l.date_envoi IS NOT NULL) AS en_attente,
+                                      bool_or(l.order_status = 'RECEIVED') AS entree
+                               FROM fp
+                                      CROSS JOIN LATERAL (SELECT c.order_status, c.date_envoi
+                                                          FROM order_line ol
+                                                                 JOIN commande c ON c.id = ol.commande_id
+                                                                   AND c.order_date = ol.commande_order_date
+                                                          WHERE ol.fournisseur_produit_id = fp.id
+                                                            AND ol.order_date > :dateRetention
+                                                            AND c.order_date > :dateRetention
+                                                            AND c.order_status IN ('REQUESTED', 'RECEIVED')
+                                                          OFFSET 0) l
+                               GROUP BY fp.produit_id)
+            SELECT p.id, coalesce(s.nombre, 0), coalesce(c.en_attente, 0), coalesce(c.entree, false)
+            FROM produit p
+                   LEFT JOIN suggestions s ON s.produit_id = p.id
+                   LEFT JOIN commandes c ON c.produit_id = p.id
+            WHERE p.id IN (:produitIds)
+            """, nativeQuery = true)
+    List<Object[]> calculerIndicateursEtat(
+            @Param("produitIds") Collection<Integer> produitIds, @Param("dateRetention") LocalDate dateRetention);
+
+    /**
      * Commandes en attente de livraison et réellement transmises, pour un produit. Un brouillon
      * en est exclu : tant qu'il n'est pas parti, il ne doit ni éteindre la suggestion du produit
      * ni passer pour une livraison à venir.
      */
     @Query("""
         SELECT COUNT(ol)
-        FROM OrderLine ol
+        FROM OrderLine ol JOIN ol.commande c
         WHERE ol.fournisseurProduit.produit.id = :produitId
-          AND ol.commande.orderStatus = com.kobe.warehouse.domain.enumeration.OrderStatut.REQUESTED
-          AND ol.commande.orderDate > :dateRetention
-          AND ol.commande.dateEnvoi IS NOT NULL
+          AND c.orderStatus = com.kobe.warehouse.domain.enumeration.OrderStatut.REQUESTED
+          AND c.orderDate > :dateRetention
+          AND ol.orderDate > :dateRetention
+          AND c.dateEnvoi IS NOT NULL
         """)
     int countCommandesEnvoyeesEnAttente(
             @Param("produitId") Integer produitId, @Param("dateRetention") LocalDate dateRetention);
@@ -174,12 +225,13 @@ public interface OrderLineRepository extends JpaRepository<OrderLine, OrderLineI
      */
     @Query("""
         SELECT DISTINCT ol.fournisseurProduit.produit.id
-        FROM OrderLine ol
+        FROM OrderLine ol JOIN ol.commande c
         WHERE ol.fournisseurProduit.produit.id IN :produitIds
-          AND ol.commande.orderStatus IN :statuts
-          AND ol.commande.orderDate > :dateRetention
-          AND (ol.commande.dateEnvoi IS NOT NULL
-               OR ol.commande.orderStatus <> com.kobe.warehouse.domain.enumeration.OrderStatut.REQUESTED)
+          AND c.orderStatus IN :statuts
+          AND c.orderDate > :dateRetention
+          AND ol.orderDate > :dateRetention
+          AND (c.dateEnvoi IS NOT NULL
+               OR c.orderStatus <> com.kobe.warehouse.domain.enumeration.OrderStatut.REQUESTED)
         """)
     Set<Integer> findProduitIdsWithCommandes(
             @Param("produitIds") Collection<Integer> produitIds,

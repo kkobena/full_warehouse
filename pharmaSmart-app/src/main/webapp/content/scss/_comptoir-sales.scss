@@ -69,21 +69,8 @@ app-vente-depot .ng-select.ng-select-opened > .ng-select-container:hover {
   --comptoir-accent-dark: color-mix(in srgb, var(--comptoir-accent) 78%, black);
   --comptoir-accent-tint: color-mix(in srgb, var(--comptoir-accent) 14%, white);
 
-  // Le panneau : en-tête sobre (teinte très claire, filet d'accent), icône et titre à l'accent.
-  app-offcanvas .offcanvas-header {
-    background: var(--comptoir-accent-tint);
-    border-bottom: 2px solid var(--comptoir-accent);
-    color: var(--comptoir-accent-dark);
-
-    .text-primary,
-    .drawer-subtitle {
-      color: var(--comptoir-accent-dark) !important;
-    }
-
-    .pi {
-      color: var(--comptoir-accent);
-    }
-  }
+  // L'en-tête du panneau est celui de tous les panneaux et modales (`offcanvas.component.scss`) : le
+  // comptoir n'en garde pas de version à lui, que le thème ne suivrait pas.
 
   // Boutons d'action « texte » de la fiche client (renouveler, redélivrer…).
   app-fiche-client-panel .btn-link.text-primary {

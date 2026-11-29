@@ -18,15 +18,22 @@
       id="commentaire"
       type="text"
       class="form-control w-100"
+      [class.is-invalid]="commentaireManquant()"
+      [attr.aria-invalid]="commentaireManquant()"
+      aria-describedby="commentaire-erreur"
       [(ngModel)]="commentaire"
+      (ngModelChange)="commentaireManquant.set(false)"
       (keydown.enter)="confirm()"
       placeholder="Ex. : casse constatée en rayon, inventaire physique…"
       autofocus
     />
+    @if (commentaireManquant()) {
+      <div id="commentaire-erreur" class="invalid-feedback d-block">Le commentaire est obligatoire pour clôturer.</div>
+    }
   </div>
 </div>
 
 <div class="modal-footer">
   <app-button label="Annuler" icon="pi pi-times" severity="secondary" [outlined]="true" (clicked)="cancel()" />
-  <app-button label="Valider et clôturer" icon="pi pi-lock" severity="success" [disabled]="!commentaire.trim()" (clicked)="confirm()" />
+  <app-button label="Valider et clôturer" icon="pi pi-lock" severity="success" (clicked)="confirm()" />
 </div>

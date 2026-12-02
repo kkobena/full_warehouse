@@ -11,7 +11,8 @@ export enum DashboardScope {
  * Dashboard Layout Interface
  *
  * Le contenu de `layoutConfig` (grille de widgets) est décrit dans
- * `features/dashboard/models/dashboard.model.ts`.
+ * `features/dashboard/models/dashboard.model.ts` ; ses formats (2 : lignes de 80 px, 3 : lignes de 40 px) et la
+ * conversion à la lecture dans docs/PLAN-TABLEAU-DE-BORD-ACCUEIL.md, « Format de `layout_config` ».
  */
 export interface IDashboardLayout {
   id?: number;

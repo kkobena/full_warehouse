@@ -1,5 +1,16 @@
 import { KpiData, SeriesData, TableData } from './dashboard.model';
-import { evolutionPct, formatCell, isEmpty, kpiAlert, toSeries, toTable } from './widget-data';
+import {
+  ecartPct,
+  evolutionPct,
+  formatCell,
+  formatKpiValue,
+  formatSecondaryValue,
+  isEmpty,
+  kpiAlert,
+  partsEnPourcentage,
+  toSeries,
+  toTable,
+} from './widget-data';
 import { buildChart, PREVIOUS_SERIES_PREFIX } from './chart-config';
 import { DASHBOARD_TEMPLATES, instantiateTemplate } from './dashboard-templates';
 
@@ -62,6 +73,43 @@ describe('widget-data', () => {
     expect(evolutionPct(kpi(80, 100))).toBeCloseTo(-20);
     expect(evolutionPct(kpi(80, 0))).toBeNull();
     expect(evolutionPct(kpi(null, 100))).toBeNull();
+  });
+
+  it('écrit la valeur principale d’un multiple avec une décimale, un montant sans décimale', () => {
+    expect(formatKpiValue(2.16, '×')).toBe('2,2');
+    expect(formatKpiValue(1234.6, 'XOF')).toBe(formatKpiValue(1235, 'XOF'));
+  });
+
+  it('écrit un multiple avec une décimale, sans l’arrondir à l’entier', () => {
+    expect(formatSecondaryValue({ label: 'Rotation / an', value: 2.24, unit: '×' })).toBe('2,2×');
+  });
+
+  it('compare à une référence quelconque, et ne compare rien à zéro ou à rien', () => {
+    expect(ecartPct(120, 150)).toBeCloseTo(-20);
+    expect(ecartPct(120, 0)).toBeNull();
+    expect(ecartPct(120, null)).toBeNull();
+  });
+
+  it('donne à chaque part son poids dans le total, sans les parts nulles', () => {
+    const parts = partsEnPourcentage([
+      { libelle: 'Comptant', valeur: 75 },
+      { libelle: 'Tiers payant', valeur: 25 },
+      { libelle: 'Vide', valeur: 0 },
+    ]);
+    expect(parts.map(p => [p.libelle, p.pct])).toEqual([
+      ['Comptant', 75],
+      ['Tiers payant', 25],
+    ]);
+    expect(parts[0].pctLabel).toMatch(/^75\s%$/);
+    expect(partsEnPourcentage([{ libelle: 'Rien', valeur: 0 }])).toEqual([]);
+    expect(partsEnPourcentage(null)).toEqual([]);
+  });
+
+  it('écrit la valeur de chaque part : en montant pour un indicateur en devise, en nombre sinon', () => {
+    const montants = partsEnPourcentage([{ libelle: 'Comptant', valeur: 6629726 }], 'XOF');
+    expect(montants[0].valeurLabel.replace(/\s/g, ' ')).toBe('6 629 726');
+    const produits = partsEnPourcentage([{ libelle: 'Rapide', valeur: 321 }], '×');
+    expect(produits[0].valeurLabel).toBe('321');
   });
 
   it('signale un indicateur sous ou au-dessus de son seuil, jamais sans seuil', () => {
@@ -127,9 +175,9 @@ describe('dashboard-templates', () => {
     const caisse = DASHBOARD_TEMPLATES.find(t => t.key === 'caisse')!;
     const items = instantiateTemplate(caisse, [
       { key: 'ma-caisse', licensed: true },
-      { key: 'mes-encaissements', licensed: true },
+      { key: 'mes-ventes-recentes', licensed: true },
     ]);
-    expect(items.map(i => i.widgetKey)).toEqual(['ma-caisse', 'mes-encaissements']);
+    expect(items.map(i => i.widgetKey)).toEqual(['ma-caisse', 'mes-ventes-recentes']);
     expect(new Set(items.map(i => i.id)).size).toBe(2);
   });
 

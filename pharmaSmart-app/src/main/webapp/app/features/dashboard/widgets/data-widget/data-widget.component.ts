@@ -7,6 +7,7 @@ import { ChartComponent } from 'app/shared/chart/chart.component';
 import { ButtonComponent, DataTableComponent, SkeletonComponent } from 'app/shared/ui';
 import { DashboardItem, PeriodPreset, VizType, WidgetComponent } from '../../models/dashboard.model';
 import {
+  ecartPct,
   evolutionPct,
   formatCell,
   formatEvolution,
@@ -15,11 +16,12 @@ import {
   isEmpty,
   kpiAlert,
   kpiDetailHtml,
+  partsEnPourcentage,
   toSeries,
   toTable,
 } from '../../models/widget-data';
-import { previousPeriodLabel, resolvePeriod } from '../../models/period';
-import { buildChart } from '../../models/chart-config';
+import { resolvePeriod } from '../../models/period';
+import { buildChart, couleursSeries } from '../../models/chart-config';
 import { findWidgetDefinition } from '../widget-registry';
 import { DashboardContext } from '../../data-access/dashboard-context';
 import { DashboardWidgetApiService } from '../../data-access/services/dashboard-widget-api.service';
@@ -132,25 +134,38 @@ export class DataWidgetComponent implements WidgetComponent {
     if (data?.kind !== 'KPI') {
       return null;
     }
+    this.themeService.theme(); // dépendance : les couleurs de la répartition suivent le thème
     const pct = evolutionPct(data);
+    const couleurs = couleursSeries();
     return {
       data,
-      value: formatKpiValue(data.value),
+      value: formatKpiValue(data.value, data.unit),
       pct,
       pctLabel: pct == null ? null : formatEvolution(pct),
       /** Pas d'évolution calculable (officine fermée, rien à comparer) : la référence datée reste affichée. */
       referenceSeule: pct == null && data.previousLabel ? data.previousLabel : null,
+      /** Comparaisons supplémentaires ; sans valeur de référence, la ligne dit seulement à quoi on compare. */
+      comparaisons: (data.comparaisons ?? []).map(c => {
+        const ecart = ecartPct(data.value, c.valeur);
+        return { libelle: c.libelle, pct: ecart, pctLabel: ecart == null ? null : formatEvolution(ecart), classe: this.classeEvolution(ecart) };
+      }),
+      parts: partsEnPourcentage(data.repartition, data.unit).map((p, i) => ({ ...p, couleur: couleurs[i % couleurs.length] })),
+      /** Secondaires, chacune avec son évolution contre la période comparée quand le serveur la fournit. */
+      secondaires: (data.secondary ?? []).map(s => {
+        const ecart = ecartPct(s.value, s.previousValue);
+        return { s, pct: ecart, pctLabel: ecart == null ? null : formatEvolution(ecart), classe: this.classeEvolution(ecart) };
+      }),
       alert: kpiAlert(data.value, this.item().params),
     };
   });
 
   /** Couleur de l'évolution selon le sens favorable de la tuile : une hausse des annulations est défavorable. */
-  protected readonly evolutionClass = computed(() => {
-    const pct = this.kpi()?.pct ?? null;
-    const sens = this.spec()?.sensFavorable ?? 'HAUSSE';
-    if (pct == null) return 'kpi-evolution';
-    if (pct === 0 || sens === 'NEUTRE') return 'kpi-evolution is-neutre';
-    return `kpi-evolution ${pct > 0 === (sens === 'HAUSSE') ? 'is-favorable' : 'is-defavorable'}`;
+  protected readonly evolutionClass = computed(() => this.classeEvolution(this.kpi()?.pct ?? null));
+
+  /** Totaux en bande au-dessus du tableau (réapprovisionnement : ruptures, stock critique…). */
+  protected readonly compteurs = computed(() => {
+    const data = this.data();
+    return data?.kind === 'TABLE' ? (data.compteurs ?? []) : [];
   });
 
   protected readonly table = computed(() => {
@@ -167,8 +182,7 @@ export class DataWidgetComponent implements WidgetComponent {
     }
     const series = toSeries(data, this.spec()?.chartColumns);
     if (!series) return null;
-    const prevLabel = this.spec()?.usesPeriod ? previousPeriodLabel(this.activePreset()) : undefined;
-    return buildChart(viz, series, prevLabel);
+    return buildChart(viz, series);
   });
 
   protected readonly footer = computed(() => {
@@ -180,6 +194,23 @@ export class DataWidgetComponent implements WidgetComponent {
 
   protected readonly formatCell = formatCell;
   protected readonly formatKpiValue = formatKpiValue;
+
+  /** La barre est une image pour les lecteurs d'écran : son libellé en donne toutes les parts. */
+  protected libelleRepartition(parts: readonly { libelle: string; pctLabel: string }[]): string {
+    return 'Répartition : ' + parts.map(p => `${p.libelle} ${p.pctLabel}`).join(', ');
+  }
+
+  /**
+   * Couleur d'une évolution : vert en hausse, rouge en baisse — y compris sur une tuile « neutre » (achats), pour que
+   * le signe se lise partout de la même façon. Seules les tuiles où la baisse est la bonne nouvelle (annulations,
+   * péremptions, encours) inversent les couleurs.
+   */
+  private classeEvolution(pct: number | null): string {
+    const sens = this.spec()?.sensFavorable ?? 'HAUSSE';
+    if (pct == null) return 'kpi-evolution';
+    if (pct === 0) return 'kpi-evolution is-neutre';
+    return `kpi-evolution ${pct > 0 === (sens !== 'BAISSE') ? 'is-favorable' : 'is-defavorable'}`;
+  }
   protected readonly formatSecondaryValue = formatSecondaryValue;
   protected readonly kpiDetailHtml = kpiDetailHtml;
 

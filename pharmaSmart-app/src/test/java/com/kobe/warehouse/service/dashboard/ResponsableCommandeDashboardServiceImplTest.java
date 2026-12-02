@@ -111,8 +111,9 @@ class ResponsableCommandeDashboardServiceImplTest {
 
         AnalyseABCDTO resultat = service.getAnalyseABC();
 
-        assertThat(resultat.classeA().nombreProduits()).isEqualTo(10);
-        assertThat(resultat.classeA().valeur()).isEqualTo(8_000_000L);
+        // A+ (5 produits, 4 M) rejoint A (10 produits, 8 M) ; D, vide ici, rejoint C.
+        assertThat(resultat.classeA().nombreProduits()).isEqualTo(15);
+        assertThat(resultat.classeA().valeur()).isEqualTo(12_000_000L);
         assertThat(resultat.classeC().nombreProduits()).isEqualTo(60);
     }
 

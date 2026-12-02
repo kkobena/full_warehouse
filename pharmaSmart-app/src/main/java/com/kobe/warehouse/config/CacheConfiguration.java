@@ -95,7 +95,9 @@ public class CacheConfiguration {
                         defaultMaxSize),
                 buildCache("dailySalesReport", 15, TimeUnit.MINUTES, 100),
                 buildCache("produits", 15, TimeUnit.MINUTES, 100),
-                buildCache("dashboardAlertCounts", 5, TimeUnit.MINUTES, 100),
+                // Une minute : « Vérifier maintenant » contourne le cache, le reste du temps il évite de recompter à
+                // chaque poste.
+                buildCache("dashboardAlertCounts", 1, TimeUnit.MINUTES, 10),
                 buildCache("dashboardCA", 15, TimeUnit.MINUTES, 100),
                 buildCache("margeReport", 30, TimeUnit.MINUTES, 100),
                 buildCache("comparativeReports", 15, TimeUnit.MINUTES, 100),

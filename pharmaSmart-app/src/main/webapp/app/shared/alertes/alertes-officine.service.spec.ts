@@ -14,6 +14,10 @@ describe('AlertesOfficineService', () => {
     ruptureCount: ReturnType<typeof signal<number>>;
     peremptionCount: ReturnType<typeof signal<number>>;
     perimeCount: ReturnType<typeof signal<number>>;
+    valeurPerimes: ReturnType<typeof signal<number>>;
+    perimesClasseA: ReturnType<typeof signal<number>>;
+    valeurPeremptionsProches: ReturnType<typeof signal<number>>;
+    peremptionsProchesClasseA: ReturnType<typeof signal<number>>;
     urgentCount: ReturnType<typeof signal<number>>;
     facturationOverdueCount: ReturnType<typeof signal<number>>;
     comptesFournisseursOverdueCount: ReturnType<typeof signal<number>>;
@@ -45,6 +49,10 @@ describe('AlertesOfficineService', () => {
       ruptureCount: signal(0),
       peremptionCount: signal(0),
       perimeCount: signal(0),
+      valeurPerimes: signal(0),
+      perimesClasseA: signal(0),
+      valeurPeremptionsProches: signal(0),
+      peremptionsProchesClasseA: signal(0),
       urgentCount: signal(0),
       facturationOverdueCount: signal(0),
       comptesFournisseursOverdueCount: signal(0),
@@ -74,6 +82,28 @@ describe('AlertesOfficineService', () => {
     const alertes = service.alertes();
     expect(alertes.find(a => a.code === 'perimes')).toMatchObject({ gravite: 'CRITIQUE', nombre: 3 });
     expect(alertes.find(a => a.code === 'peremptions-proches')).toMatchObject({ gravite: 'A_TRAITER', nombre: 9 });
+  });
+
+  it('donne aux péremptions la valeur immobilisée et la part en classe A', () => {
+    badges.peremptionCount.set(12);
+    badges.perimeCount.set(3);
+    badges.valeurPerimes.set(45000);
+    badges.perimesClasseA.set(1);
+    badges.valeurPeremptionsProches.set(120000);
+
+    const alertes = service.alertes();
+    const perimes = alertes.find(a => a.code === 'perimes')!.contexte!;
+    expect(perimes).toMatch(/^45\s000 .+ immobilisés au prix d'achat HT · dont 1 produit de classe A$/);
+    // Aucune classe A touchée : la phrase s'arrête à la valeur.
+    expect(alertes.find(a => a.code === 'peremptions-proches')!.contexte).toMatch(/^120\s000 .+ immobilisés au prix d'achat HT$/);
+  });
+
+  it('ne dit rien du contexte quand il n’y a ni valeur ni classe A', () => {
+    badges.peremptionCount.set(2);
+    badges.perimeCount.set(2);
+
+    expect(service.alertes().find(a => a.code === 'perimes')!.contexte).toBeNull();
+    expect(service.alertes().find(a => a.code === 'ruptures')).toBeUndefined();
   });
 
   it('classe les alertes par gravité et ne compte que les sujets à traiter', () => {

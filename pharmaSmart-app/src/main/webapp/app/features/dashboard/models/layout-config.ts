@@ -23,7 +23,9 @@ export function parseLayoutConfig(json: string | null | undefined): ParsedConfig
     return { config: emptyConfig(), legacyItemsDropped: 0 };
   }
   const rawItems: unknown[] = Array.isArray((raw as { items?: unknown })?.items) ? (raw as { items: unknown[] }).items : [];
-  const items = rawItems.map(toItem).filter((item): item is DashboardItem => item !== null);
+  const lus = rawItems.map(toItem).filter((item): item is DashboardItem => item !== null);
+  const version = (raw as { version?: unknown })?.version;
+  const items = typeof version === 'number' && version >= DASHBOARD_CONFIG_VERSION ? lus : versLignesFines(lus);
   const context = parseContextSettings((raw as { context?: unknown })?.context);
   return { config: { version: DASHBOARD_CONFIG_VERSION, items, context }, legacyItemsDropped: rawItems.length - items.length };
 }
@@ -52,6 +54,27 @@ function toItem(value: unknown): DashboardItem | null {
 
 function toInt(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : fallback;
+}
+
+/** Tuile qui, en format 3, n'occupe qu'une ligne de 40 px là où elle en occupait une de 80. */
+const TUILES_COMPACTES = new Set(['bandeau-alertes']);
+
+/**
+ * Format 2 (lignes de 80 px) → format 3 (lignes de 40 px) : chaque ligne devient deux lignes, sauf une ligne occupée
+ * seulement par des tuiles compactes (le bandeau d'alertes), qui n'en devient qu'une. Les tuiles en dessous remontent
+ * d'autant ; les autres gardent leur taille à l'écran.
+ */
+export function versLignesFines<T extends { y: number; h: number; widgetKey: string }>(items: readonly T[]): T[] {
+  const compacte = (item: T): boolean => TUILES_COMPACTES.has(item.widgetKey) && item.h === 1;
+  const bas = items.reduce((max, item) => Math.max(max, item.y + item.h), 0);
+  // depart[r] : première ligne fine de l'ancienne ligne r
+  const depart = [0];
+  for (let r = 0; r < bas; r++) {
+    const occupants = items.filter(item => item.y <= r && r < item.y + item.h);
+    const fine = occupants.length > 0 && occupants.every(compacte);
+    depart.push(depart[r] + (fine ? 1 : 2));
+  }
+  return items.map(item => ({ ...item, y: depart[item.y], h: depart[item.y + item.h] - depart[item.y] }));
 }
 
 export function newItemId(): string {

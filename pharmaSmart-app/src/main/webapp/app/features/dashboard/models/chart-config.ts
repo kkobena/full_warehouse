@@ -11,9 +11,14 @@ const SERIES_LIGHT = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#0
 const SERIES_DARK = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
 const MAX_SLICES = 8;
 
+/** Couleurs des séries du thème courant : les mêmes pour un graphique et pour une barre de répartition HTML. */
+export function couleursSeries(): readonly string[] {
+  return theme().series;
+}
+
 /** Préfixe de détection de la série de comparaison (nom envoyé par le backend). */
 export const PREVIOUS_SERIES_PREFIX = 'Période précédente';
-/** Libellé affiché dans la légende : plus explicite que le nom brut de l'API. */
+/** Légende d'une série de comparaison sans dates (le serveur les donne d'ordinaire : « Période précédente (1 oct. – 30 oct.) »). */
 const PREVIOUS_SERIES_LABEL = 'Période précédente (même durée)';
 
 interface Theme {
@@ -57,19 +62,20 @@ export interface ChartConfig {
   plugins?: Plugin[];
 }
 
-export function buildChart(viz: VizType, series: SeriesData, previousLabel?: string): ChartConfig {
+export function buildChart(viz: VizType, series: SeriesData): ChartConfig {
   const t = theme();
-  return viz === 'PIE' || viz === 'DOUGHNUT' ? buildPie(viz, series, t) : buildCartesian(viz, series, t, previousLabel);
+  return viz === 'PIE' || viz === 'DOUGHNUT' ? buildPie(viz, series, t) : buildCartesian(viz, series, t);
 }
 
-function buildCartesian(viz: VizType, data: SeriesData, t: Theme, previousLabel?: string): ChartConfig {
+function buildCartesian(viz: VizType, data: SeriesData, t: Theme): ChartConfig {
   const horizontal = viz === 'HBAR';
   const line = viz === 'LINE';
   let slot = 0;
   const datasets = data.series.map(s => {
     const previous = s.name.startsWith(PREVIOUS_SERIES_PREFIX);
     const color = previous ? t.muted : t.series[slot++ % t.series.length];
-    const label = previous ? (previousLabel ?? PREVIOUS_SERIES_LABEL) : s.name;
+    // La période de comparaison suit le choix de la barre de contexte : seul le serveur la connaît
+    const label = s.name === PREVIOUS_SERIES_PREFIX ? PREVIOUS_SERIES_LABEL : s.name;
     return line
       ? {
           label,

@@ -8,9 +8,21 @@
         <i aria-hidden="true" class="pi pi-bell"></i>
         Alertes
       </h2>
-      @if (alertes.derniereVerification(); as verification) {
-        <small class="panneau-verification">Vérifié à {{ verification | date: 'HH:mm' }}</small>
-      }
+      <div class="panneau-verification">
+        @if (alertes.derniereVerification(); as verification) {
+          <small>Vérifié à {{ verification | date: 'HH:mm' }}</small>
+        }
+        <button
+          (click)="alertes.verifierMaintenant()"
+          [attr.aria-busy]="alertes.verificationEnCours()"
+          [disabled]="alertes.verificationEnCours()"
+          class="btn btn-link btn-sm p-0 panneau-verifier"
+          type="button"
+        >
+          <i aria-hidden="true" [class]="alertes.verificationEnCours() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"></i>
+          {{ alertes.verificationEnCours() ? 'Vérification…' : 'Vérifier maintenant' }}
+        </button>
+      </div>
     </div>
 
     @if (rienATraiter()) {
@@ -78,6 +90,9 @@
   <span class="alerte-texte">
     <span class="alerte-libelle">{{ alerte.libelle }}</span>
     <span class="alerte-detail">{{ alerte.detail }}</span>
+    @if (alerte.contexte) {
+      <span class="alerte-contexte">{{ alerte.contexte }}</span>
+    }
   </span>
   <span class="alerte-nombre">{{ alerte.nombre > 999 ? '999+' : alerte.nombre }}</span>
 </ng-template>

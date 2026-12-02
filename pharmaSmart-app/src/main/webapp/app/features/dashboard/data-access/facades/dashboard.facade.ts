@@ -17,6 +17,7 @@ import { DashboardWidgetApiService } from '../services/dashboard-widget-api.serv
 import { DashboardStore } from '../store/dashboard.store';
 import { DashboardContext } from '../dashboard-context';
 import { errorMessage } from '../error-message';
+import { ChoixQuitterEdition, QuitterEditionModalComponent } from '../../ui/quitter-edition-modal/quitter-edition-modal.component';
 import { SaveDashboardModalComponent, SaveDashboardResult } from '../../ui/save-dashboard-modal/save-dashboard-modal.component';
 import { OpenDashboardModalComponent } from '../../ui/open-dashboard-modal/open-dashboard-modal.component';
 import { WidgetSettingsModalComponent, WidgetSettingsResult } from '../../ui/widget-settings-modal/widget-settings-modal.component';
@@ -51,7 +52,8 @@ export class DashboardFacade {
   readonly isAdmin = computed(() => this.account()?.authorities?.includes(ADMIN_AUTHORITY) === true);
 
   /** Ouvre le dashboard demandé, à défaut l'accueil personnel s'il est personnalisable, sinon un dashboard vierge. */
-  init(id: number | null): void {
+  /** `edition` : ouvrir directement en édition (depuis « Personnaliser »). */
+  init(id: number | null, edition = false): void {
     this.store.setLoading(true);
     this.widgetApi.allowed().subscribe({
       next: allowed => this.store.setAllowed(allowed),
@@ -70,6 +72,9 @@ export class DashboardFacade {
           return;
         }
         this.openLayout(layout);
+        if (edition) {
+          this.store.setEditMode(true);
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.openLayout(null);
@@ -114,8 +119,35 @@ export class DashboardFacade {
     });
   }
 
+  /**
+   * « Modifier » / « Terminer ». Terminer avec des modifications non enregistrées demande quoi en faire : enregistrer
+   * (l'édition se ferme une fois l'enregistrement réussi), abandonner (retour à la version enregistrée) ou continuer.
+   */
   toggleEditMode(): void {
-    this.store.setEditMode(!this.store.editMode());
+    if (!this.store.editMode()) {
+      this.store.setEditMode(true);
+      return;
+    }
+    if (!this.store.dirty()) {
+      this.store.setEditMode(false);
+      return;
+    }
+    this.modal.open(QuitterEditionModalComponent, { centered: true }).result.then(
+      (choix: ChoixQuitterEdition) => {
+        if (choix === 'enregistrer') {
+          this.save(() => this.store.setEditMode(false));
+        } else {
+          this.abandonnerModifications();
+        }
+      },
+      (): void => undefined,
+    );
+  }
+
+  /** Revient à la version enregistrée (ou à un tableau de bord vierge s'il ne l'a jamais été), hors édition. */
+  private abandonnerModifications(): void {
+    this.openLayout(this.store.layout());
+    this.store.setEditMode(false);
   }
 
   addWidget(definition: WidgetDefinition): void {
@@ -143,16 +175,17 @@ export class DashboardFacade {
   }
 
   /** Met à jour le dashboard s'il est à l'utilisateur ; sinon en crée un (dashboard vierge ou partagé par un autre). */
-  save(): void {
+  /** `apres` : appelé une fois l'enregistrement réussi (pas si l'utilisateur annule « Enregistrer sous »). */
+  save(apres?: () => void): void {
     const layout = this.store.layout();
     if (!layout || !this.canOverwrite()) {
-      this.saveAs();
+      this.saveAs(apres);
       return;
     }
-    this.persist(this.layoutApi.update(layout.id!, this.toDto(layout)), 'Tableau de bord enregistré.');
+    this.persist(this.layoutApi.update(layout.id!, this.toDto(layout)), 'Tableau de bord enregistré.', apres);
   }
 
-  saveAs(): void {
+  saveAs(apres?: () => void): void {
     const ref = this.modal.open(SaveDashboardModalComponent, { centered: true });
     const dialog = ref.componentInstance as SaveDashboardModalComponent;
     const current = this.store.layout();
@@ -165,6 +198,7 @@ export class DashboardFacade {
         this.persist(
           this.layoutApi.create(this.toDto({ name: result.name, description: result.description, scope: result.scope, isDefault: false })),
           'Tableau de bord créé.',
+          apres,
         ),
       (): void => undefined,
     );
@@ -243,7 +277,7 @@ export class DashboardFacade {
     }
   }
 
-  private persist(request$: Observable<{ body: IDashboardLayout | null }>, message: string): void {
+  private persist(request$: Observable<{ body: IDashboardLayout | null }>, message: string, apres?: () => void): void {
     this.store.setSaving(true);
     request$.subscribe({
       next: res => {
@@ -256,6 +290,7 @@ export class DashboardFacade {
           }
         }
         this.notification.success(message);
+        apres?.();
       },
       error: (err: HttpErrorResponse) => {
         this.store.setSaving(false);

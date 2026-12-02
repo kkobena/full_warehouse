@@ -73,8 +73,10 @@ public class ResponsableCommandeDashboardServiceImpl implements ResponsableComma
             WHERE order_status = 'RECEIVED'
         """;
 
+        // Au coût, HT : `gross_amount` vaut le coût des lignes tant que la commande est passée, puis le
+        // montant HT du bon saisi à la réception. `order_amount` est la commande au prix de vente.
         String queryMontantTotal = """
-            SELECT COALESCE(SUM(c.order_amount), 0)
+            SELECT COALESCE(SUM(c.gross_amount), 0)
             FROM commande c
             WHERE c.order_status IN ('REQUESTED', 'RECEIVED')
         """;
@@ -96,18 +98,30 @@ public class ResponsableCommandeDashboardServiceImpl implements ResponsableComma
         LocalDate troisMoisPlus = now.plusMonths(3);
         LocalDate sixMoisPlus = now.plusMonths(6);
 
+        // Valeur au prix d'achat HT du lot, comme le bandeau d'alertes : c'est ce que l'officine perd si le lot périme.
+        // Elle était au prix de vente TTC du produit, qui gonflait la perte de la marge et de la TVA.
         String query = """
+            WITH lots AS (
+                SELECT l.produit_id,
+                       l.expiry_date,
+                       l.current_quantity::numeric * COALESCE(l.prixachat, 0) AS valeur
+                FROM lot l
+                WHERE l.statut = 'AVAILABLE'
+                  AND l.current_quantity > 0
+                  AND l.expiry_date IS NOT NULL
+                  AND l.expiry_date <= :sixMoisPlus
+            )
             SELECT
-                COUNT(DISTINCT CASE WHEN l.expiry_date >= :now AND l.expiry_date < :unMoisPlus THEN l.produit_id END) AS un_mois,
-                COUNT(DISTINCT CASE WHEN l.expiry_date >= :unMoisPlus AND l.expiry_date < :troisMoisPlus THEN l.produit_id END) AS un_a_trois_mois,
-                COUNT(DISTINCT CASE WHEN l.expiry_date >= :troisMoisPlus AND l.expiry_date <= :sixMoisPlus THEN l.produit_id END) AS trois_a_six_mois,
-                COALESCE(SUM(l.current_quantity * p.regular_unit_price), 0) AS valeur_totale
-            FROM lot l
-            JOIN produit p ON p.id = l.produit_id
-            WHERE l.statut = 'AVAILABLE'
-              AND l.current_quantity > 0
-              AND l.expiry_date IS NOT NULL
-              AND l.expiry_date <= :sixMoisPlus
+                COUNT(DISTINCT produit_id) FILTER (WHERE expiry_date >= :now AND expiry_date < :unMoisPlus),
+                COUNT(DISTINCT produit_id) FILTER (WHERE expiry_date >= :unMoisPlus AND expiry_date < :troisMoisPlus),
+                COUNT(DISTINCT produit_id) FILTER (WHERE expiry_date >= :troisMoisPlus),
+                COALESCE(SUM(valeur) FILTER (WHERE expiry_date >= :now), 0),
+                COALESCE(SUM(valeur) FILTER (WHERE expiry_date >= :now AND expiry_date < :unMoisPlus), 0),
+                COALESCE(SUM(valeur) FILTER (WHERE expiry_date >= :unMoisPlus AND expiry_date < :troisMoisPlus), 0),
+                COALESCE(SUM(valeur) FILTER (WHERE expiry_date >= :troisMoisPlus), 0),
+                COUNT(DISTINCT produit_id) FILTER (WHERE expiry_date < :now),
+                COALESCE(SUM(valeur) FILTER (WHERE expiry_date < :now), 0)
+            FROM lots
         """;
 
         Object[] result = (Object[]) entityManager
@@ -122,112 +136,85 @@ public class ResponsableCommandeDashboardServiceImpl implements ResponsableComma
                 ((Number) result[0]).intValue(),
                 ((Number) result[1]).intValue(),
                 ((Number) result[2]).intValue(),
-                ((Number) result[3]).longValue());
+                ((Number) result[3]).longValue(),
+                ((Number) result[4]).longValue(),
+                ((Number) result[5]).longValue(),
+                ((Number) result[6]).longValue(),
+                ((Number) result[7]).intValue(),
+                ((Number) result[8]).longValue());
     }
 
     @Override
     public RotationStockDTO getRotationStock() {
-        // Calcul de la rotation moyenne sur 30 jours
-        String queryRotation = """
+        // Même définition que le rapport de rotation : `v_stock_rotation`, rotation ANNUELLE en quantités (ventes
+        // clôturées des 12 derniers mois ÷ stock cumulé de tous les emplacements), NULL quand il n'y a pas de stock.
+        // L'ancien calcul prenait 30 jours de ventes face à des seuils annuels, en division entière, et joignait
+        // `stock_produit` ligne à ligne : 94 % de produits « lents » pour une « rotation moyenne » de 322×.
+        // La moyenne est pondérée par le stock : total vendu ÷ total en stock, pas une moyenne de ratios.
+        String query = """
             SELECT
-                COALESCE(
-                    ROUND(
-                        SUM(sl.quantity_requested) /
-                        NULLIF(AVG(sp.qty_stock + sp.qty_ug), 0)
-                    , 2)
-                , 0) as rotation_moyenne
-            FROM sales_line sl
-            JOIN stock_produit sp ON sp.produit_id = sl.produit_id
-            WHERE sl.created_at >= CURRENT_DATE - INTERVAL '30 days'
+                COUNT(*) FILTER (WHERE rotation_annuelle_qte >= 4)                                AS rapide,
+                COUNT(*) FILTER (WHERE rotation_annuelle_qte >= 2 AND rotation_annuelle_qte < 4) AS normal,
+                COUNT(*) FILTER (WHERE rotation_annuelle_qte < 2)                                 AS lent,
+                ROUND(SUM(qte_vendue_12_mois)::numeric / NULLIF(SUM(stock_quantite), 0), 2)       AS moyenne
+            FROM v_stock_rotation
+            WHERE rotation_annuelle_qte IS NOT NULL
         """;
+        Object[] r = (Object[]) entityManager.createNativeQuery(query).getSingleResult();
+        double moyenne = r[3] == null ? 0.0 : ((Number) r[3]).doubleValue();
+        return new RotationStockDTO(
+                moyenne, ((Number) r[0]).intValue(), ((Number) r[1]).intValue(), ((Number) r[2]).intValue());
+    }
 
-        // Rotation rapide: >= 4 (ventes rapides)
-        String queryRapide = """
-            SELECT COUNT(*)
-            FROM (
-                SELECT p.id
-                FROM produit p
-                JOIN stock_produit sp ON sp.produit_id = p.id
-                LEFT JOIN sales_line sl ON sl.produit_id = p.id
-                    AND sl.created_at >= CURRENT_DATE - INTERVAL '30 days'
-                WHERE (sp.qty_stock + sp.qty_ug) > 0
-                GROUP BY p.id, sp.qty_stock, sp.qty_ug
-                HAVING COALESCE(SUM(sl.quantity_requested), 0) / NULLIF((sp.qty_stock + sp.qty_ug), 0) >= 4
-            ) AS rapide_products
-        """;
+    /**
+     * Produits à commander selon SEMOIS ({@code v_semois_suggestion}), le moteur de l'onglet Suggestions de l'écran
+     * Commande : vente mensuelle moyenne non nulle et stock sous le stock objectif. C'est exactement le compteur « À
+     * commander » du bandeau ({@code SemoisSuggestionViewRepository.countUrgentProducts}) — une règle maison au seuil
+     * mini donnait 17 produits face aux 68 du bandeau. Le magasin est l'officine, comme pour le bandeau.
+     */
+    private static final String SUGGESTIONS_FROM = """
+            FROM v_semois_suggestion s
+            JOIN produit p ON p.id = s.produit_id
+            WHERE s.magasin_id = (SELECT m.id FROM magasin m WHERE m.type_magasin = 'OFFICINE' ORDER BY m.id LIMIT 1)
+              AND s.vmm > 0
+              AND s.stock_actuel < s.stock_objectif
+            """;
 
-        // Rotation normale: >= 2 et < 4
-        String queryNormal = """
-            SELECT COUNT(*)
-            FROM (
-                SELECT p.id
-                FROM produit p
-                JOIN stock_produit sp ON sp.produit_id = p.id
-                LEFT JOIN sales_line sl ON sl.produit_id = p.id
-                    AND sl.created_at >= CURRENT_DATE - INTERVAL '30 days'
-                WHERE (sp.qty_stock + sp.qty_ug) > 0
-                GROUP BY p.id, sp.qty_stock, sp.qty_ug
-                HAVING COALESCE(SUM(sl.quantity_requested), 0) / NULLIF((sp.qty_stock + sp.qty_ug), 0) >= 2
-                AND COALESCE(SUM(sl.quantity_requested), 0) / NULLIF((sp.qty_stock + sp.qty_ug), 0) < 4
-            ) AS normal_products
-        """;
-
-        // Rotation lente: < 2
-        String queryLent = """
-            SELECT COUNT(*)
-            FROM (
-                SELECT p.id
-                FROM produit p
-                JOIN stock_produit sp ON sp.produit_id = p.id
-                LEFT JOIN sales_line sl ON sl.produit_id = p.id
-                    AND sl.created_at >= CURRENT_DATE - INTERVAL '30 days'
-                WHERE (sp.qty_stock + sp.qty_ug) > 0
-                GROUP BY p.id, sp.qty_stock, sp.qty_ug
-                HAVING COALESCE(SUM(sl.quantity_requested), 0) / NULLIF((sp.qty_stock + sp.qty_ug), 0) < 2
-            ) AS lent_products
-        """;
-
-        Double rotationMoyenne =
-                ((Number) entityManager.createNativeQuery(queryRotation).getSingleResult()).doubleValue();
-
-        Integer rapide = ((Number) entityManager.createNativeQuery(queryRapide).getSingleResult()).intValue();
-
-        Integer normal = ((Number) entityManager.createNativeQuery(queryNormal).getSingleResult()).intValue();
-
-        Integer lent = ((Number) entityManager.createNativeQuery(queryLent).getSingleResult()).intValue();
-
-        return new RotationStockDTO(rotationMoyenne != null ? rotationMoyenne : 0.0, rapide, normal, lent);
+    @Override
+    public long compterSuggestionsReappro() {
+        return ((Number) entityManager
+                        .createNativeQuery("SELECT COUNT(*) " + SUGGESTIONS_FROM)
+                        .getSingleResult())
+                .longValue();
     }
 
     @Override
     public List<SuggestionReapproDTO> getSuggestionsReappro() {
+        // Les ruptures d'abord, puis ce qui est passé sous la marge de sécurité, puis le reste ; à niveau égal, la plus
+        // grosse quantité à commander.
         String query = """
-            SELECT
-                p.id as produit_id,
-                p.libelle as produit_libelle,
-                fp.code_cip,
-                (sp.qty_stock + sp.qty_ug) as stock_actuel,
-                COALESCE(ROUND(SUM(sl.quantity_requested) / 90.0), 0) as consommation_moyenne,
-                GREATEST(
-                    p.qty_seuil_mini * 2,
-                    COALESCE(ROUND(SUM(sl.quantity_requested) / 90.0 * 30), 0)
-                ) as quantite_suggeree,
-                f.id as fournisseur_id,
-                f.libelle as fournisseur_name,
-                3 as delai_livraison,
-                p.regular_unit_price as prix_unitaire
-            FROM produit p
-            JOIN stock_produit sp ON sp.produit_id = p.id
-            LEFT JOIN sales_line sl ON sl.produit_id = p.id
-                AND sl.created_at >= CURRENT_DATE - INTERVAL '90 days'
-            LEFT JOIN fournisseur_produit fp ON fp.produit_id = p.id
-            LEFT JOIN fournisseur f ON f.id = fp.fournisseur_id
-            WHERE (sp.qty_stock + sp.qty_ug) < p.qty_seuil_mini
-            GROUP BY p.id, p.libelle, fp.code_cip, sp.qty_stock, sp.qty_ug, p.qty_seuil_mini,
-                     p.regular_unit_price, f.id, f.libelle
-            ORDER BY stock_actuel ASC
-            LIMIT 50
-        """;
+                SELECT
+                    s.produit_id,
+                    s.libelle,
+                    s.code_cip,
+                    s.stock_actuel,
+                    s.vmm,
+                    s.quantite_a_commander,
+                    s.fournisseur_id,
+                    s.fournisseur_libelle,
+                    s.delai_livraison_jours,
+                    p.regular_unit_price,
+                    CASE WHEN s.stock_actuel <= 0 THEN 'RUPTURE'
+                         WHEN s.stock_actuel < s.marge_securite THEN 'URGENT'
+                         ELSE 'A_REASSORTIR' END AS niveau
+                """ + SUGGESTIONS_FROM + """
+                ORDER BY CASE WHEN s.stock_actuel <= 0 THEN 0
+                              WHEN s.stock_actuel < s.marge_securite THEN 1
+                              ELSE 2 END,
+                         s.quantite_a_commander DESC,
+                         s.libelle
+                LIMIT 50
+                """;
 
         @SuppressWarnings("unchecked")
         List<Object[]> results = entityManager.createNativeQuery(query).getResultList();
@@ -239,12 +226,13 @@ public class ResponsableCommandeDashboardServiceImpl implements ResponsableComma
                     (String) row[1], // produitLibelle
                     (String) row[2], // codeCip
                     ((Number) row[3]).intValue(), // stockActuel
-                    ((Number) row[4]).intValue(), // consommationMoyenne
-                    ((Number) row[5]).intValue(), // quantiteSuggeree
+                    ((Number) row[4]).intValue(), // consommationMoyenne : VMM SEMOIS, par mois
+                    ((Number) row[5]).intValue(), // quantiteSuggeree : quantité à commander SEMOIS
                     row[6] != null ? ((Number) row[6]).longValue() : null, // fournisseurId
                     (String) row[7], // fournisseurName
-                    ((Number) row[8]).intValue(), // delaiLivraison
-                    ((Number) row[9]).longValue() // prixUnitaire
+                    row[8] != null ? ((Number) row[8]).intValue() : null, // delaiLivraison
+                    row[9] != null ? ((Number) row[9]).longValue() : null, // prixUnitaire
+                    (String) row[10] // niveau
                     ));
         }
 

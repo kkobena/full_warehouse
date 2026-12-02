@@ -9,6 +9,8 @@ export interface LienLigne {
   id: number | string;
   /** Date de début (YYYY-MM-DD), pour une cible qui filtre par période. */
   du?: string;
+  /** Date de fin (YYYY-MM-DD), avec `du`. */
+  au?: string;
 }
 
 export interface DestinationLigne {
@@ -46,6 +48,22 @@ export function destinationDeLigne(lien: LienLigne | null | undefined): Destinat
         queryParams: { onglet: 'factures' },
         droits: [{ action: 'access', sujet: 'factures' }],
         libelle: 'Voir les factures tiers payant',
+      };
+    case 'mvt-caisse':
+      // `id` : le caissier ; `du` / `au` : de l'ouverture de sa caisse à sa fermeture (ou à aujourd'hui)
+      return {
+        commandes: ['/mvt-caisse'],
+        queryParams: {
+          onglet: 'mvt-caisse',
+          operateur: String(lien.id),
+          ...(lien.du ? { du: lien.du } : {}),
+          ...(lien.au ? { au: lien.au } : {}),
+        },
+        droits: [
+          { action: 'access', sujet: 'mvt-caisse' },
+          { action: 'display', sujet: 'mvt-caisse.mvt-caisse' },
+        ],
+        libelle: 'Voir les mouvements de cette caisse',
       };
     default:
       return null;

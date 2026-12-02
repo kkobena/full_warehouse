@@ -1,46 +1,12 @@
-<!-- ─── Header : alertes + sélecteur période + toggle ─────────────────────── -->
+<!-- ─── Bandeau d'alertes, le même que celui du pilotage en tuiles ─────────── -->
 <div class="pharma-smart-content">
+  <div class="accueil-bandeau-alertes mb-2">
+    <app-bandeau-alertes-widget [item]="bandeauAlertes" />
+  </div>
+
+  <!-- ─── Header : sélecteur période + toggle ─────────────────────────────── -->
   <app-card class="d-block mb-2">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <!-- Zone gauche : alertes -->
-      <div class="quick-actions d-flex gap-2 align-items-center flex-wrap">
-        @for (alerte of alertesATraiter(); track alerte.code) {
-          @if (alerte.lien) {
-            <a
-              [class]="'quick-alert-card quick-alert-' + (alerte.gravite === 'CRITIQUE' ? 'danger' : 'warn')"
-              [queryParams]="alerte.lien.queryParams"
-              [routerLink]="alerte.lien.route"
-              [title]="alerte.detail"
-            >
-              <i aria-hidden="true" [class]="alerte.icone"></i>
-              <span class="quick-alert-label">{{ alerte.libelle }}</span>
-              <span class="quick-alert-badge">{{ alerte.nombre }}</span>
-            </a>
-          } @else {
-            <span
-              [class]="'quick-alert-card quick-alert-static quick-alert-' + (alerte.gravite === 'CRITIQUE' ? 'danger' : 'warn')"
-              [title]="alerte.detail"
-            >
-              <i aria-hidden="true" [class]="alerte.icone"></i>
-              <span class="quick-alert-label">{{ alerte.libelle }}</span>
-              <span class="quick-alert-badge">{{ alerte.nombre }}</span>
-            </span>
-          }
-        } @empty {
-          @if (alertesOfficine.disponible() && alertesOfficine.charge()) {
-            <span class="quick-alert-card quick-alert-static quick-alert-success">
-              <i aria-hidden="true" class="pi pi-check-circle"></i>
-              <span class="quick-alert-label">Rien d'urgent</span>
-            </span>
-          }
-        }
-        @if (alertesOfficine.disponible()) {
-          <button (click)="alertesOfficine.ouvrirPanneau()" aria-haspopup="dialog" class="btn btn-link btn-sm" type="button">
-            Tout voir<i aria-hidden="true" class="pi pi-angle-right ms-1"></i>
-          </button>
-        }
-      </div>
-
       <!-- Zone centre : sélecteur de période  -->
       <app-pill-selector [items]="periodeOptions" [ngModel]="activePeriode()" (selectionChange)="onPeriodeChange($any($event))" />
 
@@ -208,7 +174,7 @@
       label="Stock valorisé"
       [value]="stockValuationSummary()?.totalPurchaseValue | number"
       valueClass="text-success"
-      info="Stock disponible des produits actifs, gratuités incluses, au prix d'achat du fournisseur principal. La marge potentielle est la moyenne des taux par référence : chaque produit compte pour un, sans pondération par la valeur en stock."
+      info="Stock disponible des produits actifs, gratuités incluses, au prix d'achat HT du fournisseur principal. La marge potentielle est la moyenne des taux par référence : chaque produit compte pour un, sans pondération par la valeur en stock."
     >
       <ng-container ngProjectAs="[kpiLabel]"><app-lien-detail cible="rapport-stock-valorisation" [compact]="true" /></ng-container>
       <ng-container ngProjectAs="[kpiLabel]"
@@ -478,7 +444,7 @@
                 <tr class="pharma-table-head">
                   <th style="width: 40px">#</th>
                   <th>Fournisseur</th>
-                  <th class="text-end">Montant</th>
+                  <th class="text-end">Montant HT</th>
                 </tr>
               </ng-template>
               <ng-template #body let-f let-rowIndex="rowIndex">

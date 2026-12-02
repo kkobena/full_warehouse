@@ -209,8 +209,44 @@ ui bootstrap tweaks
   white-space: nowrap;
 }
 
+/*
+ * Menus déroulants de l'application : une surface teintée de la couleur primaire du thème actif (plutôt qu'un blanc
+ * qui se confondait avec les cartes), un cadre net et une ombre portée qui le détachent de ce qu'il recouvre. Tout
+ * passe par les variables Bootstrap : le mode sombre et chaque thème suivent sans règle de plus.
+ */
 .dropdown-menu {
+  --bs-dropdown-bg: color-mix(in srgb, var(--bs-primary) 5%, var(--bs-body-bg));
+  --bs-dropdown-border-color: color-mix(in srgb, var(--bs-primary) 22%, var(--bs-border-color));
+  --bs-dropdown-border-radius: 0.5rem;
+  --bs-dropdown-padding-y: 0.375rem;
+  --bs-dropdown-box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.16), 0 0.125rem 0.375rem rgba(0, 0, 0, 0.08);
+  --bs-dropdown-link-color: var(--bs-body-color);
+  --bs-dropdown-link-hover-color: var(--bs-primary-text-emphasis);
+  --bs-dropdown-link-hover-bg: color-mix(in srgb, var(--bs-primary) 14%, var(--bs-body-bg));
+  --bs-dropdown-divider-bg: color-mix(in srgb, var(--bs-primary) 18%, var(--bs-border-color));
   padding-left: 0;
+  box-shadow: var(--bs-dropdown-box-shadow);
+  // Au-dessus des tuiles de la grille, des en-têtes collants et des barres d'outils
+  z-index: 1080;
+
+  // Chaque entrée est une petite pastille dans le menu, plutôt qu'une bande d'un bord à l'autre
+  .dropdown-item {
+    width: calc(100% - 0.75rem);
+    margin: 0 0.375rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    transition: background-color 0.12s ease, color 0.12s ease;
+
+    &:disabled,
+    &.disabled {
+      opacity: 0.55;
+    }
+  }
+
+  .dropdown-divider {
+    margin: 0.3rem 0.5rem;
+  }
 }
 
 .ribbon {

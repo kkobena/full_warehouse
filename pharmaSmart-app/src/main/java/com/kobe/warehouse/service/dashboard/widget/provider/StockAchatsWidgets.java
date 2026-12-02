@@ -7,6 +7,7 @@ import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.
 
 import com.kobe.warehouse.service.DashboardAlertService;
 import com.kobe.warehouse.service.dashboard.ResponsableCommandeDashboardService;
+import com.kobe.warehouse.service.dashboard.mapper.DashboardDTOMapper;
 import com.kobe.warehouse.service.dashboard.widget.WidgetData;
 import com.kobe.warehouse.service.dashboard.widget.WidgetData.Column;
 import com.kobe.warehouse.service.dashboard.widget.WidgetData.SeriesItem;
@@ -16,6 +17,7 @@ import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Period;
 import com.kobe.warehouse.service.dto.AchatRecordParamDTO;
 import com.kobe.warehouse.service.dto.DashboardAlertCountDTO;
 import com.kobe.warehouse.service.dto.dashboard.AnalyseABCDTO;
+import com.kobe.warehouse.service.dto.dashboard.SuggestionReapproDTO;
 import com.kobe.warehouse.service.dto.mobile.MobileTodoDTO;
 import com.kobe.warehouse.service.dto.records.AchatRecord;
 import com.kobe.warehouse.service.dto.report.StockRotationDTO;
@@ -27,10 +29,14 @@ import com.kobe.warehouse.service.report.StockValuationReportService;
 import com.kobe.warehouse.service.report.SupplierPerformanceReportService;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
 import com.kobe.warehouse.service.stat.DashboardService;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -109,8 +115,12 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     List.of(
                             Column.text("produit", "Produit"),
                             Column.number("stock", "Stock"),
-                            Column.amount("valeur", "Valeur achat TTC"),
-                            Column.number("jours", "Jours en stock")),
+                            // Coût unitaire de `v_stock_rotation` : le prix d'achat fournisseur, HT.
+                            Column.amount("valeur", "Valeur achat HT"),
+                            // Et non « jours en stock » : le service n'a que la couverture, qui vaut 999 pour un
+                            // produit jamais vendu — la sentinelle s'affichait telle quelle sur presque toutes les
+                            // lignes. Ce qui dit qu'un produit dort, c'est ce qu'il a vendu.
+                            Column.number("vendus", "Vendus sur 12 mois")),
                     lents.stream()
                             .limit(WidgetPeriods.intParam(params, "limite", 10, 1, 50))
                             .map(s -> avecLien(
@@ -121,8 +131,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                             s.stockQuantity(),
                                             "valeur",
                                             s.stockValue(),
-                                            "jours",
-                                            s.avgDaysInStock()),
+                                            "vendus",
+                                            s.qtySoldLast12Months()),
                                     lien("produit", s.produitId())))
                             .toList(),
                     "%d produit(s) dormant(s) · %s immobilisés".formatted(lents.size(), amount(valeurTotale)));
@@ -195,29 +205,56 @@ public class StockAchatsWidgets extends AbstractWidgets {
             long totalMontant = fournisseurs.stream()
                     .mapToLong(f -> f.montantAchat() == null ? 0L : f.montantAchat())
                     .sum();
+            // Fournisseurs de la période d'abord ; la liste est complétée par les principaux sur douze mois, sans
+            // achat sur la période : la tuile n'est jamais vide un matin, et elle remplace « Performance
+            // fournisseurs », qui ne voyait pas la période.
+            Set<Integer> dejaListes = new HashSet<>();
+            List<Map<String, Object>> lignes = new ArrayList<>();
+            for (var f : fournisseurs) {
+                dejaListes.add(f.fournisseurId());
+                lignes.add(ligneFournisseur(
+                        f.fournisseurName(),
+                        f.nbCommandes(),
+                        f.montantAchat(),
+                        f.avgDeliveryDays(),
+                        f.conformityRatePct(),
+                        f.performanceScore()));
+            }
+            int completes = 0;
+            if (lignes.size() < limite) {
+                for (var f : supplierService.getTopSuppliersByVolume(limite)) {
+                    if (lignes.size() >= limite) {
+                        break;
+                    }
+                    if (dejaListes.add(f.fournisseurId())) {
+                        lignes.add(ligneFournisseur(
+                                f.fournisseurName(),
+                                0,
+                                0L,
+                                f.avgDeliveryDays(),
+                                f.conformityRatePct(),
+                                f.performanceScore()));
+                        completes++;
+                    }
+                }
+            }
+            String pied = fournisseurs.isEmpty()
+                    ? "Aucune réception sur la période"
+                    : "%d fournisseur(s) livré(s) · total %s".formatted(fournisseurs.size(), amount(totalMontant));
             return new WidgetData.Table(
                     List.of(
                             Column.text("fournisseur", "Fournisseur"),
                             Column.number("commandes", "Commandes"),
-                            Column.amount("montant", "Montant TTC"),
+                            // `commande.final_amount` : le montant du bon saisi à la réception, « Montant HT »
+                            // dans la fenêtre de livraison.
+                            Column.amount("montant", "Achats HT"),
+                            // Délai, conformité et note : douze mois glissants (`mv_supplier_performance`), une
+                            // période d'un jour ne mesurant pas la qualité d'un fournisseur.
                             Column.number("delai", "Délai (j)"),
-                            Column.number("score", "Score")),
-                    fournisseurs.stream()
-                            .map(f -> buildRow(
-                                    "fournisseur",
-                                    f.fournisseurName(),
-                                    "commandes",
-                                    f.nbCommandes(),
-                                    "montant",
-                                    f.montantAchat(),
-                                    "delai",
-                                    f.avgDeliveryDays(),
-                                    "score",
-                                    f.performanceScore()))
-                            .toList(),
-                    fournisseurs.isEmpty()
-                            ? null
-                            : "%d fournisseur(s) · total %s".formatted(fournisseurs.size(), amount(totalMontant)));
+                            new Column("conformite", "Conformité", "percent"),
+                            Column.number("note", "Note /5")),
+                    lignes,
+                    completes > 0 ? pied + " · complété par les principaux sur 12 mois" : pied);
         });
     }
 
@@ -273,46 +310,71 @@ public class StockAchatsWidgets extends AbstractWidgets {
     WidgetDataProvider alertesStockWidget(ResponsableCommandeDashboardService service) {
         return WidgetDataProvider.of("alertes-stock", (context, params) -> {
             var a = service.getStockAlerts();
+            // Deux barres seulement : `bientotEnRupture` vaut 0 en dur et `reassortStockRayon` compte en réalité les
+            // alertes de péremption (voir DashboardDTOMapper.toStockAlertsDTO). Affichées, elles donnaient une barre
+            // toujours vide et, sous le nom « Réassort rayon », le nombre de péremptions du bandeau.
             return new WidgetData.Series(
-                    List.of("Rupture", "Stock critique", "Bientôt en rupture", "Réassort rayon"),
+                    List.of("Rupture", "Stock critique"),
                     List.of(new SeriesItem(
-                            "Produits",
-                            List.of(
-                                    zeroIfNull(a.rupture()),
-                                    zeroIfNull(a.stockCritique()),
-                                    zeroIfNull(a.bientotEnRupture()),
-                                    zeroIfNull(a.reassortStockRayon())))),
+                            "Produits", List.of(zeroIfNull(a.rupture()), zeroIfNull(a.stockCritique())))),
                     null);
         });
     }
 
     @Bean
     WidgetDataProvider peremptionsWidget(ResponsableCommandeDashboardService service) {
+        // Un indicateur plutôt qu'un histogramme de trois barres : la valeur à risque en tête, le nombre de produits
+        // par tranche, la valeur répartie par tranche, et les périmés encore en rayon. Tient en 6×2, comme en 3×2.
         return WidgetDataProvider.of("peremptions", (context, params) -> {
             var p = service.getPeremptions();
-            return new WidgetData.Series(
-                    List.of("Moins d'1 mois", "1 à 3 mois", "3 à 6 mois"),
-                    List.of(new SeriesItem(
-                            "Produits",
-                            List.of(
-                                    zeroIfNull(p.unMois()),
-                                    zeroIfNull(p.unATroisMois()),
-                                    zeroIfNull(p.troisASixMois())))),
-                    "Valeur totale : " + amount(p.valeurTotale()));
+            int perimes = zeroIfNull(p.perimes());
+            return new WidgetData.Kpi(
+                    zeroIfNull(p.valeurTotale()),
+                    null,
+                    devise(),
+                    perimes == 0
+                            ? null
+                            : "%d produit(s) déjà périmé(s) en stock · %s"
+                                    .formatted(perimes, amount(p.valeurPerimes())),
+                    null,
+                    List.of(
+                            new WidgetData.Kpi.Secondary("Moins d'1 mois", zeroIfNull(p.unMois()), "produit(s)"),
+                            new WidgetData.Kpi.Secondary("1 à 3 mois", zeroIfNull(p.unATroisMois()), "produit(s)"),
+                            new WidgetData.Kpi.Secondary("3 à 6 mois", zeroIfNull(p.troisASixMois()), "produit(s)")),
+                    null,
+                    null,
+                    List.of(
+                            new WidgetData.Kpi.Part("Moins d'1 mois", zeroIfNull(p.valeurUnMois())),
+                            new WidgetData.Kpi.Part("1 à 3 mois", zeroIfNull(p.valeurUnATroisMois())),
+                            new WidgetData.Kpi.Part("3 à 6 mois", zeroIfNull(p.valeurTroisASixMois()))));
         });
     }
 
     @Bean
     WidgetDataProvider rotationStockWidget(ResponsableCommandeDashboardService service) {
+        // Un indicateur plutôt qu'un anneau, qui laissait la moitié de la tuile vide : la rotation moyenne en tête,
+        // le nombre de produits par vitesse, et leur répartition. Tient en 6×2.
         return WidgetDataProvider.of("rotation-stock", (context, params) -> {
             var r = service.getRotationStock();
-            return new WidgetData.Series(
-                    List.of("Rapide (> 4×)", "Normale (2 à 4×)", "Lente (< 2×)"),
-                    List.of(new SeriesItem(
-                            "Produits", List.of(zeroIfNull(r.rapide()), zeroIfNull(r.normal()), zeroIfNull(r.lent())))),
-                    r.rotationMoyenne() == null
-                            ? null
-                            : String.format(Locale.FRANCE, "Rotation moyenne : %.1f×", r.rotationMoyenne()));
+            int rapide = zeroIfNull(r.rapide());
+            int normale = zeroIfNull(r.normal());
+            int lente = zeroIfNull(r.lent());
+            return new WidgetData.Kpi(
+                    r.rotationMoyenne(),
+                    null,
+                    "×",
+                    "Ventes des 12 derniers mois rapportées au stock, en quantités",
+                    null,
+                    List.of(
+                            new WidgetData.Kpi.Secondary("Rapide (> 4×)", rapide, "produit(s)"),
+                            new WidgetData.Kpi.Secondary("Normale (2 à 4×)", normale, "produit(s)"),
+                            new WidgetData.Kpi.Secondary("Lente (< 2×)", lente, "produit(s)")),
+                    null,
+                    null,
+                    List.of(
+                            new WidgetData.Kpi.Part("Rapide", rapide),
+                            new WidgetData.Kpi.Part("Normale", normale),
+                            new WidgetData.Kpi.Part("Lente", lente)));
         });
     }
 
@@ -324,9 +386,13 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     List.of(
                             Column.text("classe", "Classe"),
                             Column.number("produits", "Produits"),
-                            new Column("partProduits", "% produits", "percent"),
-                            new Column("partCa", "% CA", "percent"),
-                            Column.amount("valeur", "Valeur")),
+                            // `pourcentageProduits` porte la part de CA mesurée, `pourcentageCA` le repère de
+                            // Pareto (80/15/5) : voir `DashboardDTOMapper.toAnalyseABCDTO`. Les en-têtes disent
+                            // ce que les colonnes contiennent, pas le nom des champs.
+                            new Column("partProduits", "% CA", "percent"),
+                            new Column("partCa", "Repère Pareto", "percent"),
+                            // Somme de `sales_line.sales_amount` sur 12 mois glissants : TTC, avant remise.
+                            Column.amount("valeur", "CA 12 mois TTC")),
                     List.of(abcRow("A", abc.classeA()), abcRow("B", abc.classeB()), abcRow("C", abc.classeC())),
                     null);
         });
@@ -337,15 +403,19 @@ public class StockAchatsWidgets extends AbstractWidgets {
         return WidgetDataProvider.of("achats-periode", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             AchatRecord current = dashboardService.getAchatPeriode(achatParam(period));
-            AchatRecord previous = dashboardService.getAchatPeriode(achatParam(period.previous()));
+            // Même période de comparaison que les ventes (journées entières : les achats ne se comparent pas à l'heure)
+            WidgetPeriods.Reference reference =
+                    period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            AchatRecord previous = dashboardService.getAchatPeriode(achatParam(reference.period()));
             return new WidgetData.Kpi(
                     receipt(current),
                     receipt(previous),
                     devise(),
                     current == null
                             ? null
-                            : "%d commande(s) · HT %s"
-                                    .formatted(zeroIfNull(current.achatCount()), amount(current.netAmount())));
+                            : "%d commande(s) · net de remises %s"
+                                    .formatted(zeroIfNull(current.achatCount()), amount(current.netAmount())),
+                    "vs " + reference.dates());
         });
     }
 
@@ -362,30 +432,50 @@ public class StockAchatsWidgets extends AbstractWidgets {
         });
     }
 
+    private static final Map<String, String> NIVEAUX =
+            Map.of("RUPTURE", "Rupture", "URGENT", "Urgent", "A_REASSORTIR", "Réassort");
+
+    /**
+     * Réapprovisionnement : les totaux de « Alertes de stock » en bande, puis les produits à commander, les plus
+     * dégarnis d'abord, avec leur état. Une tuile au lieu de deux qui parlaient des mêmes produits.
+     */
     @Bean
     WidgetDataProvider suggestionsReapproWidget(ResponsableCommandeDashboardService service) {
-        return WidgetDataProvider.of(
-                "suggestions-reappro",
-                (context, params) -> new WidgetData.Table(
-                        List.of(
-                                Column.text("produit", "Produit"),
-                                Column.number("stock", "Stock"),
-                                Column.number("quantite", "À commander"),
-                                Column.text("fournisseur", "Fournisseur")),
-                        service.getSuggestionsReappro().stream()
-                                .map(s -> avecLien(
-                                        buildRow(
-                                                "produit",
-                                                s.produitLibelle(),
-                                                "stock",
-                                                s.stockActuel(),
-                                                "quantite",
-                                                s.quantiteSuggeree(),
-                                                "fournisseur",
-                                                s.fournisseurName()),
-                                        lien("produit", s.produitId())))
-                                .toList(),
-                        null));
+        return WidgetDataProvider.of("suggestions-reappro", (context, params) -> {
+            var alertes = service.getStockAlerts();
+            List<SuggestionReapproDTO> suggestions = service.getSuggestionsReappro();
+            long aCommander = service.compterSuggestionsReappro();
+            return new WidgetData.Table(
+                    List.of(
+                            Column.text("produit", "Produit"),
+                            Column.text("etat", "État"),
+                            Column.number("stock", "Stock"),
+                            Column.number("quantite", "À commander"),
+                            Column.text("fournisseur", "Fournisseur")),
+                    suggestions.stream()
+                            .map(s -> avecLien(
+                                    buildRow(
+                                            "produit",
+                                            s.produitLibelle(),
+                                            "etat",
+                                            NIVEAUX.getOrDefault(s.niveau(), s.niveau()),
+                                            "stock",
+                                            s.stockActuel(),
+                                            "quantite",
+                                            s.quantiteSuggeree(),
+                                            "fournisseur",
+                                            s.fournisseurName()),
+                                    lien("produit", s.produitId())))
+                            .toList(),
+                    // La requête s'arrête à 50 produits : le dire, plutôt que laisser croire que la liste est complète.
+                    aCommander > suggestions.size()
+                            ? "Les %d plus urgents sur %d à commander".formatted(suggestions.size(), aCommander)
+                            : null,
+                    List.of(
+                            new WidgetData.Compteur("Ruptures", zeroIfNull(alertes.rupture()), "danger"),
+                            new WidgetData.Compteur("Stock critique", zeroIfNull(alertes.stockCritique()), "warning"),
+                            new WidgetData.Compteur("À commander", aCommander, null)));
+        });
     }
 
     /**
@@ -416,6 +506,28 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                         f.note()))
                                 .toList(),
                         null));
+    }
+
+    private static Map<String, Object> ligneFournisseur(
+            String nom,
+            Integer commandes,
+            Long montant,
+            Integer delai,
+            java.math.BigDecimal conformite,
+            java.math.BigDecimal score) {
+        return buildRow(
+                "fournisseur",
+                nom,
+                "commandes",
+                commandes,
+                "montant",
+                montant,
+                "delai",
+                delai,
+                "conformite",
+                conformite,
+                "note",
+                DashboardDTOMapper.noteSur5(score));
     }
 
     /** Une tâche sur un produit ouvre sa fiche ; sur une facture, la liste des factures tiers payant. */

@@ -1,7 +1,11 @@
 import { InputSignal, OutputEmitterRef, Type } from '@angular/core';
 import { CibleDetail } from 'app/shared/lien-detail/cibles-detail';
 
-export const DASHBOARD_CONFIG_VERSION = 2;
+/**
+ * Format de `layout_config`. 3 : lignes de grille de 40 px (au lieu de 80 en format 2), pour que le bandeau d'alertes
+ * tienne sur une demi-ligne. Un format 2 est converti à la lecture (`versLignesFines`).
+ */
+export const DASHBOARD_CONFIG_VERSION = 3;
 
 /** Une tuile de la grille : position GridStack + widget affiché. */
 export interface DashboardItem {
@@ -16,7 +20,7 @@ export interface DashboardItem {
   params?: Record<string, string>;
 }
 
-/** Contenu de `dashboard_layout.layout_config` (format 2). */
+/** Contenu de `dashboard_layout.layout_config` (format 3). */
 export interface DashboardConfig {
   version: typeof DASHBOARD_CONFIG_VERSION;
   items: DashboardItem[];
@@ -116,6 +120,22 @@ export interface KpiSecondary {
   label: string;
   value: number | null;
   unit: string | null;
+  /** Valeur sur la période comparée : l'évolution s'affiche sous la métrique. */
+  previousValue?: number | null;
+  /** Règle de calcul, en info-bulle sur le libellé. */
+  description?: string | null;
+}
+
+/** Autre point de comparaison de la valeur (l'an dernier…) ; `valeur` nulle : rien à comparer. */
+export interface KpiComparaison {
+  libelle: string;
+  valeur: number | null;
+}
+
+/** Une part de la valeur principale, pour la barre de répartition. */
+export interface KpiPart {
+  libelle: string;
+  valeur: number;
 }
 
 export interface KpiData {
@@ -130,6 +150,10 @@ export interface KpiData {
   secondary?: KpiSecondary[] | null;
   /** Objectif de la période : repère visuel, non utilisé pour l'alerte. */
   objective?: number | null;
+  /** Comparaisons supplémentaires, sous l'évolution principale. */
+  comparaisons?: KpiComparaison[] | null;
+  /** Répartition de la valeur, affichée en barre à 100 %. */
+  repartition?: KpiPart[] | null;
 }
 
 export interface SeriesData {
@@ -151,11 +175,22 @@ export interface TableColumn {
   type: ColumnType;
 }
 
+/** Total affiché en bande au-dessus d'un tableau. */
+export interface TableCompteur {
+  libelle: string;
+  valeur: number;
+  ton: 'danger' | 'warning' | null;
+  /** Type de colonne pour le format : nombre par défaut, `amount` pour un montant. */
+  type?: ColumnType | null;
+}
+
 export interface TableData {
   kind: 'TABLE';
   columns: TableColumn[];
   rows: Record<string, unknown>[];
   footer: string | null;
+  /** Totaux en tête du tableau, quand la liste n'en montre qu'une partie. */
+  compteurs?: TableCompteur[] | null;
 }
 
 export type WidgetData = KpiData | SeriesData | TableData;
@@ -199,6 +234,11 @@ export interface WidgetDefinition {
   data?: DataWidgetSpec;
   /** Écran qui explique le chiffre (lien « Détail » de l'en-tête) ; même table que les cartes de l'accueil. */
   detail?: CibleDetail;
+  /**
+   * Widget absorbé par un autre, qui en montre tout le contenu : il n'est plus proposé à l'ajout quand le remplaçant
+   * l'est, mais s'affiche toujours dans un tableau de bord qui le contient.
+   */
+  remplacePar?: string;
   loadComponent: () => Promise<Type<WidgetComponent>>;
 }
 

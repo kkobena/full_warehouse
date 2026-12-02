@@ -146,8 +146,9 @@ export class DashboardViewComponent {
   }
 
   protected edit(): void {
+    // « Personnaliser » : l'éditeur s'ouvre directement en édition, « Ajouter une tuile » à portée de clic
     if (this.canEdit()) {
-      this.router.navigate(['/dashboard', this.layout().id]);
+      this.router.navigate(['/dashboard', this.layout().id], { queryParams: { edition: 1 } });
       return;
     }
     // Copie personnelle du modèle, qui devient l'accueil, puis ouverture dans l'éditeur
@@ -164,7 +165,7 @@ export class DashboardViewComponent {
           this.copieEnCours.set(false);
           // L'accueil résolu change : le retour à l'accueil montrera la copie
           this.resolver.reload().subscribe();
-          this.router.navigate(['/dashboard', copie.id]);
+          this.router.navigate(['/dashboard', copie.id], { queryParams: { edition: 1 } });
         },
         error: (err: HttpErrorResponse) => {
           this.copieEnCours.set(false);

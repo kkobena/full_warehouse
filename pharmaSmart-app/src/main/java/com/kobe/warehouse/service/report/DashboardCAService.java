@@ -30,6 +30,13 @@ public interface DashboardCAService {
     DashboardCAEvolutionDTO getEvolutionData(String period, LocalDate startDate, LocalDate endDate);
 
     /**
+     * Comme {@link #getEvolutionData(String, LocalDate, LocalDate)}, la série précédente portant sur la période de
+     * comparaison donnée (au lieu de la même durée juste avant). Ses points sont alignés sur ceux de la période.
+     */
+    DashboardCAEvolutionDTO getEvolutionData(
+            String period, LocalDate startDate, LocalDate endDate, LocalDate previousStart, LocalDate previousEnd);
+
+    /**
      * Get CA distribution by payment method for a date range
      */
     List<PaymentMethodCADTO> getPaymentMethodDistribution(LocalDate startDate, LocalDate endDate);

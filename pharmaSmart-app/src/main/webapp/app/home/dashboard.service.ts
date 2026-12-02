@@ -65,4 +65,11 @@ export class DashboardService {
       observe: 'response',
     });
   }
+
+  /** « Vérifier maintenant » : recompte côté serveur sans cache, alertes de stock comprises. */
+  verifierAlertCounts(): Observable<HttpResponse<IDashboardAlertCount>> {
+    return this.http.post<IDashboardAlertCount>(`${this.resourceUrl}/alert-counts/verification`, null, {
+      observe: 'response',
+    });
+  }
 }

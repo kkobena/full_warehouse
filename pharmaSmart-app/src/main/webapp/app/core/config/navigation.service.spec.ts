@@ -6,7 +6,8 @@ import { NAV_ACCENTS, NavigationService, NavMenuActions } from './navigation.ser
 import { LayoutService } from './layout.service';
 import { NavStore } from 'app/core/store/nav.store';
 import { AccountService } from 'app/core/auth/account.service';
-import { AlertBadgeService } from 'app/shared/services/alert-badge.service';
+import { AlertesOfficineService } from 'app/shared/alertes/alertes-officine.service';
+import { AlerteOfficine, GraviteAlerte } from 'app/shared/alertes/alertes-officine.model';
 import { PeremptionAlertService } from 'app/shared/services/peremption-alert.service';
 import { TauriPrinterService } from 'app/shared/services/tauri-printer.service';
 import { INavNode } from 'app/shared/model/nav-item.model';
@@ -30,7 +31,7 @@ describe('NavigationService', () => {
   let service: NavigationService;
   let navTree: ReturnType<typeof signal<INavNode[]>>;
   let currentAccount: ReturnType<typeof signal<Account | null>>;
-  let counters: Record<string, ReturnType<typeof signal<number>>>;
+  let alertes: ReturnType<typeof signal<AlerteOfficine[]>>;
   let isTauri: boolean;
 
   /** Aplatit l'arbre pour retrouver une entrée par son identifiant. */
@@ -48,12 +49,7 @@ describe('NavigationService', () => {
     navTree = signal<INavNode[]>([]);
     currentAccount = signal<Account | null>(null);
     isTauri = false;
-    counters = {
-      rupture: signal(0),
-      urgent: signal(0),
-      peremption: signal(0),
-      facturationOverdue: signal(0),
-    };
+    alertes = signal<AlerteOfficine[]>([]);
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,15 +60,7 @@ describe('NavigationService', () => {
         { provide: AccountService, useValue: { trackCurrentAccount: () => currentAccount } },
         { provide: PeremptionAlertService, useValue: { urgentCount: signal(0) } },
         { provide: TauriPrinterService, useValue: { isRunningInTauri: () => isTauri } },
-        {
-          provide: AlertBadgeService,
-          useValue: {
-            ruptureCount: counters['rupture'],
-            urgentCount: counters['urgent'],
-            peremptionCount: counters['peremption'],
-            facturationOverdueCount: counters['facturationOverdue'],
-          },
-        },
+        { provide: AlertesOfficineService, useValue: { alertesATraiter: alertes } },
       ],
     });
     service = TestBed.inject(NavigationService);
@@ -170,6 +158,18 @@ describe('NavigationService', () => {
   });
 
   describe('applyNavBadges', () => {
+    /** Alerte telle que la rend le centre d'alertes : déjà comptée et filtrée par les droits. */
+    const alerte = (code: string, gravite: GraviteAlerte, nombre: number, route: string): AlerteOfficine => ({
+      code,
+      libelle: code,
+      detail: '',
+      icone: '',
+      gravite,
+      nombre,
+      contexte: null,
+      lien: { route: [route] },
+    });
+
     const tree = (): NavItem[] => [
       {
         id: 'stock',
@@ -183,7 +183,7 @@ describe('NavigationService', () => {
       { id: 'ventes', label: 'Ventes', routerLink: '/sales' },
     ];
 
-    it('ne pose aucun badge quand les compteurs sont à zéro', () => {
+    it('ne pose aucun badge sans alerte à traiter', () => {
       const items = tree();
 
       service.applyNavBadges(items);
@@ -191,29 +191,45 @@ describe('NavigationService', () => {
       expect(items.every(i => i.badge === undefined)).toBe(true);
     });
 
-    it('retient le plus grand des deux compteurs de commande', () => {
-      counters['rupture'].set(3);
-      counters['urgent'].set(7);
+    it('marque Commandes du nombre « à commander », en orange comme dans le panneau', () => {
+      alertes.set([alerte('ruptures', 'CRITIQUE', 3, '/reports/stock'), alerte('a-commander', 'A_TRAITER', 7, '/commande')]);
       const items = tree();
 
       service.applyNavBadges(items);
 
+      // Les ruptures se traitent dans le rapport de stock : elles ne gonflent plus le badge des commandes.
       expect(find(items, 'commande')?.badge).toBe(7);
+      expect(find(items, 'commande')?.badgeSeverity).toBe('warning');
     });
 
-    it('marque les factures échues en warning, pas en danger', () => {
-      counters['facturationOverdue'].set(4);
+    it('additionne les alertes d’un même écran, en rouge si l’une est critique', () => {
+      alertes.set([
+        alerte('perimes', 'CRITIQUE', 2, '/gestion-peremption'),
+        alerte('peremptions-proches', 'A_TRAITER', 9, '/gestion-peremption'),
+      ]);
       const items = tree();
 
       service.applyNavBadges(items);
 
-      expect(find(items, 'facturation')?.badge).toBe(4);
+      expect(find(items, 'peremption')?.badge).toBe(11);
+      expect(find(items, 'peremption')?.badgeSeverity).toBe('danger');
+    });
+
+    it('laisse en orange un écran dont aucune alerte n’est critique', () => {
+      alertes.set([
+        alerte('factures-tp-echues', 'A_TRAITER', 4, '/facturation'),
+        alerte('factures-fournisseurs-echues', 'A_TRAITER', 1, '/facturation'),
+      ]);
+      const items = tree();
+
+      service.applyNavBadges(items);
+
+      expect(find(items, 'facturation')?.badge).toBe(5);
       expect(find(items, 'facturation')?.badgeSeverity).toBe('warning');
     });
 
-    it('propage la somme des enfants sur le parent', () => {
-      counters['urgent'].set(2);
-      counters['peremption'].set(5);
+    it('propage la somme des enfants sur le parent, dans la couleur de la plus grave', () => {
+      alertes.set([alerte('a-commander', 'A_TRAITER', 2, '/commande'), alerte('perimes', 'CRITIQUE', 5, '/gestion-peremption')]);
       const items = tree();
 
       service.applyNavBadges(items);
@@ -223,12 +239,12 @@ describe('NavigationService', () => {
     });
 
     it('efface un badge devenu obsolète', () => {
-      counters['peremption'].set(5);
+      alertes.set([alerte('perimes', 'CRITIQUE', 5, '/gestion-peremption')]);
       const items = tree();
       service.applyNavBadges(items);
       expect(find(items, 'peremption')?.badge).toBe(5);
 
-      counters['peremption'].set(0);
+      alertes.set([]);
       service.applyNavBadges(items);
 
       expect(find(items, 'peremption')?.badge).toBeUndefined();

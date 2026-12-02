@@ -1,5 +1,9 @@
 package com.kobe.warehouse.service.dashboard.widget.provider;
 
+import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.TYPES_VENTE;
+import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.TYPE_DEPOT;
+import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.canceled;
+import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.closed;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.buildRow;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
@@ -15,7 +19,6 @@ import com.kobe.warehouse.service.dto.OrderBy;
 import com.kobe.warehouse.service.dto.ProduitRecordParamDTO;
 import com.kobe.warehouse.service.dto.VenteRecordParamDTO;
 import com.kobe.warehouse.service.dto.records.VenteRecord;
-import com.kobe.warehouse.service.dto.records.VenteRecordWrapper;
 import com.kobe.warehouse.service.dto.report.DashboardCAEvolutionDTO;
 import com.kobe.warehouse.service.report.DashboardCAService;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
@@ -25,7 +28,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.PageRequest;
@@ -37,11 +39,6 @@ public class VentesWidgets extends AbstractWidgets {
     public VentesWidgets(AppConfigurationService appConfigurationService) {
         super(appConfigurationService);
     }
-
-    private static final String TYPE_DEPOT = "VenteDepot";
-
-    private static final Map<String, String> TYPES_VENTE =
-            Map.of("CashSale", "Comptant", "ThirdPartySales", "Tiers payant", "VenteDepot", "Dépôt");
 
     @Bean
     WidgetDataProvider caNetWidget(DashboardService dashboardService) {
@@ -73,16 +70,8 @@ public class VentesWidgets extends AbstractWidgets {
     WidgetDataProvider caVsN1Widget(DashboardService dashboardService) {
         return WidgetDataProvider.of("ca-vs-n1", (context, params) -> {
             Period period = WidgetPeriods.of(context);
-            Period anneePrecedente =
-                    new Period(period.start().minusYears(1), period.end().minusYears(1));
             VenteRecord current = closed(dashboardService.getPeridiqueCa(period.toVenteParam()));
-            // Journée en cours : l'an dernier s'arrête à la même heure.
-            LocalDateTime maintenant = LocalDateTime.now();
-            var paramN1 = anneePrecedente.toVenteParam();
-            if (period.end().equals(maintenant.toLocalDate())) {
-                paramN1.setHeureMax(maintenant.toLocalTime().withSecond(0).withNano(0));
-            }
-            VenteRecord previous = closed(dashboardService.getPeridiqueCa(paramN1));
+            VenteRecord previous = VentesCalculs.anneePrecedente(dashboardService, period, LocalDateTime.now());
             return new WidgetData.Kpi(
                     zeroIfNull(current.netAmount()),
                     zeroIfNull(previous.netAmount()),
@@ -196,13 +185,21 @@ public class VentesWidgets extends AbstractWidgets {
     WidgetDataProvider caEvolutionWidget(DashboardCAService dashboardCAService) {
         return WidgetDataProvider.of("ca-evolution", (context, params) -> {
             Period period = WidgetPeriods.of(context);
-            DashboardCAEvolutionDTO evolution =
-                    dashboardCAService.getEvolutionData(period.evolutionGranularity(), period.start(), period.end());
+            // La courbe de comparaison suit le choix de la barre de contexte, comme les indicateurs
+            Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            DashboardCAEvolutionDTO evolution = dashboardCAService.getEvolutionData(
+                    period.evolutionGranularity(),
+                    period.start(),
+                    period.end(),
+                    reference.period().start(),
+                    reference.period().end());
             return new WidgetData.Series(
                     evolution.labels(),
                     List.of(
                             new SeriesItem("CA", evolution.caValues()),
-                            new SeriesItem("Période précédente", evolution.caPreviousValues())),
+                            // Le préfixe « Période précédente » désigne la série de comparaison pour l'écran
+                            new SeriesItem(
+                                    "Période précédente (" + reference.dates() + ")", evolution.caPreviousValues())),
                     null);
         });
     }
@@ -280,12 +277,4 @@ public class VentesWidgets extends AbstractWidgets {
     }
 
     private static final int PARETO_MAX_LIGNES = 100;
-
-    private static VenteRecord closed(VenteRecordWrapper wrapper) {
-        return Optional.ofNullable(wrapper).map(VenteRecordWrapper::close).orElse(WidgetFormat.EMPTY_VENTE);
-    }
-
-    private static VenteRecord canceled(VenteRecordWrapper wrapper) {
-        return Optional.ofNullable(wrapper).map(VenteRecordWrapper::canceled).orElse(WidgetFormat.EMPTY_VENTE);
-    }
 }

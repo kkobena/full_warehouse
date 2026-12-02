@@ -95,7 +95,8 @@ export class DashboardGridComponent implements AfterViewInit, OnDestroy {
     const grid = GridStack.init(
       {
         column: GRID_COLUMNS,
-        cellHeight: 80,
+        // Lignes de 40 px (format 3) : une tuile ordinaire en prend deux par ancienne ligne, le bandeau une seule
+        cellHeight: 40,
         // haut / côtés : l'espacement vertical est resserré, le latéral garde la place de l'ombre
         margin: '4px 8px',
         mode: 'top',

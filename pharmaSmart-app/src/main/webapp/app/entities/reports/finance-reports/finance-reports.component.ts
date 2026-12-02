@@ -1,3 +1,5 @@
+import { ActivatedRoute } from '@angular/router';
+import { lireOngletDemande } from 'app/shared/lien-detail/onglet-demande';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
@@ -47,6 +49,7 @@ export default class FinanceReportsComponent implements OnInit {
   /** Menu replié : ces rapports affichent de larges tableaux et graphiques. */
   protected readonly menuReplie = signal(false);
   private readonly ability = inject(AbilityService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly showPnlAnalytique = this.ability.canSignal('display', 'rapport-finance.pnl-analytique');
   protected readonly showProfitability = this.ability.canSignal('display', 'rapport-finance.profitability');
@@ -62,6 +65,21 @@ export default class FinanceReportsComponent implements OnInit {
   protected readonly showConcentration = this.ability.canSignal('display', 'rapport-finance.concentration-payers');
 
   ngOnInit(): void {
+    // `?onglet=` : lien « Détail » de l'accueil ou d'une tuile, qui ouvre directement le rapport du chiffre.
+    const demande = lireOngletDemande(this.route, {
+      'pnl-analytique': this.showPnlAnalytique,
+      profitability: this.showProfitability,
+      creances: this.showCreances,
+      'cash-flow-bfr': this.showCashFlowBfr,
+      'situation-creances': this.showSituationCreances,
+      'vieillissement-differes': this.showVieillissementDiff,
+      'avoirs-analytics': this.showAvoirsAnalytics,
+      'taux-recouvrement-tp': this.showTauxRecouvrement,
+    });
+    if (demande) {
+      this.active.set(demande);
+      return;
+    }
     if (this.active() === 'pnl-analytique' && !this.showPnlAnalytique()) {
       if (this.showProfitability()) {
         this.active.set('profitability');

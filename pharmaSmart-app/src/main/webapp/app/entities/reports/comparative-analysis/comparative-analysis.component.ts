@@ -19,6 +19,7 @@ import { BlobDownloadService } from '../../../shared/services/blob-download.serv
 import { DeviseDirective } from 'app/shared/utils/devise';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
 import { ButtonComponent, KpiItemComponent, KpiStripComponent, SelectComponent, ToolbarComponent } from '../../../shared/ui';
+import { dansUneSeuleAnnee, injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 
 Chart.register(...registerables);
 
@@ -149,10 +150,17 @@ export default class ComparativeAnalysisComponent implements OnInit {
   private comparativeReportService = inject(ComparativeReportService);
   private readonly blobDownloadService = inject(BlobDownloadService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, lue si elle tient dans une année (comparaison annuelle). */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
     const currentYear = new Date().getFullYear();
     for (let i = 0; i < 6; i++) {
       this.yearOptions.push(currentYear - i);
+    }
+    const annee = this.periodeDemandee && dansUneSeuleAnnee(this.periodeDemandee) ? this.periodeDemandee.du.getFullYear() : null;
+    if (annee !== null && this.yearOptions.includes(annee)) {
+      this.selectedYear.set(annee);
     }
     this.loadData();
   }

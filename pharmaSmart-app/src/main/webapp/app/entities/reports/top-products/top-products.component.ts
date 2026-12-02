@@ -20,6 +20,7 @@ import {
   SelectComponent,
   ToolbarComponent,
 } from '../../../shared/ui';
+import { dansUnSeulMois, injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 
 interface ITopProductRanked extends ITopProduct {
   rankDelta: number | null; // null = produit nouveau ce mois (absent M-1)
@@ -71,9 +72,13 @@ export default class TopProductsComponent implements OnInit {
 
   private readonly topProductsService = inject(TopProductsReportService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, lue si elle tient dans un mois (rapport mensuel). */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
-    const now = new Date();
-    const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    // Rapport mensuel : une période sur plusieurs mois ne se résume pas à l'un d'eux, le mois courant reste.
+    const reference = this.periodeDemandee && dansUnSeulMois(this.periodeDemandee) ? this.periodeDemandee.du : new Date();
+    const firstDayOfMonth = new Date(reference.getFullYear(), reference.getMonth(), 1);
     this.selectedMonth.set(firstDayOfMonth);
     this.loadTopProducts();
   }

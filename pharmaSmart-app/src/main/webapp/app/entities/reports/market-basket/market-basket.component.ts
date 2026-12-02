@@ -20,6 +20,7 @@ import { NGB_DATE_TO_ISO } from '../../../shared/util/warehouse-util';
 import { MarketBasketService } from '../services/market-basket.service';
 import { IMarketBasketSummary, IProductAssociation } from 'app/shared/model/report/market-basket.model';
 import { formatDecimal, formatNumber, formatPercent } from 'app/shared/utils/format-utils';
+import { injecterPeriodeDemandee, versNgbDate } from 'app/shared/lien-detail/periode-demandee';
 
 @Component({
   selector: 'app-market-basket',
@@ -63,7 +64,14 @@ export default class MarketBasketComponent implements OnInit {
   formatDecimal = formatDecimal;
   private marketBasketService = inject(MarketBasketService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.startDate = versNgbDate(this.periodeDemandee.du);
+      this.endDate = versNgbDate(this.periodeDemandee.au);
+    }
     this.loadData();
   }
 

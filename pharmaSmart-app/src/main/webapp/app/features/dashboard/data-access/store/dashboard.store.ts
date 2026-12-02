@@ -34,14 +34,21 @@ export const DashboardStore = signalStore(
 
   withComputed(store => ({
     isSaved: computed(() => store.layout()?.id != null),
-    /** Widgets proposés à l'ajout : connus du front et autorisés au rôle. */
-    catalogue: computed(() =>
-      WIDGET_DEFINITIONS.filter(def => store.allowed().some(a => a.key === def.key)).map(def => ({
+    /**
+     * Widgets proposés à l'ajout : connus du front et autorisés au rôle. Un widget absorbé n'y figure plus si son
+     * remplaçant est autorisé — sinon le rôle perdrait la donnée —, ni s'il est déjà sur le tableau de bord.
+     */
+    catalogue: computed(() => {
+      const autorise = (key: string): boolean => store.allowed().some(a => a.key === key);
+      const present = (key: string): boolean => store.items().some(i => i.widgetKey === key);
+      return WIDGET_DEFINITIONS.filter(
+        def => autorise(def.key) && !(def.remplacePar && autorise(def.remplacePar) && !present(def.key)),
+      ).map(def => ({
         definition: def,
         licensed: store.allowed().find(a => a.key === def.key)?.licensed ?? false,
-        alreadyAdded: store.items().some(i => i.widgetKey === def.key),
-      })),
-    ),
+        alreadyAdded: present(def.key),
+      }));
+    }),
     availability: computed(() => {
       const allowed = store.allowed();
       return new Map(store.items().map(i => [i.id, widgetAvailability(i.widgetKey, allowed)]));

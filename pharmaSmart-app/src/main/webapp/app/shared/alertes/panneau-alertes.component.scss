@@ -18,8 +18,23 @@
 
 // Sur l'en-tête aux couleurs du thème : même encre que le titre, atténuée.
 .panneau-verification {
-  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   opacity: 0.8;
+
+  small {
+    color: inherit;
+  }
+}
+
+.panneau-verifier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
 }
 
 .alertes-vide {
@@ -153,6 +168,11 @@
 .alerte-detail {
   font-size: 0.8rem;
   color: var(--pharma-text-muted, var(--bs-secondary-color));
+}
+
+.alerte-contexte {
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .alerte-nombre {

@@ -15,6 +15,7 @@ import com.kobe.warehouse.service.reglement.differe.service.ReglementDiffereServ
 import com.kobe.warehouse.service.report.MargeReportService;
 import com.kobe.warehouse.service.report.TiersPayantReportService;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -80,28 +81,63 @@ public class FinancesWidgets extends AbstractWidgets {
         });
     }
 
+    /**
+     * Créances tiers payant : l'ancienneté de tout l'encours en bande, puis le détail par organisme, les plus gros
+     * encours d'abord. Remplace « Créances tiers payant » (l'histogramme d'ancienneté) à côté de ce tableau.
+     */
     @Bean
     WidgetDataProvider creancesParOrganismeWidget(TiersPayantReportService tiersPayantReportService) {
-        return WidgetDataProvider.of(
-                "creances-par-organisme",
-                (context, params) -> new WidgetData.Table(
-                        List.of(
-                                Column.text("organisme", "Organisme"),
-                                Column.number("factures", "Factures"),
-                                Column.amount("encours", "Encours"),
-                                Column.amount("plus90", "Plus de 90 j")),
-                        safe(tiersPayantReportService.getCreancesSummary()).stream()
-                                .map(c -> buildRow(
-                                        "organisme",
-                                        c.groupeTiersPayantLibelle(),
-                                        "factures",
-                                        c.nombreFactures(),
-                                        "encours",
-                                        c.montantEncours(),
-                                        "plus90",
-                                        c.montantPlusDe90Jours()))
-                                .toList(),
-                        null));
+        return WidgetDataProvider.of("creances-par-organisme", (context, params) -> {
+            List<TiersPayantCreancesSummaryDTO> creances = safe(tiersPayantReportService.getCreancesSummary());
+            List<WidgetData.Compteur> anciennete = List.of(
+                    new WidgetData.Compteur(
+                            "Moins de 30 j",
+                            sum(creances, TiersPayantCreancesSummaryDTO::montantMoinsDe30Jours),
+                            null,
+                            "amount"),
+                    new WidgetData.Compteur(
+                            "30 à 60 j",
+                            sum(creances, TiersPayantCreancesSummaryDTO::montantEntre30Et60Jours),
+                            null,
+                            "amount"),
+                    new WidgetData.Compteur(
+                            "60 à 90 j",
+                            sum(creances, TiersPayantCreancesSummaryDTO::montantEntre60Et90Jours),
+                            "warning",
+                            "amount"),
+                    new WidgetData.Compteur(
+                            "Plus de 90 j",
+                            sum(creances, TiersPayantCreancesSummaryDTO::montantPlusDe90Jours),
+                            "danger",
+                            "amount"));
+            return new WidgetData.Table(
+                    List.of(
+                            Column.text("organisme", "Organisme"),
+                            Column.number("factures", "Factures"),
+                            Column.amount("encours", "Encours"),
+                            Column.amount("plus90", "Plus de 90 j")),
+                    creances.stream()
+                            .sorted(Comparator.comparingInt(
+                                            (TiersPayantCreancesSummaryDTO c) -> zeroIfNull(c.montantEncours()))
+                                    .reversed())
+                            .map(c -> buildRow(
+                                    "organisme",
+                                    c.groupeTiersPayantLibelle(),
+                                    "factures",
+                                    c.nombreFactures(),
+                                    "encours",
+                                    c.montantEncours(),
+                                    "plus90",
+                                    c.montantPlusDe90Jours()))
+                            .toList(),
+                    creances.isEmpty()
+                            ? null
+                            : "Encours total : %s · %d facture(s)"
+                                    .formatted(
+                                            amount(sum(creances, TiersPayantCreancesSummaryDTO::montantEncours)),
+                                            sum(creances, TiersPayantCreancesSummaryDTO::nombreFactures)),
+                    anciennete);
+        });
     }
 
     /** Différés clients encore dus, pour toute l'officine. */

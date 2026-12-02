@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NavItem, navItemIdFromLabel } from 'app/layouts/navbar/navbar-item.model';
 import { PeremptionAlertService } from '../../shared/services/peremption-alert.service';
-import { AlertBadgeService } from '../../shared/services/alert-badge.service';
+import { AlertesOfficineService } from 'app/shared/alertes/alertes-officine.service';
 import { AccountService } from '../auth/account.service';
 import { TauriPrinterService } from '../../shared/services/tauri-printer.service';
 import { LayoutService } from './layout.service';
@@ -118,7 +118,7 @@ export class NavigationService {
   private readonly translate = inject(TranslateService);
   private readonly peremptionAlertService = inject(PeremptionAlertService);
   private readonly navStore = inject(NavStore);
-  private readonly alertBadgeService = inject(AlertBadgeService);
+  private readonly alertesOfficine = inject(AlertesOfficineService);
   private readonly accountService = inject(AccountService);
   private readonly tauriPrinterService = inject(TauriPrinterService);
   private readonly layoutService = inject(LayoutService);
@@ -249,21 +249,26 @@ export class NavigationService {
   /**
    * Applique les badges d'alerte sur l'arbre, **en place**.
    *
-   * Règles :
-   * - `/commande`            → max(ruptures, urgents)      — danger
-   * - `/gestion-peremption`  → péremptions                 — danger
-   * - `/facturation`         → factures échues             — warning
-   * - parents                → somme propagée des enfants  — danger
+   * Même classification que la cloche et le panneau (`DEFINITIONS_ALERTES`) : une entrée de menu
+   * porte la somme des alertes critiques et à traiter dont l'écran de traitement est sa route —
+   * rouge si l'une est critique, orange sinon. L'activité des dernières 24 h n'est jamais comptée.
+   * Les droits sont ceux du centre d'alertes : pas de badge pour ce qu'on ne peut pas traiter.
+   * Un parent porte la somme de ses enfants, dans la couleur de la plus grave.
    *
    * Partagé par la navbar et la sidebar : c'est ce qui garantit des badges
    * identiques quel que soit le mode de navigation choisi.
    */
   applyNavBadges(items: NavItem[]): void {
-    const ruptureCount = this.alertBadgeService.ruptureCount();
-    const urgentCount = this.alertBadgeService.urgentCount();
-    const peremptionCount = this.alertBadgeService.peremptionCount();
-    const facturationOverdueCount = this.alertBadgeService.facturationOverdueCount();
-    this.applyBadgesRecursively(items, ruptureCount, urgentCount, peremptionCount, facturationOverdueCount);
+    const parRoute = new Map<string, { nombre: number; critique: boolean }>();
+    for (const alerte of this.alertesOfficine.alertesATraiter()) {
+      const route = alerte.lien?.route[0];
+      if (!route) continue;
+      const cumul = parRoute.get(route) ?? { nombre: 0, critique: false };
+      cumul.nombre += alerte.nombre;
+      cumul.critique ||= alerte.gravite === 'CRITIQUE';
+      parRoute.set(route, cumul);
+    }
+    this.applyBadgesRecursively(items, parRoute);
   }
 
   /**
@@ -276,16 +281,10 @@ export class NavigationService {
     return userAuthorities.some((authority: string) => authorities.includes(authority));
   }
 
-  private applyBadgesRecursively(
-    items: NavItem[],
-    ruptureCount: number,
-    urgentCount: number,
-    peremptionCount: number,
-    facturationOverdueCount: number,
-  ): void {
+  private applyBadgesRecursively(items: NavItem[], parRoute: Map<string, { nombre: number; critique: boolean }>): void {
     for (const item of items) {
       if (item.children?.length) {
-        this.applyBadgesRecursively(item.children, ruptureCount, urgentCount, peremptionCount, facturationOverdueCount);
+        this.applyBadgesRecursively(item.children, parRoute);
         const total = item.children.reduce((sum, c) => sum + (c.badge ?? 0), 0);
         // La couleur du parent est celle de la plus grave de ses alertes, et non « danger »
         // par principe : une rubrique dont le seul compteur est une facture echue s'affichait
@@ -294,16 +293,10 @@ export class NavigationService {
         const urgent = item.children.some(c => (c.badge ?? 0) > 0 && (c.badgeSeverity ?? 'danger') === 'danger');
         item.badge = total > 0 ? total : undefined;
         item.badgeSeverity = total > 0 ? (urgent ? 'danger' : 'warning') : undefined;
-      } else if (item.routerLink === '/commande') {
-        const total = Math.max(ruptureCount, urgentCount);
-        item.badge = total > 0 ? total : undefined;
-        item.badgeSeverity = 'danger';
-      } else if (item.routerLink === '/gestion-peremption') {
-        item.badge = peremptionCount > 0 ? peremptionCount : undefined;
-        item.badgeSeverity = 'danger';
-      } else if (item.routerLink === '/facturation') {
-        item.badge = facturationOverdueCount > 0 ? facturationOverdueCount : undefined;
-        item.badgeSeverity = 'warning';
+      } else if (item.routerLink && parRoute.has(item.routerLink)) {
+        const cumul = parRoute.get(item.routerLink)!;
+        item.badge = cumul.nombre;
+        item.badgeSeverity = cumul.critique ? 'danger' : 'warning';
       } else {
         item.badge = undefined;
         item.badgeSeverity = undefined;

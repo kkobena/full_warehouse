@@ -322,6 +322,21 @@ class DashboardCAServiceImplTest {
                     .isEqualTo("daily");
         }
 
+        @Test
+        @DisplayName("la série précédente porte sur la période de comparaison demandée, jour pour jour")
+        void periodeDeComparaisonDemandee() {
+            donneJournees(jour(LocalDate.of(2026, 3, 1), 3, 100_000L), jour(LocalDate.of(2026, 3, 2), 4, 150_000L));
+            // Même période N-1 : le 2 mars 2025 correspond au 2 mars 2026, le 1er n'a pas de vente
+            LocalDate debutN1 = DEBUT.minusYears(1);
+            LocalDate finN1 = FIN.minusYears(1);
+            when(repository.findDailySummary(debutN1, finN1))
+                    .thenReturn(List.<Object[]>of(jour(LocalDate.of(2025, 3, 2), 2, 90_000L)));
+
+            DashboardCAEvolutionDTO evolution = service.getEvolutionData("daily", DEBUT, FIN, debutN1, finN1);
+
+            assertThat(evolution.caPreviousValues()).containsExactly(0L, 90_000L);
+        }
+
         private void donneJournees(Object[]... journees) {
             when(repository.findDailySummary(DEBUT, FIN)).thenReturn(List.of(journees));
         }

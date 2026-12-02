@@ -11,6 +11,7 @@ import { DATE_FORMAT_ISO_DATE } from '../../../shared/util/warehouse-util';
 import { formatCurrency, formatDecimal, formatNumber } from 'app/shared/utils/format-utils';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 @Component({
   selector: 'app-taux-recouvrement-tp',
   imports: [
@@ -67,7 +68,14 @@ export default class TauxRecouvrementTpComponent implements OnInit {
 
   private readonly svc = inject(FactureApiService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.fromDate.set(this.periodeDemandee.du);
+      this.toDate.set(this.periodeDemandee.au);
+    }
     this.load();
   }
 

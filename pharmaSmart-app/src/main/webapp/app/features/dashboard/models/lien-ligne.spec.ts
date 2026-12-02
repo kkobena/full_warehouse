@@ -12,6 +12,13 @@ describe('destinationDeLigne', () => {
     });
   });
 
+  it('ouvre les mouvements de la caisse : son opérateur, de son ouverture à sa fermeture', () => {
+    expect(destinationDeLigne({ cible: 'mvt-caisse', id: 42, du: '2026-11-28', au: '2026-12-02' })).toMatchObject({
+      commandes: ['/mvt-caisse'],
+      queryParams: { onglet: 'mvt-caisse', operateur: '42', du: '2026-11-28', au: '2026-12-02' },
+    });
+  });
+
   it('ignore une cible inconnue ou une ligne sans lien', () => {
     expect(destinationDeLigne({ cible: 'fusee', id: 1 })).toBeNull();
     expect(destinationDeLigne(undefined)).toBeNull();

@@ -102,22 +102,26 @@ class DashboardDTOMapperTest {
     @DisplayName("Analyse ABC")
     class AnalyseABC {
 
+        /**
+         * La classification compte cinq classes, le tableau trois : A+ (les vitaux, en tête du
+         * classement) rejoint A, D rejoint C. Les ignorer retirait du tableau les meilleures ventes.
+         */
         @Test
-        @DisplayName("reporte produits, pourcentage et CA de chaque classe")
-        void reporteLesTroisClasses() {
+        @DisplayName("fusionne A+ dans A et D dans C : produits, part de CA et CA additionnés")
+        void fusionneLesCinqClassesEnTrois() {
             AnalyseABCDTO resultat = mapper.toAnalyseABCDTO(
-                    resume(BigDecimal.valueOf(78.5), BigDecimal.valueOf(16.2), BigDecimal.valueOf(5.3)));
+                    resume(BigDecimal.valueOf(40), BigDecimal.valueOf(15), BigDecimal.valueOf(4)));
 
-            assertThat(resultat.classeA().nombreProduits()).isEqualTo(10);
-            assertThat(resultat.classeA().pourcentageProduits()).isEqualTo(78.5);
+            assertThat(resultat.classeA().nombreProduits()).isEqualTo(15);
+            assertThat(resultat.classeA().pourcentageProduits()).isEqualTo(80.0);
             assertThat(resultat.classeA().valeur()).isEqualTo(8_000_000L);
 
             assertThat(resultat.classeB().nombreProduits()).isEqualTo(30);
-            assertThat(resultat.classeB().pourcentageProduits()).isEqualTo(16.2);
+            assertThat(resultat.classeB().pourcentageProduits()).isEqualTo(15.0);
             assertThat(resultat.classeB().valeur()).isEqualTo(1_500_000L);
 
-            assertThat(resultat.classeC().nombreProduits()).isEqualTo(60);
-            assertThat(resultat.classeC().pourcentageProduits()).isEqualTo(5.3);
+            assertThat(resultat.classeC().nombreProduits()).isEqualTo(65);
+            assertThat(resultat.classeC().pourcentageProduits()).isEqualTo(5.0);
             assertThat(resultat.classeC().valeur()).isEqualTo(500_000L);
         }
 
@@ -141,9 +145,10 @@ class DashboardDTOMapperTest {
         void pourcentageAbsentDevientZero() {
             AnalyseABCDTO resultat = mapper.toAnalyseABCDTO(resume(null, null, null));
 
-            assertThat(resultat.classeA().pourcentageProduits()).isZero();
+            // A et C gardent la part de A+ et de D, renseignées dans le résumé.
+            assertThat(resultat.classeA().pourcentageProduits()).isEqualTo(40.0);
             assertThat(resultat.classeB().pourcentageProduits()).isZero();
-            assertThat(resultat.classeC().pourcentageProduits()).isZero();
+            assertThat(resultat.classeC().pourcentageProduits()).isEqualTo(1.0);
         }
 
         @Test
@@ -160,17 +165,17 @@ class DashboardDTOMapperTest {
                     4_000_000L,
                     BigDecimal.valueOf(40),
                     10,
-                    8_000_000L,
+                    4_000_000L,
                     pctA,
                     30,
                     1_500_000L,
                     pctB,
                     60,
-                    500_000L,
+                    400_000L,
                     pctC,
-                    0,
-                    0L,
-                    BigDecimal.ZERO);
+                    5,
+                    100_000L,
+                    BigDecimal.ONE);
         }
     }
 

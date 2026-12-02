@@ -1,5 +1,5 @@
 import { AllowedWidget, DashboardContextSettings, DashboardItem } from './dashboard.model';
-import { newItemId } from './layout-config';
+import { newItemId, versLignesFines } from './layout-config';
 import { findWidgetDefinition } from '../widgets/widget-registry';
 
 export interface DashboardTemplate {
@@ -15,33 +15,26 @@ export interface DashboardTemplate {
  * Points de départ, qui reprennent les tableaux de bord historiques. Ils ne sont pas en base :
  * choisir un modèle ouvre un nouveau dashboard, que l'utilisateur modifie puis enregistre.
  */
-export const DASHBOARD_TEMPLATES: readonly DashboardTemplate[] = [
+const MODELES_LIGNES_80: readonly DashboardTemplate[] = [
   {
     key: 'pharmacien',
     label: 'Pilotage officine',
-    description: 'Pour un grand écran : alertes, 4 indicateurs, journée, ventes, stock',
+    description: 'Pour un grand écran : alertes, activité, achats, stock, journée, ventes, créances',
     icon: 'pi pi-chart-line',
-    // Même contenu que le tableau de bord système « Pilotage officine » (V2.1.86__accueil_au_choix.sql)
+    // Même contenu que le tableau de bord système « Pilotage officine » (V2.1.87__dashboard_regroupements.sql)
     context: { period: 'TODAY', refreshSeconds: 300 },
     items: [
       { widgetKey: 'bandeau-alertes', x: 0, y: 0, w: 12, h: 1 },
-      { widgetKey: 'ca-net', x: 0, y: 1, w: 3, h: 2 },
-      { widgetKey: 'marge-brute', x: 3, y: 1, w: 3, h: 2 },
-      { widgetKey: 'panier-moyen', x: 6, y: 1, w: 3, h: 2 },
-      { widgetKey: 'ca-vs-n1', x: 9, y: 1, w: 3, h: 2 },
+      { widgetKey: 'synthese-activite', x: 0, y: 1, w: 6, h: 2 },
+      { widgetKey: 'synthese-achats', x: 6, y: 1, w: 3, h: 2 },
+      { widgetKey: 'sante-stock', x: 9, y: 1, w: 3, h: 2 },
       { widgetKey: 'a-faire', x: 0, y: 3, w: 5, h: 4 },
       { widgetKey: 'caisses-du-jour', x: 5, y: 3, w: 7, h: 4 },
       { widgetKey: 'top-produits', x: 0, y: 7, w: 6, h: 5 },
-      { widgetKey: 'modes-reglement', x: 6, y: 7, w: 3, h: 5 },
-      { widgetKey: 'ventes-par-type', x: 9, y: 7, w: 3, h: 5 },
-      { widgetKey: 'ca-evolution', x: 0, y: 12, w: 8, h: 4 },
-      { widgetKey: 'achats-periode', x: 8, y: 12, w: 4, h: 2 },
-      { widgetKey: 'commandes-en-cours', x: 8, y: 14, w: 4, h: 2 },
-      { widgetKey: 'peremptions', x: 0, y: 16, w: 6, h: 4 },
-      { widgetKey: 'stock-dormant', x: 6, y: 16, w: 6, h: 4 },
-      { widgetKey: 'stock-valorise', x: 0, y: 20, w: 3, h: 2 },
-      { widgetKey: 'differes-encours', x: 3, y: 20, w: 3, h: 2 },
-      { widgetKey: 'creances-tp', x: 6, y: 20, w: 6, h: 4 },
+      { widgetKey: 'ca-evolution', x: 6, y: 7, w: 6, h: 5 },
+      { widgetKey: 'peremptions', x: 0, y: 12, w: 6, h: 2 },
+      { widgetKey: 'creances-par-organisme', x: 0, y: 14, w: 6, h: 5 },
+      { widgetKey: 'differes-a-relancer', x: 6, y: 12, w: 6, h: 7 },
     ],
   },
   {
@@ -52,13 +45,14 @@ export const DASHBOARD_TEMPLATES: readonly DashboardTemplate[] = [
     context: { period: 'TODAY', refreshSeconds: 300 },
     items: [
       { widgetKey: 'bandeau-alertes', x: 0, y: 0, w: 12, h: 1 },
-      { widgetKey: 'synthese-activite', x: 0, y: 1, w: 4, h: 3 },
-      { widgetKey: 'a-faire', x: 4, y: 1, w: 8, h: 3 },
-      { widgetKey: 'caisses-du-jour', x: 0, y: 4, w: 6, h: 4 },
-      { widgetKey: 'top-produits', x: 6, y: 4, w: 6, h: 4 },
-      { widgetKey: 'peremptions', x: 0, y: 8, w: 6, h: 4 },
-      { widgetKey: 'differes-encours', x: 6, y: 8, w: 6, h: 2 },
-      { widgetKey: 'commandes-en-cours', x: 6, y: 10, w: 6, h: 2 },
+      { widgetKey: 'synthese-activite', x: 0, y: 1, w: 6, h: 2 },
+      { widgetKey: 'synthese-achats', x: 6, y: 1, w: 3, h: 2 },
+      { widgetKey: 'sante-stock', x: 9, y: 1, w: 3, h: 2 },
+      { widgetKey: 'a-faire', x: 0, y: 3, w: 6, h: 4 },
+      { widgetKey: 'caisses-du-jour', x: 6, y: 3, w: 6, h: 4 },
+      { widgetKey: 'peremptions', x: 0, y: 7, w: 6, h: 2 },
+      { widgetKey: 'top-produits', x: 0, y: 9, w: 6, h: 4 },
+      { widgetKey: 'differes-a-relancer', x: 6, y: 7, w: 6, h: 6 },
     ],
   },
   {
@@ -68,34 +62,39 @@ export const DASHBOARD_TEMPLATES: readonly DashboardTemplate[] = [
     icon: 'pi pi-wallet',
     context: { period: 'TODAY', refreshSeconds: 300 },
     items: [
-      { widgetKey: 'ma-caisse', x: 0, y: 0, w: 4, h: 2 },
-      { widgetKey: 'mes-encaissements', x: 4, y: 0, w: 4, h: 4 },
-      { widgetKey: 'livraisons-du-jour', x: 8, y: 0, w: 4, h: 4 },
-      { widgetKey: 'mes-ventes-recentes', x: 0, y: 4, w: 6, h: 5 },
-      { widgetKey: 'differes-a-relancer', x: 6, y: 4, w: 6, h: 5 },
+      { widgetKey: 'ma-caisse', x: 0, y: 0, w: 6, h: 2 },
+      { widgetKey: 'livraisons-du-jour', x: 6, y: 0, w: 6, h: 3 },
+      { widgetKey: 'mes-ventes-recentes', x: 0, y: 2, w: 6, h: 6 },
+      { widgetKey: 'differes-a-relancer', x: 6, y: 3, w: 6, h: 5 },
     ],
   },
   {
     key: 'stock',
     label: 'Stock et achats',
-    description: 'Alertes, péremptions, commandes, fournisseurs',
+    description: 'Alertes, achats, stock, péremptions, réapprovisionnement, fournisseurs',
     icon: 'pi pi-box',
-    // Même contenu que le tableau de bord système « Stock et achats » (V2.1.86__accueil_au_choix.sql)
+    // Même contenu que le tableau de bord système « Stock et achats » (V2.1.87__dashboard_regroupements.sql)
     context: { period: 'THIS_MONTH', refreshSeconds: 0 },
     items: [
       { widgetKey: 'bandeau-alertes', x: 0, y: 0, w: 12, h: 1 },
-      { widgetKey: 'commandes-en-cours', x: 0, y: 1, w: 3, h: 2 },
-      { widgetKey: 'achats-periode', x: 3, y: 1, w: 3, h: 2 },
-      { widgetKey: 'alertes-stock', x: 6, y: 1, w: 6, h: 3 },
-      { widgetKey: 'peremptions', x: 0, y: 3, w: 6, h: 4 },
-      { widgetKey: 'rotation-stock', x: 6, y: 4, w: 6, h: 4 },
-      { widgetKey: 'suggestions-reappro', x: 0, y: 7, w: 6, h: 5 },
-      { widgetKey: 'performance-fournisseurs', x: 6, y: 8, w: 6, h: 4 },
+      { widgetKey: 'synthese-achats', x: 0, y: 1, w: 3, h: 2 },
+      { widgetKey: 'sante-stock', x: 3, y: 1, w: 3, h: 2 },
+      { widgetKey: 'peremptions', x: 6, y: 1, w: 6, h: 2 },
+      { widgetKey: 'suggestions-reappro', x: 0, y: 3, w: 6, h: 6 },
+      { widgetKey: 'achats-par-fournisseur', x: 6, y: 3, w: 6, h: 6 },
+      { widgetKey: 'rotation-stock', x: 0, y: 9, w: 6, h: 2 },
+      { widgetKey: 'stock-dormant', x: 6, y: 9, w: 6, h: 4 },
     ],
   },
 ];
 
 /** Tuiles du modèle que l'utilisateur a le droit de voir ; un widget interdit en est retiré. */
+// Écrits en lignes de 80 px, comme les tableaux de bord système en base : même conversion qu'à leur lecture
+export const DASHBOARD_TEMPLATES: readonly DashboardTemplate[] = MODELES_LIGNES_80.map(modele => ({
+  ...modele,
+  items: versLignesFines(modele.items),
+}));
+
 export function instantiateTemplate(template: DashboardTemplate, allowed: readonly AllowedWidget[]): DashboardItem[] {
   return template.items
     .filter(item => findWidgetDefinition(item.widgetKey) && allowed.some(a => a.key === item.widgetKey))

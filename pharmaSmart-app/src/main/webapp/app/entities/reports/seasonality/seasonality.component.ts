@@ -13,6 +13,7 @@ import { formatCurrency, formatNumber } from 'app/shared/utils/format-utils';
 import { ChartComponent } from '../../../shared/chart/chart.component';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 @Component({
   selector: 'app-seasonality',
   imports: [
@@ -78,7 +79,14 @@ export default class SeasonalityComponent implements OnInit {
   private readonly svc = inject(DashboardCAService);
   private readonly chartBuilder = inject(ChartBuilderService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.fromDate.set(this.periodeDemandee.du);
+      this.toDate.set(this.periodeDemandee.au);
+    }
     this.load();
   }
 

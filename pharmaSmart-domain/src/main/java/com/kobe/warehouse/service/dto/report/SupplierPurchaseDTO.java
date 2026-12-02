@@ -17,4 +17,6 @@ public record SupplierPurchaseDTO(
         Integer nbCommandes,
         Long montantAchat,
         Integer avgDeliveryDays,
-        BigDecimal performanceScore) {}
+        BigDecimal performanceScore,
+        /** Conformité des livraisons sur douze mois, de la vue comme le délai et le score. */
+        BigDecimal conformityRatePct) {}

@@ -14,72 +14,148 @@
 } @else {
   <div class="widget-content" [class.is-reloading]="resource.isLoading()">
     @if (kpi(); as k) {
-      <div class="kpi" [class.is-alert]="k.alert">
-        @if (k.alert) {
-          <div class="kpi-alert">
-            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-            {{ k.alert }}
-          </div>
-        }
-        <div class="kpi-value-row">
-          <div class="kpi-value">
-            {{ k.value }}
-            @if (k.data.unit && k.data.value != null) {
-              <span class="kpi-unit">{{ k.data.unit }}</span>
-              @if (baseMontant(); as b) {
-                <span class="kpi-base" [title]="b === 'HT' ? 'Montant hors taxes' : 'Montant toutes taxes comprises'">{{ b }}</span>
-              }
-            }
-          </div>
-          @if (tooltip(); as tip) {
-            <button
-              class="kpi-info-btn"
-              type="button"
-              container="body"
-              placement="bottom auto"
-              [openDelay]="200"
-              [ngbTooltip]="tip"
-              [attr.aria-label]="'Règle de calcul : ' + tip"
-            >
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
-            </button>
-          }
-        </div>
-        @if (k.pctLabel) {
-          <div [class]="evolutionClass()">
-            <i [class]="k.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
-            {{ k.pctLabel }} <span class="kpi-evolution-ref">{{ k.data.previousLabel || 'vs période précédente' }}</span>
-          </div>
-        } @else if (k.referenceSeule; as reference) {
-          <div class="kpi-evolution is-neutre">
-            <i class="pi pi-minus" aria-hidden="true"></i>
-            <span class="kpi-evolution-ref">{{ reference }}</span>
-          </div>
-        }
-        @if ((k.data.secondary?.length ?? 0) > 0 || k.data.detail) {
-          <hr class="kpi-divider" />
-          @if (k.data.secondary?.length) {
-            <div class="kpi-secondaries" [class.kpi-secondaries-sm]="k.data.secondary.length >= 3">
-              @for (s of k.data.secondary; track s.label) {
-                <div class="kpi-secondary">
-                  <span class="kpi-secondary-label">{{ s.label }}</span>
-                  <span class="kpi-secondary-value">{{ formatSecondaryValue(s) }}</span>
-                </div>
-              }
+      <!-- Deux blocs : la valeur et ses évolutions, puis le complément. Empilés dans une tuile étroite, côte à côte
+           dès qu'elle est large (requête de conteneur) : une tuile 6×2 montre tout sans défiler. -->
+      <div class="kpi" [class.is-alert]="k.alert" [class.kpi-riche]="k.comparaisons.length > 0 || k.parts.length > 0">
+        <div class="kpi-principal">
+          @if (k.alert) {
+            <div class="kpi-alert">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              {{ k.alert }}
             </div>
           }
-          @if (k.data.detail; as detail) {
-            <div class="kpi-detail" [innerHTML]="kpiDetailHtml(detail)"></div>
+          <div class="kpi-value-row">
+            <div class="kpi-value">
+              {{ k.value }}
+              @if (k.data.unit && k.data.value != null) {
+                <span class="kpi-unit">{{ k.data.unit }}</span>
+                @if (baseMontant(); as b) {
+                  <span class="kpi-base" [title]="b === 'HT' ? 'Montant hors taxes' : 'Montant toutes taxes comprises'">{{ b }}</span>
+                }
+              }
+            </div>
+            @if (tooltip(); as tip) {
+              <button
+                class="kpi-info-btn"
+                type="button"
+                container="body"
+                placement="bottom auto"
+                [openDelay]="200"
+                [ngbTooltip]="tip"
+                [attr.aria-label]="'Règle de calcul : ' + tip"
+              >
+                <i class="pi pi-info-circle" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+          @if (k.pctLabel) {
+            <div [class]="evolutionClass()">
+              <i [class]="k.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
+              {{ k.pctLabel }} <span class="kpi-evolution-ref">{{ k.data.previousLabel || 'vs période précédente' }}</span>
+            </div>
+          } @else if (k.referenceSeule; as reference) {
+            <div class="kpi-evolution is-neutre">
+              <i class="pi pi-minus" aria-hidden="true"></i>
+              <span class="kpi-evolution-ref">{{ reference }}</span>
+            </div>
           }
-        }
-        @if (k.data.objective != null) {
-          <div class="kpi-objective">
-            <span>Objectif</span>
-            <span class="kpi-objective-value">{{ formatKpiValue(k.data.objective) }}{{ k.data.unit ? ' ' + k.data.unit : '' }}</span>
+          @for (c of k.comparaisons; track c.libelle) {
+            @if (c.pctLabel) {
+              <div [class]="c.classe">
+                <i [class]="c.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
+                {{ c.pctLabel }} <span class="kpi-evolution-ref">{{ c.libelle }}</span>
+              </div>
+            } @else {
+              <div class="kpi-evolution is-neutre">
+                <i class="pi pi-minus" aria-hidden="true"></i>
+                <span class="kpi-evolution-ref">{{ c.libelle }} : rien à comparer</span>
+              </div>
+            }
+          }
+        </div>
+        @if ((k.data.secondary?.length ?? 0) > 0 || k.data.detail || k.parts.length > 0 || k.data.objective != null) {
+          <div class="kpi-complement">
+            <hr class="kpi-divider" />
+            @if (k.data.secondary?.length) {
+              <div
+                class="kpi-secondaries"
+                [class.kpi-secondaries-sm]="k.data.secondary.length >= 2"
+                [style.--kpi-colonnes]="k.data.secondary.length >= 2 ? k.data.secondary.length : null"
+              >
+                @for (sec of k.secondaires; track sec.s.label) {
+                  <div class="kpi-secondary">
+                    <span class="kpi-secondary-label">
+                      {{ sec.s.label }}
+                      @if (sec.s.description; as description) {
+                        <button
+                          class="kpi-secondary-info"
+                          type="button"
+                          container="body"
+                          placement="bottom auto"
+                          [openDelay]="200"
+                          [ngbTooltip]="description"
+                          [attr.aria-label]="'Règle de calcul : ' + description"
+                        >
+                          <i class="pi pi-info-circle" aria-hidden="true"></i>
+                        </button>
+                      }
+                    </span>
+                    <span class="kpi-secondary-value">{{ formatSecondaryValue(sec.s) }}</span>
+                    @if (sec.pctLabel) {
+                      <span class="kpi-secondary-evolution" [class]="sec.classe" [title]="k.data.previousLabel || 'vs période précédente'">
+                        <i [class]="sec.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
+                        {{ sec.pctLabel }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+            @if (k.parts.length > 0) {
+              <div class="kpi-repartition">
+                <div class="kpi-barre" role="img" [attr.aria-label]="libelleRepartition(k.parts)">
+                  @for (p of k.parts; track p.libelle) {
+                    <span
+                      class="kpi-barre-part"
+                      [style.width.%]="p.pct"
+                      [style.background]="p.couleur"
+                      [title]="p.libelle + ' · ' + p.pctLabel + ' · ' + p.valeurLabel"
+                    ></span>
+                  }
+                </div>
+                <div class="kpi-legende" aria-hidden="true">
+                  @for (p of k.parts; track p.libelle) {
+                    <span class="kpi-legende-item">
+                      <span class="kpi-legende-pastille" [style.background]="p.couleur"></span>
+                      {{ p.libelle }} <strong>{{ p.pctLabel }}</strong> <span class="kpi-legende-valeur">{{ p.valeurLabel }}</span>
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+            @if (k.data.detail; as detail) {
+              <div class="kpi-detail" [innerHTML]="kpiDetailHtml(detail)"></div>
+            }
+            @if (k.data.objective != null) {
+              <div class="kpi-objective">
+                <span>Objectif</span>
+                <span class="kpi-objective-value">{{ formatKpiValue(k.data.objective) }}{{ k.data.unit ? ' ' + k.data.unit : '' }}</span>
+              </div>
+            }
           </div>
         }
       </div>
     } @else if (table(); as t) {
+      @if (compteurs().length > 0) {
+        <ul class="table-compteurs" aria-label="Totaux">
+          @for (c of compteurs(); track c.libelle) {
+            <li [class]="'table-compteur' + (c.ton ? ' is-' + c.ton : '')">
+              <span class="table-compteur-valeur">{{ formatCell(c.valeur, c.type ?? 'number') }}</span>
+              <span class="table-compteur-libelle">{{ c.libelle }}</span>
+            </li>
+          }
+        </ul>
+      }
       <div class="table-scroll">
         <app-data-table [value]="t.rows" [scrollable]="true" scrollHeight="100%" size="small" [stripedRows]="true">
           <ng-template #header>

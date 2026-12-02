@@ -31,7 +31,9 @@ public sealed interface WidgetData {
             String detail,
             String previousLabel,
             List<Secondary> secondary,
-            Number objective)
+            Number objective,
+            List<Comparaison> comparaisons,
+            List<Part> repartition)
             implements WidgetData {
 
         public Kpi(Number value, Number previousValue, String unit, String detail) {
@@ -42,14 +44,73 @@ public sealed interface WidgetData {
             this(value, previousValue, unit, detail, previousLabel, null, null);
         }
 
-        public record Secondary(String label, Number value, String unit) {}
+        public Kpi(
+                Number value,
+                Number previousValue,
+                String unit,
+                String detail,
+                String previousLabel,
+                List<Secondary> secondary,
+                Number objective) {
+            this(value, previousValue, unit, detail, previousLabel, secondary, objective, null, null);
+        }
+
+        /**
+         * Métrique secondaire. {@code previousValue} : sa valeur sur la période comparée, pour en afficher l'évolution
+         * (null : pas d'évolution, rien à comparer).
+         */
+        public record Secondary(String label, Number value, String unit, Number previousValue, String description) {
+
+            public Secondary(String label, Number value, String unit) {
+                this(label, value, unit, null, null);
+            }
+
+            public Secondary(String label, Number value, String unit, Number previousValue) {
+                this(label, value, unit, previousValue, null);
+            }
+
+            /** Métrique accompagnée de sa règle de calcul, affichée en info-bulle sur son libellé. */
+            public static Secondary decrite(String label, Number value, String unit, String description) {
+                return new Secondary(label, value, unit, null, description);
+            }
+        }
+
+        /**
+         * Autre point de comparaison de la valeur principale, affiché sous l'évolution principale : l'an dernier aux
+         * mêmes dates, par exemple. {@code valeur} nulle quand il n'y a rien à comparer (officine fermée).
+         */
+        public record Comparaison(String libelle, Number valeur) {}
+
+        /** Une part de la valeur principale, pour la barre de répartition à 100 %. */
+        public record Part(String libelle, Number valeur) {}
     }
 
     record Series(List<String> labels, List<SeriesItem> series, String footer) implements WidgetData {}
 
     record SeriesItem(String name, List<? extends Number> values) {}
 
-    record Table(List<Column> columns, List<Map<String, Object>> rows, String footer) implements WidgetData {}
+    /**
+     * {@code compteurs} : totaux affichés en bande au-dessus du tableau (ruptures, produits critiques…), quand la liste
+     * n'en montre qu'une partie.
+     */
+    record Table(List<Column> columns, List<Map<String, Object>> rows, String footer, List<Compteur> compteurs)
+            implements WidgetData {
+
+        public Table(List<Column> columns, List<Map<String, Object>> rows, String footer) {
+            this(columns, rows, footer, null);
+        }
+    }
+
+    /**
+     * Un total en tête de tableau. {@code ton} : danger, warning, ou null pour neutre ; {@code type} : celui d'une
+     * colonne (number par défaut, amount pour un montant).
+     */
+    record Compteur(String libelle, Number valeur, String ton, String type) {
+
+        public Compteur(String libelle, Number valeur, String ton) {
+            this(libelle, valeur, ton, null);
+        }
+    }
 
     /**
      * {@code type} : string, number, amount, percent, date, datetime, ecart (montant signalé dès qu'il n'est pas nul),

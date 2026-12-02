@@ -126,10 +126,22 @@ public class DashboardCAServiceImpl implements DashboardCAService {
     @Override
     @Cacheable(value = "dashboardCA", key = "'evolution_' + #period + '_' + #startDate + '_' + #endDate")
     public DashboardCAEvolutionDTO getEvolutionData(String period, LocalDate startDate, LocalDate endDate) {
-        List<DailyCADTO> dailyData = getDailySummary(startDate, endDate);
         long totalDays = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return getEvolutionData(period, startDate, endDate, startDate.minusDays(totalDays), startDate.minusDays(1));
+    }
 
-        List<DailyCADTO> prevDailyData = getDailySummary(startDate.minusDays(totalDays), startDate.minusDays(1));
+    @Override
+    @Cacheable(
+            value = "dashboardCA",
+            key =
+                    "'evolution_' + #period + '_' + #startDate + '_' + #endDate + '_' + #previousStart + '_' + #previousEnd")
+    public DashboardCAEvolutionDTO getEvolutionData(
+            String period, LocalDate startDate, LocalDate endDate, LocalDate previousStart, LocalDate previousEnd) {
+        List<DailyCADTO> dailyData = getDailySummary(startDate, endDate);
+        // Décalage entre un jour de la période et son jour correspondant dans la période de comparaison
+        long decalage = ChronoUnit.DAYS.between(previousStart, startDate);
+
+        List<DailyCADTO> prevDailyData = getDailySummary(previousStart, previousEnd);
 
         if ("monthly".equals(period)) {
             var byMonth = dailyData.stream()
@@ -184,7 +196,7 @@ public class DashboardCAServiceImpl implements DashboardCAService {
                     dailyData.stream().map(d -> d.saleDate().toString()).toList(),
                     dailyData.stream().map(DailyCADTO::caNet).toList(),
                     dailyData.stream()
-                            .map(d -> prevByDate.getOrDefault(d.saleDate().minusDays(totalDays), 0L))
+                            .map(d -> prevByDate.getOrDefault(d.saleDate().minusDays(decalage), 0L))
                             .toList(),
                     dailyData.stream().map(DailyCADTO::nbTransactions).toList(),
                     "daily");

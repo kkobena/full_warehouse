@@ -128,14 +128,17 @@ public final class WidgetPeriods {
             return period.toVenteParam().setHeureMax(heureMax);
         }
 
-        /** Ce que désigne la référence, en clair : « mar. 24 nov. à 10 h 05 », « 1 oct. – 30 oct. ». */
-        public String designation() {
+        /** Les dates seules, sans l'heure limite : « mar. 24 nov. », « 1 oct. – 30 oct. 2025 ». */
+        public String dates() {
             String dates = period.days() == 1
                     ? period.start().format(JOUR)
                     : period.start().format(DATE) + " – " + period.end().format(DATE);
-            if (avecAnnee) {
-                dates += " " + period.end().getYear();
-            }
+            return avecAnnee ? dates + " " + period.end().getYear() : dates;
+        }
+
+        /** Ce que désigne la référence, en clair : « mar. 24 nov. à 10 h 05 », « 1 oct. – 30 oct. ». */
+        public String designation() {
+            String dates = dates();
             return heureMax == null
                     ? dates
                     : "%s à %d h %02d".formatted(dates, heureMax.getHour(), heureMax.getMinute());

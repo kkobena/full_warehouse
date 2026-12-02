@@ -21,7 +21,7 @@ import { backgroundColor, hoverBackgroundColor, surfaceBorder, textColor, textCo
 import { ToggleStateService } from './toggle-state.service';
 import { RouterModule } from '@angular/router';
 import { AlertBadgeService } from '../../shared/services/alert-badge.service';
-import { AlertesOfficineService } from '../../shared/alertes/alertes-officine.service';
+import { BandeauAlertesWidgetComponent } from '../../features/dashboard/widgets/bandeau-alertes/bandeau-alertes-widget.component';
 import { AbilityService } from 'app/core/auth/ability.service';
 import { AccountService } from 'app/core/auth/account.service';
 import { Authority } from 'app/config/authority.constants';
@@ -87,6 +87,7 @@ const RAFRAICHISSEMENT_SYNTHESES_MS = 900_000;
     DataWidgetComponent,
     LienDetailComponent,
     ChoixAccueilComponent,
+    BandeauAlertesWidgetComponent,
   ],
   // Les widgets posés sur l'accueil lisent leur période et leur rafraîchissement dans ce contexte.
   providers: [DashboardContext],
@@ -99,7 +100,11 @@ export class HomeBaseComponent implements OnInit {
 
   // Alert counters — via AlertBadgeService (signaux)
   protected readonly alertBadgeService = inject(AlertBadgeService);
-  protected readonly alertesOfficine = inject(AlertesOfficineService);
+  /**
+   * Bandeau d'alertes du pilotage en tuiles, en tête de l'accueil classique : mêmes cartes, mêmes groupes, même
+   * « Tout voir ». Hors grille, seule sa clé compte (voir `widgetAccueil`).
+   */
+  protected readonly bandeauAlertes = widgetAccueil('bandeau-alertes');
 
   protected readonly periodeOptions: PeriodOption[] = [
     { label: 'Auj.', value: 'jour', icon: 'pi pi-sun' },
@@ -193,7 +198,6 @@ export class HomeBaseComponent implements OnInit {
   protected readonly tiersPayantChartData = signal<any | undefined>(undefined);
   protected readonly tiersPayantChartOptions = signal<any | undefined>(undefined);
   /** Bandeau : seulement ce qui demande une action ; l'activité se consulte dans le panneau. */
-  protected readonly alertesATraiter = this.alertesOfficine.alertesATraiter;
 
   /** Le classement des fournisseurs reste ici ; qualité et délais se lisent dans le rapport partenaires. */
   protected readonly peutVoirQualiteFournisseurs = computed(() => this.peutOuvrir('rapport-partners'));

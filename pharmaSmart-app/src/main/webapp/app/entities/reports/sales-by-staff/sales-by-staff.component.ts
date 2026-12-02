@@ -20,6 +20,7 @@ import { ChartComponent } from '../../../shared/chart/chart.component';
 import { PharmaDatePickerComponent } from '../../../shared/date-picker/pharma-date-picker.component';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 @Component({
   selector: 'app-sales-by-staff',
   imports: [
@@ -71,7 +72,14 @@ export default class SalesByStaffComponent implements OnInit {
   private readonly svc = inject(DashboardCAService);
   private readonly chartBuilder = inject(ChartBuilderService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.fromDate.set(this.periodeDemandee.du);
+      this.toDate.set(this.periodeDemandee.au);
+    }
     this.load();
   }
 

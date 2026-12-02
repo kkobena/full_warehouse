@@ -1,6 +1,7 @@
 import { Params } from '@angular/router';
 import { NavAbilityAction } from 'app/shared/model/nav-item.model';
 import { AlertBadgeService } from 'app/shared/services/alert-badge.service';
+import { formatCurrencyWithUnit } from 'app/shared/utils/format-utils';
 
 /**
  * Gravité d'une alerte :
@@ -28,6 +29,8 @@ export interface DefinitionAlerte {
   icone: string;
   gravite: GraviteAlerte;
   compter: (badges: AlertBadgeService) => number;
+  /** Ce qui donne son poids au chiffre (argent en jeu, produits importants) ; null s'il n'y a rien à en dire. */
+  contexte?: (badges: AlertBadgeService) => string | null;
   /** Écran où l'on traite l'alerte ; absent quand aucun écran ne la liste. */
   lien?: LienAlerte;
   /**
@@ -45,6 +48,7 @@ export interface AlerteOfficine {
   icone: string;
   gravite: GraviteAlerte;
   nombre: number;
+  contexte: string | null;
   lien: LienAlerte | null;
 }
 
@@ -62,6 +66,21 @@ export const GROUPES_ALERTES: readonly Omit<GroupeAlertes, 'alertes'>[] = [
 ];
 
 const acces = (sujet: string): DroitRequis => ({ action: 'access', sujet });
+
+/**
+ * « 1 250 000 F immobilisés au prix d'achat HT · dont 3 produits de classe A ». La classe A n'est citée que si elle est
+ * touchée : « dont 0 » n'apprend rien.
+ */
+export function contextePeremption(valeur: number, classeA: number): string | null {
+  const morceaux: string[] = [];
+  if (valeur > 0) {
+    morceaux.push(`${formatCurrencyWithUnit(valeur)} immobilisés au prix d'achat HT`);
+  }
+  if (classeA > 0) {
+    morceaux.push(`dont ${classeA} produit${classeA > 1 ? 's' : ''} de classe A`);
+  }
+  return morceaux.length > 0 ? morceaux.join(' · ') : null;
+}
 const affichage = (sujet: string): DroitRequis => ({ action: 'display', sujet });
 
 /**
@@ -88,6 +107,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     icone: 'pi pi-ban',
     gravite: 'CRITIQUE',
     compter: b => b.perimeCount(),
+    contexte: b => contextePeremption(b.valeurPerimes(), b.perimesClasseA()),
     lien: { route: ['/gestion-peremption'] },
     droits: [acces('peremptions')],
   },
@@ -100,6 +120,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     gravite: 'A_TRAITER',
     // Le serveur compte les périmés parmi les alertes de péremption : on les retire.
     compter: b => Math.max(0, b.peremptionCount() - b.perimeCount()),
+    contexte: b => contextePeremption(b.valeurPeremptionsProches(), b.peremptionsProchesClasseA()),
     lien: { route: ['/gestion-peremption'] },
     droits: [acces('peremptions')],
   },

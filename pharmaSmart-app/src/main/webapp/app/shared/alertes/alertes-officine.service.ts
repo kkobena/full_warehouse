@@ -37,6 +37,7 @@ export class AlertesOfficineService {
         icone: def.icone,
         gravite: def.gravite,
         nombre: def.compter(this.badges),
+        contexte: def.contexte?.(this.badges) ?? null,
         lien: def.lien ?? null,
       }))
       .filter(alerte => alerte.nombre > 0),
@@ -81,6 +82,8 @@ export class AlertesOfficineService {
   /** Faux avant la première réponse : « rien à traiter » ne se dit qu'une fois les compteurs connus. */
   readonly charge = inject(AlertBadgeService).charge;
 
+  readonly verificationEnCours = inject(AlertBadgeService).verificationEnCours;
+
   private readonly badges = inject(AlertBadgeService);
   private readonly ability = inject(AbilityService);
   private readonly account = inject(AccountService);
@@ -116,6 +119,10 @@ export class AlertesOfficineService {
 
   fermerPanneau(): void {
     this.panneauOuvert.set(false);
+  }
+
+  verifierMaintenant(): void {
+    this.badges.verifierMaintenant();
   }
 
   /**

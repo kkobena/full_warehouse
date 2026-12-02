@@ -6,6 +6,7 @@ import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
+import com.kobe.warehouse.domain.enumeration.PaymentStatus;
 import com.kobe.warehouse.service.cash_register.CashRegisterService;
 import com.kobe.warehouse.service.cash_register.dto.CashRegisterDTO;
 import com.kobe.warehouse.service.cash_register.dto.FetchCashRegisterParams;
@@ -15,9 +16,14 @@ import com.kobe.warehouse.service.dashboard.widget.WidgetData.Column;
 import com.kobe.warehouse.service.dashboard.widget.WidgetData.SeriesItem;
 import com.kobe.warehouse.service.dashboard.widget.WidgetDataProvider;
 import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods;
+import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Period;
 import com.kobe.warehouse.service.dto.dashboard.CaisseStatusDTO;
 import com.kobe.warehouse.service.dto.dashboard.DiffereARelancerDTO;
+import com.kobe.warehouse.service.dto.records.VenteModePaimentRecord;
+import com.kobe.warehouse.service.reglement.differe.dto.DiffereSummary;
+import com.kobe.warehouse.service.reglement.differe.service.ReglementDiffereService;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
+import com.kobe.warehouse.service.stat.DashboardService;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -46,9 +52,20 @@ public class CaisseWidgets extends AbstractWidgets {
      * par magasin.
      */
     @Bean
-    WidgetDataProvider caissesDuJourWidget(CashRegisterService cashRegisterService) {
+    WidgetDataProvider caissesDuJourWidget(CashRegisterService cashRegisterService, DashboardService dashboardService) {
         return WidgetDataProvider.of("caisses-du-jour", (context, params) -> {
             LocalDate aujourdhui = LocalDate.now();
+            // Encaissements du jour par mode, en bande au-dessus des caisses : la même journée que le tableau, quelle
+            // que soit la période du tableau de bord. Remplace « Modes de règlement » à côté des caisses.
+            List<WidgetData.Compteur> modes =
+                    dashboardService
+                            .getCaGroupingByPaimentMode(new Period(aujourdhui, aujourdhui).toVenteParam())
+                            .stream()
+                            .filter(r -> zeroIfNull(r.paidAmount()) != 0)
+                            .sorted(Comparator.comparingInt((VenteModePaimentRecord r) -> zeroIfNull(r.paidAmount()))
+                                    .reversed())
+                            .map(r -> new WidgetData.Compteur(r.libelle(), zeroIfNull(r.paidAmount()), null, "amount"))
+                            .toList();
             Map<Integer, CashRegisterDTO> caisses = new LinkedHashMap<>();
             cashRegisterService
                     .fetchCashRegisters(
@@ -93,23 +110,28 @@ public class CaisseWidgets extends AbstractWidgets {
                             Column.amount("attendu", "Attendu"),
                             Column.ecart("ecart", "Écart")),
                     lignes.stream()
-                            .map(c -> buildRow(
-                                    "caissier",
-                                    c.getUser() == null ? null : c.getUser().getFullName(),
-                                    "etat",
-                                    libelleEtat(c.getStatut()),
-                                    "ouverture",
-                                    c.getBeginTime(),
-                                    "fermeture",
-                                    estOuverte(c) ? null : c.getEndTime(),
-                                    "especes",
-                                    c.getCashAmount(),
-                                    "attendu",
-                                    c.getEstimateAmount(),
-                                    "ecart",
-                                    c.getGap()))
+                            .map(c -> avecLien(
+                                    buildRow(
+                                            "caissier",
+                                            c.getUser() == null
+                                                    ? null
+                                                    : c.getUser().getFullName(),
+                                            "etat",
+                                            libelleEtat(c.getStatut()),
+                                            "ouverture",
+                                            c.getBeginTime(),
+                                            "fermeture",
+                                            estOuverte(c) ? null : c.getEndTime(),
+                                            "especes",
+                                            c.getCashAmount(),
+                                            "attendu",
+                                            c.getEstimateAmount(),
+                                            "ecart",
+                                            c.getGap()),
+                                    lienMouvements(c, aujourdhui)))
                             .toList(),
-                    "%d caisse(s) ouverte(s) · %d écart(s) à la fermeture".formatted(ouvertes, ecarts));
+                    "%d caisse(s) ouverte(s) · %d écart(s) à la fermeture".formatted(ouvertes, ecarts),
+                    modes);
         });
     }
 
@@ -137,12 +159,34 @@ public class CaisseWidgets extends AbstractWidgets {
             if (caisse == null || !"OUVERTE".equals(caisse.etat())) {
                 return new WidgetData.Kpi(null, null, devise(), "Caisse fermée");
             }
+            // Les encaissements de la session, par mode, en répartition sous les espèces (ex-« Mes
+            // encaissements ») : la caisse et ce qui y est entré, dans une seule tuile.
+            var session = service.getSessionEncaissements();
+            List<WidgetData.Kpi.Part> modes = session == null || session.lignes() == null
+                    ? List.of()
+                    : session.lignes().stream()
+                            .filter(l -> zeroIfNull(l.montant()) != 0)
+                            .map(l -> new WidgetData.Kpi.Part(l.libelle(), zeroIfNull(l.montant())))
+                            .toList();
             return new WidgetData.Kpi(
                     zeroIfNull(caisse.especesTheoriques()),
                     null,
                     devise(),
                     "Espèces théoriques · fond %s · ouverte à %s"
-                            .formatted(amount(caisse.fondOuverture()), caisse.heureOuverture()));
+                            .formatted(amount(caisse.fondOuverture()), caisse.heureOuverture()),
+                    null,
+                    session == null
+                            ? List.of()
+                            : List.of(
+                                    new WidgetData.Kpi.Secondary(
+                                            "Encaissé", zeroIfNull(session.totalEncaisse()), devise()),
+                                    new WidgetData.Kpi.Secondary(
+                                            "Transactions", zeroIfNull(session.nombreTransactions()), null),
+                                    new WidgetData.Kpi.Secondary(
+                                            "À recouvrer", zeroIfNull(session.totalARecouvrer()), devise())),
+                    null,
+                    null,
+                    modes.isEmpty() ? null : modes);
         });
     }
 
@@ -194,10 +238,23 @@ public class CaisseWidgets extends AbstractWidgets {
                         null));
     }
 
+    /**
+     * Différés clients : le restant dû de toute l'officine en bande (ex-« Différés clients »), puis les ventes à
+     * relancer, les plus anciennes d'abord. La liste s'arrête à 30 (`SalesRepository.findDifferesARelancer`) : son
+     * total n'est donc pas celui de la bande, qui vient de {@code getDiffereSummary}.
+     */
     @Bean
-    WidgetDataProvider differesARelancerWidget(CaissierDashboardService service) {
+    WidgetDataProvider differesARelancerWidget(
+            CaissierDashboardService service, ReglementDiffereService reglementDiffereService) {
         return WidgetDataProvider.of("differes-a-relancer", (context, params) -> {
             var resume = service.getDifferesRelance();
+            DiffereSummary differes = reglementDiffereService.getDiffereSummary(null, Set.of(PaymentStatus.IMPAYE));
+            List<WidgetData.Compteur> bande = differes == null
+                    ? List.of()
+                    : List.of(
+                            new WidgetData.Compteur("Restant dû", zeroIfNull(differes.rest()), "warning", "amount"),
+                            new WidgetData.Compteur("Accordé", zeroIfNull(differes.saleAmount()), null, "amount"),
+                            new WidgetData.Compteur("Remboursé", zeroIfNull(differes.paidAmount()), null, "amount"));
             List<java.util.Map<String, Object>> rows = resume == null || resume.differes() == null
                     ? List.of()
                     : resume.differes().stream()
@@ -223,12 +280,14 @@ public class CaisseWidgets extends AbstractWidgets {
                             new Column("echeance", "Échéance", "date"),
                             Column.number("retard", "Retard (j)")),
                     rows,
-                    resume == null
-                            ? null
-                            : "%d échéance(s) aujourd'hui · total dû %s"
-                                    .formatted(
-                                            zeroIfNull(resume.nombreEcheancesAujourdhui()),
-                                            amount(resume.montantTotalDu())));
+                    rows.size() >= 30
+                            ? "Les 30 plus anciens · %d échéance(s) aujourd'hui"
+                                    .formatted(zeroIfNull(resume.nombreEcheancesAujourdhui()))
+                            : resume == null
+                                    ? null
+                                    : "%d échéance(s) aujourd'hui"
+                                            .formatted(zeroIfNull(resume.nombreEcheancesAujourdhui())),
+                    bande);
         });
     }
 
@@ -243,6 +302,26 @@ public class CaisseWidgets extends AbstractWidgets {
                                         buildRow("fournisseur", l.fournisseurNom(), "references", l.nombreReferences()))
                                 .toList(),
                         null));
+    }
+
+    /**
+     * Les mouvements de cette caisse : son caissier, de son ouverture à sa fermeture — ou à aujourd'hui tant qu'elle
+     * est ouverte (une caisse peut rester ouverte plusieurs jours).
+     */
+    private static Map<String, Object> lienMouvements(CashRegisterDTO caisse, LocalDate aujourdhui) {
+        if (caisse.getUser() == null || caisse.getUser().getId() == null) {
+            return null;
+        }
+        Map<String, Object> lien = lien("mvt-caisse", caisse.getUser().getId());
+        LocalDate debut = caisse.getBeginTime() == null
+                ? aujourdhui
+                : caisse.getBeginTime().toLocalDate();
+        LocalDate fin = estOuverte(caisse) || caisse.getEndTime() == null
+                ? aujourdhui
+                : caisse.getEndTime().toLocalDate();
+        lien.put("du", debut);
+        lien.put("au", fin);
+        return lien;
     }
 
     /** Les différés du client, à partir de la date de cette vente (la plus ancienne à relancer). */

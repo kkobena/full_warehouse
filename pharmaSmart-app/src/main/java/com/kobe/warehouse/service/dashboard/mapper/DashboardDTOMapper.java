@@ -7,7 +7,9 @@ import com.kobe.warehouse.service.dto.dashboard.StockAlertsDTO;
 import com.kobe.warehouse.service.dto.report.ABCParetoSummaryDTO;
 import com.kobe.warehouse.service.dto.report.StockAlertDTO;
 import com.kobe.warehouse.service.dto.report.SupplierPerformanceDTO;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /**
@@ -57,22 +59,39 @@ public class DashboardDTOMapper {
             return null;
         }
 
+        // La classification compte cinq classes ; le tableau en garde trois, face aux repères 80/15/5 de
+        // Pareto. A+ (les vitaux, le haut du classement) rejoint A, D (le bas) rejoint C : les laisser de
+        // côté retirait du tableau les meilleures ventes de l'officine.
         return new AnalyseABCDTO(
-                new AnalyseABCDTO.ClasseABCItem(
+                classeABC(
+                        summary.nbProduitsAPlus(),
                         summary.nbProduitsA(),
-                        summary.pctCaClasseA() != null ? summary.pctCaClasseA().doubleValue() : 0.0,
-                        80.0, // Pourcentage CA classe A (fixe selon Pareto)
-                        summary.caClasseA()),
-                new AnalyseABCDTO.ClasseABCItem(
-                        summary.nbProduitsB(),
-                        summary.pctCaClasseB() != null ? summary.pctCaClasseB().doubleValue() : 0.0,
-                        15.0, // Pourcentage CA classe B
-                        summary.caClasseB()),
-                new AnalyseABCDTO.ClasseABCItem(
+                        summary.pctCaClasseAPlus(),
+                        summary.pctCaClasseA(),
+                        summary.caClasseAPlus(),
+                        summary.caClasseA(),
+                        80.0), // Repère de Pareto pour la classe A
+                classeABC(summary.nbProduitsB(), null, summary.pctCaClasseB(), null, summary.caClasseB(), null, 15.0),
+                classeABC(
                         summary.nbProduitsC(),
-                        summary.pctCaClasseC() != null ? summary.pctCaClasseC().doubleValue() : 0.0,
-                        5.0, // Pourcentage CA classe C
-                        summary.caClasseC()));
+                        summary.nbProduitsD(),
+                        summary.pctCaClasseC(),
+                        summary.pctCaClasseD(),
+                        summary.caClasseC(),
+                        summary.caClasseD(),
+                        5.0));
+    }
+
+    /** Une ligne du tableau ABC, somme de deux classes de la classification (la seconde peut manquer). */
+    private static AnalyseABCDTO.ClasseABCItem classeABC(
+            Integer nb1, Integer nb2, BigDecimal pct1, BigDecimal pct2, Long ca1, Long ca2, double repere) {
+        return new AnalyseABCDTO.ClasseABCItem(
+                Objects.requireNonNullElse(nb1, 0) + Objects.requireNonNullElse(nb2, 0),
+                Objects.requireNonNullElse(pct1, BigDecimal.ZERO)
+                        .add(Objects.requireNonNullElse(pct2, BigDecimal.ZERO))
+                        .doubleValue(),
+                repere,
+                Objects.requireNonNullElse(ca1, 0L) + Objects.requireNonNullElse(ca2, 0L));
     }
 
     /**
@@ -87,7 +106,7 @@ public class DashboardDTOMapper {
         }
 
         // Calculer une note sur 5 basée sur le score de performance
-        int note = calculateRating(supplierPerf.performanceScore());
+        int note = noteSur5(supplierPerf.performanceScore());
 
         return new PerformanceFournisseurDTO(
                 supplierPerf.fournisseurId().longValue(),
@@ -116,7 +135,7 @@ public class DashboardDTOMapper {
      * @param performanceScore Score de performance (0-100)
      * @return Note de 1 à 5
      */
-    private int calculateRating(java.math.BigDecimal performanceScore) {
+    public static int noteSur5(java.math.BigDecimal performanceScore) {
         if (performanceScore == null) {
             return 3; // Note moyenne par défaut
         }

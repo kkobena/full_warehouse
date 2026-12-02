@@ -14,6 +14,7 @@ import { ChartBuilderService, ChartConfig } from '../../../shared/util/chart-bui
 import { formatCurrency, formatDecimal, formatNumber } from 'app/shared/utils/format-utils';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 @Component({
   selector: 'app-remises-analysis',
   imports: [
@@ -68,7 +69,14 @@ export default class RemisesAnalysisComponent implements OnInit {
   private readonly svc = inject(DashboardCAService);
   private readonly chartBuilder = inject(ChartBuilderService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.fromDate.set(this.periodeDemandee.du);
+      this.toDate.set(this.periodeDemandee.au);
+    }
     this.load();
   }
 

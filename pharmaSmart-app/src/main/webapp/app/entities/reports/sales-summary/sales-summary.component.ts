@@ -25,6 +25,7 @@ import {
   severiteTypeVente,
   TYPE_VENTE_DEPOT,
 } from '../../../shared/constants/type-vente.constants';
+import { injecterPeriodeDemandee, versNgbDate } from 'app/shared/lien-detail/periode-demandee';
 
 @Component({
   selector: 'app-sales-summary',
@@ -117,6 +118,9 @@ export default class SalesSummaryComponent implements OnInit {
   });
   private readonly salesSummaryService = inject(SalesSummaryReportService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
     const now = new Date();
     const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -131,6 +135,10 @@ export default class SalesSummaryComponent implements OnInit {
       month: lastDay.getMonth() + 1,
       day: lastDay.getDate(),
     });
+    if (this.periodeDemandee) {
+      this.startDate.set(versNgbDate(this.periodeDemandee.du));
+      this.endDate.set(versNgbDate(this.periodeDemandee.au));
+    }
 
     this.loadSummaries();
   }

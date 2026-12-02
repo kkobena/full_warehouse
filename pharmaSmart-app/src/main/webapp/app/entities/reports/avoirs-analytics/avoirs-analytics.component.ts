@@ -18,6 +18,7 @@ import {
 } from '../../../shared/ui';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 type AvoirStatut = 'DRAFT' | 'EMIS' | 'IMPUTE' | 'ANNULE';
 
 interface AvoirStatutStat {
@@ -124,7 +125,14 @@ export default class AvoirsAnalyticsComponent implements OnInit {
 
   private readonly svc = inject(AvoirApiService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.fromDate.set(this.periodeDemandee.du);
+      this.toDate.set(this.periodeDemandee.au);
+    }
     this.load();
   }
 

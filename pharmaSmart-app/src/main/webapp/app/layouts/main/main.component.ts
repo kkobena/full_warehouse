@@ -1,14 +1,4 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  Renderer2,
-  RendererFactory2,
-  signal,
-} from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, inject, OnInit, Renderer2, RendererFactory2, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterOutlet } from '@angular/router';
 import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
@@ -70,6 +60,15 @@ export default class MainComponent implements OnInit {
     this.renderer = this.rootRenderer.createRenderer(document.querySelector('html'), null);
     this.isTauriMode.set(this.tauriPrinterService.isRunningInTauri());
 
+    // À la connexion, pas au démarrage : avant, l'appel partait depuis l'écran de connexion, prenait un 401, et le
+    // badge « Gestion Péremptions » restait à zéro jusqu'au tour suivant, quinze minutes plus tard.
+    const compte = this.accountService.trackCurrentAccount();
+    effect(() => {
+      if (compte() !== null) {
+        untracked(() => this.peremptionAlertService.fetchAlerts());
+      }
+    });
+
     /** Alt+V → Nouvelle Vente  */
     fromEvent<KeyboardEvent>(window, 'keydown')
       .pipe(
@@ -117,8 +116,11 @@ export default class MainComponent implements OnInit {
       this.renderer.setAttribute(document.querySelector('html'), 'lang', langChangeEvent.lang);
     });
 
-    this.peremptionAlertService.fetchAlerts();
-    setInterval(() => this.peremptionAlertService.fetchAlerts(), this.ALERT_INTERVAL_MS);
+    setInterval(() => {
+      if (this.accountService.isAuthenticated()) {
+        this.peremptionAlertService.fetchAlerts();
+      }
+    }, this.ALERT_INTERVAL_MS);
     this.licenseService.load().subscribe(() => this.appPageTitleStrategy.updateTitle(this.router.routerState.snapshot));
     setInterval(() => this.licenseService.load().subscribe(), this.LICENSE_REFRESH_INTERVAL_MS);
   }

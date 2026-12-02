@@ -24,6 +24,7 @@ import { ChartColorsUtilsService } from '../../../shared/util/chart-colors-utils
 import { formatCurrency, formatDecimal, formatNumber } from 'app/shared/utils/format-utils';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 Chart.register(...registerables);
 
 @Component({
@@ -90,7 +91,14 @@ export default class GenericsSubstitutionComponent implements OnInit, OnDestroy 
   private readonly svc = inject(DashboardCAService);
   private readonly colors = inject(ChartColorsUtilsService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, qui remplace la période par défaut. */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    if (this.periodeDemandee) {
+      this.fromDate.set(this.periodeDemandee.du);
+      this.toDate.set(this.periodeDemandee.au);
+    }
     this.load();
   }
 

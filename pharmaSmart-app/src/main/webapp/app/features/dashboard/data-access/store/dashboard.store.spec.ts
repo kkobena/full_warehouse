@@ -61,6 +61,28 @@ describe('DashboardStore', () => {
     expect(store.catalogue().some(e => e.definition === titre)).toBe(false);
   });
 
+  it('ne propose plus un widget absorbé quand son remplaçant est autorisé', () => {
+    store.open(null, []);
+    store.setAllowed([
+      { key: 'creances-tp', licensed: true },
+      { key: 'creances-par-organisme', licensed: true },
+    ]);
+    expect(store.catalogue().map(e => e.definition.key)).toEqual(['creances-par-organisme']);
+  });
+
+  it('propose encore un widget absorbé si le rôle n’a pas droit au remplaçant, ou s’il est déjà posé', () => {
+    store.open(null, []);
+    store.setAllowed([{ key: 'creances-tp', licensed: true }]);
+    expect(store.catalogue().map(e => e.definition.key)).toEqual(['creances-tp']);
+
+    store.open(null, [item('x', { widgetKey: 'creances-tp' })]);
+    store.setAllowed([
+      { key: 'creances-tp', licensed: true },
+      { key: 'creances-par-organisme', licensed: true },
+    ]);
+    expect(store.catalogue().map(e => e.definition.key)).toContain('creances-tp');
+  });
+
   it('calcule la disponibilité de chaque tuile selon les droits', () => {
     store.open(null, [item('a', { widgetKey: 'note' }), item('b', { widgetKey: 'titre-section' }), item('c', { widgetKey: 'supprime' })]);
     store.setAllowed([

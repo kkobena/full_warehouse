@@ -1,5 +1,5 @@
 import { formatCurrency, formatDateFR, formatDecimal, formatNumber } from 'app/shared/utils/format-utils';
-import { ColumnType, KpiData, KpiSecondary, SeriesData, TableData, WidgetData } from './dashboard.model';
+import { ColumnType, KpiData, KpiPart, KpiSecondary, SeriesData, TableData, WidgetData } from './dashboard.model';
 
 const NUMERIC: ColumnType[] = ['number', 'amount', 'percent', 'ecart'];
 
@@ -72,15 +72,55 @@ export function kpiAlert(value: number | null, params: Record<string, string> | 
 
 /** Évolution en % par rapport à la période précédente ; null si elle n'a pas de sens. */
 export function evolutionPct(kpi: KpiData): number | null {
-  if (kpi.value == null || kpi.previousValue == null || kpi.previousValue === 0) {
+  return ecartPct(kpi.value, kpi.previousValue);
+}
+
+/** Évolution de `valeur` par rapport à `reference`, en % ; nulle quand il n'y a rien à comparer. */
+export function ecartPct(valeur: number | null | undefined, reference: number | null | undefined): number | null {
+  if (valeur == null || reference == null || reference === 0) {
     return null;
   }
-  return ((kpi.value - kpi.previousValue) * 100) / Math.abs(kpi.previousValue);
+  return ((valeur - reference) * 100) / Math.abs(reference);
+}
+
+export interface PartAffichee {
+  libelle: string;
+  valeur: number;
+  /** Part du total, en %. */
+  pct: number;
+  pctLabel: string;
+  /** La valeur elle-même : montant si l'indicateur est en devise, nombre sinon. */
+  valeurLabel: string;
+}
+
+/**
+ * Parts strictement positives, avec leur poids dans le total ; vide quand le total est nul. `unit` : celle de
+ * l'indicateur, qui dit si les parts sont des montants.
+ */
+export function partsEnPourcentage(parts: KpiPart[] | null | undefined, unit?: string | null): PartAffichee[] {
+  const positives = (parts ?? []).filter(p => p.valeur > 0);
+  const total = positives.reduce((somme, p) => somme + p.valeur, 0);
+  if (total <= 0) {
+    return [];
+  }
+  return positives.map(p => {
+    const pct = (p.valeur * 100) / total;
+    return {
+      libelle: p.libelle,
+      valeur: p.valeur,
+      pct,
+      pctLabel: `${formatDecimal(pct, 0)} %`,
+      valeurLabel: unit && isMonetary(unit) ? formatCurrency(p.valeur) : formatNumber(Math.round(p.valeur)),
+    };
+  });
 }
 
 /** Valeur d'un indicateur : montant sans décimale, « — » quand il n'y a rien à afficher. */
-export function formatKpiValue(value: number | null | undefined): string {
-  return value == null ? '—' : formatCurrency(value);
+export function formatKpiValue(value: number | null | undefined, unit?: string | null): string {
+  if (value == null) return '—';
+  // Une rotation de 2,16× ne s'arrondit pas à « 2 » ; un montant, si.
+  if (unit === '×' || unit === '%') return formatDecimal(value, 1);
+  return formatCurrency(value);
 }
 
 /**
@@ -94,6 +134,8 @@ export function formatSecondaryValue(s: KpiSecondary): string {
   if (s.value == null) return '—';
   const unit = s.unit;
   if (unit === '%') return `${formatDecimal(s.value, 1)} %`;
+  // Un multiple (rotation) : 2,2× se lit, « 2 × » trompe
+  if (unit === '×') return `${formatDecimal(s.value, 1)}×`;
   if (unit && isMonetary(unit)) return formatCurrency(s.value);
   const num = formatNumber(Math.round(s.value));
   return unit ? `${num} ${unit}` : num;

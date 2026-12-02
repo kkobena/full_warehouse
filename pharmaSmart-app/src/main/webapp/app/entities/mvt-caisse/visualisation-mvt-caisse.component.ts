@@ -9,6 +9,7 @@ import { ModePaymentService } from '../mode-payments/mode-payment.service';
 import { FormTransactionComponent } from './form-transaction/form-transaction.component';
 import { NgbDateStruct, NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { NGB_DATE_TO_ISO } from '../../shared/util/warehouse-util';
+import { ActivatedRoute } from '@angular/router';
 import { getTypeName, MvtCaisseParams } from './mvt-caisse-util';
 import { UserService } from '../../core/user/user.service';
 import { MvtParamServiceService } from './mvt-param-service.service';
@@ -96,6 +97,9 @@ export class VisualisationMvtCaisseComponent implements OnInit, OnDestroy {
   private readonly blobDownloadService = inject(BlobDownloadService);
   private readonly notificationService = inject(NotificationService);
   private readonly confirmDialog = inject(NgbConfirmDialogService);
+  private readonly route = inject(ActivatedRoute);
+  /** Opérateur demandé par le lien (`?operateur=`), sélectionné dès que la liste des utilisateurs est chargée. */
+  private operateurDemande: number | null = null;
 
   ngOnInit(): void {
     if (this.mvtParamServiceService.mvtCaisseParam()) {
@@ -105,6 +109,7 @@ export class VisualisationMvtCaisseComponent implements OnInit, OnDestroy {
       this.selectedModes.set(this.mvtParamServiceService.mvtCaisseParam().paymentModes);
       this.selectedUser.set(this.mvtParamServiceService.mvtCaisseParam().selectedUser);
     }
+    this.appliquerFiltresDemandes();
     this.loadModes();
     this.loadUsers();
     this.onSearch();
@@ -236,7 +241,39 @@ export class VisualisationMvtCaisseComponent implements OnInit, OnDestroy {
   private loadUsers(): void {
     this.userService.query().subscribe((res: HttpResponse<IUser[]>) => {
       this.users.set(res.body || []);
+      // La liste affiche l'objet de la liste ; la recherche, lancée avant, ne lisait que son id
+      if (this.operateurDemande != null) {
+        const operateur = this.users()?.find(u => u.id === this.operateurDemande);
+        if (operateur) {
+          this.selectedUser.set(operateur);
+        }
+        this.operateurDemande = null;
+      }
     });
+  }
+
+  /**
+   * Période et opérateur demandés par un lien (ligne « Caisses et encaissements » du tableau de bord :
+   * `?du=&au=&operateur=`). Ils priment sur les derniers filtres retenus ; les autres filtres sont remis à zéro, pour
+   * que la liste montre tous les mouvements de cette caisse.
+   */
+  private appliquerFiltresDemandes(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const du = versDateNgb(params.get('du'));
+    const operateur = Number(params.get('operateur'));
+    if (!du && !Number.isInteger(operateur)) {
+      return;
+    }
+    if (du) {
+      this.fromDate.set(du);
+      this.toDate.set(versDateNgb(params.get('au')) ?? du);
+      this.selectedTypes.set([]);
+      this.selectedModes.set([]);
+    }
+    if (params.has('operateur') && Number.isInteger(operateur) && operateur > 0) {
+      this.operateurDemande = operateur;
+      this.selectedUser.set({ id: operateur } as IUser);
+    }
   }
 
   private loadSum(): void {
@@ -284,4 +321,10 @@ export class VisualisationMvtCaisseComponent implements OnInit, OnDestroy {
       'Voulez-vous imprimer le ticket ?',
     );
   }
+}
+
+/** `YYYY-MM-DD` en date du sélecteur ; null si absente ou invalide. */
+function versDateNgb(iso: string | null): NgbDateStruct | null {
+  const m = iso ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
+  return m ? { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) } : null;
 }

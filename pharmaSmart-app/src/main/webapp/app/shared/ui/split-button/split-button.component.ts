@@ -31,7 +31,11 @@ export interface AppSplitButtonItem {
   selector: 'app-split-button',
   imports: [NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgbDropdownItem, NgbDropdownButtonItem],
   template: `
-    <div [class]="groupClasses()" ngbDropdown [placement]="placement()">
+    <!--
+      Menu rendu dans <body> : dans une tuile de tableau de bord, une carte ou une grille à overflow masqué, il était
+      rogné ou passait sous l'élément voisin.
+    -->
+    <div [class]="groupClasses()" ngbDropdown [placement]="placement()" [container]="menuContainer()">
       <button type="button" [class]="mainButtonClasses()" [disabled]="disabled()" (click)="clicked.emit()">
         @if (icon()) {
           <i [class]="icon()" aria-hidden="true"></i>
@@ -115,6 +119,8 @@ export class SplitButtonComponent {
   readonly outlined = input<boolean>(false);
   readonly disabled = input<boolean>(false);
   readonly placement = input<string>('bottom-end');
+  /** Où rendre le menu : `body` (défaut) le sort de tout conteneur qui le rognerait ; null le garde sur place. */
+  readonly menuContainer = input<'body' | null>('body');
   readonly menuAriaLabel = input<string>('Autres actions');
   /** Ombre portée, calquée sur l'élévation de `p-splitbutton`. */
   readonly raised = input<boolean>(false);

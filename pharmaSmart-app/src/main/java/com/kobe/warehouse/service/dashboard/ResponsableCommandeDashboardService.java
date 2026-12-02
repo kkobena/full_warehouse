@@ -35,6 +35,9 @@ public interface ResponsableCommandeDashboardService {
      */
     List<SuggestionReapproDTO> getSuggestionsReappro();
 
+    /** Nombre total de produits à commander : la liste de {@link #getSuggestionsReappro()} s'arrête à 50. */
+    long compterSuggestionsReappro();
+
     /**
      * Génère l'analyse ABC (Pareto) du stock
      */

@@ -22,7 +22,8 @@ function data(
   size: [number, number],
   spec: DataWidgetSpec,
 ): WidgetDefinition {
-  return { key, label, description, category, icon, defaultSize: { w: size[0], h: size[1] }, data: spec, loadComponent: dataWidget };
+  // `size` en lignes de 80 px (la lecture la plus parlante) ; la grille compte en lignes de 40 px
+  return { key, label, description, category, icon, defaultSize: { w: size[0], h: size[1] * 2 }, data: spec, loadComponent: dataWidget };
 }
 
 const kpi = (usesPeriod: boolean, sensFavorable: 'HAUSSE' | 'BAISSE' | 'NEUTRE' = 'HAUSSE', tooltip?: string): DataWidgetSpec => ({
@@ -108,12 +109,16 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   ),
   data(
     'synthese-activite',
-    "Synthèse d'activité",
-    'CA, marge, panier et annulations en une tuile',
+    'Activité',
+    "CA comparé à la période et à l'an dernier, marge, panier, comptant / tiers payant",
     'VENTES',
     'pi pi-chart-line',
-    [3, 3],
-    kpi(true, 'HAUSSE', "CA net, marge brute, panier moyen et annulations : toute l'activité de vente en un coup d'œil."),
+    [6, 2],
+    kpi(
+      true,
+      'HAUSSE',
+      "CA net TTC comparé à la période de référence et aux mêmes dates l'an dernier ; marge brute, taux, panier HT, nombre de ventes, annulations, et part comptant / tiers payant (le dépôt, hors CA, est cité à part).",
+    ),
   ),
   data(
     'ca-evolution',
@@ -163,8 +168,8 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   // ── Caisse ────────────────────────────────────────────────────────────────
   data(
     'caisses-du-jour',
-    'Caisses du jour',
-    "Toutes les caisses ouvertes et celles fermées aujourd'hui, avec l'écart au billetage",
+    'Caisses et encaissements',
+    "Encaissements du jour par mode, puis les caisses ouvertes et celles fermées aujourd'hui, avec l'écart au billetage",
     'CAISSE',
     'pi pi-wallet',
     [6, 4],
@@ -173,11 +178,15 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   data(
     'ma-caisse',
     'Ma caisse',
-    'Espèces théoriques de ma caisse ouverte',
+    'Espèces théoriques, encaissements de ma session et leur répartition par mode',
     'CAISSE',
     'pi pi-wallet',
-    [3, 2],
-    kpi(false, 'NEUTRE', "Espèces théoriques = cumul des entrées − cumul des sorties depuis l'ouverture de la caisse."),
+    [6, 2],
+    kpi(
+      false,
+      'NEUTRE',
+      "Espèces théoriques = cumul des entrées − cumul des sorties depuis l'ouverture de la caisse. En dessous, ce que la session a encaissé, par mode.",
+    ),
   ),
   data('mes-encaissements', 'Mes encaissements', 'Encaissements de ma session, par mode', 'CAISSE', 'pi pi-money-bill', [4, 4], {
     visualizations: PARTS,
@@ -195,8 +204,8 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   ),
   data(
     'differes-a-relancer',
-    'Différés à relancer',
-    'Ventes différées échues, à recouvrer',
+    'Différés clients',
+    "Restant dû de l'officine, puis les ventes différées à relancer",
     'CAISSE',
     'pi pi-calendar-times',
     [6, 5],
@@ -209,21 +218,37 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     defaultViz: 'TABLE',
     usesPeriod: false,
   }),
-  data('alertes-stock', 'Alertes de stock', 'Ruptures, stock critique, réassort', 'STOCK', 'pi pi-exclamation-triangle', [4, 3], {
+  data('alertes-stock', 'Alertes de stock', 'Produits en rupture et sous le seuil critique', 'STOCK', 'pi pi-exclamation-triangle', [4, 3], {
     visualizations: ['HBAR', 'BAR', 'TABLE'],
     defaultViz: 'HBAR',
     usesPeriod: false,
   }),
-  data('peremptions', 'Péremptions à venir', 'Produits qui périment dans les six mois', 'STOCK', 'pi pi-clock', [4, 4], {
-    visualizations: ['BAR', 'HBAR', 'TABLE'],
-    defaultViz: 'BAR',
-    usesPeriod: false,
-  }),
-  data('rotation-stock', 'Rotation du stock', 'Produits à rotation rapide, normale, lente', 'STOCK', 'pi pi-sync', [4, 4], {
-    visualizations: ['DOUGHNUT', 'PIE', 'HBAR', 'TABLE'],
-    defaultViz: 'DOUGHNUT',
-    usesPeriod: false,
-  }),
+  data(
+    'peremptions',
+    'Péremptions à venir',
+    'Valeur qui périme dans les six mois, par tranche, et les périmés encore en stock',
+    'STOCK',
+    'pi pi-clock',
+    [6, 2],
+    kpi(
+      false,
+      'BAISSE',
+      "Valeur au prix d'achat HT des lots qui périment dans les 6 mois ; nombre de produits par tranche d'échéance ; périmés encore en stock.",
+    ),
+  ),
+  data(
+    'rotation-stock',
+    'Rotation du stock',
+    'Rotation moyenne, et produits à rotation rapide, normale, lente',
+    'STOCK',
+    'pi pi-sync',
+    [6, 2],
+    kpi(
+      false,
+      'HAUSSE',
+      'Rotation annuelle = quantités vendues sur 12 mois ÷ stock. Rapide : plus de 4 fois par an ; lente : moins de 2.',
+    ),
+  ),
   data('analyse-abc', 'Analyse ABC', 'Poids des classes A, B et C dans le CA', 'STOCK', 'pi pi-sort-amount-down', [6, 3], {
     visualizations: ['TABLE', 'BAR'],
     defaultViz: 'TABLE',
@@ -268,18 +293,22 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   data(
     'sante-stock',
     'Santé du stock',
-    'Stock valorisé, péremptions à risque et marge potentielle',
+    'Valeur du stock, ce qui périme, ce qui dort, et sa rotation',
     'STOCK',
     'pi pi-box',
-    [3, 3],
-    kpi(false, 'NEUTRE', 'Valeur du stock, produits à risque péremption (6 mois) et marge potentielle à la revente.'),
+    [3, 2],
+    kpi(
+      false,
+      'NEUTRE',
+      "Valeur du stock au prix d'achat HT ; parmi elle, ce qui périme dans les 6 mois et ce qui dort (produits lents) ; rotation annuelle moyenne ; marge potentielle à la revente.",
+    ),
   ),
 
   // ── Achats ────────────────────────────────────────────────────────────────
   data(
     'achats-par-fournisseur',
-    'Achats par fournisseur',
-    'Montants achetés sur la période, par fournisseur',
+    'Fournisseurs',
+    'Achats de la période, délai, conformité et note de chaque fournisseur',
     'ACHATS',
     'pi pi-truck',
     [6, 5],
@@ -327,7 +356,15 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     [3, 3],
     kpi(true, 'NEUTRE', 'Réceptions de la période, commandes non livrées et taux de conformité fournisseurs en une tuile.'),
   ),
-  data('suggestions-reappro', 'Suggestions de commande', 'Produits à réapprovisionner', 'ACHATS', 'pi pi-lightbulb', [6, 5], table(false)),
+  data(
+    'suggestions-reappro',
+    'Réapprovisionnement',
+    'Ruptures et stock critique, puis les produits à commander',
+    'ACHATS',
+    'pi pi-lightbulb',
+    [6, 5],
+    table(false),
+  ),
   data(
     'performance-fournisseurs',
     'Performance fournisseurs',
@@ -355,12 +392,12 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     [3, 2],
     kpi(false, 'HAUSSE', 'Marge brute cumulée sur les 12 derniers mois glissants, avec taux moyen sur la période.'),
   ),
-  data('creances-tp', 'Créances tiers payant', 'Encours des organismes par ancienneté', 'FINANCES', 'pi pi-credit-card', [4, 4], {
+  data('creances-tp', 'Créances par ancienneté', 'Encours des organismes par ancienneté', 'FINANCES', 'pi pi-credit-card', [4, 4], {
     visualizations: ['BAR', 'HBAR', 'TABLE'],
     defaultViz: 'BAR',
     usesPeriod: false,
   }),
-  data('creances-par-organisme', 'Créances par organisme', 'Encours et part de plus de 90 jours', 'FINANCES', 'pi pi-building', [6, 5], {
+  data('creances-par-organisme', 'Créances tiers payant', "Ancienneté de l'encours, puis le détail par organisme", 'FINANCES', 'pi pi-building', [6, 5], {
     visualizations: ['TABLE', 'HBAR'],
     defaultViz: 'TABLE',
     usesPeriod: false,
@@ -368,7 +405,7 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   }),
   data(
     'differes-encours',
-    'Différés clients',
+    'Restant dû des différés',
     'Montant restant dû sur les ventes différées',
     'FINANCES',
     'pi pi-users',
@@ -378,11 +415,15 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
   data(
     'bilan-finances',
     'Bilan financier',
-    'Différés, marge 12 mois et créances tiers payant',
+    'Reste à encaisser (tiers payant et différés), marge sur 12 mois',
     'FINANCES',
     'pi pi-wallet',
-    [3, 3],
-    kpi(false, 'BAISSE', 'Différés clients non soldés, marge brute des 12 derniers mois et encours créances tiers payant.'),
+    [6, 2],
+    kpi(
+      false,
+      'BAISSE',
+      'Reste à encaisser = encours des créances tiers payant + différés clients non soldés. Marge brute et taux sur les 12 derniers mois glissants.',
+    ),
   ),
 
   // ── Mise en page ──────────────────────────────────────────────────────────
@@ -392,7 +433,7 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     description: 'Texte libre : consigne, rappel, commentaire',
     category: 'MISE_EN_PAGE',
     icon: 'pi pi-align-left',
-    defaultSize: { w: 4, h: 2 },
+    defaultSize: { w: 4, h: 4 },
     loadComponent: () => import('./note/note-widget.component').then(m => m.NoteWidgetComponent),
   },
   {
@@ -401,16 +442,17 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     description: 'Intertitre pour regrouper les tuiles',
     category: 'MISE_EN_PAGE',
     icon: 'pi pi-minus',
-    defaultSize: { w: 12, h: 1 },
+    defaultSize: { w: 12, h: 2 },
     frameless: true,
     loadComponent: () => import('./section-title/section-title-widget.component').then(m => m.SectionTitleWidgetComponent),
   },
   {
     key: 'bandeau-alertes',
     label: "Bandeau d'alertes",
-    description: "Les pastilles de l'accueil : ce qui demande une action, cliquable",
+    description: 'Compteurs des alertes critiques et à traiter, cliquables vers leur écran',
     category: 'MISE_EN_PAGE',
     icon: 'pi pi-bell',
+    // Une ligne de 40 px : les cartes tiennent sur une ligne de texte
     defaultSize: { w: 12, h: 1 },
     frameless: true,
     loadComponent: () => import('./bandeau-alertes/bandeau-alertes-widget.component').then(m => m.BandeauAlertesWidgetComponent),
@@ -491,19 +533,47 @@ const BASES: Record<string, 'HT' | 'TTC'> = {
   'ca-net': 'TTC',
   'ca-vs-n1': 'TTC',
   'marge-brute': 'TTC',
+  // Marge sur `sales_amount` (TTC, avant remise) moins le coût d'achat, comme `marge-brute`.
+  'marge-12-mois': 'TTC',
   'panier-moyen': 'HT',
   'ventes-annulees': 'TTC',
   'synthese-activite': 'TTC',
-  'peremptions-valorisees': 'TTC',
-  'stock-valorise': 'TTC',
-  'sante-stock': 'TTC',
-  'achats-periode': 'TTC',
-  'commandes-en-cours': 'TTC',
-  'synthese-achats': 'TTC',
+  // Au prix d'achat HT du lot (`lot.prixachat`), comme le bandeau : ce que l'officine perd si le lot périme.
+  'peremptions-valorisees': 'HT',
+  peremptions: 'HT',
+  // Au prix d'achat fournisseur, HT (la TVA déductible le traite ainsi, `TaxeServiceImpl`).
+  'stock-valorise': 'HT',
+  'sante-stock': 'HT',
+  // Somme de `commande.ht_amount` (`CustomCommandeRepositoryImpl.getAchatPeriode`) : le montant HT saisi à la réception.
+  'achats-periode': 'HT',
+  // `commande.gross_amount` : coût des lignes à la commande, montant HT du bon une fois reçue.
+  'commandes-en-cours': 'HT',
+  'synthese-achats': 'HT',
+};
+
+/**
+ * Widgets dont tout le contenu est repris par un autre (regroupement des tuiles, V2.1.87) : le catalogue ne propose
+ * plus que le remplaçant. Ceux qui n'en montrent qu'une partie (ca-net, rotation-stock, modes-reglement sur la
+ * période…) restent proposés.
+ */
+const REMPLACES: Record<string, string> = {
+  'alertes-stock': 'suggestions-reappro',
+  'performance-fournisseurs': 'achats-par-fournisseur',
+  'creances-tp': 'creances-par-organisme',
+  'differes-encours': 'differes-a-relancer',
+  'mes-encaissements': 'ma-caisse',
+  'peremptions-valorisees': 'peremptions',
+  'stock-valorise': 'sante-stock',
+  'achats-periode': 'synthese-achats',
+  'ca-vs-n1': 'synthese-activite',
+  'marge-12-mois': 'bilan-finances',
+  'commandes-en-cours': 'synthese-achats',
+  'qualite-fournisseurs': 'synthese-achats',
 };
 
 export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = DEFINITIONS.map(definition => ({
   ...definition,
+  ...(Object.hasOwn(REMPLACES, definition.key) ? { remplacePar: REMPLACES[definition.key] } : {}),
   ...(Object.hasOwn(DETAILS, definition.key) ? { detail: DETAILS[definition.key] } : {}),
   ...(definition.data
     ? {

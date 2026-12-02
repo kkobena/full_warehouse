@@ -133,13 +133,15 @@ public class SupplierPerformanceReportServiceImpl implements SupplierPerformance
                 + "       COUNT(DISTINCT c.id)              AS nb_commandes, "
                 + "       COALESCE(SUM(c.final_amount), 0)  AS montant_achat, "
                 + "       COALESCE(mv.avg_delivery_days, 0) AS avg_delivery_days, "
-                + "       COALESCE(mv.performance_score, 0) AS performance_score "
+                + "       COALESCE(mv.performance_score, 0) AS performance_score, "
+                + "       COALESCE(mv.conformity_rate_pct, 0) AS conformity_rate_pct "
                 + "FROM commande c "
                 + "  JOIN fournisseur f ON f.id = c.fournisseur_id "
                 + "  LEFT JOIN mv_supplier_performance mv ON mv.fournisseur_id = c.fournisseur_id "
                 + "WHERE c.order_status IN ('RECEIVED', 'CLOSED') "
                 + "  AND c.order_date BETWEEN :fromDate AND :toDate "
-                + "GROUP BY c.fournisseur_id, f.libelle, mv.avg_delivery_days, mv.performance_score "
+                + "GROUP BY c.fournisseur_id, f.libelle, mv.avg_delivery_days, mv.performance_score, "
+                + "         mv.conformity_rate_pct "
                 + "ORDER BY montant_achat DESC "
                 + "LIMIT :limit";
 
@@ -158,7 +160,8 @@ public class SupplierPerformanceReportServiceImpl implements SupplierPerformance
                         row[2] != null ? ((Number) row[2]).intValue() : 0,
                         row[3] != null ? ((Number) row[3]).longValue() : 0L,
                         row[4] != null ? ((Number) row[4]).intValue() : 0,
-                        row[5] != null ? new BigDecimal(row[5].toString()) : BigDecimal.ZERO))
+                        row[5] != null ? new BigDecimal(row[5].toString()) : BigDecimal.ZERO,
+                        row[6] != null ? new BigDecimal(row[6].toString()) : BigDecimal.ZERO))
                 .toList();
     }
 

@@ -1,3 +1,16 @@
 .context-select {
   min-width: 11rem;
 }
+
+// « Comparer à » et son info-bulle forment un bloc : l'icône reste collée au sélecteur
+.comparaison-info {
+  margin-left: -0.25rem;
+  color: var(--bs-link-color);
+  line-height: 1;
+}
+
+// Rendue dans <body> : la règle doit traverser l'encapsulation pour atteindre l'info-bulle
+::ng-deep .comparaison-tooltip .tooltip-inner {
+  max-width: 20rem;
+  font-size: 0.8rem;
+}

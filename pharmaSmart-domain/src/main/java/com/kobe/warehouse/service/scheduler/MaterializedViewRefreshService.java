@@ -51,7 +51,7 @@ public class MaterializedViewRefreshService {
      */
     static final Map<String, List<String>> CACHES_PAR_VUE = Map.of(
             "mv_daily_sales_summary", List.of("dailySalesReport"),
-            "mv_stock_alerts", List.of("stockAlerts"),
+            "mv_stock_alerts", List.of("stockAlerts", "dashboardAlertCounts"),
             "mv_monthly_top_products", List.of("topProducts"),
             "mv_stock_valuation", List.of("stockValuation"),
             "mv_stock_valuation_by_rayon", List.of("stockValuation"),

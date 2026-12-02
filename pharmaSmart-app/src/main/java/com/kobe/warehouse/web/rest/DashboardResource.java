@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -67,5 +68,15 @@ public class DashboardResource {
     @NavAccessExempt("compteurs d'alertes des badges de la barre de navigation, pour tous les rôles")
     public ResponseEntity<DashboardAlertCountDTO> getAlertCounts() {
         return ResponseEntity.ok().body(dashboardAlertService.getAlertCounts());
+    }
+
+    /**
+     * POST /dashboard/alert-counts/verification : « Vérifier maintenant » du panneau d'alertes.
+     * Recompte sans le cache, après avoir rafraîchi les alertes de stock (au plus une fois par minute).
+     */
+    @PostMapping("/dashboard/alert-counts/verification")
+    @NavAccessExempt("vérification à la demande des compteurs d'alertes, ouverte aux mêmes rôles que leur lecture")
+    public ResponseEntity<DashboardAlertCountDTO> verifierAlertCounts() {
+        return ResponseEntity.ok().body(dashboardAlertService.verifierMaintenant());
     }
 }

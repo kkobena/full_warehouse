@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { ButtonComponent, SelectComponent } from 'app/shared/ui';
 import { ComparaisonMode, PeriodPreset } from '../../models/dashboard.model';
 import { COMPARAISON_OPTIONS, PERIOD_OPTIONS, REFRESH_OPTIONS } from '../../models/period';
@@ -9,7 +10,7 @@ import { DashboardContext } from '../../data-access/dashboard-context';
 /** Période et rafraîchissement du dashboard, appliqués à toutes ses tuiles. */
 @Component({
   selector: 'app-dashboard-context-bar',
-  imports: [FormsModule, SelectComponent, ButtonComponent, DatePipe],
+  imports: [FormsModule, SelectComponent, ButtonComponent, DatePipe, NgbTooltip],
   template: `
     <div class="d-flex flex-wrap align-items-center gap-2">
       <app-select
@@ -36,6 +37,26 @@ import { DashboardContext } from '../../data-access/dashboard-context';
         [ngModel]="context.comparaison()"
         (ngModelChange)="setComparaison($event)"
       />
+      <button
+        class="btn btn-link btn-sm p-0 comparaison-info"
+        type="button"
+        container="body"
+        placement="bottom"
+        tooltipClass="comparaison-tooltip"
+        triggers="hover focus click"
+        aria-label="Comment la période de comparaison est choisie"
+        [ngbTooltip]="aideComparaison"
+      >
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+      </button>
+      <ng-template #aideComparaison>
+        <div class="text-start">
+          <p class="mb-1"><strong>Période comparable</strong> : jour → même jour de la semaine précédente ; semaine, mois,
+          trimestre, année en cours → même avancement de la précédente.</p>
+          <p class="mb-1"><strong>Période précédente</strong> : même durée, juste avant.</p>
+          <p class="mb-0"><strong>Même période N-1</strong> : mêmes dates, un an plus tôt.</p>
+        </div>
+      </ng-template>
       <app-select
         class="context-select"
         [style]="{ 'min-width': '15rem' }"

@@ -11,6 +11,7 @@ import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { DeviseDirective } from 'app/shared/utils/devise';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
 import { AppKpiAccent, DataTableComponent, KpiItemComponent, KpiStripComponent, SelectComponent } from '../../../shared/ui';
+import { dansUneSeuleAnnee, injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 
 Chart.register(...registerables);
 
@@ -116,7 +117,14 @@ export default class PnlAnalytiqueComponent implements OnInit, OnDestroy {
   private segmentEvolutionChart?: Chart;
   private readonly pnlService = inject(PnlAnalytiqueService);
 
+  /** `?du=&au=` : période d'un lien « Détail » de l'accueil, lue si elle tient dans une année (rapport annuel). */
+  private readonly periodeDemandee = injecterPeriodeDemandee();
+
   ngOnInit(): void {
+    const annee = this.periodeDemandee && dansUneSeuleAnnee(this.periodeDemandee) ? this.periodeDemandee.du.getFullYear() : null;
+    if (annee !== null && this.years.includes(annee)) {
+      this.selectedYear.set(annee);
+    }
     this.loadSegment();
   }
 

@@ -7,3 +7,8 @@
 .carte-widget {
   height: 360px;
 }
+
+// Bandeau d'alertes du pilotage : hors grille, il prend la hauteur de ses cartes
+.accueil-bandeau-alertes {
+  height: auto;
+}

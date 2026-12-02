@@ -12,6 +12,14 @@ export interface IDashboardAlertCount {
   comptesFournisseursOverdueCount: number;
   /** Parmi peremptionCount : produits dont un lot en stock est déjà périmé */
   perimeCount: number;
+  /** Lots périmés encore en stock, au prix d'achat du lot */
+  valeurPerimes?: number;
+  /** Produits périmés de classe A ou A+ */
+  perimesClasseA?: number;
+  /** Lots qui périment dans moins de 3 mois, au prix d'achat du lot */
+  valeurPeremptionsProches?: number;
+  /** Produits proches de la péremption de classe A ou A+ */
+  peremptionsProchesClasseA?: number;
 }
 
 export class DashboardAlertCount implements IDashboardAlertCount {

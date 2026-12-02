@@ -39,6 +39,8 @@ import { DashboardViewportDirective } from '../../ui/dashboard-viewport.directiv
 export class DashboardEditorComponent {
   /** Paramètre de route `:id`, lié par withComponentInputBinding. */
   readonly id = input<string>();
+  /** Paramètre de requête `edition` : ouvert depuis « Personnaliser », le tableau de bord s'ouvre en édition. */
+  readonly edition = input<string>();
 
   protected readonly facade = inject(DashboardFacade);
   protected readonly store = this.facade.store;
@@ -71,7 +73,8 @@ export class DashboardEditorComponent {
     effect(() => {
       const raw = this.id();
       const id = raw != null && /^\d+$/.test(raw) ? Number(raw) : null;
-      untracked(() => this.facade.init(id));
+      const edition = untracked(() => this.edition()) != null;
+      untracked(() => this.facade.init(id, edition));
     });
   }
 

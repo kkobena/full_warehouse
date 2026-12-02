@@ -14,6 +14,11 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: none
+      # Mêmes stratégies que pharmaSmart-app : sans elles, Spring applique CamelCaseToUnderscores
+      # et `Sales.lastCaisse` devient `last_caisse_id` au lieu de `lastcaisse_id`.
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
     properties:
       hibernate:
         default_schema: ${PHARMA_DB_SCHEMA:pharma_smart}

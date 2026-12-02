@@ -1,0 +1,83 @@
+<!-- Annonce des nouvelles alertes aux lecteurs d'écran, panneau ouvert ou non. -->
+<div aria-live="polite" class="visually-hidden">{{ alertes.annonce() }}</div>
+
+@if (alertes.disponible()) {
+  <app-offcanvas (visibleChange)="alertes.panneauOuvert.set($event)" [visible]="alertes.panneauOuvert()" width="420px">
+    <div appOffcanvasHeader class="d-flex flex-column">
+      <h2 class="panneau-titre">
+        <i aria-hidden="true" class="pi pi-bell"></i>
+        Alertes
+      </h2>
+      @if (alertes.derniereVerification(); as verification) {
+        <small class="panneau-verification">Vérifié à {{ verification | date: 'HH:mm' }}</small>
+      }
+    </div>
+
+    @if (rienATraiter()) {
+      <div class="alertes-vide">
+        <i aria-hidden="true" class="pi pi-check-circle"></i>
+        <p class="alertes-vide-titre">Rien d'urgent</p>
+        <p class="alertes-vide-texte">Aucune alerte à traiter pour le moment.</p>
+      </div>
+    }
+
+    @for (groupe of alertes.groupes(); track groupe.gravite) {
+      <section
+        [class]="'groupe-alertes groupe-' + groupe.gravite.toLowerCase().replace('_', '-')"
+        [attr.aria-labelledby]="'groupe-' + groupe.gravite"
+      >
+        @if (groupe.gravite === 'ACTIVITE') {
+          <button
+            (click)="basculerActivite()"
+            [attr.aria-expanded]="activiteDepliee()"
+            [id]="'groupe-' + groupe.gravite"
+            class="groupe-titre groupe-titre-repliable"
+            type="button"
+          >
+            <i aria-hidden="true" [class]="groupe.icone"></i>
+            <span>{{ groupe.titre }}</span>
+            <i aria-hidden="true" [class]="activiteDepliee() ? 'pi pi-chevron-up ms-auto' : 'pi pi-chevron-down ms-auto'"></i>
+          </button>
+        } @else {
+          <h3 [id]="'groupe-' + groupe.gravite" class="groupe-titre">
+            <i aria-hidden="true" [class]="groupe.icone"></i>
+            <span>{{ groupe.titre }}</span>
+          </h3>
+        }
+
+        @if (groupe.gravite !== 'ACTIVITE' || activiteDepliee()) {
+          <ul class="liste-alertes">
+            @for (alerte of groupe.alertes; track alerte.code) {
+              <li>
+                @if (alerte.lien) {
+                  <a
+                    (click)="alertes.fermerPanneau()"
+                    [queryParams]="alerte.lien.queryParams"
+                    [routerLink]="alerte.lien.route"
+                    class="alerte alerte-lien"
+                  >
+                    <ng-container [ngTemplateOutlet]="contenu" [ngTemplateOutletContext]="{ $implicit: alerte }" />
+                    <i aria-hidden="true" class="pi pi-chevron-right alerte-chevron"></i>
+                  </a>
+                } @else {
+                  <div class="alerte">
+                    <ng-container [ngTemplateOutlet]="contenu" [ngTemplateOutletContext]="{ $implicit: alerte }" />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </app-offcanvas>
+}
+
+<ng-template #contenu let-alerte>
+  <i aria-hidden="true" [class]="alerte.icone + ' alerte-icone'"></i>
+  <span class="alerte-texte">
+    <span class="alerte-libelle">{{ alerte.libelle }}</span>
+    <span class="alerte-detail">{{ alerte.detail }}</span>
+  </span>
+  <span class="alerte-nombre">{{ alerte.nombre > 999 ? '999+' : alerte.nombre }}</span>
+</ng-template>

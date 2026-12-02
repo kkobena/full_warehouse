@@ -7,8 +7,8 @@
 } @else if (!data()) {
   <app-skeleton height="100%" width="100%" />
 } @else if (empty()) {
-  <div class="widget-state">
-    <i class="pi pi-inbox" aria-hidden="true"></i>
+  <div class="widget-state" [class.is-bonne-nouvelle]="estBonneNouvelle()">
+    <i [class]="estBonneNouvelle() ? 'pi pi-check-circle' : 'pi pi-inbox'" aria-hidden="true"></i>
     <span>{{ emptyLabel() }}</span>
   </div>
 } @else {
@@ -26,6 +26,9 @@
             {{ k.value }}
             @if (k.data.unit && k.data.value != null) {
               <span class="kpi-unit">{{ k.data.unit }}</span>
+              @if (baseMontant(); as b) {
+                <span class="kpi-base" [title]="b === 'HT' ? 'Montant hors taxes' : 'Montant toutes taxes comprises'">{{ b }}</span>
+              }
             }
           </div>
           @if (tooltip(); as tip) {
@@ -46,6 +49,11 @@
           <div [class]="evolutionClass()">
             <i [class]="k.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
             {{ k.pctLabel }} <span class="kpi-evolution-ref">{{ k.data.previousLabel || 'vs période précédente' }}</span>
+          </div>
+        } @else if (k.referenceSeule; as reference) {
+          <div class="kpi-evolution is-neutre">
+            <i class="pi pi-minus" aria-hidden="true"></i>
+            <span class="kpi-evolution-ref">{{ reference }}</span>
           </div>
         }
         @if ((k.data.secondary?.length ?? 0) > 0 || k.data.detail) {
@@ -77,14 +85,28 @@
           <ng-template #header>
             <tr class="pharma-table-head">
               @for (col of t.columns; track col.field) {
-                <th scope="col" [class.text-end]="isNumeric(col.type)">{{ col.header }}</th>
+                <th scope="col" [class.text-end]="isNumeric(col.type)">{{ enTete(col) }}</th>
               }
             </tr>
           </ng-template>
           <ng-template #body let-row>
-            <tr>
+            @let destination = destinationDe(row);
+            <tr
+              (click)="ouvrirLigne(row)"
+              (keydown.enter)="ouvrirLigne(row)"
+              [attr.role]="destination ? 'link' : null"
+              [attr.tabindex]="destination ? 0 : null"
+              [attr.title]="destination?.libelle ?? null"
+              [class.ligne-cliquable]="!!destination"
+            >
               @for (col of t.columns; track col.field) {
-                <td [class.text-end]="isNumeric(col.type)">{{ formatCell(row[col.field], col.type) }}</td>
+                <td [class.text-end]="isNumeric(col.type)" [class.ecart-signale]="estEcartSignale(row[col.field], col.type)">
+                  @if (col.type === 'priorite' && row[col.field]) {
+                    <span [class]="classePriorite(row[col.field])">{{ row[col.field] }}</span>
+                  } @else {
+                    {{ formatCell(row[col.field], col.type) }}
+                  }
+                </td>
               }
             </tr>
           </ng-template>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { NgbNav, NgbNavChangeEvent, NgbNavContent, NgbNavItem, NgbNavLink } from '@ng-bootstrap/ng-bootstrap';
+import { ActivatedRoute } from '@angular/router';
 import { SalesManagementTab, SaleToolbarService } from '../../data-access/services/sale-toolbar.service';
 import { SalesJournalComponent } from '../sales-journal/sales-journal.component';
 import { SalesEnCoursComponent } from '../sales-en-cours/sales-en-cours.component';
@@ -55,6 +56,7 @@ export class SalesManagementHomeComponent implements OnInit {
   private readonly toolbarService = inject(SaleToolbarService);
   private readonly breadcrumbService = inject(BreadcrumbService);
   private readonly ability = inject(AbilityService);
+  private readonly route = inject(ActivatedRoute);
 
   protected active = signal<SalesManagementTab>('journal');
 
@@ -75,7 +77,9 @@ export class SalesManagementHomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const tab = this.toolbarService.params().activeTab;
+    // Une vente demandée par un autre écran (`?recherche=`) s'ouvre dans le journal, pas dans le dernier onglet visité.
+    const venteDemandee = this.route.snapshot.queryParamMap.has('recherche') && this.showJournal();
+    const tab = venteDemandee ? 'journal' : this.toolbarService.params().activeTab;
 
     if (this.active() === 'journal' && !this.showJournal()) {
       if (this.showPresales()) {

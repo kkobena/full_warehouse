@@ -4,49 +4,39 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
       <!-- Zone gauche : alertes -->
       <div class="quick-actions d-flex gap-2 align-items-center flex-wrap">
-        @if (peremptionCount > 0) {
-          <button
-            (click)="voirPeremptions()"
-            class="quick-alert-card quick-alert-danger"
-            title="Voir les lots périmés dans Gestion Péremptions"
-            type="button"
-          >
-            <i aria-hidden="true" class="pi pi-clock"></i>
-            <span class="quick-alert-label">Péremptions</span>
-            <span class="quick-alert-badge">{{ peremptionCount }}</span>
-          </button>
+        @for (alerte of alertesATraiter(); track alerte.code) {
+          @if (alerte.lien) {
+            <a
+              [class]="'quick-alert-card quick-alert-' + (alerte.gravite === 'CRITIQUE' ? 'danger' : 'warn')"
+              [queryParams]="alerte.lien.queryParams"
+              [routerLink]="alerte.lien.route"
+              [title]="alerte.detail"
+            >
+              <i aria-hidden="true" [class]="alerte.icone"></i>
+              <span class="quick-alert-label">{{ alerte.libelle }}</span>
+              <span class="quick-alert-badge">{{ alerte.nombre }}</span>
+            </a>
+          } @else {
+            <span
+              [class]="'quick-alert-card quick-alert-static quick-alert-' + (alerte.gravite === 'CRITIQUE' ? 'danger' : 'warn')"
+              [title]="alerte.detail"
+            >
+              <i aria-hidden="true" [class]="alerte.icone"></i>
+              <span class="quick-alert-label">{{ alerte.libelle }}</span>
+              <span class="quick-alert-badge">{{ alerte.nombre }}</span>
+            </span>
+          }
+        } @empty {
+          @if (alertesOfficine.disponible() && alertesOfficine.charge()) {
+            <span class="quick-alert-card quick-alert-static quick-alert-success">
+              <i aria-hidden="true" class="pi pi-check-circle"></i>
+              <span class="quick-alert-label">Rien d'urgent</span>
+            </span>
+          }
         }
-        @if (ruptureCount > 0) {
-          <button (click)="voirRuptures()" class="quick-alert-card quick-alert-danger" title="Voir les ruptures de stock" type="button">
-            <i aria-hidden="true" class="pi pi-exclamation-triangle"></i>
-            <span class="quick-alert-label">Ruptures</span>
-            <span class="quick-alert-badge">{{ ruptureCount }}</span>
-          </button>
-        }
-        @if (urgentCount > 0) {
-          <button
-            (click)="voirUrgents()"
-            class="quick-alert-card quick-alert-warn"
-            title="Produits à réapprovisionner en urgence"
-            type="button"
-          >
-            <i aria-hidden="true" class="pi pi-shopping-bag"></i>
-            <span class="quick-alert-label">À commander</span>
-            <span class="quick-alert-badge">{{ urgentCount }}</span>
-          </button>
-        }
-        @if (ajustementCount > 0) {
-          <button (click)="voirAjustements()" class="quick-alert-card quick-alert-info" title="Voir les ajustements de stock" type="button">
-            <i aria-hidden="true" class="pi pi-sliders-h"></i>
-            <span class="quick-alert-label">Ajustements</span>
-            <span class="quick-alert-badge">{{ ajustementCount }}</span>
-          </button>
-        }
-        @if (prixModifCount > 0) {
-          <button (click)="voirModifPrix()" class="quick-alert-card quick-alert-warn" title="Voir les modifications de prix" type="button">
-            <i aria-hidden="true" class="pi pi-dollar"></i>
-            <span class="quick-alert-label">Modif. Prix</span>
-            <span class="quick-alert-badge">{{ prixModifCount }}</span>
+        @if (alertesOfficine.disponible()) {
+          <button (click)="alertesOfficine.ouvrirPanneau()" aria-haspopup="dialog" class="btn btn-link btn-sm" type="button">
+            Tout voir<i aria-hidden="true" class="pi pi-angle-right ms-1"></i>
           </button>
         }
       </div>
@@ -55,27 +45,15 @@
       <app-pill-selector [items]="periodeOptions" [ngModel]="activePeriode()" (selectionChange)="onPeriodeChange($any($event))" />
 
       <div class="d-flex align-items-center gap-2">
+        <app-choix-accueil />
         @if (lastUpdate()) {
           <span class="last-update-label"> <i aria-hidden="true" class="pi pi-clock"></i> {{ lastUpdate() | date: 'HH:mm' }} </span>
         }
-        <div class="dashboard-periode-selector">
-          <a class="periode-pill" routerLink="/reports/sales" title="Tableau de bord CA avancé avec exports">
-            <i aria-hidden="true" class="pi pi-external-link"></i>
-            <span class="pill-label">CA avancé</span>
-          </a>
-          <a class="periode-pill" routerLink="/reports/finance" title="Marges & Résultat par segment et famille">
-            <i aria-hidden="true" class="pi pi-chart-line"></i>
-            <span class="pill-label">Marges & Résultat</span>
-          </a>
-          <a class="periode-pill" routerLink="/facturation" title="Facturation tiers-payants">
-            <i aria-hidden="true" class="pi pi-receipt"></i>
-            <span class="pill-label">Facturation</span>
-          </a>
-          <a class="periode-pill" routerLink="/differes" title="Différés clients">
-            <i aria-hidden="true" class="pi pi-calendar-times"></i>
-            <span class="pill-label">Différés</span>
-          </a>
-        </div>
+        @if (sourcesEnEchec().length > 0) {
+          <span class="last-update-label text-warning" [title]="'Non mis à jour : ' + sourcesEnEchec().join(', ')">
+            <i aria-hidden="true" class="pi pi-exclamation-triangle"></i> Données partielles
+          </span>
+        }
         <app-pill-selector [items]="graphOptions" [ngModel]="showGraphs()" (selectionChange)="showGraphs.set($any($event))" />
       </div>
     </div>
@@ -90,16 +68,22 @@
       label="CA Net"
       [value]="venteRecord()?.netAmount | number"
       valueClass="text-primary"
-      info="Ventes clôturées de la période : total des lignes au prix de vente, moins les remises accordées. Les ventes annulées en sont exclues. L'évolution compare la même durée immédiatement antérieure."
+      info="Ventes clôturées de la période : total des lignes au prix de vente, moins les remises accordées. Les ventes annulées en sont exclues. Le panier moyen est ce CA net divisé par le nombre de ventes. L'évolution compare au même jour de la semaine précédente (ou à la même portion de la semaine, du mois, de l'année précédents), arrêté à la même heure tant que la journée est en cours."
     >
+      <ng-container ngProjectAs="[kpiLabel]"
+        ><app-lien-detail cible="pilotage-tableau-de-bord" [periode]="periodeDetail()" [compact]="true"
+      /></ng-container>
       <ng-container ngProjectAs="[kpiSub]">
-        {{ venteRecord()?.saleCount | number }} ventes
+        {{ venteRecord()?.saleCount | number }} ventes · panier {{ panierMoyen() | number: '1.0-0' }}
         @if (caEvolutionPct() !== null) {
           ·
           <span [class]="caEvolutionPct()! >= 0 ? 'evolution-positive' : 'evolution-negative'">
             <i [class]="caEvolutionPct()! >= 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'" aria-hidden="true"></i>
             {{ caEvolutionPct() | number: '1.1-1' }}%
           </span>
+        }
+        @if (libelleReference(); as reference) {
+          <span class="d-block small text-body-secondary">{{ reference }}</span>
         }
       </ng-container>
     </app-kpi-item>
@@ -113,6 +97,9 @@
       valueClass="text-success"
       info="Net vendu de la période moins le coût d'achat des quantités sorties. Le taux rapporte cette marge au CA net."
     >
+      <ng-container ngProjectAs="[kpiLabel]"
+        ><app-lien-detail cible="pilotage-rentabilite" [periode]="periodeDetail()" [compact]="true"
+      /></ng-container>
       <ng-container ngProjectAs="[kpiSub]">
         {{ margePeriode()?.taux | number: '1.1-1' }} % · coût {{ margePeriode()?.cout | number }}
       </ng-container>
@@ -125,6 +112,9 @@
       [value]="vno()?.netAmount | number"
       info="Part du CA net encaissée au comptoir, sans tiers payant. Le second montant est celui des ventes annulées de la période, déjà retirées du CA."
     >
+      <ng-container ngProjectAs="[kpiLabel]"
+        ><app-lien-detail cible="rapport-ventes" [periode]="periodeDetail()" [compact]="true"
+      /></ng-container>
       <ng-container ngProjectAs="[kpiSub]">
         {{ vno()?.saleCount | number }} vente(s) · annulée(s) {{ canceled()?.netAmount | number }}
       </ng-container>
@@ -138,6 +128,9 @@
         [value]="assurance()?.netAmount | number"
         info="Ventes couvertes par un organisme. Le montant est le net de la vente, part assuré comprise ; la part payeur est celle qui sera facturée à l'organisme."
       >
+        <ng-container ngProjectAs="[kpiLabel]"
+          ><app-lien-detail cible="rapport-ventes" [periode]="periodeDetail()" [compact]="true"
+        /></ng-container>
         <ng-container ngProjectAs="[kpiSub]">
           {{ assurance()?.saleCount | number }} vente(s) · part payeur {{ assurance()?.partTiersPayant | number }}
         </ng-container>
@@ -152,24 +145,12 @@
         [value]="venteDepot()?.netAmount | number"
         info="Transferts vers un dépositaire. Suivis hors chiffre d'affaires déclaré : ce montant ne s'ajoute pas au CA net."
       >
+        <ng-container ngProjectAs="[kpiLabel]"
+          ><app-lien-detail cible="rapport-ventes" [periode]="periodeDetail()" [compact]="true"
+        /></ng-container>
         <ng-container ngProjectAs="[kpiSub]">{{ venteDepot()?.saleCount | number }} vente(s) dépôt</ng-container>
       </app-kpi-item>
     }
-
-    <app-kpi-item
-      [accent]="'danger'"
-      icon="pi pi-credit-card"
-      iconClass="text-danger"
-      label="Créances TP"
-      [value]="totalCreances() | number"
-      valueClass="text-danger"
-      info="Reste dû des factures tiers payant non soldées, toutes périodes confondues : TTC facturé moins ce qui a été réglé. Le détail au-delà de 90 jours est la part de cet encours la plus ancienne ; le taux de recouvrement, lui, rapporte le réglé au facturé sur la période affichée."
-    >
-      <ng-container ngProjectAs="[kpiLabel]"><em class="kpi-strip-scope">encours</em></ng-container>
-      <ng-container ngProjectAs="[kpiSub]">
-        &gt;90j {{ creancesPlusDe90j() | number }} · recouv. {{ facturationKpi()?.tauxRecouvrement | number: '1.0-1' }}%
-      </ng-container>
-    </app-kpi-item>
 
     <app-kpi-item
       [accent]="'warning'"
@@ -180,26 +161,11 @@
       valueClass="text-warning"
       info="Commandes réceptionnées et clôturées sur la période, en montant HT. Le second montant en retire les remises fournisseur."
     >
+      <ng-container ngProjectAs="[kpiLabel]"
+        ><app-lien-detail cible="pilotage-achats-stock" [periode]="periodeDetail()" [compact]="true"
+      /></ng-container>
       <ng-container ngProjectAs="[kpiSub]">
         {{ achatRecord()?.achatCount | number }} cdes · HT {{ achatRecord()?.netAmount | number }}
-      </ng-container>
-    </app-kpi-item>
-
-    <app-kpi-item
-      [accent]="'success'"
-      icon="pi pi-box"
-      iconClass="text-success"
-      label="Stock valorisé"
-      [value]="stockValuationSummary()?.totalPurchaseValue | number"
-      valueClass="text-success"
-      info="Stock disponible des produits actifs, gratuités incluses, au prix d'achat du fournisseur principal. La marge potentielle est la moyenne des taux par référence : chaque produit compte pour un, sans pondération par la valeur en stock."
-    >
-      <ng-container ngProjectAs="[kpiLabel]"
-        ><em class="kpi-strip-scope">au {{ aujourdhui | date: 'dd/MM' }}</em></ng-container
-      >
-      <ng-container ngProjectAs="[kpiSub]">
-        {{ stockValuationSummary()?.totalProducts | number }} réf. · marge pot.
-        {{ stockValuationSummary()?.averageMarginPercentage | number: '1.1-1' }} %
       </ng-container>
     </app-kpi-item>
 
@@ -212,15 +178,166 @@
       valueClass="text-warning"
       info="Reste dû sur les ventes à crédit encore impayées, tous clients et toutes périodes. « Accordé » est le montant initial de ces ventes, « remb. » ce qui a déjà été réglé."
     >
+      <ng-container ngProjectAs="[kpiLabel]"><app-lien-detail cible="differes" [compact]="true" /></ng-container>
       <ng-container ngProjectAs="[kpiLabel]"><em class="kpi-strip-scope">encours</em></ng-container>
       <ng-container ngProjectAs="[kpiSub]">
         accordé {{ differeSummary()?.saleAmount | number }} · remb. {{ differeSummary()?.paidAmount | number }}
       </ng-container>
     </app-kpi-item>
+
+    <app-kpi-item
+      [accent]="'danger'"
+      icon="pi pi-credit-card"
+      iconClass="text-danger"
+      label="Créances TP"
+      [value]="totalCreances() | number"
+      valueClass="text-danger"
+      info="Reste dû des factures tiers payant non soldées, toutes périodes confondues : TTC facturé moins ce qui a été réglé. Le détail au-delà de 90 jours est la part de cet encours la plus ancienne ; le taux de recouvrement, lui, rapporte le réglé au facturé sur la période affichée."
+    >
+      <ng-container ngProjectAs="[kpiLabel]"><app-lien-detail cible="facturation-factures" [compact]="true" /></ng-container>
+      <ng-container ngProjectAs="[kpiLabel]"><em class="kpi-strip-scope">encours</em></ng-container>
+      <ng-container ngProjectAs="[kpiSub]">
+        &gt;90j {{ creancesPlusDe90j() | number }} · recouv. {{ facturationKpi()?.tauxRecouvrement | number: '1.0-1' }}%
+      </ng-container>
+    </app-kpi-item>
+
+    <app-kpi-item
+      [accent]="'success'"
+      icon="pi pi-box"
+      iconClass="text-success"
+      label="Stock valorisé"
+      [value]="stockValuationSummary()?.totalPurchaseValue | number"
+      valueClass="text-success"
+      info="Stock disponible des produits actifs, gratuités incluses, au prix d'achat du fournisseur principal. La marge potentielle est la moyenne des taux par référence : chaque produit compte pour un, sans pondération par la valeur en stock."
+    >
+      <ng-container ngProjectAs="[kpiLabel]"><app-lien-detail cible="rapport-stock-valorisation" [compact]="true" /></ng-container>
+      <ng-container ngProjectAs="[kpiLabel]"
+        ><em class="kpi-strip-scope">au {{ aujourdhui | date: 'dd/MM' }}</em></ng-container
+      >
+      <ng-container ngProjectAs="[kpiSub]">
+        {{ stockValuationSummary()?.totalProducts | number }} réf. · marge pot.
+        {{ stockValuationSummary()?.averageMarginPercentage | number: '1.1-1' }} %
+      </ng-container>
+    </app-kpi-item>
   </app-kpi-strip>
 
-  <!-- ─── Règlement + Tiers-payant ──────────────────────────────────────────── -->
+  <!-- ─── 1. La journée : ce qu'il y a à faire, et l'état des caisses ──────── -->
+  @if (widgetAutorise('a-faire') || widgetAutorise('caisses-du-jour')) {
+    <div class="row">
+      @if (widgetAutorise('a-faire')) {
+        <!-- Seule, la carte prend toute la largeur ; à côté des caisses, elle leur laisse la plus grande part. -->
+        <div [class]="widgetAutorise('caisses-du-jour') ? 'col-12 col-xl-5 mb-2' : 'col-12 mb-2'">
+          <div class="card h-100 data-card">
+            <div class="card-header">
+              <h5 class="card-title">
+                <i aria-hidden="true" class="pi pi-check-square text-primary"></i>
+                À faire aujourd'hui
+              </h5>
+            </div>
+            <div class="card-body p-0 carte-widget">
+              <app-data-widget class="widget-encarte" [item]="widgetAFaire" />
+            </div>
+          </div>
+        </div>
+      }
+      @if (widgetAutorise('caisses-du-jour')) {
+        <div [class]="widgetAutorise('a-faire') ? 'col-12 col-xl-7 mb-2' : 'col-12 mb-2'">
+          <div class="card h-100 data-card">
+            <div class="card-header">
+              <h5 class="card-title">
+                <i aria-hidden="true" class="pi pi-wallet text-info"></i>
+                Caisses du jour
+              </h5>
+              <app-lien-detail cible="gestion-caisses" />
+            </div>
+            <div class="card-body p-0 carte-widget">
+              <app-data-widget class="widget-encarte" [item]="widgetCaissesDuJour" />
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ─── 2. Ce qui se vend, et comment c'est encaissé ─────────────────────── -->
   <div class="row">
+    <!-- Meilleures ventes : une carte, triée en valeur ou en quantité -->
+    <div class="col-xl-6 col-md-6 mb-2">
+      <div class="card h-100 data-card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i aria-hidden="true" class="pi pi-chart-bar text-warning"></i>
+            Meilleures ventes
+          </h5>
+          <div class="d-flex align-items-center gap-2">
+            <app-pill-selector [items]="triTopOptions" [ngModel]="triTopVentes()" (selectionChange)="onTriTopVentesChange($any($event))" />
+            <app-select
+              (ngModelChange)="TOP_MAX_VENTES.set($any($event))"
+              (selectionChange)="onTopVentesChange($any($event))"
+              [items]="tops"
+              [ngModel]="TOP_MAX_VENTES()"
+              bindLabel="label"
+            ></app-select>
+            <app-lien-detail cible="pilotage-analyser-produits" [periode]="periodeDetail()" />
+          </div>
+        </div>
+        <div class="card-body p-0">
+          @if (!showGraphs()) {
+            <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="topVentes()">
+              <ng-template #header>
+                <tr class="pharma-table-head">
+                  <th style="width: 40px">#</th>
+                  <th>Libellé</th>
+                  <th class="text-end">Quantité</th>
+                  <th class="text-end">Montant HT</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-produit let-rowIndex="rowIndex">
+                <tr>
+                  <td>
+                    @if (rowIndex === 0) {
+                      <span class="rank-gold">#1</span>
+                    } @else if (rowIndex === 1) {
+                      <span class="rank-silver">#2</span>
+                    } @else if (rowIndex === 2) {
+                      <span class="rank-bronze">#3</span>
+                    } @else {
+                      <span class="text-muted small">{{ rowIndex + 1 }}</span>
+                    }
+                  </td>
+                  <td>{{ produit.libelle }}</td>
+                  <td class="text-end" [class.fw-bold]="triTopVentes() === 'quantite'">{{ produit.quantitySold | number }}</td>
+                  <td class="text-end" [class.fw-bold]="triTopVentes() === 'montant'">{{ produit.montantHt | number }}</td>
+                </tr>
+              </ng-template>
+              <ng-template #footer>
+                <tr>
+                  <td></td>
+                  <td class="fw-bold">Total</td>
+                  <td class="text-end fw-bold">{{ totauxTopVentes().quantite | number }}</td>
+                  <td class="text-end fw-bold">{{ totauxTopVentes().montant | number }}</td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr>
+                  <td class="pharma-empty-message" colspan="4">
+                    <div class="pharma-empty-content">
+                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <p class="mt-2 text-muted mb-0">Aucune donnée sur la période sélectionnée</p>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <div class="p-3">
+              <app-chart [data]="topVentesChartData()" [options]="topVentesChartOptions()" height="400px" type="bar"></app-chart>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
     <!-- Mode de règlement -->
     <div class="col-xl-6 col-md-6 mb-2">
       <div class="card h-100 data-card">
@@ -229,6 +346,7 @@
             <i aria-hidden="true" class="pi pi-credit-card text-info"></i>
             Total par mode de règlement
           </h5>
+          <app-lien-detail cible="pilotage-tresorerie" [periode]="periodeDetail()" />
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
@@ -264,7 +382,10 @@
         </div>
       </div>
     </div>
+  </div>
 
+  <!-- ─── 3. Tiers payant et fournisseurs : à suivre sur la période ────────── -->
+  <div class="row">
     <!-- Ventes par tiers-payant — avec rang (P4) -->
     <div class="col-xl-6 col-md-6 mb-2">
       <div class="card h-100 data-card">
@@ -273,13 +394,16 @@
             <i aria-hidden="true" class="pi pi-chart-pie text-success"></i>
             Ventes par tiers payant
           </h5>
-          <app-select
-            (ngModelChange)="TOP_MAX_TP.set($any($event))"
-            (selectionChange)="onTopTiersPayantChange($any($event))"
-            [items]="tops"
-            [ngModel]="TOP_MAX_TP()"
-            bindLabel="label"
-          ></app-select>
+          <div class="d-flex align-items-center gap-2">
+            <app-select
+              (ngModelChange)="TOP_MAX_TP.set($any($event))"
+              (selectionChange)="onTopTiersPayantChange($any($event))"
+              [items]="tops"
+              [ngModel]="TOP_MAX_TP()"
+              bindLabel="label"
+            ></app-select>
+            <app-lien-detail cible="facturation-edition" />
+          </div>
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
@@ -327,10 +451,8 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="row">
-    <!-- Achats par fournisseur -->
+    <!-- Achats par fournisseur : le classement de la période ; la qualité se lit dans le rapport partenaires -->
     <div class="col-xl-6 col-md-6 mb-2">
       <div class="card h-100 data-card">
         <div class="card-header">
@@ -338,13 +460,16 @@
             <i aria-hidden="true" class="pi pi-truck text-warning"></i>
             Achats par fournisseur
           </h5>
-          <app-select
-            (ngModelChange)="TOP_MAX_FOURNISSEUR.set($event)"
-            (selectionChange)="onTopFournisseurChange($any($event))"
-            [items]="tops"
-            [ngModel]="TOP_MAX_FOURNISSEUR()"
-            bindLabel="label"
-          ></app-select>
+          <div class="d-flex align-items-center gap-2">
+            <app-select
+              (ngModelChange)="TOP_MAX_FOURNISSEUR.set($event)"
+              (selectionChange)="onTopFournisseurChange($any($event))"
+              [items]="tops"
+              [ngModel]="TOP_MAX_FOURNISSEUR()"
+              bindLabel="label"
+            ></app-select>
+            <app-lien-detail cible="pilotage-achats-stock" [periode]="periodeDetail()" />
+          </div>
         </div>
         <div class="card-body p-0">
           @if (!showGraphs()) {
@@ -353,8 +478,6 @@
                 <tr class="pharma-table-head">
                   <th style="width: 40px">#</th>
                   <th>Fournisseur</th>
-                  <th class="text-end">Score</th>
-                  <th class="text-end">Délai (j)</th>
                   <th class="text-end">Montant</th>
                 </tr>
               </ng-template>
@@ -372,21 +495,12 @@
                     }
                   </td>
                   <td>{{ f.fournisseurName }}</td>
-                  <td
-                    class="text-end"
-                    [class.text-danger]="(f.performanceScore ?? 0) < 50"
-                    [class.text-success]="(f.performanceScore ?? 0) >= 70"
-                    [class.text-warning]="(f.performanceScore ?? 0) >= 50 && (f.performanceScore ?? 0) < 70"
-                  >
-                    {{ f.performanceScore | number: '1.0-0' }}
-                  </td>
-                  <td class="text-end">{{ f.avgDeliveryDays }}</td>
                   <td class="text-end fw-bold text-warning">{{ f.montantAchat | number }}</td>
                 </tr>
               </ng-template>
               <ng-template #emptymessage>
                 <tr>
-                  <td class="pharma-empty-message" colspan="5">
+                  <td class="pharma-empty-message" colspan="3">
                     <div class="pharma-empty-content">
                       <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
                       <p class="mt-2 text-muted mb-0">Aucun achat sur la période sélectionnée</p>
@@ -401,273 +515,34 @@
             </div>
           }
         </div>
-        @if (supplierSummary()) {
-          <div class="card-footer d-flex justify-content-between">
-            <span class="footer-label"
-              >Qualité sur 12 mois : <strong>{{ supplierSummary().avgConformityRate | number: '1.0-1' }} %</strong></span
-            >
-            <span class="badge bg-info-subtle text-info"
-              >{{ supplierSummary().avgDeliveryDays | number: '1.0-1' }} j délai moy. sur 12 mois</span
-            >
+        @if (peutVoirQualiteFournisseurs()) {
+          <div class="card-footer text-end">
+            <a [queryParams]="{ onglet: 'supplier-performance' }" class="footer-label" routerLink="/reports/partners">
+              Qualité et délais des fournisseurs<i aria-hidden="true" class="pi pi-angle-right ms-1"></i>
+            </a>
           </div>
         }
       </div>
     </div>
-
-    <div class="col-xl-6 col-md-6 mb-2">
-      <div class="card h-100 data-card">
-        <div class="card-header">
-          <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-chart-bar text-warning"></i>
-            Meilleures ventes en valeur
-          </h5>
-          <app-select
-            (ngModelChange)="TOP_MAX_AMOUNT.set($any($event))"
-            (selectionChange)="onTopAmountChange($any($event))"
-            [items]="tops"
-            [ngModel]="TOP_MAX_AMOUNT()"
-            bindLabel="label"
-          ></app-select>
-        </div>
-        <div class="card-body p-0">
-          @if (!showGraphs()) {
-            <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="rowAmount()">
-              <ng-template #header>
-                <tr class="pharma-table-head">
-                  <th style="width: 40px">#</th>
-                  <th>Libellé</th>
-                  <th class="text-end">Quantité</th>
-                  <th class="text-end">Montant</th>
-                </tr>
-              </ng-template>
-              <ng-template #body let-produit let-rowIndex="rowIndex">
-                <tr>
-                  <td>
-                    @if (rowIndex === 0) {
-                      <span class="rank-gold">#1</span>
-                    } @else if (rowIndex === 1) {
-                      <span class="rank-silver">#2</span>
-                    } @else if (rowIndex === 2) {
-                      <span class="rank-bronze">#3</span>
-                    } @else {
-                      <span class="text-muted small">{{ rowIndex + 1 }}</span>
-                    }
-                  </td>
-                  <td>{{ produit.libelle }}</td>
-                  <td class="text-end">{{ produit.quantitySold | number }}</td>
-                  <td class="text-end fw-bold text-warning">{{ produit.montantHt | number }}</td>
-                </tr>
-              </ng-template>
-              <ng-template #footer>
-                <tr>
-                  <td></td>
-                  <td class="fw-bold">Total</td>
-                  <td class="text-end fw-bold">{{ totalQuantityTopAmount() | number }}</td>
-                  <td class="text-end fw-bold">{{ totalAmountTopAmount() | number }}</td>
-                </tr>
-              </ng-template>
-              <ng-template #emptymessage>
-                <tr>
-                  <td class="pharma-empty-message" colspan="4">
-                    <div class="pharma-empty-content">
-                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
-                      <p class="mt-2 text-muted mb-0">Aucune donnée sur la période sélectionnée</p>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-            </app-data-table>
-          } @else {
-            <div class="p-3">
-              <app-chart [data]="amountChartData()" [options]="amountChartOptions()" height="400px" type="bar"></app-chart>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
   </div>
 
-  <div class="row">
-    <!-- Meilleures ventes en quantité — avec rang -->
-    <div class="col-lg-6 mb-2">
-      <div class="card h-100 data-card">
-        <div class="card-header">
-          <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-chart-bar text-primary"></i>
-            Meilleures ventes en quantité
-          </h5>
-          <app-select
-            (ngModelChange)="TOP_MAX_QUANTITY.set($any($event))"
-            (selectionChange)="onTopQuantityChange($any($event))"
-            [items]="tops"
-            [ngModel]="TOP_MAX_QUANTITY()"
-            bindLabel="label"
-          ></app-select>
-        </div>
-        <div class="card-body p-0">
-          @if (!showGraphs()) {
-            <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="rowQuantity()">
-              <ng-template #header>
-                <tr class="pharma-table-head">
-                  <th style="width: 40px">#</th>
-                  <th>Libellé</th>
-                  <th class="text-end">Montant</th>
-                  <th class="text-end">Quantité</th>
-                </tr>
-              </ng-template>
-              <ng-template #body let-produit let-rowIndex="rowIndex">
-                <tr>
-                  <td>
-                    @if (rowIndex === 0) {
-                      <span class="rank-gold">#1</span>
-                    } @else if (rowIndex === 1) {
-                      <span class="rank-silver">#2</span>
-                    } @else if (rowIndex === 2) {
-                      <span class="rank-bronze">#3</span>
-                    } @else {
-                      <span class="text-muted small">{{ rowIndex + 1 }}</span>
-                    }
-                  </td>
-                  <td>{{ produit.libelle }}</td>
-                  <td class="text-end">{{ produit.montantHt | number }}</td>
-                  <td class="text-end fw-bold text-primary">{{ produit.quantitySold | number }}</td>
-                </tr>
-              </ng-template>
-              <ng-template #footer>
-                <tr>
-                  <td></td>
-                  <td class="fw-bold">Total</td>
-                  <td class="text-end fw-bold">{{ totalAmountTopQuantity() | number }}</td>
-                  <td class="text-end fw-bold">{{ totalQuantityToQuantity() | number }}</td>
-                </tr>
-              </ng-template>
-              <ng-template #emptymessage>
-                <tr>
-                  <td class="pharma-empty-message" colspan="4">
-                    <div class="pharma-empty-content">
-                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
-                      <p class="mt-2 text-muted mb-0">Aucune donnée sur la période sélectionnée</p>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-            </app-data-table>
-          } @else {
-            <div class="p-3">
-              <app-chart [data]="quantityChartData()" [options]="quantityChartOptions()" height="400px" type="bar"></app-chart>
-            </div>
-          }
+  <!-- ─── 4. Stock dormant : une revue hebdomadaire plus que quotidienne ───── -->
+  @if (widgetAutorise('stock-dormant')) {
+    <div class="row">
+      <div class="col-12 mb-2">
+        <div class="card data-card">
+          <div class="card-header">
+            <h5 class="card-title">
+              <i aria-hidden="true" class="pi pi-pause-circle text-secondary"></i>
+              Stock dormant
+            </h5>
+            <app-lien-detail cible="pilotage-achats-stock" />
+          </div>
+          <div class="card-body p-0 carte-widget">
+            <app-data-widget class="widget-encarte" [item]="widgetStockDormant" />
+          </div>
         </div>
       </div>
     </div>
-
-    <!-- Analyse Pareto 20/80 — onglets Quantité / Montant  -->
-    <div class="col-lg-6 mb-2">
-      <div class="card h-100 data-card">
-        <div class="card-header">
-          <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-chart-line text-info"></i>
-            Analyse Pareto 20/80
-          </h5>
-          <app-pill-selector [items]="paretoOptions" [(ngModel)]="activePareto" />
-        </div>
-        <div class="card-body p-0">
-          @if (activePareto === 'qty') {
-            @if (!showGraphs()) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="row20x80()">
-                <ng-template #header>
-                  <tr class="pharma-table-head">
-                    <th>Libellé</th>
-                    <th>Cip</th>
-                    <th class="text-end">Quantité</th>
-                    <th class="text-end">%Qté</th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-produit>
-                  <tr>
-                    <td>{{ produit.libelle }}</td>
-                    <td>
-                      <span class="pharma-code">{{ produit.codeCip }}</span>
-                    </td>
-                    <td class="text-end">{{ produit.total | number }}</td>
-                    <td class="text-end fw-bold text-info">{{ produit.pourcentage }}</td>
-                  </tr>
-                </ng-template>
-                <ng-template #footer>
-                  <tr>
-                    <td class="fw-bold" colspan="2">Total</td>
-                    <td class="text-end fw-bold">{{ totalQuantity20x80() | number }}</td>
-                    <td class="text-end fw-bold">{{ totalQuantityAvg() | number }}</td>
-                  </tr>
-                </ng-template>
-                <ng-template #emptymessage>
-                  <tr>
-                    <td class="pharma-empty-message" colspan="4">
-                      <div class="pharma-empty-content">
-                        <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
-                        <p class="mt-2 text-muted mb-0">Aucune donnée sur la période sélectionnée</p>
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </app-data-table>
-            } @else {
-              <div class="p-3">
-                <app-chart [data]="twentyEightyChartData()" [options]="twentyEightyChartOptions()" height="400px" type="bar"></app-chart>
-              </div>
-            }
-          } @else {
-            @if (!showGraphs()) {
-              <app-data-table [scrollable]="true" [stripedRows]="true" scrollHeight="400px" [value]="row20x80Montant()">
-                <ng-template #header>
-                  <tr class="pharma-table-head">
-                    <th>Libellé</th>
-                    <th>Cip</th>
-                    <th class="text-end">Montant</th>
-                    <th class="text-end">%Montant</th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-produit>
-                  <tr>
-                    <td>{{ produit.libelle }}</td>
-                    <td>
-                      <span class="pharma-code">{{ produit.codeCip }}</span>
-                    </td>
-                    <td class="text-end">{{ produit.total | number }}</td>
-                    <td class="text-end fw-bold text-info">{{ produit.pourcentage }}</td>
-                  </tr>
-                </ng-template>
-                <ng-template #footer>
-                  <tr>
-                    <td class="fw-bold" colspan="2">Total</td>
-                    <td class="text-end fw-bold">{{ totalAmount20x80() | number }}</td>
-                    <td class="text-end fw-bold">{{ totalAmountAvg() | number }}</td>
-                  </tr>
-                </ng-template>
-                <ng-template #emptymessage>
-                  <tr>
-                    <td class="pharma-empty-message" colspan="4">
-                      <div class="pharma-empty-content">
-                        <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
-                        <p class="mt-2 text-muted mb-0">Aucune donnée sur la période sélectionnée</p>
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </app-data-table>
-            } @else {
-              <div class="p-3">
-                <app-chart
-                  [data]="twentyEightyMontantChartData()"
-                  [options]="twentyEightyChartOptions()"
-                  height="400px"
-                  type="bar"
-                ></app-chart>
-              </div>
-            }
-          }
-        </div>
-      </div>
-    </div>
-  </div>
+  }
 </div>

@@ -51,4 +51,10 @@ public interface DashboardLayoutRepository extends JpaRepository<DashboardLayout
      * Find by user and name
      */
     Optional<DashboardLayout> findByUserAndName(AppUser user, String name);
+
+    /** Tous les layouts de l'utilisateur, du plus récemment modifié au plus ancien. */
+    List<DashboardLayout> findAllByUserOrderByUpdatedAtDesc(AppUser user);
+
+    /** La copie personnelle d'un tableau de bord système, s'il en a déjà fait une. */
+    Optional<DashboardLayout> findFirstByUserAndModeleIdOrderByUpdatedAtDesc(AppUser user, Integer modeleId);
 }

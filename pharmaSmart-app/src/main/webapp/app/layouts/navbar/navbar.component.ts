@@ -6,7 +6,7 @@ import { environment } from 'environments/environment';
 import { AccountService } from 'app/core/auth/account.service';
 import { LoginService } from 'app/login/login.service';
 import { NavItem } from './navbar-item.model';
-import { faChevronDown, faSlidersH } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faChevronDown, faSlidersH } from '@fortawesome/free-solid-svg-icons';
 import { NgbCollapse, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { NavFlyoutComponent } from '../shared/nav-flyout/nav-flyout.component';
@@ -16,6 +16,7 @@ import { Authority } from '../../config/authority.constants';
 import { NavigationService } from '../../core/config/navigation.service';
 import { TauriPrinterService } from '../../shared/services/tauri-printer.service';
 import { AlertBadgeService } from '../../shared/services/alert-badge.service';
+import { AlertesOfficineService } from '../../shared/alertes/alertes-officine.service';
 import { NavStore } from 'app/core/store/nav.store';
 import { CommonModule } from '@angular/common';
 import TranslateDirective from '../../shared/language/translate.directive';
@@ -62,12 +63,14 @@ export default class NavbarComponent implements OnInit {
 
   protected readonly faSlidersH = faSlidersH;
   protected readonly faChevronDown = faChevronDown;
+  protected readonly faBell = faBell;
   protected isNavbarCollapsed = signal(true);
   protected readonly isMobileSignal = signal(window.innerWidth <= 768);
   protected readonly version = signal('');
   protected account = inject(AccountService).trackCurrentAccount();
   protected readonly navItems = signal<NavItem[]>([]);
   protected readonly alertBadgeService = inject(AlertBadgeService);
+  protected readonly alertes = inject(AlertesOfficineService);
   /** Menus de premier niveau contenant la page courante (voir `nav-active.ts`). */
   protected readonly menusActifs = menusActifs(inject(Router), this.navItems);
   private hoverOpenTimer?: number;

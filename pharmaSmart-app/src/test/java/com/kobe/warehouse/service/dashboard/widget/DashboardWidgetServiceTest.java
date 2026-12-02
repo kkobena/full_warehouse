@@ -95,6 +95,53 @@ class DashboardWidgetServiceTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    @DisplayName("une synthèse est gardée en cache par période et paramètres ; un widget ordinaire jamais")
+    void cacheDesSyntheses() {
+        java.util.concurrent.atomic.AtomicInteger appelsSynthese = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger appelsOrdinaire = new java.util.concurrent.atomic.AtomicInteger();
+        WidgetDataProvider synthese = WidgetDataProvider.enCache("synthese", (context, params) -> {
+            appelsSynthese.incrementAndGet();
+            return new WidgetData.Kpi(1, null, "F", null);
+        });
+        WidgetDataProvider ordinaire = WidgetDataProvider.of("ordinaire", (context, params) -> {
+            appelsOrdinaire.incrementAndGet();
+            return new WidgetData.Kpi(1, null, "F", null);
+        });
+        DashboardWidgetService service = new DashboardWidgetService(providers(synthese, ordinaire), authorization);
+        LocalDate debut = LocalDate.of(2026, 9, 1);
+        LocalDate fin = LocalDate.of(2026, 9, 28);
+
+        service.load("synthese", debut, fin, 1, Map.of());
+        service.load("synthese", debut, fin, 1, Map.of());
+        assertThat(appelsSynthese).hasValue(1);
+
+        // autre comparaison, autre période : recalculées
+        service.load("synthese", debut, fin, 1, Map.of("comparaison", "N1"));
+        service.load("synthese", debut, fin.minusDays(1), 1, Map.of());
+        assertThat(appelsSynthese).hasValue(3);
+
+        service.load("ordinaire", debut, fin, 1, Map.of());
+        service.load("ordinaire", debut, fin, 1, Map.of());
+        assertThat(appelsOrdinaire).hasValue(2);
+    }
+
+    @Test
+    @DisplayName("le cache ne dispense pas du contrôle des droits")
+    void cacheApresLesDroits() {
+        WidgetDataProvider synthese =
+                WidgetDataProvider.enCache("synthese", (context, params) -> new WidgetData.Kpi(1, null, "F", null));
+        DashboardWidgetService service = new DashboardWidgetService(providers(synthese), authorization);
+        service.load("synthese", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 28), 1, Map.of());
+
+        doThrow(new ForbiddenOperationException("refus", "refus"))
+                .when(authorization)
+                .checkCanLoad("synthese");
+        assertThatThrownBy(() ->
+                        service.load("synthese", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 28), 1, Map.of()))
+                .isInstanceOf(ForbiddenOperationException.class);
+    }
+
     private static WidgetDataProvider provider(String key) {
         WidgetDataProvider provider = mock(WidgetDataProvider.class);
         when(provider.key()).thenReturn(key);

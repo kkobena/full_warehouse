@@ -18,6 +18,14 @@ public interface WidgetDataProvider {
 
     WidgetData load(WidgetContext context, Map<String, String> params);
 
+    /**
+     * Synthèse coûteuse (plusieurs agrégats) et identique pour tous les utilisateurs : le résultat est gardé
+     * quelques minutes, par période et paramètres. Jamais pour un widget qui filtre sur le login.
+     */
+    default boolean miseEnCache() {
+        return false;
+    }
+
     /** Fournisseur déclaré en une ligne dans une classe {@code @Configuration}. */
     static WidgetDataProvider of(String key, BiFunction<WidgetContext, Map<String, String>, WidgetData> loader) {
         return new WidgetDataProvider() {
@@ -29,6 +37,27 @@ public interface WidgetDataProvider {
             @Override
             public WidgetData load(WidgetContext context, Map<String, String> params) {
                 return loader.apply(context, params);
+            }
+        };
+    }
+
+    /** Synthèse mise en cache quelques minutes (voir {@link #miseEnCache()}). */
+    static WidgetDataProvider enCache(String key, BiFunction<WidgetContext, Map<String, String>, WidgetData> loader) {
+        WidgetDataProvider provider = of(key, loader);
+        return new WidgetDataProvider() {
+            @Override
+            public String key() {
+                return key;
+            }
+
+            @Override
+            public WidgetData load(WidgetContext context, Map<String, String> params) {
+                return provider.load(context, params);
+            }
+
+            @Override
+            public boolean miseEnCache() {
+                return true;
             }
         };
     }

@@ -1,4 +1,6 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { lireOngletDemande } from 'app/shared/lien-detail/onglet-demande';
 import { AbilityService } from 'app/core/auth/ability.service';
 import { CommonModule } from '@angular/common';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
@@ -52,6 +54,7 @@ export default class SalesReportsComponent implements OnInit {
   /** Menu replié : ces rapports affichent de larges tableaux et graphiques. */
   protected readonly menuReplie = signal(false);
   private readonly ability = inject(AbilityService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly showDashboardCa = this.ability.canSignal('display', 'rapport-ventes.dashboard-ca');
   protected readonly showSalesSummary = this.ability.canSignal('display', 'rapport-ventes.sales-summary');
@@ -69,6 +72,25 @@ export default class SalesReportsComponent implements OnInit {
   protected readonly showClientRetention = this.ability.canSignal('display', 'rapport-ventes.client-retention');
 
   ngOnInit(): void {
+    // `?onglet=` : lien « Détail » de l'accueil, qui ouvre directement le rapport du chiffre.
+    const demande = lireOngletDemande(this.route, {
+      'dashboard-ca': this.showDashboardCa,
+      'sales-summary': this.showSalesSummary,
+      'top-products': this.showTopProducts,
+      profitability: this.showProfitability,
+      comparative: this.showComparative,
+      'sales-forecast': this.showSalesForecast,
+      'market-basket': this.showMarketBasket,
+      'sales-by-staff': this.showSalesByStaff,
+      seasonality: this.showSeasonality,
+      'generics-substitution': this.showGenericsSubstitution,
+      'remises-analysis': this.showRemisesAnalysis,
+      'client-retention': this.showClientRetention,
+    });
+    if (demande) {
+      this.active.set(demande);
+      return;
+    }
     if (this.active() === 'dashboard-ca' && !this.showDashboardCa()) {
       if (this.showTopProducts()) this.active.set('top-products');
       else if (this.showSalesSummary()) this.active.set('sales-summary');

@@ -4,6 +4,7 @@ import com.kobe.warehouse.domain.enumeration.CategorieChiffreAffaire;
 import com.kobe.warehouse.domain.enumeration.TypeVente;
 import com.kobe.warehouse.service.dto.enumeration.StatGroupBy;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class VenteRecordParamDTO {
 
@@ -17,6 +18,12 @@ public class VenteRecordParamDTO {
     private DashboardPeriode dashboardPeriode = DashboardPeriode.daily;
     private int start;
     private int limit = 10;
+
+    /**
+     * Heure limite du dernier jour de la période : seules les ventes créées jusque-là, ce jour-là, sont comptées.
+     * Sert à comparer une journée en cours à la même heure d'un autre jour. Nulle : toute la journée.
+     */
+    private LocalTime heureMax;
 
     public LocalDate getFromDate() {
         return fromDate;
@@ -87,6 +94,15 @@ public class VenteRecordParamDTO {
 
     public VenteRecordParamDTO setDashboardPeriode(DashboardPeriode dashboardPeriode) {
         this.dashboardPeriode = dashboardPeriode;
+        return this;
+    }
+
+    public LocalTime getHeureMax() {
+        return heureMax;
+    }
+
+    public VenteRecordParamDTO setHeureMax(LocalTime heureMax) {
+        this.heureMax = heureMax;
         return this;
     }
 

@@ -26,6 +26,7 @@ import { TitlebarComponent } from 'app/shared/titlebar/titlebar.component';
 import { SetupWizardComponent } from 'app/core/setup/setup-wizard.component';
 import { ToastHostComponent } from 'app/shared/ui/toast-host/toast-host.component';
 import { LicenseBannerComponent } from 'app/layouts/license-banner/license-banner.component';
+import { PanneauAlertesComponent } from 'app/shared/alertes/panneau-alertes.component';
 import { LicenseService } from 'app/core/license/license.service';
 import { TauriPrinterService } from '../../shared/services/tauri-printer.service';
 import { PeremptionAlertService } from '../../shared/services/peremption-alert.service';
@@ -43,6 +44,7 @@ import { PeremptionAlertService } from '../../shared/services/peremption-alert.s
     SetupWizardComponent,
     ToastHostComponent,
     LicenseBannerComponent,
+    PanneauAlertesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.tauri-mode]': 'isTauriMode()' },

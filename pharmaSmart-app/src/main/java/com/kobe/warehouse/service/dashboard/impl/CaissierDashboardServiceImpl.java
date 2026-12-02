@@ -190,6 +190,7 @@ public class CaissierDashboardServiceImpl implements CaissierDashboardService {
             long montantDu = toLong(row[3]);
             LocalDate date = toLocalDate(row[4]);
             int joursRetard = toInt(row[5]);
+            Long customerId = row[6] == null ? null : toLong(row[6]);
 
             String urgence;
             if (joursRetard == 0) {
@@ -202,7 +203,8 @@ public class CaissierDashboardServiceImpl implements CaissierDashboardService {
             }
 
             montantTotal += montantDu;
-            differes.add(new DiffereARelancerDTO(saleId, clientNom, telephone, montantDu, date, joursRetard, urgence));
+            differes.add(new DiffereARelancerDTO(
+                    saleId, clientNom, telephone, montantDu, date, joursRetard, urgence, customerId));
         }
 
         return new ResumeDifferesDTO(nbAujourdhui, montantTotal, differes);

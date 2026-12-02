@@ -22,12 +22,18 @@ describe('DashboardStore', () => {
     expect(store.dirty()).toBe(false);
   });
 
-  it('ajoute un widget sous les tuiles existantes et marque le dashboard modifié', () => {
-    store.open({ id: 1 }, [item('x', { y: 2, h: 3 })]);
+  it('ajoute un widget au premier emplacement libre et marque le dashboard modifié', () => {
+    // une ligne pleine (12 colonnes), puis un trou à droite d'une tuile de 4
+    store.open({ id: 1 }, [item('x', { w: 12, h: 2 }), item('y', { y: 2, w: 4, h: 3 })]);
     const ajoute = store.addWidget(note);
-    expect(ajoute).toMatchObject({ x: 0, y: 5, w: note.defaultSize.w, h: note.defaultSize.h, widgetKey: 'note' });
-    expect(store.items()).toHaveLength(2);
+    expect(ajoute).toMatchObject({ x: 4, y: 2, w: note.defaultSize.w, h: note.defaultSize.h, widgetKey: 'note' });
+    expect(store.items()).toHaveLength(3);
     expect(store.dirty()).toBe(true);
+  });
+
+  it('sans place libre, ajoute le widget sous la dernière tuile', () => {
+    store.open({ id: 1 }, [item('x', { w: 12, h: 2 })]);
+    expect(store.addWidget(note)).toMatchObject({ x: 0, y: 2 });
   });
 
   it('le tassement des tuiles par la grille ne compte pas comme une modification', () => {

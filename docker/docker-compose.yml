@@ -1,4 +1,9 @@
-
+# Développement local : la base seule, l'application tourne depuis l'IDE ou mvnw.
+#   docker compose -f docker/docker-compose.yml up -d
+#
+# Intégration : la base et l'application en conteneurs (image construite depuis la racine).
+#   docker compose -f docker/docker-compose.yml --profile app up -d --build
+#   → http://localhost:8080 (le backend local garde 9080)
 services:
   postgres:
     image: postgres:18
@@ -12,7 +17,38 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./init-pharma-smart.sql:/docker-entrypoint-initdb.d/init-pharma-smart.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d pharma_smart" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: pharma-smart:latest
+    container_name: pharma_smart_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PHARMA_DB_URL: jdbc:postgresql://postgres:5432/pharma_smart
+      PHARMA_DB_USER: pharma_smart
+      PHARMA_DB_PASSWORD: 2802_pharma_smart
+      PHARMA_SMART_LICENSE_ENABLED: "false"
+    ports:
+      - "8080:9080"
+    volumes:
+      - app_data:/data
     restart: unless-stopped
 
 volumes:
+  # Le volume existant de la base locale, créé hors Compose : sans « name », Compose en créerait un
+  # nouveau et vide, préfixé du nom du dossier (docker_postgres_data).
   postgres_data:
+    name: pharma_smart_postgres_data
+    external: true
+  app_data:

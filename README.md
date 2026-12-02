@@ -689,3 +689,11 @@ alter schema pharma_smart owner to pharma_smart;
 
 mvn -Dflyway.url="jdbc:postgresql://localhost:5432/pharma_smart" -Dflyway.user=pharma_smart -Dflyway.password="2802_pharma_smart" -Dflyway.schemas=pharma_smart -Dflyway.table=pharma_smart_history flyway:repair
 "Get users to their primary task as fast as possible"
+│ Build the image │ docker build -t pharma-smart:latest . │
+├─────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ Local development (database only, as before) │ docker compose -f docker/docker-compose.yml up -d │
+├─────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+│ Integration (database + application, at │ docker compose -f docker/docker-compose.yml --profile app up -d │
+│ http://localhost:9080) │ --build
+docker compose -f docker/docker-compose.yml --profile app up -d,
+docker build -t pharma-smart:latest .

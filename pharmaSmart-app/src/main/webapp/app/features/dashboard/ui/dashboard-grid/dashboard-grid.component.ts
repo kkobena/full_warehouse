@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   effect,
   ElementRef,
@@ -11,6 +12,7 @@ import {
   input,
   OnDestroy,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -20,6 +22,8 @@ import { WidgetTileComponent } from '../widget-tile/widget-tile.component';
 import { WidgetExpandedModalComponent } from '../widget-expanded-modal/widget-expanded-modal.component';
 
 export const GRID_COLUMNS = 12;
+/** En dessous, une seule colonne, dans l'ordre de lecture (gauche → droite, haut → bas). */
+export const LARGEUR_ETROITE = 768;
 
 /**
  * Grille du dashboard. Angular crée et détruit les tuiles ({@code @for}) ; GridStack ne fait que
@@ -73,11 +77,18 @@ export class DashboardGridComponent implements AfterViewInit, OnDestroy {
   /** Tuiles rendues avant la création de la grille : les enfants s'initialisent avant le parent. */
   private readonly pending = new Set<HTMLElement>();
 
+  /** Écran étroit : la grille passe sur une colonne, en lecture seule (la disposition enregistrée reste à 12). */
+  private readonly media = typeof window.matchMedia === 'function' ? window.matchMedia(`(max-width: ${LARGEUR_ETROITE}px)`) : null;
+  private readonly etroit = signal(this.media?.matches ?? false);
+
   constructor() {
     effect(() => {
-      const editable = this.editable();
-      this.grid?.setStatic(!editable);
+      const statique = !this.editable() || this.etroit();
+      this.grid?.setStatic(statique);
     });
+    const ecouter = (event: MediaQueryListEvent): void => this.etroit.set(event.matches);
+    this.media?.addEventListener('change', ecouter);
+    inject(DestroyRef).onDestroy(() => this.media?.removeEventListener('change', ecouter));
   }
 
   ngAfterViewInit(): void {
@@ -89,7 +100,9 @@ export class DashboardGridComponent implements AfterViewInit, OnDestroy {
         margin: '4px 8px',
         mode: 'top',
         animate: true,
-        staticGrid: !this.editable(),
+        staticGrid: !this.editable() || this.etroit(),
+        // une colonne sous 768 px ; la disposition à 12 colonnes est gardée et revient en élargissant
+        columnOpts: { breakpointForWindow: true, breakpoints: [{ w: LARGEUR_ETROITE, c: 1 }], layout: 'list' },
         // les contrôles de l'en-tête (réglages, menu, agrandir) ne déclenchent pas le déplacement
         draggable: {
           handle: '.widget-tile-header',
@@ -103,7 +116,12 @@ export class DashboardGridComponent implements AfterViewInit, OnDestroy {
     this.pending.forEach(el => this.makeWidget(el));
     this.pending.clear();
 
-    grid.on('change', (_event: Event, nodes: GridStackNode[]) => this.positionsChange.emit(toPositions(nodes)));
+    grid.on('change', (_event: Event, nodes: GridStackNode[]) => {
+      // Positions recalculées pour une colonne : propres à l'affichage étroit, jamais enregistrées
+      if (grid.getColumn() === GRID_COLUMNS) {
+        this.positionsChange.emit(toPositions(nodes));
+      }
+    });
     grid.on('added', () => this.emitAllPositions());
     grid.on('dragstop', () => this.userChanged.emit());
     grid.on('resizestop', () => this.userChanged.emit());
@@ -148,7 +166,7 @@ export class DashboardGridComponent implements AfterViewInit, OnDestroy {
   }
 
   private emitAllPositions(): void {
-    if (this.grid) {
+    if (this.grid?.getColumn() === GRID_COLUMNS) {
       this.positionsChange.emit(toPositions(this.grid.engine.nodes));
     }
   }

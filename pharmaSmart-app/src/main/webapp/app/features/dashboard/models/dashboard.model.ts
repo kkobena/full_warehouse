@@ -1,4 +1,5 @@
 import { InputSignal, OutputEmitterRef, Type } from '@angular/core';
+import { CibleDetail } from 'app/shared/lien-detail/cibles-detail';
 
 export const DASHBOARD_CONFIG_VERSION = 2;
 
@@ -23,12 +24,21 @@ export interface DashboardConfig {
   context?: DashboardContextSettings;
 }
 
-export type PeriodPreset = 'TODAY' | 'YESTERDAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_MONTH' | 'LAST_MONTH' | 'THIS_YEAR';
+export type PeriodPreset =
+  'TODAY' | 'YESTERDAY' | 'THIS_WEEK' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_MONTH' | 'LAST_MONTH' | 'THIS_QUARTER' | 'THIS_YEAR';
+
+/**
+ * Période de comparaison des indicateurs : `AUTO` = la règle du serveur (même jour la semaine précédente, mois
+ * précédent à date…), `PRECEDENTE` = la même durée juste avant, `N1` = les mêmes dates un an plus tôt.
+ */
+export type ComparaisonMode = 'AUTO' | 'PRECEDENTE' | 'N1';
 
 export interface DashboardContextSettings {
   period: PeriodPreset;
   /** 0 = pas de rafraîchissement automatique. */
   refreshSeconds: number;
+  /** Absent dans les tableaux de bord enregistrés avant son ajout : `AUTO`. */
+  comparaison?: ComparaisonMode;
 }
 
 /** Bornes au format ISO `YYYY-MM-DD`, telles qu'attendues par l'API. */
@@ -66,6 +76,18 @@ export interface DataWidgetSpec {
   sensFavorable?: 'HAUSSE' | 'BAISSE' | 'NEUTRE';
   /** Explication de la règle de calcul, affichée dans une infobulle (ⓘ) sur la tuile. */
   tooltip?: string;
+  /**
+   * Photographie qui bouge lentement (stock, encours) : le rafraîchissement automatique ne la recharge qu'au plus
+   * toutes les 15 minutes. « Actualiser » la recharge toujours.
+   */
+  rafraichissementLent?: boolean;
+  /** Tuile d'alerte : vide, c'est une bonne nouvelle (« Rien à signaler » en vert). */
+  alerte?: boolean;
+  /**
+   * Base du montant de l'indicateur, affichée avec la devise. Ventes : TTC (le panier moyen est HT) ; stock et achats :
+   * prix d'achat, TTC dans ce modèle. Absente quand elle n'a pas de sens (encaissements, encours) ou n'est pas connue.
+   */
+  base?: 'HT' | 'TTC';
 }
 
 /** Paramètre d'un widget de données ; sa valeur est stockée en texte dans `DashboardItem.params`. */
@@ -117,7 +139,11 @@ export interface SeriesData {
   footer: string | null;
 }
 
-export type ColumnType = 'string' | 'number' | 'amount' | 'percent' | 'date' | 'datetime';
+/**
+ * `ecart` : un montant qui devrait être nul (écart de caisse) ; affiché comme un montant, signalé s'il ne l'est pas.
+ * `priorite` : Urgent, Important ou Normal, affiché en pastille.
+ */
+export type ColumnType = 'string' | 'number' | 'amount' | 'percent' | 'date' | 'datetime' | 'ecart' | 'priorite';
 
 export interface TableColumn {
   field: string;
@@ -171,7 +197,22 @@ export interface WidgetDefinition {
   frameless?: boolean;
   /** Présent pour un widget de données, servi par `/api/dashboard-widgets/{key}`. */
   data?: DataWidgetSpec;
+  /** Écran qui explique le chiffre (lien « Détail » de l'en-tête) ; même table que les cartes de l'accueil. */
+  detail?: CibleDetail;
   loadComponent: () => Promise<Type<WidgetComponent>>;
+}
+
+/** Un accueil au choix (`GET /api/dashboard-layouts/accueils`) : l'accueil classique, un tableau de bord en tuiles… */
+export interface Accueil {
+  layoutId: number;
+  libelle: string;
+  description: string | null;
+  /** PHARMACIEN : accueil classique ; CUSTOM : tuiles. */
+  componentKey: string | null;
+  /** Tableau de bord de l'utilisateur (sa copie d'un modèle, ou le sien). */
+  personnel: boolean;
+  /** Celui qui s'affiche aujourd'hui. */
+  actif: boolean;
 }
 
 /** Réponse de `GET /api/dashboard-widgets/allowed`. */

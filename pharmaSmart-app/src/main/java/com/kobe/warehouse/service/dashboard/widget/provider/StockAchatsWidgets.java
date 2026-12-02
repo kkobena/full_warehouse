@@ -1,6 +1,8 @@
 package com.kobe.warehouse.service.dashboard.widget.provider;
 
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.avecLien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.buildRow;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.lien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
 import com.kobe.warehouse.service.DashboardAlertService;
@@ -14,6 +16,7 @@ import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Period;
 import com.kobe.warehouse.service.dto.AchatRecordParamDTO;
 import com.kobe.warehouse.service.dto.DashboardAlertCountDTO;
 import com.kobe.warehouse.service.dto.dashboard.AnalyseABCDTO;
+import com.kobe.warehouse.service.dto.mobile.MobileTodoDTO;
 import com.kobe.warehouse.service.dto.records.AchatRecord;
 import com.kobe.warehouse.service.dto.report.StockRotationDTO;
 import com.kobe.warehouse.service.dto.report.StockValuationSummaryDTO;
@@ -27,6 +30,7 @@ import com.kobe.warehouse.service.stat.DashboardService;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -105,19 +109,21 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     List.of(
                             Column.text("produit", "Produit"),
                             Column.number("stock", "Stock"),
-                            Column.amount("valeur", "Valeur"),
+                            Column.amount("valeur", "Valeur achat TTC"),
                             Column.number("jours", "Jours en stock")),
                     lents.stream()
                             .limit(WidgetPeriods.intParam(params, "limite", 10, 1, 50))
-                            .map(s -> buildRow(
-                                    "produit",
-                                    s.libelle(),
-                                    "stock",
-                                    s.stockQuantity(),
-                                    "valeur",
-                                    s.stockValue(),
-                                    "jours",
-                                    s.avgDaysInStock()))
+                            .map(s -> avecLien(
+                                    buildRow(
+                                            "produit",
+                                            s.libelle(),
+                                            "stock",
+                                            s.stockQuantity(),
+                                            "valeur",
+                                            s.stockValue(),
+                                            "jours",
+                                            s.avgDaysInStock()),
+                                    lien("produit", s.produitId())))
                             .toList(),
                     "%d produit(s) dormant(s) · %s immobilisés".formatted(lents.size(), amount(valeurTotale)));
         });
@@ -133,20 +139,22 @@ public class StockAchatsWidgets extends AbstractWidgets {
                 "a-faire",
                 (context, params) -> new WidgetData.Table(
                         List.of(
-                                Column.text("priorite", "Priorité"),
+                                Column.priorite("priorite", "Priorité"),
                                 Column.text("tache", "Tâche"),
                                 Column.text("detail", "Détail")),
                         mobileTodoService.getAllTodoItems().stream()
                                 .limit(WidgetPeriods.intParam(params, "limite", 10, 1, 50))
-                                .map(t -> buildRow(
-                                        "priorite",
-                                        PRIORITES.getOrDefault(
-                                                t.priority().name(),
-                                                t.priority().name()),
-                                        "tache",
-                                        t.title(),
-                                        "detail",
-                                        t.description()))
+                                .map(t -> avecLien(
+                                        buildRow(
+                                                "priorite",
+                                                PRIORITES.getOrDefault(
+                                                        t.priority().name(),
+                                                        t.priority().name()),
+                                                "tache",
+                                                t.title(),
+                                                "detail",
+                                                t.description()),
+                                        lienDeTache(t)))
                                 .toList(),
                         null));
     }
@@ -191,7 +199,7 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     List.of(
                             Column.text("fournisseur", "Fournisseur"),
                             Column.number("commandes", "Commandes"),
-                            Column.amount("montant", "Montant"),
+                            Column.amount("montant", "Montant TTC"),
                             Column.number("delai", "Délai (j)"),
                             Column.number("score", "Score")),
                     fournisseurs.stream()
@@ -365,15 +373,17 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                 Column.number("quantite", "À commander"),
                                 Column.text("fournisseur", "Fournisseur")),
                         service.getSuggestionsReappro().stream()
-                                .map(s -> buildRow(
-                                        "produit",
-                                        s.produitLibelle(),
-                                        "stock",
-                                        s.stockActuel(),
-                                        "quantite",
-                                        s.quantiteSuggeree(),
-                                        "fournisseur",
-                                        s.fournisseurName()))
+                                .map(s -> avecLien(
+                                        buildRow(
+                                                "produit",
+                                                s.produitLibelle(),
+                                                "stock",
+                                                s.stockActuel(),
+                                                "quantite",
+                                                s.quantiteSuggeree(),
+                                                "fournisseur",
+                                                s.fournisseurName()),
+                                        lien("produit", s.produitId())))
                                 .toList(),
                         null));
     }
@@ -406,5 +416,16 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                         f.note()))
                                 .toList(),
                         null));
+    }
+
+    /** Une tâche sur un produit ouvre sa fiche ; sur une facture, la liste des factures tiers payant. */
+    private static Map<String, Object> lienDeTache(MobileTodoDTO.TodoItemDTO tache) {
+        if ("PRODUCT".equals(tache.relatedEntityType())) {
+            return lien("produit", tache.relatedEntityId());
+        }
+        if ("INVOICE".equals(tache.relatedEntityType())) {
+            return lien("factures", tache.relatedEntityId());
+        }
+        return null;
     }
 }

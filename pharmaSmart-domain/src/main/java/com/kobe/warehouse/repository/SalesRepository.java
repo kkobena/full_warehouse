@@ -100,6 +100,22 @@ public interface SalesRepository
             @Param("caterorieChiffreAffaire") String[] caterorieChiffreAffaire,
             @Param("canceled") boolean canceled);
 
+    /**
+     * Même synthèse, limitée aux ventes créées jusqu'à {@code borne} : une journée en cours se compare ainsi
+     * à la même heure d'un autre jour (V2.1.84).
+     */
+    @Query(
+            value =
+                    "SELECT sales_summary_json(:startDate, :endDate, :statuts,:caterorieChiffreAffaire,:canceled, CAST(:borne AS timestamp))",
+            nativeQuery = true)
+    String fetchSalesSummaryJusqua(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("statuts") String[] statuts,
+            @Param("caterorieChiffreAffaire") String[] caterorieChiffreAffaire,
+            @Param("canceled") boolean canceled,
+            @Param("borne") LocalDateTime borne);
+
     @Query(
             value =
                     "SELECT rapport_activite_vente_report(:startDate, :endDate, :statuts,:caterorieChiffreAffaire,:excludeFreeQty,:toIgnore)",
@@ -271,7 +287,8 @@ public interface SalesRepository
                 c.phone                                                  AS client_telephone,
                 s.rest_to_pay                                            AS montant_du,
                 s.sale_date                                              AS date_echeance,
-                CAST(CURRENT_DATE - s.sale_date AS INTEGER)              AS jours_retard
+                CAST(CURRENT_DATE - s.sale_date AS INTEGER)              AS jours_retard,
+                s.customer_id                                            AS customer_id
             FROM sales s
             LEFT JOIN customer c ON s.customer_id = c.id
             WHERE s.differe    = true

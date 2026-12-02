@@ -24,6 +24,10 @@
   color: var(--bs-secondary-color);
   text-align: center;
   font-size: 0.875rem;
+
+  &.is-bonne-nouvelle {
+    color: var(--pharma-chrome-badge-success);
+  }
 }
 
 // ── Indicateur ─────────────────────────────────────────────────────────────
@@ -81,6 +85,16 @@
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--bs-secondary-color);
+}
+
+// HT / TTC : petit, à côté de la devise, sans concurrencer la valeur
+.kpi-base {
+  margin-left: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--bs-secondary-color);
+  vertical-align: super;
 }
 
 // La flèche et le signe portent le sens ; la couleur ne fait que le renforcer
@@ -184,14 +198,19 @@
 }
 
 // ── Tableau et graphique ───────────────────────────────────────────────────
-// app-data-table fait défiler son contenu dans la hauteur restante de la tuile
+// app-data-table fait défiler son contenu dans la hauteur restante de la tuile. Le tableau est posé en absolu sur
+// cette zone : sa hauteur est alors fixée, et le `max-height: 100%` de son défileur se calcule. Sans cela, le
+// pourcentage restait sans effet hors de la grille (carte de l'accueil), le tableau prenait toute sa hauteur et
+// recouvrait le pied du widget, que la carte coupait ensuite.
 .table-scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
 
   app-data-table {
+    position: absolute;
+    inset: 0;
     display: block;
-    height: 100%;
   }
 
   th {
@@ -201,6 +220,52 @@
   td {
     font-variant-numeric: tabular-nums;
   }
+
+  // Ligne qui ouvre un écran (fiche produit, différés du client…) : survol et focus visibles au clavier.
+  .ligne-cliquable {
+    cursor: pointer;
+
+    &:hover td {
+      background: var(--pharma-row-hover-bg, var(--bs-tertiary-bg));
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: inset var(--pharma-focus-ring, 0 0 0 0.2rem rgb(13 110 253 / 25%));
+    }
+  }
+
+  .ecart-signale {
+    color: var(--bs-danger);
+    font-weight: 700;
+  }
+
+  // Priorité : le libellé reste écrit dans la pastille, la couleur n'est pas seule à porter le sens (WCAG 1.4.1).
+  .pastille-priorite {
+    display: inline-block;
+    min-width: 5.5rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+
+    &.is-urgent {
+      border-color: var(--bs-danger-border-subtle);
+      background: var(--bs-danger-bg-subtle);
+      color: var(--bs-danger-text-emphasis);
+    }
+
+    &.is-important {
+      border-color: var(--bs-warning-border-subtle);
+      background: var(--bs-warning-bg-subtle);
+      color: var(--bs-warning-text-emphasis);
+    }
+  }
 }
 
 .chart-area {
@@ -209,8 +274,24 @@
   position: relative;
 }
 
+// Le pied est la ligne de synthèse du widget (total encaissé, caisses ouvertes, écarts…) : il se lit comme la
+// ligne « Total » d'un tableau — même trait que le pied d'`app-data-table`, texte courant et gras — et non comme
+// une note grise.
 .widget-footer {
-  padding-top: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--bs-secondary-color);
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+  padding-top: 0.4rem;
+  border-top: 2px solid var(--pharma-chrome-rule);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pharma-text, var(--bs-body-color));
+}
+
+// Posé dans une carte sans marge intérieure (accueil) : bandeau sur toute la largeur, au fond légèrement teinté, écarté
+// du bord et du coin arrondi de la carte, qui le coupait. Dans la grille, la tuile fournit déjà la marge.
+:host(.widget-encarte) .widget-footer {
+  margin-top: 0;
+  padding: 0.5rem 1rem 0.6rem;
+  background: var(--pharma-surface-alt, var(--bs-tertiary-bg));
 }

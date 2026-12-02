@@ -1,10 +1,14 @@
 package com.kobe.warehouse.service.dashboard.widget;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.kobe.warehouse.security.SecurityUtils;
 import com.kobe.warehouse.service.errors.GenericError;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
@@ -15,6 +19,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class DashboardWidgetService {
+
+    /**
+     * Durée de vie d'une synthèse en cache : assez courte pour que les chiffres du jour restent frais, assez longue
+     * pour que plusieurs postes ouverts sur le même accueil ne refassent pas les mêmes agrégats.
+     */
+    static final Duration DUREE_CACHE_SYNTHESE = Duration.ofMinutes(2);
+
+    private final Cache<CleSynthese, WidgetData> syntheses = Caffeine.newBuilder()
+            .expireAfterWrite(DUREE_CACHE_SYNTHESE)
+            .maximumSize(200)
+            .build();
 
     private final Map<String, WidgetDataProvider> providers;
     private final WidgetAuthorizationService widgetAuthorizationService;
@@ -43,6 +58,17 @@ public class DashboardWidgetService {
         }
         widgetAuthorizationService.checkCanLoad(key);
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow();
-        return provider.load(new WidgetContext(startDate, endDate, magasinId, login), params);
+        WidgetContext context = new WidgetContext(startDate, endDate, magasinId, login);
+        if (!provider.miseEnCache()) {
+            return provider.load(context, params);
+        }
+        // Les droits sont vérifiés avant : le cache ne sert qu'un utilisateur autorisé. Le login n'entre pas dans la
+        // clé, une synthèse ne dépend pas de qui la demande.
+        CleSynthese cle =
+                new CleSynthese(key, startDate, endDate, magasinId, params == null ? Map.of() : new TreeMap<>(params));
+        return syntheses.get(cle, ignored -> provider.load(context, params));
     }
+
+    private record CleSynthese(
+            String key, LocalDate startDate, LocalDate endDate, Integer magasinId, Map<String, String> params) {}
 }

@@ -15,12 +15,18 @@ import com.kobe.warehouse.security.AuthoritiesConstants;
 import com.kobe.warehouse.security.SecurityUtils;
 import com.kobe.warehouse.service.DashboardLayoutService;
 import com.kobe.warehouse.service.dashboard.widget.WidgetAuthorizationService;
+import com.kobe.warehouse.service.dto.AccueilDTO;
 import com.kobe.warehouse.service.dto.DashboardLayoutDTO;
 import com.kobe.warehouse.service.errors.ForbiddenOperationException;
 import com.kobe.warehouse.service.errors.GenericError;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -273,6 +279,8 @@ public class DashboardLayoutServiceImpl implements DashboardLayoutService {
         clone.setIsRoute(original.getIsRoute());
         clone.setComponentKey(original.getComponentKey());
         clone.setLayoutConfig(original.getLayoutConfig());
+        // Copie d'un modèle système : le choix de l'accueil la reprendra au lieu d'en créer une autre
+        clone.setModele(original.getUser() == null ? original : original.getModele());
 
         return toDTO(dashboardLayoutRepository.save(clone));
     }
@@ -284,6 +292,160 @@ public class DashboardLayoutServiceImpl implements DashboardLayoutService {
         return dashboardLayoutAuthorityRepository.findByAuthorityName(authorityName).stream()
                 .map(dla -> toDTOWithIsDefault(dla.getLayout(), dla.getIsDefault()))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AccueilDTO> listerAccueils() {
+        AppUser user = getCurrentUser();
+        List<DashboardLayout> personnels = dashboardLayoutRepository.findAllByUserOrderByUpdatedAtDesc(user).stream()
+                .filter(DashboardLayoutServiceImpl::estUnAccueil)
+                .toList();
+        // Un modèle déjà copié n'est proposé qu'au travers de sa copie, qui garde les retouches
+        Set<Integer> modelesCopies = personnels.stream()
+                .map(DashboardLayout::getModele)
+                .filter(Objects::nonNull)
+                .map(DashboardLayout::getId)
+                .collect(Collectors.toSet());
+        Integer actifId = calculerAccueilActif(user).map(DashboardLayout::getId).orElse(null);
+
+        List<AccueilDTO> accueils = new ArrayList<>();
+        proposesAuxRoles(user).stream()
+                .filter(layout -> !modelesCopies.contains(layout.getId()))
+                .forEach(layout -> accueils.add(versAccueil(layout, actifId)));
+        personnels.forEach(layout -> accueils.add(versAccueil(layout, actifId)));
+        return accueils;
+    }
+
+    @Override
+    @CacheEvict(value = EntityConstant.DASHBOARD_LAYOUT_RESOLVED_CACHE, key = CURRENT_USER_KEY)
+    public DashboardLayoutDTO choisirAccueil(Integer id) {
+        AppUser user = getCurrentUser();
+        DashboardLayout layout = findLayout(id);
+        if (!estUnAccueil(layout)) {
+            throw new GenericError("Ce tableau de bord ne peut pas servir d'accueil.", "accueilInvalide");
+        }
+
+        if (layout.getUser() != null) {
+            if (!isOwner(layout, user)) {
+                throw new ForbiddenOperationException(
+                        "Seul le propriétaire peut faire de ce tableau de bord son accueil.", "layoutNonProprietaire");
+            }
+            unsetOtherUserDefaults(user, layout.getId());
+            layout.setIsDefault(true);
+            return toDTO(dashboardLayoutRepository.save(layout));
+        }
+
+        if (proposesAuxRoles(user).stream().noneMatch(propose -> propose.getId().equals(id))) {
+            throw new ForbiddenOperationException(
+                    "Ce tableau de bord n'est pas proposé à votre profil.", "accueilNonPropose");
+        }
+        // L'accueil de son rôle : il suffit de retirer le choix personnel
+        if (accueilDuRole(user).filter(duRole -> duRole.getId().equals(id)).isPresent()) {
+            unsetOtherUserDefaults(user, null);
+            return toDTO(layout);
+        }
+
+        DashboardLayout copie = dashboardLayoutRepository
+                .findFirstByUserAndModeleIdOrderByUpdatedAtDesc(user, id)
+                .orElseGet(() -> copierModele(layout, user));
+        unsetOtherUserDefaults(user, copie.getId());
+        copie.setIsDefault(true);
+        return toDTO(dashboardLayoutRepository.save(copie));
+    }
+
+    @Override
+    @CacheEvict(value = EntityConstant.DASHBOARD_LAYOUT_RESOLVED_CACHE, key = CURRENT_USER_KEY)
+    public DashboardLayoutDTO revenirAuModele(Integer id) {
+        AppUser user = getCurrentUser();
+        DashboardLayout copie = findLayout(id);
+        if (!isOwner(copie, user)) {
+            throw new ForbiddenOperationException(
+                    "Seul le propriétaire peut remettre ce tableau de bord à l'état du modèle.",
+                    "layoutNonProprietaire");
+        }
+        DashboardLayout modele = copie.getModele();
+        if (modele == null) {
+            throw new GenericError("Ce tableau de bord n'est la copie d'aucun modèle.", "sansModele");
+        }
+        copie.setComponentKey(modele.getComponentKey());
+        copie.setLayoutConfig(modele.getLayoutConfig());
+        return toDTO(dashboardLayoutRepository.save(copie));
+    }
+
+    /**
+     * Copie personnelle d'un modèle système. Sans contrôle des widgets : le modèle est livré par l'éditeur, et une tuile
+     * que le profil ne peut pas voir est masquée à l'affichage (le serveur en refuse les données de toute façon).
+     */
+    private DashboardLayout copierModele(DashboardLayout modele, AppUser user) {
+        DashboardLayout copie = new DashboardLayout();
+        copie.setName(modele.getName());
+        copie.setDescription("Votre version de « " + modele.getName() + " »");
+        copie.setUser(user);
+        copie.setScope(DashboardScope.PRIVATE);
+        copie.setIsDefault(false);
+        copie.setIsRoute(false);
+        copie.setComponentKey(modele.getComponentKey());
+        copie.setLayoutConfig(modele.getLayoutConfig());
+        copie.setModele(modele);
+        return dashboardLayoutRepository.save(copie);
+    }
+
+    /** Tableaux de bord système proposés à l'un des rôles de l'utilisateur ; l'accueil classique en premier. */
+    private List<DashboardLayout> proposesAuxRoles(AppUser user) {
+        Map<Integer, DashboardLayout> proposes = new LinkedHashMap<>();
+        user.getAuthorities()
+                .forEach(authority ->
+                        dashboardLayoutAuthorityRepository.findByAuthorityName(authority.getName()).stream()
+                                .map(DashboardLayoutAuthority::getLayout)
+                                .filter(layout -> layout.getUser() == null && estUnAccueil(layout))
+                                .forEach(layout -> proposes.putIfAbsent(layout.getId(), layout)));
+        return proposes.values().stream()
+                .sorted(Comparator.comparing(
+                                (DashboardLayout layout) -> layout.getComponentKey() == DashboardComponentKey.CUSTOM)
+                        .thenComparing(DashboardLayout::getName))
+                .toList();
+    }
+
+    /** Même règle que {@link #resolveForCurrentUser()}, sur l'entité. */
+    private Optional<DashboardLayout> calculerAccueilActif(AppUser user) {
+        Optional<DashboardLayout> personnel = dashboardLayoutRepository.findByUserAndIsDefaultTrue(user);
+        return personnel.isPresent() ? personnel : accueilDuRole(user);
+    }
+
+    private Optional<DashboardLayout> accueilDuRole(AppUser user) {
+        return user.getAuthorities().stream()
+                .map(auth -> dashboardLayoutAuthorityRepository.findDefaultByAuthorityName(auth.getName()))
+                .flatMap(Optional::stream)
+                .findFirst()
+                .map(DashboardLayoutAuthority::getLayout);
+    }
+
+    /** Un accueil s'affiche dans la page : une redirection (le vendeur vers la prévente) n'en est pas un. */
+    private static boolean estUnAccueil(DashboardLayout layout) {
+        return !Boolean.TRUE.equals(layout.getIsRoute()) && layout.getComponentKey() != DashboardComponentKey.ROUTE;
+    }
+
+    private static AccueilDTO versAccueil(DashboardLayout layout, Integer actifId) {
+        boolean personnel = layout.getUser() != null;
+        String cle = layout.getComponentKey() != null ? layout.getComponentKey().name() : null;
+        String libelle = layout.getName();
+        String description = layout.getDescription();
+        if (!personnel && layout.getComponentKey() != null) {
+            switch (layout.getComponentKey()) {
+                case PHARMACIEN -> {
+                    libelle = "Accueil classique";
+                    description = "Chiffres de la période, cartes et graphiques";
+                }
+                case CAISSIER -> libelle = "Accueil caissier";
+                case COMMANDE -> libelle = "Accueil commandes";
+                default -> {
+                    // un tableau de bord en tuiles garde son nom
+                }
+            }
+        }
+        return new AccueilDTO(
+                layout.getId(), libelle, description, cle, personnel, Objects.equals(layout.getId(), actifId));
     }
 
     private AppUser getCurrentUser() {
@@ -360,7 +522,7 @@ public class DashboardLayoutServiceImpl implements DashboardLayoutService {
                 .map(dla -> dla.getAuthority().getName())
                 .collect(Collectors.toList());
 
-        return new DashboardLayoutDTO(
+        DashboardLayoutDTO dto = new DashboardLayoutDTO(
                 layout.getId(),
                 layout.getName(),
                 layout.getDescription(),
@@ -374,5 +536,7 @@ public class DashboardLayoutServiceImpl implements DashboardLayoutService {
                 layout.getLayoutConfig(),
                 layout.getCreatedAt(),
                 layout.getUpdatedAt());
+        dto.setModeleId(layout.getModele() != null ? layout.getModele().getId() : null);
+        return dto;
     }
 }

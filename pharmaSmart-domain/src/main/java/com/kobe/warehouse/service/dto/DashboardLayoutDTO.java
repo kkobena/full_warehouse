@@ -36,6 +36,9 @@ public class DashboardLayoutDTO {
 
     // Constructors
 
+    /** Tableau de bord système dont celui-ci est la copie personnelle ; null sinon. */
+    private Integer modeleId;
+
     public DashboardLayoutDTO() {}
 
     public DashboardLayoutDTO(
@@ -155,6 +158,14 @@ public class DashboardLayoutDTO {
 
     public void setLayoutConfig(String layoutConfig) {
         this.layoutConfig = layoutConfig;
+    }
+
+    public Integer getModeleId() {
+        return modeleId;
+    }
+
+    public void setModeleId(Integer modeleId) {
+        this.modeleId = modeleId;
     }
 
     public LocalDateTime getCreatedAt() {

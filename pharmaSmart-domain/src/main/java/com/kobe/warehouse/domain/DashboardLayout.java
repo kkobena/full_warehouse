@@ -75,6 +75,11 @@ public class DashboardLayout implements Serializable {
     @Column(name = "layout_config", columnDefinition = "jsonb")
     private String layoutConfig; // JSON object with GridStack configuration (null si isRoute=true)
 
+    /** Tableau de bord système dont ce layout personnel est la copie (choix de l'accueil, « Personnaliser »). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "modele_id")
+    private DashboardLayout modele;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -165,6 +170,14 @@ public class DashboardLayout implements Serializable {
 
     public void setIsDefault(Boolean isDefault) {
         this.isDefault = isDefault;
+    }
+
+    public DashboardLayout getModele() {
+        return modele;
+    }
+
+    public void setModele(DashboardLayout modele) {
+        this.modele = modele;
     }
 
     public String getLayoutConfig() {

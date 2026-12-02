@@ -1,0 +1,168 @@
+// La gravité se lit au titre du groupe (icône + mot) et au liseré : jamais par la seule couleur (WCAG 1.4.1).
+// Les couleurs viennent des jetons du thème (`_pharma-themes.scss`, `_pharma-chrome-themes.scss`) : l'en-tête est
+// celui de tous les panneaux (`offcanvas.component.scss`), le corps suit le fond, les cartes et l'accent du thème.
+// Seules les gravités critique / à traiter gardent leur couleur sémantique.
+
+:host ::ng-deep .offcanvas-body {
+  background: var(--pharma-app-bg, var(--bs-body-bg));
+}
+
+.panneau-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+// Sur l'en-tête aux couleurs du thème : même encre que le titre, atténuée.
+.panneau-verification {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.alertes-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  border: 1px solid var(--pharma-surface-border, var(--bs-border-color));
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--pharma-surface, var(--bs-body-bg));
+  color: var(--pharma-text, var(--bs-body-color));
+  box-shadow: var(--pharma-elevation-1, none);
+
+  .pi {
+    color: var(--bs-success);
+  }
+
+  .pi {
+    font-size: 1.75rem;
+  }
+}
+
+.alertes-vide-titre {
+  margin: 0;
+  font-weight: 700;
+}
+
+.alertes-vide-texte {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--pharma-text-muted, var(--bs-secondary-color));
+}
+
+.groupe-alertes {
+  // Activité : l'encre du thème ; critique et à traiter : couleur de gravité.
+  --gravite: var(--pharma-chrome-tab, var(--bs-secondary-color));
+
+  margin-bottom: 1.25rem;
+
+  &.groupe-critique {
+    --gravite: var(--bs-danger);
+  }
+
+  &.groupe-a-traiter {
+    --gravite: var(--bs-warning-text-emphasis);
+  }
+}
+
+.groupe-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gravite);
+}
+
+.groupe-titre-repliable {
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--pharma-focus-ring);
+  }
+}
+
+.liste-alertes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerte {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--pharma-surface-border, var(--bs-border-color));
+  border-left: 4px solid var(--gravite);
+  border-radius: var(--bs-border-radius);
+  background: var(--pharma-surface, var(--bs-body-bg));
+  color: var(--pharma-text, var(--bs-body-color));
+  box-shadow: var(--pharma-elevation-0, none);
+  text-decoration: none;
+}
+
+.alerte-lien {
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--pharma-row-hover-bg, var(--bs-tertiary-bg));
+    color: var(--pharma-text, var(--bs-body-color));
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--pharma-focus-ring);
+  }
+}
+
+.alerte-icone {
+  font-size: 1.1rem;
+  color: var(--gravite);
+}
+
+.alerte-texte {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.alerte-libelle {
+  font-weight: 600;
+}
+
+.alerte-detail {
+  font-size: 0.8rem;
+  color: var(--pharma-text-muted, var(--bs-secondary-color));
+}
+
+.alerte-nombre {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gravite);
+}
+
+.alerte-chevron {
+  font-size: 0.75rem;
+  color: var(--pharma-text-muted, var(--bs-secondary-color));
+}

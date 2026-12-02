@@ -163,21 +163,59 @@ Badge d'alerte dans la navbar (péremptions et autres alertes)
   vertical-align: middle;
 }
 
-@keyframes pulse-badge {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.3);
-    opacity: 0.75;
+// Les badges du menu servent à se repérer : ils ne s'animent pas. C'est la cloche qui signale
+// une nouvelle alerte, par une seule pulsation (WCAG 2.2.2 : pas d'animation sans fin).
+
+/* ==========================================================================
+Cloche du centre d'alertes
+========================================================================== */
+
+// Placée juste après le logo, avant le menu : le menu occupe déjà presque toute la largeur, et une cloche rangée
+// après lui sortait de l'écran sur un portable 16 pouces. Ici elle reste visible quelle que soit la largeur du menu.
+.cloche-alertes {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0.35rem 0.5rem;
+  color: var(--bs-navbar-color, rgba(255, 255, 255, 0.85));
+  font-size: 1.1rem;
+  line-height: 1;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-navbar-hover-color, #fff);
   }
 }
 
-.pulse-badge {
-  animation: pulse-badge 1.8s ease-in-out infinite;
-  display: inline-block;
+.cloche-compteur {
+  position: absolute;
+  top: 0;
+  right: -0.1rem;
+  min-width: 1.1rem;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+@keyframes cloche-pulsation {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cloche-nouvelle .cloche-compteur {
+  animation: cloche-pulsation 0.6s ease-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloche-nouvelle .cloche-compteur {
+    animation: none;
+  }
 }
 
 // ============================================

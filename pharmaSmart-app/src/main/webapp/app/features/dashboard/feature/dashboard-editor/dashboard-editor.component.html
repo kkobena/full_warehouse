@@ -65,6 +65,18 @@
                   <i [class]="template.icon" aria-hidden="true"></i>
                   <span class="fw-semibold">{{ template.label }}</span>
                   <span class="small text-body-secondary">{{ template.description }}</span>
+                  <div class="template-apercu" role="img" [attr.aria-label]="'Aperçu du modèle ' + template.label">
+                    @for (tuile of apercu(template); track tuile.key) {
+                      <span
+                        class="template-apercu-tuile"
+                        [title]="tuile.libelle"
+                        [style.left.%]="tuile.gauche"
+                        [style.top.%]="tuile.haut"
+                        [style.width.%]="tuile.largeur"
+                        [style.height.%]="tuile.hauteur"
+                      ></span>
+                    }
+                  </div>
                   <app-button (clicked)="useTemplate(template)" [outlined]="true" label="Utiliser" size="small" />
                 </div>
               }

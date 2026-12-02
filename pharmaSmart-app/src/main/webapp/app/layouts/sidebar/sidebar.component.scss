@@ -362,6 +362,29 @@
   display: block;
 }
 
+// Centre d'alertes : une seule pulsation quand une alerte arrive, jamais en boucle (WCAG 2.2.2).
+@keyframes cloche-pulsation {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cloche-nouvelle .cloche-compteur {
+  animation: cloche-pulsation 0.6s ease-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloche-nouvelle .cloche-compteur {
+    animation: none;
+  }
+}
+
 // Alignement flex pour les liens qui ont un badge pill
 .nav-link {
   display: flex;

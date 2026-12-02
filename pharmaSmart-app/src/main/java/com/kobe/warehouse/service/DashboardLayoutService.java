@@ -1,5 +1,6 @@
 package com.kobe.warehouse.service;
 
+import com.kobe.warehouse.service.dto.AccueilDTO;
 import com.kobe.warehouse.service.dto.DashboardLayoutDTO;
 import java.util.List;
 import java.util.Optional;
@@ -76,4 +77,23 @@ public interface DashboardLayoutService {
      * Get all layouts for a specific role (admin management)
      */
     List<DashboardLayoutDTO> findAllForAuthority(String authorityName);
+
+    /**
+     * Accueils entre lesquels l'utilisateur peut choisir : les tableaux de bord système proposés à ses rôles (l'accueil
+     * classique, les tuiles « Pilotage officine »…) et ses tableaux de bord personnels. Celui qui s'affiche est marqué
+     * {@code actif}.
+     */
+    List<AccueilDTO> listerAccueils();
+
+    /**
+     * Fait de ce tableau de bord l'accueil de l'utilisateur. L'accueil de son rôle : il retire son choix personnel. Un
+     * autre modèle système : il en prend sa copie personnelle (créée au premier choix, reprise ensuite).
+     */
+    DashboardLayoutDTO choisirAccueil(Integer id);
+
+    /**
+     * Remet une copie personnelle dans l'état de son modèle système : les retouches sont perdues, la copie reste
+     * l'accueil de l'utilisateur si elle l'était.
+     */
+    DashboardLayoutDTO revenirAuModele(Integer id);
 }

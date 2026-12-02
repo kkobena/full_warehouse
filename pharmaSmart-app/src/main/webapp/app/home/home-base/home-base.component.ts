@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnIni
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { VenteByTypeRecord, VenteModePaimentRecord, VenteRecord, VenteRecordWrapper } from '../../shared/model/vente-record.model';
-import { ProductStatParetoRecord, ProductStatRecord } from '../../shared/model/produit-record.model';
+import { ProductStatRecord } from '../../shared/model/produit-record.model';
 import { AchatRecord } from '../../shared/model/achat-record.model';
 import { CaPeriodeFilter } from '../../shared/model/enumerations/ca-periode-filter.model';
 import { TOPS } from '../../shared/constants/pagination.constants';
@@ -10,7 +10,8 @@ import { DashboardService } from '../dashboard.service';
 import { ProduitStatService } from '../../entities/produit/stat/produit-stat.service';
 import { TypeCa } from '../../shared/model/enumerations/type-ca.model';
 import { OrderBy } from '../../shared/model/enumerations/type-vente.model';
-import { forkJoin, interval } from 'rxjs';
+import { catchError, forkJoin, interval, map, Observable, of } from 'rxjs';
+import { HttpResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { TiersPayantService } from '../../entities/tiers-payant/tierspayant.service';
 import { TiersPayantAchat } from '../../entities/tiers-payant/model/tiers-payant-achat.model';
@@ -18,28 +19,34 @@ import { ChartComponent } from 'app/shared/chart/chart.component';
 import { CardComponent, DataTableComponent, KpiItemComponent, KpiStripComponent, SelectComponent } from 'app/shared/ui';
 import { backgroundColor, hoverBackgroundColor, surfaceBorder, textColor, textColorSecondary } from '../../shared/chart-color-helper';
 import { ToggleStateService } from './toggle-state.service';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { AlertBadgeService } from '../../shared/services/alert-badge.service';
+import { AlertesOfficineService } from '../../shared/alertes/alertes-officine.service';
+import { AbilityService } from 'app/core/auth/ability.service';
+import { AccountService } from 'app/core/auth/account.service';
+import { Authority } from 'app/config/authority.constants';
+import { NavAbilityAction } from 'app/shared/model/nav-item.model';
+import { LienDetailComponent } from 'app/shared/lien-detail/lien-detail.component';
+import { ChoixAccueilComponent } from '../../features/dashboard/ui/choix-accueil/choix-accueil.component';
+import { PeriodeDetail } from 'app/shared/lien-detail/cibles-detail';
 // Report services
-import { MargeReportService } from '../../entities/reports/services/marge-report.service';
 import { StockValuationReportService } from '../../entities/reports/services/stock-valuation-report.service';
 import { TiersPayantReportService } from '../../entities/reports/services/tiers-payant-report.service';
 import { SupplierPerformanceReportService } from '../../entities/reports/services/supplier-performance-report.service';
 // Report models
-import {
-  IMargeSummary,
-  IStockValuationSummary,
-  ISupplierPerformanceSummary,
-  ISupplierPurchase,
-  ITiersPayantCreancesSummary,
-} from '../../shared/model/report';
+import { IStockValuationSummary, ISupplierPurchase, ITiersPayantCreancesSummary } from '../../shared/model/report';
 // Différés & Facturation
 import { DiffereApiService } from '../../features/differes/data-access/services/differe-api.service';
 import { IDiffereSummary } from '../../features/differes/data-access/models';
 import { FactureApiService } from '../../features/facturation/data-access/services/facture-api.service';
 import { IFacturationKpi } from '../../features/facturation/data-access/models';
 import dayjs from 'dayjs';
+import { calculerReference, formaterBornes, PeriodeAccueil, ReferencePeriode } from './periode-accueil';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
+import { DataWidgetComponent } from '../../features/dashboard/widgets/data-widget/data-widget.component';
+import { DashboardContext } from '../../features/dashboard/data-access/dashboard-context';
+import { DashboardWidgetApiService } from '../../features/dashboard/data-access/services/dashboard-widget-api.service';
+import { DashboardItem } from '../../features/dashboard/models/dashboard.model';
 
 interface TopSelection {
   label: string;
@@ -48,9 +55,21 @@ interface TopSelection {
 
 interface PeriodOption {
   label: string;
-  value: CaPeriodeFilter;
+  value: PeriodeAccueil;
   icon: string;
 }
+
+type TriTopVentes = 'montant' | 'quantite';
+
+/** Widget de la grille posé dans une carte de l'accueil : seule sa clé compte. */
+function widgetAccueil(widgetKey: string): DashboardItem {
+  return { id: `accueil-${widgetKey}`, x: 0, y: 0, w: 6, h: 5, widgetKey };
+}
+
+/** Rafraîchissement des chiffres de la période. */
+const RAFRAICHISSEMENT_PERIODE_MS = 120_000;
+/** Encours, stock et qualité fournisseurs : ils ne bougent pas à la minute. */
+const RAFRAICHISSEMENT_SYNTHESES_MS = 900_000;
 
 @Component({
   selector: 'app-home-base',
@@ -65,7 +84,12 @@ interface PeriodOption {
     DataTableComponent,
     ChartComponent,
     SelectComponent,
+    DataWidgetComponent,
+    LienDetailComponent,
+    ChoixAccueilComponent,
   ],
+  // Les widgets posés sur l'accueil lisent leur période et leur rafraîchissement dans ce contexte.
+  providers: [DashboardContext],
   templateUrl: './home-base.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './home-base.component.scss',
@@ -75,35 +99,43 @@ export class HomeBaseComponent implements OnInit {
 
   // Alert counters — via AlertBadgeService (signaux)
   protected readonly alertBadgeService = inject(AlertBadgeService);
+  protected readonly alertesOfficine = inject(AlertesOfficineService);
 
   protected readonly periodeOptions: PeriodOption[] = [
-    { label: 'Auj.', value: CaPeriodeFilter.daily, icon: 'pi pi-sun' },
-    { label: 'Semaine', value: CaPeriodeFilter.weekly, icon: 'pi pi-calendar' },
-    { label: 'Mois', value: CaPeriodeFilter.monthly, icon: 'pi pi-calendar-plus' },
-    { label: 'Semestre', value: CaPeriodeFilter.halfyearly, icon: 'pi pi-chart-bar' },
-    { label: 'Année', value: CaPeriodeFilter.yearly, icon: 'pi pi-chart-line' },
+    { label: 'Auj.', value: 'jour', icon: 'pi pi-sun' },
+    { label: 'Hier', value: 'hier', icon: 'pi pi-history' },
+    { label: 'Semaine', value: 'semaine', icon: 'pi pi-calendar' },
+    { label: 'Mois', value: 'mois', icon: 'pi pi-calendar-plus' },
+    { label: 'Année', value: 'annee', icon: 'pi pi-chart-line' },
   ];
   protected readonly graphOptions = [
     { label: 'Vue Tabulaire', value: false, icon: 'pi pi-table' },
     { label: 'Vue Graphique', value: true, icon: 'pi pi-chart-bar' },
   ];
-  protected activePeriode = signal<CaPeriodeFilter>(CaPeriodeFilter.daily);
-  protected isLoading = signal(false);
+  protected activePeriode = signal<PeriodeAccueil>('jour');
+  protected readonly isLoading = computed(() => this.chargementPeriode() || this.chargementSyntheses());
   protected lastUpdate = signal<Date | null>(null);
-  protected readonly paretoOptions = [
-    { label: 'Quantité', value: 'qty', icon: 'pi pi-sort-amount-down' },
-    { label: 'Montant', value: 'amt', icon: 'pi pi-dollar' },
+  /** Sources qui n'ont pas répondu au dernier chargement : leurs chiffres sont ceux d'avant. */
+  protected readonly sourcesEnEchec = computed(() => [...this.echecsPeriode(), ...this.echecsSyntheses()]);
+  protected readonly triTopOptions = [
+    { label: 'Valeur', value: 'montant', icon: 'pi pi-dollar' },
+    { label: 'Quantité', value: 'quantite', icon: 'pi pi-sort-amount-down' },
   ];
-  protected activePareto: 'qty' | 'amt' = 'qty';
+  /** Meilleures ventes : une seule carte, triée en valeur ou en quantité. */
+  protected readonly triTopVentes = signal<TriTopVentes>('montant');
+  protected readonly topVentes = signal<ProductStatRecord[]>([]);
+  protected readonly totauxTopVentes = computed(() => ({
+    quantite: this.topVentes().reduce((somme, p) => somme + p.quantitySold, 0),
+    montant: this.topVentes().reduce((somme, p) => somme + p.montantHt, 0),
+  }));
+  protected readonly TOP_MAX_VENTES = signal<TopSelection | undefined>(undefined);
+  protected readonly topVentesChartData = signal<any | undefined>(undefined);
+  protected readonly topVentesChartOptions = signal<any | undefined>(undefined);
   /** Date du jour, pour dater les encours que le sélecteur de période ne déplace pas. */
   protected readonly aujourdhui = new Date();
   // ─── State ──────────────────────────────────────────────────────
   protected readonly venteRecord = signal<VenteRecord | null>(null);
   protected readonly canceled = signal<VenteRecord | null>(null);
-  protected readonly rowQuantity = signal<ProductStatRecord[]>([]);
-  protected readonly rowAmount = signal<ProductStatRecord[]>([]);
-  protected readonly row20x80 = signal<ProductStatParetoRecord[]>([]);
-  protected readonly row20x80Montant = signal<ProductStatParetoRecord[]>([]);
   protected readonly achatRecord = signal<AchatRecord | null>(null);
   /** Ventes ordonnancées (tiers payant) de la période. */
   protected readonly assurance = signal<VenteRecord | null>(null);
@@ -111,26 +143,29 @@ export class HomeBaseComponent implements OnInit {
   protected readonly venteDepot = signal<VenteRecord | null>(null);
   protected readonly vno = signal<VenteRecord | null>(null);
   protected readonly venteModePaiments = signal<VenteModePaimentRecord[]>([]);
-  protected readonly TOP_MAX_QUANTITY = signal<TopSelection | undefined>(undefined);
-  protected readonly TOP_MAX_AMOUNT = signal<TopSelection | undefined>(undefined);
   protected readonly TOP_MAX_TP = signal<TopSelection | undefined>(undefined);
-  protected readonly totalAmountTopQuantity = signal(0);
-  protected readonly totalQuantityToQuantity = signal(0);
-  protected readonly totalAmountTopAmount = signal(0);
-  protected readonly totalQuantityTopAmount = signal(0);
-  protected readonly totalAmount20x80 = signal(0);
-  protected readonly totalQuantityAvg = signal(0);
-  protected readonly totalAmountAvg = signal(0);
-  protected readonly totalQuantity20x80 = signal(0);
   protected readonly tiersPayantAchat = signal<TiersPayantAchat[]>([]);
   // ─── KPI P1 ─────────────────────────────────────────────────────
-  /**
-   * Marge sur douze mois glissants : la fenêtre est gravée dans `mv_marge_produit`, aucun
-   * paramètre ne la déplace. Elle ne suit donc pas la période et s'affiche étiquetée.
-   */
-  protected readonly marge12Mois = signal<IMargeSummary | null>(null);
   /** Ventes de la fenêtre précédente : sert uniquement l'évolution du CA. */
   protected readonly ventePrecedente = signal<VenteRecord | null>(null);
+  /** Période à laquelle le CA est comparé, avec son libellé daté. */
+  protected readonly referenceCa = signal<ReferencePeriode | null>(null);
+  /**
+   * Libellé de la comparaison, toujours daté : « vs mar. 24 nov. à 10 h 05 ». Si la référence n'a
+   * aucune vente (officine fermée ce jour-là), il le dit au lieu de faire disparaître la flèche.
+   */
+  protected readonly libelleReference = computed<string | null>(() => {
+    const reference = this.referenceCa();
+    const precedent = this.ventePrecedente();
+    if (!reference || !precedent) {
+      return null;
+    }
+    if ((precedent.saleCount ?? 0) === 0) {
+      return `aucune vente ${reference.unJour ? 'le' : 'du'} ${reference.designation}`;
+    }
+    return `vs ${reference.designation}`;
+  });
+
   protected readonly stockValuationSummary = signal<IStockValuationSummary | null>(null);
   protected creancesSummary: ITiersPayantCreancesSummary[] = [];
   protected readonly totalCreances = signal(0);
@@ -147,66 +182,67 @@ export class HomeBaseComponent implements OnInit {
    * tableau de bord, calculés en direct sur les commandes.
    */
   protected readonly topFournisseurs = signal<ISupplierPurchase[]>([]);
-  /** Qualité et délais : indicateurs douze mois, indépendants de la période. */
-  protected readonly supplierSummary = signal<ISupplierPerformanceSummary | null>(null);
   protected readonly TOP_MAX_FOURNISSEUR = signal<TopSelection | undefined>(undefined);
   protected readonly fournisseurChartData = signal<any | undefined>(undefined);
   protected readonly fournisseurChartOptions = signal<any | undefined>(undefined);
   // ─── Charts ──────────────────────────────────────────────────────
   protected readonly toggleStateService = inject(ToggleStateService);
   protected readonly showGraphs = signal(false);
-  protected readonly quantityChartData = signal<any | undefined>(undefined);
-  protected readonly quantityChartOptions = signal<any | undefined>(undefined);
-  protected readonly amountChartData = signal<any | undefined>(undefined);
-  protected readonly amountChartOptions = signal<any | undefined>(undefined);
-  protected readonly twentyEightyChartData = signal<any | undefined>(undefined);
-  protected readonly twentyEightyMontantChartData = signal<any | undefined>(undefined);
-  protected readonly twentyEightyChartOptions = signal<any | undefined>(undefined);
   protected readonly modePaimentChartData = signal<any | undefined>(undefined);
   protected readonly modePaimentChartOptions = signal<any | undefined>(undefined);
   protected readonly tiersPayantChartData = signal<any | undefined>(undefined);
   protected readonly tiersPayantChartOptions = signal<any | undefined>(undefined);
+  /** Bandeau : seulement ce qui demande une action ; l'activité se consulte dans le panneau. */
+  protected readonly alertesATraiter = this.alertesOfficine.alertesATraiter;
+
+  /** Le classement des fournisseurs reste ici ; qualité et délais se lisent dans le rapport partenaires. */
+  protected readonly peutVoirQualiteFournisseurs = computed(() => this.peutOuvrir('rapport-partners'));
+  /** Période affichée, transmise aux écrans de détail (liens « Détail » des cartes). */
+  protected readonly periodeDetail = computed<PeriodeDetail>(() => {
+    const { fromDate, toDate } = formaterBornes(this.activePeriode(), dayjs());
+    return { du: fromDate, au: toDate };
+  });
+
+  /** Panier moyen de la période : CA net ÷ nombre de ventes. */
+  protected readonly panierMoyen = computed(() => {
+    const vente = this.venteRecord();
+    const ventes = vente?.saleCount ?? 0;
+    return ventes > 0 ? (vente?.netAmount ?? 0) / ventes : 0;
+  });
+
+  // ─── Widgets de la grille posés sur l'accueil ────────────────────────────
+  protected readonly widgetAFaire = widgetAccueil('a-faire');
+  protected readonly widgetStockDormant = widgetAccueil('stock-dormant');
+  protected readonly widgetCaissesDuJour = widgetAccueil('caisses-du-jour');
+
+  private readonly chargementPeriode = signal(false);
+  private readonly chargementSyntheses = signal(false);
+  private readonly echecsPeriode = signal<string[]>([]);
+  private readonly echecsSyntheses = signal<string[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dashboardService = inject(DashboardService);
   private readonly produitStatService = inject(ProduitStatService);
   private readonly tiersPayantService = inject(TiersPayantService);
-  private readonly router = inject(Router);
-  private readonly margeReportService = inject(MargeReportService);
+  private readonly abilityService = inject(AbilityService);
+  private readonly accountService = inject(AccountService);
   private readonly stockValuationReportService = inject(StockValuationReportService);
   private readonly tiersPayantReportService = inject(TiersPayantReportService);
   private readonly supplierService = inject(SupplierPerformanceReportService);
   private readonly differeApiService = inject(DiffereApiService);
   private readonly factureApiService = inject(FactureApiService);
+  private readonly widgetApi = inject(DashboardWidgetApiService);
+  private readonly contexteWidgets = inject(DashboardContext);
+  /** Widgets autorisés au profil et compris dans la licence ; une carte n'apparaît que pour eux. */
+  private readonly widgetsAutorises = signal<ReadonlySet<string>>(new Set());
   private documentStyle: CSSStyleDeclaration;
   private textColor: string;
   private textColorSecondary: string;
   private surfaceBorder: string;
 
   constructor() {
-    this.TOP_MAX_QUANTITY.set(this.tops[1]);
-    this.TOP_MAX_AMOUNT.set(this.tops[1]);
+    this.TOP_MAX_VENTES.set(this.tops[1]);
     this.TOP_MAX_TP.set(this.tops[1]);
     this.TOP_MAX_FOURNISSEUR.set(this.tops[0]);
-  }
-
-  get peremptionCount(): number {
-    return this.alertBadgeService.peremptionCount();
-  }
-
-  get ruptureCount(): number {
-    return this.alertBadgeService.ruptureCount();
-  }
-
-  get ajustementCount(): number {
-    return this.alertBadgeService.ajustementCount();
-  }
-
-  get prixModifCount(): number {
-    return this.alertBadgeService.prixModifCount();
-  }
-
-  get urgentCount(): number {
-    return this.alertBadgeService.urgentCount();
   }
 
   /**
@@ -227,10 +263,7 @@ export class HomeBaseComponent implements OnInit {
     };
   });
 
-  /**
-   * Évolution du CA, comparée à la fenêtre précédente. `dashboard-ca/summary` ne portait ni le
-   * semestre — la flèche disparaissait — ni la même mesure que le montant affiché au-dessus.
-   */
+  /** Évolution du CA, comparée à la période de référence (même jour de la semaine, même heure). */
   protected readonly caEvolutionPct = computed<number | null>(() => {
     const precedent = this.ventePrecedente()?.netAmount ?? 0;
     if (precedent === 0) {
@@ -241,137 +274,145 @@ export class HomeBaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeChartStyles();
-    this.loadDashboardData();
+    this.chargerDonneesPeriode();
+    this.chargerSyntheses();
     this.alertBadgeService.init();
-    interval(120000)
+    this.widgetApi
+      .allowed()
+      .pipe(catchError(() => of([])))
+      .subscribe(widgets => this.widgetsAutorises.set(new Set(widgets.filter(w => w.licensed).map(w => w.key))));
+    interval(RAFRAICHISSEMENT_PERIODE_MS)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.loadDashboardData();
+        this.chargerDonneesPeriode();
         this.alertBadgeService.refresh();
+        this.contexteWidgets.rafraichirAutomatiquement();
       });
+    interval(RAFRAICHISSEMENT_SYNTHESES_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.chargerSyntheses());
   }
 
-  protected onPeriodeChange(p: CaPeriodeFilter): void {
+  protected onPeriodeChange(p: PeriodeAccueil): void {
     this.activePeriode.set(p);
     this.showGraphs.set(this.toggleStateService.toggleState());
-    this.loadDashboardData();
+    this.chargerDonneesPeriode();
   }
 
-  protected loadDashboardData(): void {
-    this.isLoading.set(true);
+  /**
+   * Chiffres qui suivent le sélecteur de période. Une source en échec garde ses chiffres
+   * précédents et est signalée, au lieu d'empêcher l'affichage de toutes les autres.
+   */
+  protected chargerDonneesPeriode(): void {
+    this.chargementPeriode.set(true);
+    const echecs: string[] = [];
+    const periode = this.parametresPeriode();
+    const reference = calculerReference(this.activePeriode(), dayjs());
     const sources = {
-      ca: this.dashboardService.fetchCa({
-        categorieChiffreAffaire: TypeCa.CA,
-        dashboardPeriode: this.activePeriode(),
-      }),
-      caAchat: this.dashboardService.fetchCaAchat({ dashboardPeriode: this.activePeriode() }),
-      caTypeVente: this.dashboardService.fetchCaByTypeVente({ dashboardPeriode: this.activePeriode() }),
-      byModePaiment: this.dashboardService.getCaByModePaiment({ dashboardPeriode: this.activePeriode() }),
-      produitCa: this.produitStatService.fetchPoduitCa({
-        dashboardPeriode: this.activePeriode(),
-        order: OrderBy.QUANTITY_SOLD,
-        size: this.TOP_MAX_QUANTITY()?.value,
-      }),
-      produitAmount: this.produitStatService.fetchPoduitCa({
-        dashboardPeriode: this.activePeriode(),
-        order: OrderBy.AMOUNT,
-        size: this.TOP_MAX_AMOUNT()?.value,
-      }),
-      twentyEighty: this.produitStatService.fetch20x80({
-        dashboardPeriode: this.activePeriode(),
-        order: OrderBy.QUANTITY_SOLD,
-      }),
-      twentyEightyMontant: this.produitStatService.fetch20x80({
-        dashboardPeriode: this.activePeriode(),
-        order: OrderBy.AMOUNT,
-      }),
-      tiersPayantAchat: this.tiersPayantService.fetchAchatTiersPayant({
-        dashboardPeriode: this.activePeriode(),
-        limit: this.TOP_MAX_TP()?.value,
-      }),
-      // Même fenêtre, reculée d'une période : alimente caEvolutionPct
-      caPrecedent: this.dashboardService.fetchCa({
-        categorieChiffreAffaire: TypeCa.CA,
-        dashboardPeriode: this.activePeriode(),
-        ...this.bornesPeriodePrecedente(),
-      }),
-      // Hors période, étiqueté comme tel à l'écran
-      marge12Mois: this.margeReportService.getMargeSummary(),
-      stockValuation: this.stockValuationReportService.getStockValuationSummary(),
-      creancesSummary: this.tiersPayantReportService.getCreancesSummary(),
-      // P3 — Fournisseurs
-      topFournisseurs: this.chargerTopFournisseurs(this.TOP_MAX_FOURNISSEUR().value),
-      supplierSummary: this.supplierService.getSupplierPerformanceSummary(),
-      // P2 — Différés & Facturation
-      differeSummary: this.differeApiService.getDiffereSummary({}),
-      facturationKpi: this.factureApiService.getKpi(this.bornesPeriodeCourante()),
+      ca: this.tolerer(this.dashboardService.fetchCa({ categorieChiffreAffaire: TypeCa.CA, ...periode }), 'CA', echecs),
+      caAchat: this.tolerer(this.dashboardService.fetchCaAchat({ ...periode }), 'achats', echecs),
+      caTypeVente: this.tolerer(this.dashboardService.fetchCaByTypeVente({ ...periode }), 'ventes par type', echecs),
+      byModePaiment: this.tolerer(this.dashboardService.getCaByModePaiment({ ...periode }), 'modes de règlement', echecs),
+      topVentes: this.tolerer(this.chargerTopVentes(this.TOP_MAX_VENTES()?.value), 'meilleures ventes', echecs),
+      tiersPayantAchat: this.tolerer(
+        this.tiersPayantService.fetchAchatTiersPayant({ ...periode, limit: this.TOP_MAX_TP()?.value }),
+        'ventes par tiers payant',
+        echecs,
+      ),
+      // Période de référence (même jour de la semaine, même heure) : alimente caEvolutionPct
+      caPrecedent: this.tolerer(
+        this.dashboardService.fetchCa({
+          categorieChiffreAffaire: TypeCa.CA,
+          dashboardPeriode: CaPeriodeFilter.daily,
+          fromDate: reference.fromDate,
+          toDate: reference.toDate,
+          heureMax: reference.heureMax,
+        }),
+        'évolution du CA',
+        echecs,
+      ),
+      topFournisseurs: this.tolerer(this.chargerTopFournisseurs(this.TOP_MAX_FOURNISSEUR().value), 'achats par fournisseur', echecs),
+      facturationKpi: this.tolerer(this.factureApiService.getKpi(formaterBornes(this.activePeriode(), dayjs())), 'recouvrement', echecs),
     };
 
-    forkJoin(sources).subscribe({
-      next: data => {
-        this.onCaSuccess(data.ca.body);
-        this.onCaAchatSuccess(data.caAchat.body);
-        this.onCaByTypeVenteSuccess(data.caTypeVente.body);
-        this.onGetCaByModePaimentSuccess(data.byModePaiment.body);
-        this.onFetchPoduitCaSuccess(data.produitCa.body);
-        this.onFetchPoduitAmountSuccess(data.produitAmount.body);
-        this.onFetch20x80Success(data.twentyEighty.body);
-        this.onFetch20x80AmountSuccess(data.twentyEightyMontant.body);
-        this.onFetchTiersPayantSuccess(data.tiersPayantAchat.body);
-        // P1
-        this.ventePrecedente.set(data.caPrecedent.body?.close ?? null);
-        this.marge12Mois.set(data.marge12Mois.body);
-        this.stockValuationSummary.set(data.stockValuation.body);
-        this.creancesSummary = data.creancesSummary.body ?? [];
-        this.totalCreances.set(this.creancesSummary.reduce((s, c) => s + (c.montantEncours ?? 0), 0));
-        this.creancesPlusDe90j.set(this.creancesSummary.reduce((s, c) => s + (c.montantPlusDe90Jours ?? 0), 0));
-        // P3
-        this.topFournisseurs.set(data.topFournisseurs.body ?? []);
-        this.supplierSummary.set(data.supplierSummary.body);
-        // P2
-        this.differeSummary.set(data.differeSummary.body);
-        this.facturationKpi.set(data.facturationKpi.body);
-        this.buildAllCharts();
-        this.isLoading.set(false);
-        this.lastUpdate.set(new Date());
-      },
-      error: () => {
-        this.isLoading.set(false);
-      },
+    forkJoin(sources).subscribe(data => {
+      if (data.ca) {
+        this.onCaSuccess(data.ca);
+      }
+      if (data.caAchat) {
+        this.onCaAchatSuccess(data.caAchat);
+      }
+      this.onCaByTypeVenteSuccess(data.caTypeVente);
+      if (data.byModePaiment) {
+        this.onGetCaByModePaimentSuccess(data.byModePaiment);
+      }
+      if (data.topVentes) {
+        this.topVentes.set(data.topVentes);
+      }
+      if (data.tiersPayantAchat) {
+        this.onFetchTiersPayantSuccess(data.tiersPayantAchat);
+      }
+      if (data.caPrecedent) {
+        this.ventePrecedente.set(data.caPrecedent.close ?? null);
+        this.referenceCa.set(reference);
+      }
+      if (data.topFournisseurs) {
+        this.topFournisseurs.set(data.topFournisseurs);
+      }
+      if (data.facturationKpi) {
+        this.facturationKpi.set(data.facturationKpi);
+      }
+      this.buildAllCharts();
+      this.echecsPeriode.set(echecs);
+      this.chargementPeriode.set(false);
+      this.lastUpdate.set(new Date());
     });
   }
 
-  protected onTopQuantityChange(top: TopSelection): void {
-    this.TOP_MAX_QUANTITY.set(top);
-    this.produitStatService
-      .fetchPoduitCa({
-        dashboardPeriode: this.activePeriode(),
-        order: OrderBy.QUANTITY_SOLD,
-        size: top.value,
-      })
-      .subscribe(res => {
-        this.onFetchPoduitCaSuccess(res.body);
-        this.buildQuantityChart();
-      });
+  /** Encours et état du stock : indépendants de la période, rechargés moins souvent. */
+  protected chargerSyntheses(): void {
+    this.chargementSyntheses.set(true);
+    const echecs: string[] = [];
+    const sources = {
+      stockValuation: this.tolerer(this.stockValuationReportService.getStockValuationSummary(), 'stock valorisé', echecs),
+      creancesSummary: this.tolerer(this.tiersPayantReportService.getCreancesSummary(), 'créances tiers payant', echecs),
+      differeSummary: this.tolerer(this.differeApiService.getDiffereSummary({}), 'différés', echecs),
+    };
+
+    forkJoin(sources).subscribe(data => {
+      if (data.stockValuation) {
+        this.stockValuationSummary.set(data.stockValuation);
+      }
+      if (data.creancesSummary) {
+        this.creancesSummary = data.creancesSummary;
+        this.totalCreances.set(this.creancesSummary.reduce((s, c) => s + (c.montantEncours ?? 0), 0));
+        this.creancesPlusDe90j.set(this.creancesSummary.reduce((s, c) => s + (c.montantPlusDe90Jours ?? 0), 0));
+      }
+      if (data.differeSummary) {
+        this.differeSummary.set(data.differeSummary);
+      }
+      this.echecsSyntheses.set(echecs);
+      this.chargementSyntheses.set(false);
+    });
   }
 
-  protected onTopAmountChange(top: TopSelection): void {
-    this.TOP_MAX_AMOUNT.set(top);
-    this.produitStatService
-      .fetchPoduitCa({
-        dashboardPeriode: this.activePeriode(),
-        order: OrderBy.AMOUNT,
-        size: top.value,
-      })
-      .subscribe(res => {
-        this.onFetchPoduitAmountSuccess(res.body);
-        this.buildAmountChart();
-      });
+  protected onTriTopVentesChange(tri: TriTopVentes): void {
+    this.triTopVentes.set(tri);
+    this.rechargerTopVentes();
+  }
+
+  protected onTopVentesChange(top: TopSelection): void {
+    this.TOP_MAX_VENTES.set(top);
+    this.rechargerTopVentes();
+  }
+
+  protected widgetAutorise(cle: string): boolean {
+    return this.widgetsAutorises().has(cle);
   }
 
   protected onTopTiersPayantChange(top: TopSelection): void {
     this.TOP_MAX_TP.set(top);
-    this.tiersPayantService.fetchAchatTiersPayant({ dashboardPeriode: this.activePeriode(), limit: top.value }).subscribe(res => {
+    this.tiersPayantService.fetchAchatTiersPayant({ ...this.parametresPeriode(), limit: top.value }).subscribe(res => {
       this.onFetchTiersPayantSuccess(res.body);
       this.buildTiersPayantChart();
     });
@@ -404,63 +445,48 @@ export class HomeBaseComponent implements OnInit {
     });
   }
 
-  protected voirPeremptions(): void {
-    this.router.navigate(['/gestion-peremption']);
+  /** Même règle que `AuthGuard` : l'administrateur passe partout, les autres selon leur droit d'accès. */
+  private peutOuvrir(sujet: string, action: NavAbilityAction = 'access'): boolean {
+    return this.accountService.hasAnyAuthority(Authority.ADMIN) || this.abilityService.can(action, sujet);
   }
 
-  protected voirRuptures(): void {
-    this.router.navigate(['/produits'], { queryParams: { rupture: true } });
+  /** Corps de la réponse, ou null si l'appel échoue : le libellé de la source est alors noté. */
+  private tolerer<T>(source: Observable<HttpResponse<T>>, libelle: string, echecs: string[]): Observable<T | null> {
+    return source.pipe(
+      map(res => res.body),
+      catchError(() => {
+        echecs.push(libelle);
+        return of(null);
+      }),
+    );
   }
 
-  protected voirUrgents(): void {
-    this.router.navigate(['/commande'], { queryParams: { tab: 'SUGGESTIONS' } });
+  private rechargerTopVentes(): void {
+    this.chargerTopVentes(this.TOP_MAX_VENTES()?.value).subscribe(res => {
+      this.topVentes.set(res.body ?? []);
+      this.buildTopVentesChart();
+    });
   }
 
-  protected voirAjustements(): void {
-    this.router.navigate(['/features-ajustement']);
-  }
-
-  protected voirModifPrix(): void {
-    this.router.navigate(['/produit'], { queryParams: { prixModif: true } });
+  private chargerTopVentes(taille: number | undefined): Observable<HttpResponse<ProductStatRecord[]>> {
+    const ordre = this.triTopVentes() === 'quantite' ? OrderBy.QUANTITY_SOLD : OrderBy.AMOUNT;
+    return this.produitStatService.fetchPoduitCa({ ...this.parametresPeriode(), order: ordre, size: taille });
   }
 
   /**
-   * Fenêtre courante, telle que `CommonStatService.buildPeriode` la reconstruit. Le taux de
-   * recouvrement, qui n'accepte que des dates, retombait sinon sur le mois calendaire.
+   * Achats par fournisseur de la période affichée : ce service n'accepte que des dates.
    */
   private chargerTopFournisseurs(limit: number) {
-    const { fromDate, toDate } = this.bornesPeriodeCourante();
+    const { fromDate, toDate } = formaterBornes(this.activePeriode(), dayjs());
     return this.supplierService.getTopSuppliersByPeriode(fromDate, toDate, limit);
   }
 
-  private bornesPeriodeCourante(): { fromDate: string; toDate: string } {
-    const today = dayjs();
-    const debut = this.activePeriode() === CaPeriodeFilter.daily ? today : this.reculeDUnePeriode(today);
-    return { fromDate: debut.format('YYYY-MM-DD'), toDate: today.format('YYYY-MM-DD') };
-  }
-
   /**
-   * Fenêtre précédente. Hors « Auj. », `buildPeriode` ignore `toDate` et part de `fromDate`
-   * moins la période : reculer la seule borne de départ suffit à décrire la fenêtre d'avant.
+   * Paramètres de période de toutes les sources : des dates explicites, que `buildPeriode` respecte
+   * en mode `daily`. Les autres modes y recalculaient une fenêtre glissante de 8 jours, d'un mois…
    */
-  private bornesPeriodePrecedente(): { fromDate: string; toDate: string } {
-    const debut = this.reculeDUnePeriode(dayjs()).format('YYYY-MM-DD');
-    return { fromDate: debut, toDate: debut };
-  }
-
-  private reculeDUnePeriode(ref: dayjs.Dayjs): dayjs.Dayjs {
-    switch (this.activePeriode()) {
-      case CaPeriodeFilter.daily:
-        return ref.subtract(1, 'day');
-      case CaPeriodeFilter.weekly:
-        return ref.subtract(1, 'week');
-      case CaPeriodeFilter.monthly:
-        return ref.subtract(1, 'month');
-      case CaPeriodeFilter.halfyearly:
-        return ref.subtract(6, 'month');
-      case CaPeriodeFilter.yearly:
-        return ref.subtract(1, 'year');
-    }
+  private parametresPeriode(): { dashboardPeriode: CaPeriodeFilter; fromDate: string; toDate: string } {
+    return { dashboardPeriode: CaPeriodeFilter.daily, ...formaterBornes(this.activePeriode(), dayjs()) };
   }
 
   private onCaSuccess(ca: VenteRecordWrapper | null): void {
@@ -495,50 +521,6 @@ export class HomeBaseComponent implements OnInit {
     this.tiersPayantAchat.set(tps);
   }
 
-  private onFetchPoduitCaSuccess(productStatRecords: ProductStatRecord[] | []): void {
-    this.rowQuantity.set(productStatRecords);
-    this.computeAmountTopQuantity();
-  }
-
-  private onFetchPoduitAmountSuccess(productStatRecords: ProductStatRecord[] | []): void {
-    this.rowAmount.set(productStatRecords);
-    this.computeAmountTopAmount();
-  }
-
-  private onFetch20x80AmountSuccess(productStatRecords: ProductStatParetoRecord[] | []): void {
-    this.row20x80Montant.set(productStatRecords);
-    this.computeAmountrow20x80Amount();
-  }
-
-  private onFetch20x80Success(productStatRecords: ProductStatParetoRecord[] | []): void {
-    this.row20x80.set(productStatRecords);
-    this.computeAmountrow20x80();
-  }
-
-  private computeAmountTopQuantity(): void {
-    this.totalQuantityToQuantity.set(this.rowQuantity().reduce((sum, p) => sum + p.quantitySold, 0));
-    this.totalAmountTopQuantity.set(this.rowQuantity().reduce((sum, p) => sum + p.montantHt, 0));
-  }
-
-  private computeAmountTopAmount(): void {
-    this.totalQuantityTopAmount.set(this.rowAmount().reduce((sum, p) => sum + p.quantitySold, 0));
-    this.totalAmountTopAmount.set(this.rowAmount().reduce((sum, p) => sum + p.montantHt, 0));
-  }
-
-  private computeAmountrow20x80Amount(): void {
-    if (this.row20x80Montant()?.length) {
-      this.totalAmount20x80.set(this.row20x80Montant()[0].totalGlobal);
-    }
-    this.totalAmountAvg.set(this.row20x80Montant()?.reduce((sum, p) => sum + p.pourcentage, 0));
-  }
-
-  private computeAmountrow20x80(): void {
-    if (this.row20x80()?.length) {
-      this.totalQuantity20x80.set(this.row20x80()[0].totalGlobal);
-    }
-    this.totalQuantityAvg.set(this.row20x80()?.reduce((sum, p) => sum + p.pourcentage, 0));
-  }
-
   private initializeChartStyles(): void {
     this.documentStyle = getComputedStyle(document.documentElement);
     this.textColor = textColor(this.documentStyle);
@@ -547,87 +529,26 @@ export class HomeBaseComponent implements OnInit {
   }
 
   private buildAllCharts(): void {
-    this.buildQuantityChart();
-    this.buildAmountChart();
-    this.build2080Chart();
+    this.buildTopVentesChart();
     this.buildModePaimentChart();
     this.buildTiersPayantChart();
     this.buildFournisseurChart();
   }
 
-  private buildQuantityChart(): void {
-    this.quantityChartData.set({
-      labels: this.rowQuantity().map(p => p.libelle.slice(0, 20)),
+  private buildTopVentesChart(): void {
+    const enQuantite = this.triTopVentes() === 'quantite';
+    this.topVentesChartData.set({
+      labels: this.topVentes().map(p => p.libelle.slice(0, 20)),
       datasets: [
         {
           type: 'bar',
-          label: 'Quantité vendue',
-          backgroundColor: this.documentStyle.getPropertyValue('--p-primary-200'),
-          data: this.rowQuantity().map(p => p.quantitySold),
+          label: enQuantite ? 'Quantité vendue' : 'Montant HT',
+          backgroundColor: this.documentStyle.getPropertyValue(enQuantite ? '--p-primary-200' : '--p-blue-200'),
+          data: this.topVentes().map(p => (enQuantite ? p.quantitySold : p.montantHt)),
         },
       ],
     });
-    this.quantityChartOptions.set(this.getCommonChartOptions());
-  }
-
-  private buildAmountChart(): void {
-    this.amountChartData.set({
-      labels: this.rowAmount().map(p => p.libelle.slice(0, 20)),
-      datasets: [
-        {
-          type: 'bar',
-          label: 'Montant HT',
-          backgroundColor: this.documentStyle.getPropertyValue('--p-blue-200'),
-          data: this.rowAmount().map(p => p.montantHt),
-        },
-      ],
-    });
-    this.amountChartOptions.set(this.getCommonChartOptions());
-  }
-
-  // ─── Actions de navigation ────────────────────────────────────────────────
-
-  private build2080Chart(): void {
-    // Pareto quantité
-    this.twentyEightyChartData.set({
-      labels: this.row20x80().map(p => p.libelle.slice(0, 20)),
-      datasets: [
-        {
-          type: 'line',
-          label: '% Quantité cumulé',
-          borderColor: this.documentStyle.getPropertyValue('--p-cyan-300'),
-          tension: 0.4,
-          data: this.row20x80().map(p => p.pourcentage),
-        },
-        {
-          type: 'bar',
-          label: 'Quantité',
-          backgroundColor: this.documentStyle.getPropertyValue('--p-orange-300'),
-          data: this.row20x80().map(p => p.total),
-        },
-      ],
-    });
-
-    this.twentyEightyMontantChartData.set({
-      labels: this.row20x80Montant().map(p => p.libelle.slice(0, 20)),
-      datasets: [
-        {
-          type: 'line',
-          label: '% Montant cumulé',
-          borderColor: 'rgba(234,88,12,1)',
-          backgroundColor: 'rgba(234,88,12,0.08)',
-          tension: 0.4,
-          data: this.row20x80Montant().map(p => p.pourcentage),
-        },
-        {
-          type: 'bar',
-          label: 'Montant',
-          backgroundColor: 'rgba(234,88,12,0.7)',
-          data: this.row20x80Montant().map(p => p.total),
-        },
-      ],
-    });
-    this.twentyEightyChartOptions.set(this.getCommonChartOptions());
+    this.topVentesChartOptions.set(this.getCommonChartOptions());
   }
 
   private buildModePaimentChart(): void {

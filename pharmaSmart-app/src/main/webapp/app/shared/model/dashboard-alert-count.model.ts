@@ -10,6 +10,8 @@ export interface IDashboardAlertCount {
   facturationOverdueCount: number;
   /** Factures fournisseurs échues non réglées (comptes fournisseurs AP) */
   comptesFournisseursOverdueCount: number;
+  /** Parmi peremptionCount : produits dont un lot en stock est déjà périmé */
+  perimeCount: number;
 }
 
 export class DashboardAlertCount implements IDashboardAlertCount {
@@ -22,5 +24,6 @@ export class DashboardAlertCount implements IDashboardAlertCount {
     public urgentCount = 0,
     public facturationOverdueCount = 0,
     public comptesFournisseursOverdueCount = 0,
+    public perimeCount = 0,
   ) {}
 }

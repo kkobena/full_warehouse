@@ -13,8 +13,11 @@ import { DashboardService } from 'app/home/dashboard.service';
 export class AlertBadgeService {
   // ─── Signaux exposés ─────────────────────────────────────────────────────
 
-  /** Lots périmés ou expirant prochainement */
+  /** Produits en alerte de péremption : périmés et proches (moins de 3 mois). Sert les badges de menu. */
   readonly peremptionCount = signal(0);
+
+  /** Parmi eux, produits dont un lot en stock est déjà périmé : à retirer du rayon. */
+  readonly perimeCount = signal(0);
 
   /** Produits en rupture de stock (StockAlertType.RUPTURE) */
   readonly ruptureCount = signal(0);
@@ -36,6 +39,15 @@ export class AlertBadgeService {
 
   /** Factures fournisseurs échues non réglées (comptes fournisseurs AP) */
   readonly comptesFournisseursOverdueCount = signal(0);
+
+  /**
+   * Faux tant que la première réponse n'est pas arrivée : les compteurs valent alors 0 par défaut,
+   * et un passage de 0 à n n'est pas une nouvelle alerte.
+   */
+  readonly charge = signal(false);
+
+  /** Heure de la dernière réponse reçue. */
+  readonly derniereVerification = signal<Date | null>(null);
 
   // ─── Privé ───────────────────────────────────────────────────────────────
 
@@ -64,6 +76,7 @@ export class AlertBadgeService {
         const d = res.body;
         if (!d) return;
         this.peremptionCount.set(d.peremptionCount ?? 0);
+        this.perimeCount.set(d.perimeCount ?? 0);
         this.ruptureCount.set(d.ruptureCount ?? 0);
         this.urgentCount.set(d.urgentCount ?? 0);
         this.ajustementCount.set(d.ajustementCount ?? 0);
@@ -71,6 +84,8 @@ export class AlertBadgeService {
         this.prixModifCount.set(d.prixModifCount ?? 0);
         this.facturationOverdueCount.set(d.facturationOverdueCount ?? 0);
         this.comptesFournisseursOverdueCount.set(d.comptesFournisseursOverdueCount ?? 0);
+        this.derniereVerification.set(new Date());
+        this.charge.set(true);
       },
       error() {
         // Silencieux — les compteurs restent à leur dernière valeur connue

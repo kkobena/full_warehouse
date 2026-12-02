@@ -10,6 +10,7 @@ import com.kobe.warehouse.service.dashboard.widget.WidgetData.SeriesItem;
 import com.kobe.warehouse.service.dashboard.widget.WidgetDataProvider;
 import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods;
 import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Period;
+import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Reference;
 import com.kobe.warehouse.service.dto.OrderBy;
 import com.kobe.warehouse.service.dto.ProduitRecordParamDTO;
 import com.kobe.warehouse.service.dto.VenteRecordParamDTO;
@@ -20,6 +21,7 @@ import com.kobe.warehouse.service.report.DashboardCAService;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
 import com.kobe.warehouse.service.stat.DashboardService;
 import com.kobe.warehouse.service.stat.ProductStatService;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,6 +38,8 @@ public class VentesWidgets extends AbstractWidgets {
         super(appConfigurationService);
     }
 
+    private static final String TYPE_DEPOT = "VenteDepot";
+
     private static final Map<String, String> TYPES_VENTE =
             Map.of("CashSale", "Comptant", "ThirdPartySales", "Tiers payant", "VenteDepot", "Dépôt");
 
@@ -44,20 +48,22 @@ public class VentesWidgets extends AbstractWidgets {
         return WidgetDataProvider.of("ca-net", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             VenteRecord current = closed(dashboardService.getPeridiqueCa(period.toVenteParam()));
-            VenteRecord previous =
-                    closed(dashboardService.getPeridiqueCa(period.previous().toVenteParam()));
+            Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            VenteRecord previous = closed(dashboardService.getPeridiqueCa(reference.toVenteParam()));
+            // Officine fermée ce jour-là : pas d'évolution à calculer, le libellé le dit.
+            boolean sansVente = zeroIfNull(previous.saleCount()) == 0;
             int net = zeroIfNull(current.netAmount());
             double tauxMarge = net > 0 ? current.marge() * 100.0 / net : 0;
             return new WidgetData.Kpi(
                     net,
-                    zeroIfNull(previous.netAmount()),
+                    sansVente ? null : zeroIfNull(previous.netAmount()),
                     devise(),
                     null,
-                    null,
+                    reference.libelle(sansVente),
                     List.of(
                             new WidgetData.Kpi.Secondary("Ventes", zeroIfNull(current.saleCount()), null),
                             new WidgetData.Kpi.Secondary("Taux marge", tauxMarge, "%"),
-                            new WidgetData.Kpi.Secondary("Panier", current.panierMoyen(), devise())),
+                            new WidgetData.Kpi.Secondary("Panier HT", current.panierMoyen(), devise())),
                     null);
         });
     }
@@ -70,7 +76,13 @@ public class VentesWidgets extends AbstractWidgets {
             Period anneePrecedente =
                     new Period(period.start().minusYears(1), period.end().minusYears(1));
             VenteRecord current = closed(dashboardService.getPeridiqueCa(period.toVenteParam()));
-            VenteRecord previous = closed(dashboardService.getPeridiqueCa(anneePrecedente.toVenteParam()));
+            // Journée en cours : l'an dernier s'arrête à la même heure.
+            LocalDateTime maintenant = LocalDateTime.now();
+            var paramN1 = anneePrecedente.toVenteParam();
+            if (period.end().equals(maintenant.toLocalDate())) {
+                paramN1.setHeureMax(maintenant.toLocalTime().withSecond(0).withNano(0));
+            }
+            VenteRecord previous = closed(dashboardService.getPeridiqueCa(paramN1));
             return new WidgetData.Kpi(
                     zeroIfNull(current.netAmount()),
                     zeroIfNull(previous.netAmount()),
@@ -85,17 +97,19 @@ public class VentesWidgets extends AbstractWidgets {
         return WidgetDataProvider.of("marge-brute", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             VenteRecord current = closed(dashboardService.getPeridiqueCa(period.toVenteParam()));
-            VenteRecord previous =
-                    closed(dashboardService.getPeridiqueCa(period.previous().toVenteParam()));
+            Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            VenteRecord previous = closed(dashboardService.getPeridiqueCa(reference.toVenteParam()));
+            // Officine fermée ce jour-là : pas d'évolution à calculer, le libellé le dit.
+            boolean sansVente = zeroIfNull(previous.saleCount()) == 0;
             int net = zeroIfNull(current.netAmount());
             double taux = net > 0 ? current.marge() * 100.0 / net : 0;
             String detail = String.format(Locale.FRANCE, "%.1f %% · coût %s", taux, amount(current.costAmount()));
             return new WidgetData.Kpi(
                     current.marge(),
-                    previous.marge(),
+                    sansVente ? null : previous.marge(),
                     devise(),
                     detail,
-                    null,
+                    reference.libelle(sansVente),
                     List.of(new WidgetData.Kpi.Secondary("Coût d'achat", current.costAmount(), devise())),
                     null);
         });
@@ -106,14 +120,16 @@ public class VentesWidgets extends AbstractWidgets {
         return WidgetDataProvider.of("panier-moyen", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             VenteRecord current = closed(dashboardService.getPeridiqueCa(period.toVenteParam()));
-            VenteRecord previous =
-                    closed(dashboardService.getPeridiqueCa(period.previous().toVenteParam()));
+            Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            VenteRecord previous = closed(dashboardService.getPeridiqueCa(reference.toVenteParam()));
+            // Officine fermée ce jour-là : pas d'évolution à calculer, le libellé le dit.
+            boolean sansVente = zeroIfNull(previous.saleCount()) == 0;
             return new WidgetData.Kpi(
                     current.panierMoyen(),
-                    previous.panierMoyen(),
+                    sansVente ? null : previous.panierMoyen(),
                     devise(),
                     "HT",
-                    null,
+                    reference.libelle(sansVente),
                     List.of(
                             new WidgetData.Kpi.Secondary("Ventes", zeroIfNull(current.saleCount()), null),
                             new WidgetData.Kpi.Secondary("CA net", zeroIfNull(current.netAmount()), devise())),
@@ -126,28 +142,41 @@ public class VentesWidgets extends AbstractWidgets {
         return WidgetDataProvider.of("ventes-annulees", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             VenteRecord current = canceled(dashboardService.getPeridiqueCa(period.toVenteParam()));
-            VenteRecord previous =
-                    canceled(dashboardService.getPeridiqueCa(period.previous().toVenteParam()));
+            Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            VenteRecord previous = canceled(dashboardService.getPeridiqueCa(reference.toVenteParam()));
             return new WidgetData.Kpi(
                     zeroIfNull(current.netAmount()),
                     zeroIfNull(previous.netAmount()),
                     devise(),
-                    "%d vente(s) annulée(s)".formatted(zeroIfNull(current.saleCount())));
+                    "%d vente(s) annulée(s)".formatted(zeroIfNull(current.saleCount())),
+                    reference.libelle(false));
         });
     }
 
     @Bean
     WidgetDataProvider ventesParTypeWidget(DashboardService dashboardService) {
         return WidgetDataProvider.of("ventes-par-type", (context, params) -> {
-            var records = dashboardService.getCaGroupingByType(
+            var tous = dashboardService.getCaGroupingByType(
                     WidgetPeriods.of(context).toVenteParam());
+            // Le dépôt est un transfert, hors CA déclaré : il n'est pas une part du CA, il est mentionné à part.
+            var records =
+                    tous.stream().filter(r -> !TYPE_DEPOT.equals(r.typeVente())).toList();
+            String footer = tous.stream()
+                    .filter(r -> TYPE_DEPOT.equals(r.typeVente()) && r.venteRecord() != null)
+                    .findFirst()
+                    .filter(r -> zeroIfNull(r.venteRecord().saleCount()) > 0)
+                    .map(r -> "Ventes dépôt (hors CA) : %s · %d vente(s)"
+                            .formatted(
+                                    amount(zeroIfNull(r.venteRecord().netAmount())),
+                                    zeroIfNull(r.venteRecord().saleCount())))
+                    .orElse(null);
             List<String> labels = records.stream()
                     .map(r -> TYPES_VENTE.getOrDefault(r.typeVente(), r.typeVente()))
                     .toList();
             List<Integer> values = records.stream()
                     .map(r -> zeroIfNull(r.venteRecord().netAmount()))
                     .toList();
-            return new WidgetData.Series(labels, List.of(new SeriesItem("CA net", values)), null);
+            return new WidgetData.Series(labels, List.of(new SeriesItem("CA net", values)), footer);
         });
     }
 
@@ -198,7 +227,7 @@ public class VentesWidgets extends AbstractWidgets {
                     List.of(
                             Column.text("libelle", "Produit"),
                             Column.number("quantite", "Quantité"),
-                            Column.amount("montant", "Montant")),
+                            Column.amount("montant", "Montant TTC")),
                     rows,
                     null);
         });
@@ -243,7 +272,7 @@ public class VentesWidgets extends AbstractWidgets {
                     List.of(
                             Column.text("libelle", "Produit"),
                             Column.text("cip", "CIP"),
-                            parQuantite ? Column.number("total", "Quantité") : Column.amount("total", "Montant"),
+                            parQuantite ? Column.number("total", "Quantité") : Column.amount("total", "Montant TTC"),
                             new Column("part", "Part", "percent")),
                     rows,
                     "%d produit(s) font 80 %% des ventes".formatted(produits.size()));

@@ -6,7 +6,7 @@ import { filter, fromEvent } from 'rxjs';
 import { AccountService } from 'app/core/auth/account.service';
 import { LoginService } from 'app/login/login.service';
 import { NavItem } from '../navbar/navbar-item.model';
-import { faBars, faChevronRight, faUserCircle } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faBell, faChevronRight, faUserCircle } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { NavFlyoutComponent } from '../shared/nav-flyout/nav-flyout.component';
@@ -18,6 +18,7 @@ import { environment } from 'environments/environment';
 import { NavigationService } from '../../core/config/navigation.service';
 import { TauriPrinterService } from '../../shared/services/tauri-printer.service';
 import { AlertBadgeService } from '../../shared/services/alert-badge.service';
+import { AlertesOfficineService } from '../../shared/alertes/alertes-officine.service';
 import { NavStore } from 'app/core/store/nav.store';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -43,6 +44,7 @@ export default class SidebarComponent implements OnInit {
   readonly faBars = faBars;
   readonly faChevronRight = faChevronRight;
   readonly faUserCircle = faUserCircle;
+  readonly faBell = faBell;
   /**
    * Positions du flyout, par ordre de préférence : à droite aligné en haut,
    * puis aligné en bas si le panneau déborderait sous l'écran, puis à gauche
@@ -58,6 +60,7 @@ export default class SidebarComponent implements OnInit {
   protected readonly isMobileSignal = signal(window.innerWidth <= 768);
   protected layoutService = inject(LayoutService);
   protected readonly alertBadgeService = inject(AlertBadgeService);
+  protected readonly alertes = inject(AlertesOfficineService);
   /** Menus de premier niveau contenant la page courante (voir `nav-active.ts`). */
   protected readonly menusActifs = menusActifs(inject(Router), this.navItems);
   private readonly loginService = inject(LoginService);

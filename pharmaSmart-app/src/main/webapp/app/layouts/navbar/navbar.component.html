@@ -5,6 +5,30 @@
       <span class="navbar-title mr-2" jhiTranslate="global.title">Pharma Smart</span>
       <span class="navbar-version">{{ version() }}</span>
     </a>
+    @if (alertes.disponible()) {
+      <button
+        (click)="alertes.ouvrirPanneau()"
+        [attr.aria-label]="alertes.libelleCloche()"
+        [class.cloche-nouvelle]="alertes.nouvelleAlerte()"
+        [title]="alertes.libelleCloche()"
+        aria-haspopup="dialog"
+        class="btn btn-link cloche-alertes ms-auto ms-xl-0 me-2 me-xl-3"
+        type="button"
+      >
+        <fa-icon [icon]="faBell"></fa-icon>
+        @if (alertes.nombreATraiter() > 0) {
+          <span
+            [class.bg-danger]="alertes.graviteMax() === 'CRITIQUE'"
+            [class.bg-warning]="alertes.graviteMax() === 'A_TRAITER'"
+            [class.text-dark]="alertes.graviteMax() === 'A_TRAITER'"
+            aria-hidden="true"
+            class="badge rounded-pill cloche-compteur"
+          >
+            {{ alertes.nombreATraiter() }}
+          </span>
+        }
+      </button>
+    }
     <button
       (click)="toggleNavbar()"
       [attr.aria-expanded]="!isNavbarCollapsed()"
@@ -42,10 +66,7 @@
                   }
                   <span>{{ isAccountMenu(item) && account()?.lastName ? account()!.lastName : item.label }}</span>
                   @if (item.badge > 0) {
-                    <span
-                      [class.pulse-badge]="(item.badgeSeverity ?? 'danger') === 'danger'"
-                      class="badge rounded-pill bg-{{ item.badgeSeverity ?? 'danger' }} navbar-badge"
-                    >
+                    <span class="badge rounded-pill bg-{{ item.badgeSeverity ?? 'danger' }} navbar-badge">
                       {{ item.badge > 99 ? '99+' : item.badge }}
                     </span>
                   }
@@ -102,10 +123,7 @@
           }
           <span>{{ item.label }}</span>
           @if (item.badge > 0) {
-            <span
-              [class.pulse-badge]="(item.badgeSeverity ?? 'danger') === 'danger'"
-              class="badge rounded-pill bg-{{ item.badgeSeverity ?? 'danger' }} navbar-badge"
-            >
+            <span class="badge rounded-pill bg-{{ item.badgeSeverity ?? 'danger' }} navbar-badge">
               {{ item.badge > 99 ? '99+' : item.badge }}
             </span>
           }

@@ -3,6 +3,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SERVER_API_URL } from 'app/app.constants';
 import { IDashboardLayout } from 'app/shared/model/dashboard-layout.model';
+import { Accueil } from '../../models/dashboard.model';
 
 type EntityResponseType = HttpResponse<IDashboardLayout>;
 type EntityArrayResponseType = HttpResponse<IDashboardLayout[]>;
@@ -64,6 +65,21 @@ export class DashboardLayoutApiService {
 
   clone(id: number, newName: string): Observable<EntityResponseType> {
     return this.http.post<IDashboardLayout>(`${this.resourceUrl}/${id}/clone`, null, { observe: 'response', params: { newName } });
+  }
+
+  /** Accueils entre lesquels l'utilisateur peut choisir ; celui qui s'affiche est `actif`. */
+  listerAccueils(): Observable<Accueil[]> {
+    return this.http.get<Accueil[]>(`${this.resourceUrl}/accueils`);
+  }
+
+  /** Fait de ce tableau de bord l'accueil de l'utilisateur (copie personnelle d'un modèle au besoin). */
+  choisirAccueil(layoutId: number): Observable<IDashboardLayout> {
+    return this.http.put<IDashboardLayout>(`${this.resourceUrl}/accueils/${layoutId}`, null);
+  }
+
+  /** Remet une copie personnelle dans l'état de son modèle système (retouches perdues). */
+  revenirAuModele(id: number): Observable<IDashboardLayout> {
+    return this.http.put<IDashboardLayout>(`${this.resourceUrl}/${id}/revenir-au-modele`, null);
   }
 
   delete(id: number): Observable<HttpResponse<void>> {

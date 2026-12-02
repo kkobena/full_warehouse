@@ -4,6 +4,7 @@ import com.kobe.warehouse.domain.MvStockAlert;
 import com.kobe.warehouse.domain.enumeration.StockAlertType;
 import com.kobe.warehouse.repository.MvStockAlertRepository;
 import com.kobe.warehouse.service.dto.report.StockAlertDTO;
+import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -49,6 +50,11 @@ public class StockAlertReportServiceImpl implements StockAlertReportService {
         });
 
         return counts;
+    }
+
+    @Override
+    public long compterPerimes() {
+        return mvStockAlertRepository.countByAlertTypeAndExpiryDateBefore(StockAlertType.PEREMPTION, LocalDate.now());
     }
 
     private StockAlertDTO toDTO(MvStockAlert entity) {

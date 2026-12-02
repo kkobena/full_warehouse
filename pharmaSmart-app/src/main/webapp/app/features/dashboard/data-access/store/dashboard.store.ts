@@ -2,7 +2,7 @@ import { computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { IDashboardLayout } from 'app/shared/model/dashboard-layout.model';
 import { AllowedWidget, DashboardItem, GridPosition, WidgetDefinition } from '../../models/dashboard.model';
-import { newItemId } from '../../models/layout-config';
+import { newItemId, trouverPlaceLibre } from '../../models/layout-config';
 import { widgetAvailability } from '../../models/widget-availability';
 import { findWidgetDefinition, WIDGET_DEFINITIONS } from '../../widgets/widget-registry';
 
@@ -71,11 +71,11 @@ export const DashboardStore = signalStore(
     },
 
     addWidget(definition: WidgetDefinition): DashboardItem {
-      const bottom = store.items().reduce((max, i) => Math.max(max, i.y + i.h), 0);
+      const place = trouverPlaceLibre(store.items(), definition.defaultSize.w, definition.defaultSize.h);
       const item: DashboardItem = {
         id: newItemId(),
-        x: 0,
-        y: bottom,
+        x: place.x,
+        y: place.y,
         w: definition.defaultSize.w,
         h: definition.defaultSize.h,
         widgetKey: definition.key,

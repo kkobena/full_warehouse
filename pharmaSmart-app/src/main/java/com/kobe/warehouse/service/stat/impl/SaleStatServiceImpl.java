@@ -87,14 +87,22 @@ public class SaleStatServiceImpl implements SaleStatService {
 
     private VenteRecord fetchVenteRecord(VenteRecordParamDTO venteRecordParam, Pair<LocalDate, LocalDate> periode) {
         try {
-            String jsonResult = salesRepository.fetchSalesSummary(
-                    periode.getLeft(),
-                    periode.getRight(),
-                    new String[] {
-                        venteRecordParam.isCanceled() ? SalesStatut.CANCELED.name() : SalesStatut.CLOSED.name()
-                    },
-                    new String[] {venteRecordParam.getCategorieChiffreAffaire().name()},
-                    venteRecordParam.isCanceled());
+            String[] statuts = new String[] {
+                venteRecordParam.isCanceled() ? SalesStatut.CANCELED.name() : SalesStatut.CLOSED.name()
+            };
+            String[] categories =
+                    new String[] {venteRecordParam.getCategorieChiffreAffaire().name()};
+            // Une heure limite borne le dernier jour : la journée en cours se compare à la même heure.
+            String jsonResult = venteRecordParam.getHeureMax() == null
+                    ? salesRepository.fetchSalesSummary(
+                            periode.getLeft(), periode.getRight(), statuts, categories, venteRecordParam.isCanceled())
+                    : salesRepository.fetchSalesSummaryJusqua(
+                            periode.getLeft(),
+                            periode.getRight(),
+                            statuts,
+                            categories,
+                            venteRecordParam.isCanceled(),
+                            periode.getRight().atTime(venteRecordParam.getHeureMax()));
             return objectMapper.readValue(jsonResult, new TypeReference<>() {});
         } catch (Exception e) {
             LOG.error(null, e);

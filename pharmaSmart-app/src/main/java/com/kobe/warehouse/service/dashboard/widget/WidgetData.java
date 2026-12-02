@@ -52,7 +52,8 @@ public sealed interface WidgetData {
     record Table(List<Column> columns, List<Map<String, Object>> rows, String footer) implements WidgetData {}
 
     /**
-     * {@code type} : string, number, amount, percent, date, datetime.
+     * {@code type} : string, number, amount, percent, date, datetime, ecart (montant signalé dès qu'il n'est pas nul),
+     * priorite (Urgent, Important, Normal : affiché en pastille).
      */
     record Column(String field, String header, String type) {
 
@@ -66,6 +67,16 @@ public sealed interface WidgetData {
 
         public static Column amount(String field, String header) {
             return new Column(field, header, "amount");
+        }
+
+        /** Niveau de priorité (Urgent, Important, Normal) : l'écran l'affiche en pastille de couleur. */
+        public static Column priorite(String field, String header) {
+            return new Column(field, header, "priorite");
+        }
+
+        /** Montant qui devrait être nul (écart de caisse…) : l'écran le signale dès qu'il ne l'est pas. */
+        public static Column ecart(String field, String header) {
+            return new Column(field, header, "ecart");
         }
     }
 }

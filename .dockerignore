@@ -1,0 +1,34 @@
+# Le contexte de construction n'a besoin que des poms, des sources Java et du front.
+# Tout le reste est exclu : src-tauri/target pèse à lui seul plusieurs dizaines de Go.
+
+**/node_modules
+**/target
+**/.git
+**/.idea
+**/.vscode
+**/.claude
+*.iml
+
+src-tauri
+src-backup
+pharmaSmart-dist
+sales-android
+mobile
+mobile-inventory
+pharma-mobile-report
+e2e
+test-results
+temp
+reports
+images
+keys
+service
+script_bat
+docker
+docs
+undefined
+${project.build.directory}
+
+*.bat
+*.hta
+*.log

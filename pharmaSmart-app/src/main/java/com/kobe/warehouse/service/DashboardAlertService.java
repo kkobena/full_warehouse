@@ -57,6 +57,9 @@ public class DashboardAlertService {
 
         Long peremptionCount = stockAlertCounts.getOrDefault(StockAlertType.PEREMPTION, 0L);
         Long ruptureCount = stockAlertCounts.getOrDefault(StockAlertType.RUPTURE, 0L);
+        // Un produit périmé encore en stock ne se traite pas comme un produit qui périme dans deux mois :
+        // le premier se retire du rayon aujourd'hui, le second s'écoule.
+        long perimeCount = stockAlertReportService.compterPerimes();
 
         // Get recent stock entries count (last 24 hours)
         Long entreeCount = getRecentStockEntriesCount();
@@ -84,7 +87,8 @@ public class DashboardAlertService {
                 prixModifCount,
                 urgentCount,
                 facturationOverdueCount,
-                comptesFournisseursOverdueCount);
+                comptesFournisseursOverdueCount,
+                perimeCount);
     }
 
     /**

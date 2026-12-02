@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AbilityService } from 'app/core/auth/ability.service';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { lireOngletDemande } from 'app/shared/lien-detail/onglet-demande';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { ReactiveFormsModule } from '@angular/forms';
 import { VisualisationMvtCaisseComponent } from './visualisation-mvt-caisse.component';
@@ -37,4 +38,15 @@ export class MvtCaisseComponent {
 
   protected readonly showMvtCaisse = this.ability.canSignal('display', 'mvt-caisse.mvt-caisse');
   protected readonly showGestionCaisse = this.ability.canSignal('display', 'mvt-caisse.gestion-caisse');
+
+  constructor() {
+    // `?onglet=` : lien « Détail » de la carte « Caisses du jour » de l'accueil.
+    const demande = lireOngletDemande(inject(ActivatedRoute), {
+      'mvt-caisse': this.showMvtCaisse,
+      'gestion-caisse': this.showGestionCaisse,
+    });
+    if (demande) {
+      this.active = demande;
+    }
+  }
 }

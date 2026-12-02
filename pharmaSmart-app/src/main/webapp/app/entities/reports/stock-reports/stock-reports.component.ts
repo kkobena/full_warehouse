@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { lireOngletDemande } from 'app/shared/lien-detail/onglet-demande';
 import { AbilityService } from 'app/core/auth/ability.service';
 import { CommonModule } from '@angular/common';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
@@ -37,6 +39,7 @@ export default class StockReportsComponent implements OnInit {
   /** Menu replié : ces rapports affichent de larges tableaux et graphiques. */
   protected readonly menuReplie = signal(false);
   private readonly ability = inject(AbilityService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly showStockAlerts = this.ability.canSignal('display', 'rapport-stock.stock-alerts');
   protected readonly showStockValuation = this.ability.canSignal('display', 'rapport-stock.stock-valuation');
@@ -45,6 +48,18 @@ export default class StockReportsComponent implements OnInit {
   protected readonly showDemarque = this.ability.canSignal('display', 'rapport-stock.demarque');
 
   ngOnInit(): void {
+    // `?onglet=` : lien « Détail » de l'accueil, qui ouvre directement le rapport du chiffre.
+    const demande = lireOngletDemande(this.route, {
+      'stock-alerts': this.showStockAlerts,
+      'stock-valuation': this.showStockValuation,
+      'recap-produit-vendu': this.showRecapProduit,
+      'stock-abc': this.showStockAbc,
+      demarque: this.showDemarque,
+    });
+    if (demande) {
+      this.active.set(demande);
+      return;
+    }
     if (this.active() === 'stock-alerts' && !this.showStockAlerts()) {
       if (this.showStockValuation()) {
         this.active.set('stock-valuation');

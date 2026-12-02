@@ -23,4 +23,7 @@ public interface StockAlertReportService {
      * @return Map of alert type to count
      */
     Map<StockAlertType, Long> getStockAlertsCount();
+
+    /** Produits en alerte de péremption dont le lot le plus proche est déjà périmé. */
+    long compterPerimes();
 }

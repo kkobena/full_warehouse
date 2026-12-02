@@ -28,6 +28,8 @@ export interface IDashboardLayout {
   authorityNames?: string[];
   scope?: DashboardScope;
   isDefault?: boolean;
+  /** Tableau de bord système dont celui-ci est la copie personnelle (« Revenir au modèle d'origine »). */
+  modeleId?: number | null;
   /**
    * Si true : name est une route Angular → HomeComponent redirige.
    * Si false : componentKey détermine le composant.

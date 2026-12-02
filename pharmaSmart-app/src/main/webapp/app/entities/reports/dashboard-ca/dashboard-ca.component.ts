@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, OnDestro
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
@@ -106,8 +106,10 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
   private readonly salesSummaryService = inject(SalesSummaryReportService);
   private readonly financesDashboardApi = inject(FinancesDashboardApiService);
   private readonly blobDownloadService = inject(BlobDownloadService);
+  private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {
+    this.appliquerPeriodeDemandee();
     this.loadDashboard();
     this.financesDashboardApi.getSummaryFinances().subscribe({
       next: res => this.summaryFinances.set(res.body),
@@ -489,6 +491,18 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** `?du=&au=` (YYYY-MM-DD) : la période d'un lien « Détail » de l'accueil, ouverte en période personnalisée. */
+  private appliquerPeriodeDemandee(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const du = lireDateIso(params.get('du'));
+    const au = lireDateIso(params.get('au'));
+    if (du && au) {
+      this.selectedPeriod.set('custom');
+      this.startDate.set(du);
+      this.endDate.set(au);
+    }
+  }
+
   private getDefaultStartDate(): NgbDateStruct {
     const date = new Date();
     date.setDate(date.getDate() - 7);
@@ -610,4 +624,10 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
       .sort((a, b) => b.caTotal - a.caTotal)
       .slice(0, 10); // Top 10
   }
+}
+
+/** Date `YYYY-MM-DD` lue champ par champ : `new Date('…')` la prendrait en UTC et pourrait reculer d'un jour. */
+function lireDateIso(valeur: string | null): NgbDateStruct | null {
+  const correspondance = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valeur ?? '');
+  return correspondance ? { year: +correspondance[1], month: +correspondance[2], day: +correspondance[3] } : null;
 }

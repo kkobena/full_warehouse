@@ -10,6 +10,7 @@ import com.kobe.warehouse.service.dashboard.widget.provider.CaisseWidgets;
 import com.kobe.warehouse.service.dashboard.widget.provider.StockAchatsWidgets;
 import com.kobe.warehouse.service.dashboard.widget.provider.VentesWidgets;
 import com.kobe.warehouse.service.dto.dashboard.CaisseStatusDTO;
+import com.kobe.warehouse.service.dto.records.VenteByTypeRecord;
 import com.kobe.warehouse.service.dto.records.VenteRecord;
 import com.kobe.warehouse.service.dto.records.VenteRecordWrapper;
 import com.kobe.warehouse.service.dto.report.StockRotationDTO;
@@ -82,14 +83,14 @@ class WidgetProvidersTest {
     }
 
     @Test
-    @DisplayName("marge brute : la valeur de la période et celle de la période précédente")
+    @DisplayName("marge brute : un mois entier se compare au mois précédent entier")
     void margeBrute() throws Exception {
         DashboardService dashboardService = mock(DashboardService.class);
         when(dashboardService.getPeridiqueCa(
                         argThat(p -> p != null && p.getFromDate().equals(LocalDate.of(2026, 9, 1)))))
                 .thenReturn(new VenteRecordWrapper(vente(100_000, 60_000), null));
         when(dashboardService.getPeridiqueCa(
-                        argThat(p -> p != null && p.getFromDate().equals(LocalDate.of(2026, 8, 2)))))
+                        argThat(p -> p != null && p.getFromDate().equals(LocalDate.of(2026, 8, 1)))))
                 .thenReturn(new VenteRecordWrapper(vente(80_000, 50_000), null));
 
         WidgetData.Kpi kpi = (WidgetData.Kpi) provider(new VentesWidgets(DEVISE), "margeBruteWidget", dashboardService)
@@ -97,6 +98,7 @@ class WidgetProvidersTest {
 
         assertThat(kpi.value()).isEqualTo(40_000);
         assertThat(kpi.previousValue()).isEqualTo(30_000);
+        assertThat(kpi.previousLabel()).isEqualTo("vs 1 août – 31 août");
         assertThat(kpi.detail()).startsWith("40,0 %").endsWith("FCFA");
         assertThat(kpi.unit()).isEqualTo("FCFA");
     }
@@ -134,6 +136,45 @@ class WidgetProvidersTest {
 
         assertThat(table.rows()).extracting(r -> r.get("produit")).containsExactly("Gros", "Petit");
         assertThat(table.footer()).startsWith("2 produit(s) dormant(s)").endsWith("FCFA immobilisés");
+        // Chaque ligne ouvre la fiche de son produit
+        assertThat(table.rows().getFirst().get("_lien")).isEqualTo(Map.of("cible", "produit", "id", 1));
+    }
+
+    @Test
+    @DisplayName("marge brute : la comparaison choisie (N-1) remplace la règle automatique")
+    void margeBruteComparaisonN1() throws Exception {
+        DashboardService dashboardService = mock(DashboardService.class);
+        when(dashboardService.getPeridiqueCa(
+                        argThat(p -> p != null && p.getFromDate().equals(LocalDate.of(2026, 9, 1)))))
+                .thenReturn(new VenteRecordWrapper(vente(100_000, 60_000), null));
+        when(dashboardService.getPeridiqueCa(argThat(p -> p != null
+                        && p.getFromDate().equals(LocalDate.of(2025, 9, 1))
+                        && p.getToDate().equals(LocalDate.of(2025, 9, 30)))))
+                .thenReturn(new VenteRecordWrapper(vente(90_000, 60_000), null));
+
+        WidgetData.Kpi kpi = (WidgetData.Kpi) provider(new VentesWidgets(DEVISE), "margeBruteWidget", dashboardService)
+                .load(SEPTEMBRE, Map.of("comparaison", "N1"));
+
+        assertThat(kpi.previousValue()).isEqualTo(30_000);
+        assertThat(kpi.previousLabel()).contains("2025");
+    }
+
+    @Test
+    @DisplayName("ventes par type : le dépôt, hors CA, sort du graphe et passe au pied")
+    void ventesParTypeSansDepot() throws Exception {
+        DashboardService dashboardService = mock(DashboardService.class);
+        when(dashboardService.getCaGroupingByType(argThat(p -> p != null)))
+                .thenReturn(List.of(
+                        new VenteByTypeRecord("CashSale", vente(70_000, 0)),
+                        new VenteByTypeRecord("ThirdPartySales", vente(30_000, 0)),
+                        new VenteByTypeRecord("VenteDepot", vente(25_000, 0))));
+
+        WidgetData.Series series =
+                (WidgetData.Series) provider(new VentesWidgets(DEVISE), "ventesParTypeWidget", dashboardService)
+                        .load(SEPTEMBRE, Map.of());
+
+        assertThat(series.labels()).containsExactly("Comptant", "Tiers payant");
+        assertThat(series.footer()).startsWith("Ventes dépôt (hors CA) :").contains("10 vente(s)");
     }
 
     private static StockRotationDTO lent(String libelle, Long valeur) {

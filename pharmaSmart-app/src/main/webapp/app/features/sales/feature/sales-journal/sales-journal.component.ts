@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpHeaders } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   NgbDateParserFormatter,
   NgbDateStruct,
@@ -131,6 +131,7 @@ export class SalesJournalComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly toolbarService = inject(SaleToolbarService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly tauriPrinter = inject(TauriPrinterService);
   private readonly notificationService = inject(NotificationService);
   private readonly errorService = inject(ErrorService);
@@ -151,6 +152,7 @@ export class SalesJournalComponent implements OnInit {
   ngOnInit(): void {
     this.loadAllUsers();
     this.restoreParams();
+    this.appliquerRechercheDemandee();
     this.loadPage();
 
     this.searchSubject.pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadPage());
@@ -411,6 +413,23 @@ export class SalesJournalComponent implements OnInit {
   }
 
   // ── Actions ───────────────────────────────────────────
+
+  /**
+   * `?recherche=` : une vente précise, ouverte depuis un autre écran (le tableau du caissier). Elle est du jour : la
+   * plage horaire couvre toute la journée, quels que soient les filtres gardés de la visite précédente.
+   */
+  private appliquerRechercheDemandee(): void {
+    const recherche = this.route.snapshot.queryParamMap.get('recherche');
+    if (!recherche) {
+      return;
+    }
+    this.search.set(recherche);
+    this.typeVenteSelected.set([]);
+    this.fromDate.set(this.todayNgb());
+    this.toDate.set(this.todayNgb());
+    this.fromHour.set('00:00');
+    this.toHour.set('23:59');
+  }
 
   private restoreParams(): void {
     const p = this.toolbarService.params();

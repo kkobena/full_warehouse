@@ -29,6 +29,47 @@
   <!-- Navigation Menu -->
   <nav aria-label="Menu principal" class="sidebar-nav">
     <ul class="nav-list">
+      <!-- Centre d'alertes : ouvre le panneau, monté une seule fois dans la mise en page principale -->
+      @if (alertes.disponible()) {
+        <li class="nav-item">
+          <button
+            (click)="alertes.ouvrirPanneau()"
+            [attr.aria-label]="alertes.libelleCloche()"
+            [class.cloche-nouvelle]="alertes.nouvelleAlerte()"
+            [class.collapsed-item]="isCollapsed()"
+            [ngbTooltip]="isCollapsed() ? alertes.libelleCloche() : null"
+            aria-haspopup="dialog"
+            class="nav-link cloche-alertes"
+            placement="right"
+            type="button"
+          >
+            <span class="nav-icon">
+              <fa-icon [icon]="faBell"></fa-icon>
+              @if (isCollapsed() && alertes.nombreATraiter() > 0) {
+                <span
+                  [class.bg-danger]="alertes.graviteMax() === 'CRITIQUE'"
+                  [class.bg-warning]="alertes.graviteMax() === 'A_TRAITER'"
+                  class="sidebar-badge-dot cloche-compteur"
+                ></span>
+              }
+            </span>
+            @if (!isCollapsed()) {
+              <span class="nav-label">Alertes</span>
+              @if (alertes.nombreATraiter() > 0) {
+                <span
+                  [class.bg-danger]="alertes.graviteMax() === 'CRITIQUE'"
+                  [class.bg-warning]="alertes.graviteMax() === 'A_TRAITER'"
+                  [class.text-dark]="alertes.graviteMax() === 'A_TRAITER'"
+                  aria-hidden="true"
+                  class="badge rounded-pill sidebar-badge cloche-compteur ms-auto"
+                >
+                  {{ alertes.nombreATraiter() }}
+                </span>
+              }
+            }
+          </button>
+        </li>
+      }
       @for (item of navItems(); track item.id) {
         <li [style.--nav-hue]="item.accent" class="nav-item">
           <!--

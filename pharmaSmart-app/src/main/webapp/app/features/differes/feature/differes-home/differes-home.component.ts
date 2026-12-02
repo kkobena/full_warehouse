@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
@@ -74,6 +75,7 @@ export class DifferesHomeComponent implements OnInit {
   private readonly errorService = inject(ErrorService);
   private readonly blobDownload = inject(BlobDownloadService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   constructor() {
     const d = new Date();
@@ -85,6 +87,7 @@ export class DifferesHomeComponent implements OnInit {
     if (!this.store.clientsLoaded()) {
       this.loadClients();
     }
+    this.appliquerClientDemande();
     this.onSearch();
   }
 
@@ -106,6 +109,23 @@ export class DifferesHomeComponent implements OnInit {
         },
         error: err => this.notificationService.error(this.errorService.getErrorMessage(err), 'Export PDF'),
       });
+  }
+
+  /**
+   * `?client=&du=` : les différés d'un client, depuis la tuile « Différés à relancer ». `du` remonte au différé le plus
+   * ancien : la période par défaut (un mois) le cacherait.
+   */
+  private appliquerClientDemande(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const client = Number(params.get('client'));
+    if (!Number.isInteger(client) || client <= 0) {
+      return;
+    }
+    this.customerId = client;
+    const du = /^(\d{4})-(\d{2})-(\d{2})$/.exec(params.get('du') ?? '');
+    if (du) {
+      this.modelStartDate.set({ year: +du[1], month: +du[2], day: +du[3] });
+    }
   }
 
   private loadClients(): void {

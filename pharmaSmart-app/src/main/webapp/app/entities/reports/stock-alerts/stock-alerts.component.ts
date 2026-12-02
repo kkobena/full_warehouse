@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } fro
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { IStockAlert, StockAlertType } from 'app/shared/model/report/stock-alert.model';
 import { StockAlertReportService } from '../services/stock-alert-report.service';
@@ -62,8 +63,17 @@ export default class StockAlertsComponent implements OnInit {
 
   private readonly stockAlertService = inject(StockAlertReportService);
   private readonly tauriPrinter = inject(TauriPrinterService);
+  private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {
+    // `?alerte=RUPTURE` : ouvert depuis une pastille de l'accueil, le filtre suit la pastille.
+    // Posé avant le premier chargement paresseux du tableau, qui le prend donc en compte.
+    const demandee = this.route.snapshot.queryParamMap.get('alerte');
+    // Les clés de l'enum valent ses valeurs : une valeur inconnue donne undefined.
+    const alerte = demandee ? (StockAlertType[demandee as keyof typeof StockAlertType] as StockAlertType | undefined) : undefined;
+    if (alerte) {
+      this.selectedAlertTypes.set([alerte]);
+    }
     this.loadAlertCounts();
   }
 

@@ -8,7 +8,7 @@ import {
   ToolbarComponent,
 } from 'app/shared/ui';
 import { WidgetDefinition } from '../../models/dashboard.model';
-import { DASHBOARD_TEMPLATES, DashboardTemplate, instantiateTemplate } from '../../models/dashboard-templates';
+import { calculerApercu, DASHBOARD_TEMPLATES, DashboardTemplate, instantiateTemplate } from '../../models/dashboard-templates';
 import { DashboardStore } from '../../data-access/store/dashboard.store';
 import { DashboardFacade } from '../../data-access/facades/dashboard.facade';
 import { DashboardContext } from '../../data-access/dashboard-context';
@@ -60,6 +60,8 @@ export class DashboardEditorComponent {
 
   /** Modèles dont au moins un widget est autorisé à l'utilisateur. */
   protected readonly templates = computed(() => DASHBOARD_TEMPLATES.filter(t => instantiateTemplate(t, this.store.allowed()).length > 0));
+
+  protected readonly apercu = calculerApercu;
 
   protected useTemplate(template: DashboardTemplate): void {
     this.facade.newFromTemplate(template);

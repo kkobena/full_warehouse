@@ -2,6 +2,7 @@ package com.kobe.warehouse.web.rest;
 
 import com.kobe.warehouse.security.navaccess.NavAccessExempt;
 import com.kobe.warehouse.service.DashboardLayoutService;
+import com.kobe.warehouse.service.dto.AccueilDTO;
 import com.kobe.warehouse.service.dto.DashboardLayoutDTO;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -103,6 +104,30 @@ public class DashboardLayoutResource {
                 .resolveForCurrentUser()
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.noContent().build());
+    }
+
+    /**
+     * GET /api/dashboard-layouts/accueils : les accueils entre lesquels l'utilisateur peut choisir.
+     */
+    @GetMapping("/accueils")
+    public ResponseEntity<List<AccueilDTO>> listerAccueils() {
+        return ResponseEntity.ok(dashboardLayoutService.listerAccueils());
+    }
+
+    /**
+     * PUT /api/dashboard-layouts/accueils/{id} : fait de ce tableau de bord l'accueil de l'utilisateur.
+     */
+    @PutMapping("/accueils/{id}")
+    public ResponseEntity<DashboardLayoutDTO> choisirAccueil(@PathVariable Integer id) {
+        return ResponseEntity.ok(dashboardLayoutService.choisirAccueil(id));
+    }
+
+    /**
+     * PUT /api/dashboard-layouts/{id}/revenir-au-modele : remet une copie personnelle dans l'état de son modèle.
+     */
+    @PutMapping("/{id}/revenir-au-modele")
+    public ResponseEntity<DashboardLayoutDTO> revenirAuModele(@PathVariable Integer id) {
+        return ResponseEntity.ok(dashboardLayoutService.revenirAuModele(id));
     }
 
     /**

@@ -14,6 +14,7 @@ import { LoginService } from 'app/login/login.service';
 import { NavigationService } from 'app/core/config/navigation.service';
 import { NavStore } from 'app/core/store/nav.store';
 import { AlertBadgeService } from 'app/shared/services/alert-badge.service';
+import { AlertesOfficineService } from 'app/shared/alertes/alertes-officine.service';
 import { TauriPrinterService } from 'app/shared/services/tauri-printer.service';
 import { LayoutService } from 'app/core/config/layout.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -64,6 +65,8 @@ describe('NavbarComponent', () => {
         { provide: NavStore, useValue: { navTree: signal([]) } },
         { provide: TauriPrinterService, useValue: { isRunningInTauri: () => false } },
         { provide: AlertBadgeService, useValue: { init: jest.fn() } },
+        // Centre d'alertes : hors du sujet de ces tests, et sans profil qui le concerne.
+        { provide: AlertesOfficineService, useValue: { disponible: signal(false) } },
         {
           provide: TranslateService,
           useValue: { onTranslationChange: new Subject(), get: () => of('Pharma Smart') },

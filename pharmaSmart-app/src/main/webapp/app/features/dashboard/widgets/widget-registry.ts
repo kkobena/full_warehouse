@@ -1,4 +1,5 @@
 import { DataWidgetSpec, VizType, WidgetCategory, WidgetComponent, WidgetDefinition, WidgetParamDef } from '../models/dashboard.model';
+import { CibleDetail } from 'app/shared/lien-detail/cibles-detail';
 import { Type } from '@angular/core';
 
 /**
@@ -58,7 +59,7 @@ const TRI: WidgetParamDef = {
   ],
 };
 
-export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
+const DEFINITIONS: readonly WidgetDefinition[] = [
   // ── Ventes ────────────────────────────────────────────────────────────────
   data(
     'ca-net',
@@ -160,6 +161,15 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
   }),
 
   // ── Caisse ────────────────────────────────────────────────────────────────
+  data(
+    'caisses-du-jour',
+    'Caisses du jour',
+    "Toutes les caisses ouvertes et celles fermées aujourd'hui, avec l'écart au billetage",
+    'CAISSE',
+    'pi pi-wallet',
+    [6, 4],
+    table(false),
+  ),
   data(
     'ma-caisse',
     'Ma caisse',
@@ -297,7 +307,7 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
     'ACHATS',
     'pi pi-truck',
     [3, 2],
-    kpi(true, 'HAUSSE', 'Montant total des réceptions fournisseurs validées (bons de livraison confirmés) sur la période.'),
+    kpi(true, 'NEUTRE', 'Montant total des réceptions fournisseurs validées (bons de livraison confirmés) sur la période.'),
   ),
   data(
     'commandes-en-cours',
@@ -315,7 +325,7 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
     'ACHATS',
     'pi pi-truck',
     [3, 3],
-    kpi(true, 'HAUSSE', 'Réceptions de la période, commandes non livrées et taux de conformité fournisseurs en une tuile.'),
+    kpi(true, 'NEUTRE', 'Réceptions de la période, commandes non livrées et taux de conformité fournisseurs en une tuile.'),
   ),
   data('suggestions-reappro', 'Suggestions de commande', 'Produits à réapprovisionner', 'ACHATS', 'pi pi-lightbulb', [6, 5], table(false)),
   data(
@@ -395,7 +405,117 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
     frameless: true,
     loadComponent: () => import('./section-title/section-title-widget.component').then(m => m.SectionTitleWidgetComponent),
   },
+  {
+    key: 'bandeau-alertes',
+    label: "Bandeau d'alertes",
+    description: "Les pastilles de l'accueil : ce qui demande une action, cliquable",
+    category: 'MISE_EN_PAGE',
+    icon: 'pi pi-bell',
+    defaultSize: { w: 12, h: 1 },
+    frameless: true,
+    loadComponent: () => import('./bandeau-alertes/bandeau-alertes-widget.component').then(m => m.BandeauAlertesWidgetComponent),
+  },
 ];
+
+/**
+ * Lien « Détail » de chaque tuile : l'écran qui explique son chiffre. Les tuiles du caissier (sa caisse, ses ventes) et
+ * les titres de section n'en ont pas.
+ */
+const DETAILS: Readonly<Record<string, CibleDetail>> = {
+  'ca-net': 'pilotage-tableau-de-bord',
+  'ca-vs-n1': 'pilotage-tableau-de-bord',
+  'ca-evolution': 'pilotage-tableau-de-bord',
+  'synthese-activite': 'pilotage-tableau-de-bord',
+  'marge-brute': 'pilotage-rentabilite',
+  'marge-12-mois': 'pilotage-rentabilite',
+  'panier-moyen': 'pilotage-clients-equipe',
+  'ventes-annulees': 'rapport-ventes',
+  'ventes-par-type': 'rapport-ventes',
+  'modes-reglement': 'pilotage-tresorerie',
+  'top-produits': 'pilotage-analyser-produits',
+  'pareto-produits': 'pilotage-analyser-produits',
+  'ventes-par-tiers-payant': 'facturation-edition',
+  'caisses-du-jour': 'gestion-caisses',
+  'differes-a-relancer': 'differes',
+  'differes-encours': 'differes',
+  'alertes-stock': 'rapport-stock-alertes',
+  peremptions: 'gestion-peremption',
+  'peremptions-valorisees': 'gestion-peremption',
+  'rotation-stock': 'pilotage-achats-stock',
+  'stock-dormant': 'pilotage-achats-stock',
+  'sante-stock': 'pilotage-achats-stock',
+  'achats-par-fournisseur': 'pilotage-achats-stock',
+  'achats-periode': 'pilotage-achats-stock',
+  'synthese-achats': 'pilotage-achats-stock',
+  'analyse-abc': 'rapport-stock-abc',
+  'stock-valorise': 'rapport-stock-valorisation',
+  'qualite-fournisseurs': 'rapport-fournisseurs',
+  'performance-fournisseurs': 'rapport-fournisseurs',
+  'creances-tp': 'facturation-factures',
+  'creances-par-organisme': 'facturation-factures',
+};
+
+/** Photographies qui bougent lentement : le rafraîchissement automatique ne les recharge qu'au quart d'heure. */
+const RAFRAICHISSEMENT_LENT = new Set([
+  'stock-valorise',
+  'stock-dormant',
+  'sante-stock',
+  'rotation-stock',
+  'analyse-abc',
+  'peremptions',
+  'peremptions-valorisees',
+  'alertes-stock',
+  'suggestions-reappro',
+  'creances-tp',
+  'creances-par-organisme',
+  'differes-encours',
+  'marge-12-mois',
+  'performance-fournisseurs',
+  'qualite-fournisseurs',
+  'bilan-finances',
+]);
+
+/** Tuiles d'alerte : une liste vide y est une bonne nouvelle, pas un manque de données. */
+const ALERTES = new Set([
+  'a-faire',
+  'alertes-stock',
+  'peremptions',
+  'peremptions-valorisees',
+  'stock-dormant',
+  'suggestions-reappro',
+  'differes-a-relancer',
+]);
+
+/** Base des indicateurs en montant (voir `DataWidgetSpec.base`). */
+const BASES: Record<string, 'HT' | 'TTC'> = {
+  'ca-net': 'TTC',
+  'ca-vs-n1': 'TTC',
+  'marge-brute': 'TTC',
+  'panier-moyen': 'HT',
+  'ventes-annulees': 'TTC',
+  'synthese-activite': 'TTC',
+  'peremptions-valorisees': 'TTC',
+  'stock-valorise': 'TTC',
+  'sante-stock': 'TTC',
+  'achats-periode': 'TTC',
+  'commandes-en-cours': 'TTC',
+  'synthese-achats': 'TTC',
+};
+
+export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = DEFINITIONS.map(definition => ({
+  ...definition,
+  ...(Object.hasOwn(DETAILS, definition.key) ? { detail: DETAILS[definition.key] } : {}),
+  ...(definition.data
+    ? {
+        data: {
+          ...definition.data,
+          ...(RAFRAICHISSEMENT_LENT.has(definition.key) ? { rafraichissementLent: true } : {}),
+          ...(ALERTES.has(definition.key) ? { alerte: true } : {}),
+          ...(Object.hasOwn(BASES, definition.key) ? { base: BASES[definition.key] } : {}),
+        },
+      }
+    : {}),
+}));
 
 export function findWidgetDefinition(key: string): WidgetDefinition | undefined {
   return WIDGET_DEFINITIONS.find(d => d.key === key);

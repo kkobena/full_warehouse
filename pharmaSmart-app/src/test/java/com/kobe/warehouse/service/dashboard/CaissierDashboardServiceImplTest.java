@@ -412,7 +412,8 @@ class CaissierDashboardServiceImplTest {
         void reporteTelephoneEtEcheance() {
             LocalDate echeance = LocalDate.of(2026, 9, 11);
             when(salesRepository.findDifferesARelancer())
-                    .thenReturn(List.<Object[]>of(new Object[] {9L, "Kone Ali", "0102030405", 12_500L, echeance, 7}));
+                    .thenReturn(
+                            List.<Object[]>of(new Object[] {9L, "Kone Ali", "0102030405", 12_500L, echeance, 7, 42L}));
 
             DiffereARelancerDTO differe =
                     service.getDifferesRelance().differes().getFirst();
@@ -422,6 +423,8 @@ class CaissierDashboardServiceImplTest {
             assertThat(differe.dateEcheance()).isEqualTo(echeance);
             assertThat(differe.joursRetard()).isEqualTo(7);
             assertThat(differe.montantDu()).isEqualTo(12_500L);
+            // le client, pour ouvrir ses différés depuis la tuile
+            assertThat(differe.customerId()).isEqualTo(42L);
         }
 
         @Test
@@ -448,7 +451,7 @@ class CaissierDashboardServiceImplTest {
 
         private Object[] differe(long saleId, String nom, long montant, int joursRetard) {
             return new Object[] {
-                saleId, nom, "0102030405", montant, LocalDate.now().minusDays(joursRetard), joursRetard
+                saleId, nom, "0102030405", montant, LocalDate.now().minusDays(joursRetard), joursRetard, null
             };
         }
     }
@@ -613,8 +616,8 @@ class CaissierDashboardServiceImplTest {
             when(salesRepository.findSalesEncaissementsForCaisse(CAISSE_ID))
                     .thenReturn(List.<Object[]>of(new Object[] {0L, 0L, 1}));
             when(salesRepository.findDifferesARelancer())
-                    .thenReturn(
-                            List.<Object[]>of(new Object[] {1L, "Kouassi", "0102030405", 5_000L, LocalDate.now(), 0}));
+                    .thenReturn(List.<Object[]>of(
+                            new Object[] {1L, "Kouassi", "0102030405", 5_000L, LocalDate.now(), 0, 7L}));
             when(commandeRepository.findLivraisonsAttenduesAujourdhui(anySet()))
                     .thenReturn(List.<Object[]>of(new Object[] {101, "LABOREX", 3}));
             when(salesRepository.findVentesRecentesByCaissier(LOGIN))

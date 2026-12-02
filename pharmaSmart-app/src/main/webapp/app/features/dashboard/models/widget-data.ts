@@ -1,7 +1,7 @@
 import { formatCurrency, formatDateFR, formatDecimal, formatNumber } from 'app/shared/utils/format-utils';
 import { ColumnType, KpiData, KpiSecondary, SeriesData, TableData, WidgetData } from './dashboard.model';
 
-const NUMERIC: ColumnType[] = ['number', 'amount', 'percent'];
+const NUMERIC: ColumnType[] = ['number', 'amount', 'percent', 'ecart'];
 
 /** Un même résultat s'affiche en graphique ou en tableau : ces conversions font le pont. */
 export function toSeries(data: WidgetData, chartColumns?: string[]): SeriesData | null {
@@ -128,6 +128,7 @@ export function formatCell(value: unknown, type: ColumnType): string {
     case 'number':
       return formatNumber(Number(value));
     case 'amount':
+    case 'ecart':
       return formatCurrency(Number(value));
     case 'percent':
       return `${formatDecimal(Number(value), 1)} %`;

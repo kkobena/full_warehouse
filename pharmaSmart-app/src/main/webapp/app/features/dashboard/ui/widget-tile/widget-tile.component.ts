@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   inputBinding,
   input,
   output,
@@ -12,8 +13,11 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { AppSplitButtonItem, ButtonComponent, SplitButtonComponent } from 'app/shared/ui';
-import { DashboardItem, WidgetAvailability } from '../../models/dashboard.model';
-import { PERIOD_OPTIONS } from '../../models/period';
+import { LienDetailComponent } from 'app/shared/lien-detail/lien-detail.component';
+import { PeriodeDetail } from 'app/shared/lien-detail/cibles-detail';
+import { DashboardContext } from '../../data-access/dashboard-context';
+import { DashboardItem, PeriodPreset, WidgetAvailability } from '../../models/dashboard.model';
+import { PERIOD_OPTIONS, resolvePeriod } from '../../models/period';
 import { findWidgetDefinition } from '../../widgets/widget-registry';
 import { widgetLabel } from '../../data-access/store/dashboard.store';
 
@@ -24,7 +28,7 @@ import { widgetLabel } from '../../data-access/store/dashboard.store';
  */
 @Component({
   selector: 'app-widget-tile',
-  imports: [ButtonComponent, SplitButtonComponent],
+  imports: [ButtonComponent, SplitButtonComponent, LienDetailComponent],
   template: `
     <div class="widget-tile" [class.card]="!frameless()" [class.data-card]="!frameless()" [class.frameless]="frameless()">
       @if ((!frameless() || editMode()) && !inModal()) {
@@ -47,6 +51,9 @@ import { widgetLabel } from '../../data-access/store/dashboard.store';
               (clicked)="openSettings.emit()"
             />
           } @else if (availability() === 'OK' && !frameless()) {
+            @if (definition()?.detail; as cible) {
+              <app-lien-detail [cible]="cible" [periode]="periodeDetail()" [compact]="true" />
+            }
             <app-button
               icon="pi pi-window-maximize"
               [iconOnly]="true"
@@ -111,6 +118,16 @@ export class WidgetTileComponent {
     return own ? PERIOD_OPTIONS.find(o => o.value === own)?.label : undefined;
   });
 
+  /** Période de la tuile (la sienne, sinon celle du tableau de bord), transmise à l'écran de détail. */
+  protected readonly periodeDetail = computed<PeriodeDetail | null>(() => {
+    if (!this.definition()?.data?.usesPeriod) {
+      return null;
+    }
+    const propre = this.item().params?.['periode'] as PeriodPreset | undefined;
+    const plage = propre ? resolvePeriod(propre) : this.context?.range();
+    return plage ? { du: plage.start, au: plage.end } : null;
+  });
+
   protected readonly menuItems = computed<AppSplitButtonItem[]>(() => {
     const data = this.availability() === 'OK' && this.definition()?.data;
     return [
@@ -124,6 +141,8 @@ export class WidgetTileComponent {
   });
 
   private readonly host = viewChild('host', { read: ViewContainerRef });
+  /** Absent hors d'un tableau de bord (aperçu) : le lien part alors sans période. */
+  private readonly context = inject(DashboardContext, { optional: true });
 
   constructor() {
     // Recrée le widget quand son emplacement apparaît ; item et editMode lui parviennent par liaison

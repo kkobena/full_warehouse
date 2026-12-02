@@ -8,6 +8,7 @@ import com.kobe.warehouse.service.dashboard.widget.WidgetData;
 import com.kobe.warehouse.service.dashboard.widget.WidgetDataProvider;
 import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods;
 import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Period;
+import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Reference;
 import com.kobe.warehouse.service.dto.AchatRecordParamDTO;
 import com.kobe.warehouse.service.dto.records.AchatRecord;
 import com.kobe.warehouse.service.dto.records.VenteRecord;
@@ -23,6 +24,7 @@ import com.kobe.warehouse.service.report.SupplierPerformanceReportService;
 import com.kobe.warehouse.service.report.TiersPayantReportService;
 import com.kobe.warehouse.service.settings.AppConfigurationService;
 import com.kobe.warehouse.service.stat.DashboardService;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -50,25 +52,26 @@ public class CompositeWidgets extends AbstractWidgets {
      */
     @Bean
     WidgetDataProvider syntheseActiviteWidget(DashboardService dashboardService) {
-        return WidgetDataProvider.of("synthese-activite", (context, params) -> {
+        return WidgetDataProvider.enCache("synthese-activite", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             VenteRecordWrapper wrapper = dashboardService.getPeridiqueCa(period.toVenteParam());
             VenteRecord current = closed(wrapper);
-            VenteRecord previous =
-                    closed(dashboardService.getPeridiqueCa(period.previous().toVenteParam()));
+            Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
+            VenteRecord previous = closed(dashboardService.getPeridiqueCa(reference.toVenteParam()));
+            boolean sansVente = zeroIfNull(previous.saleCount()) == 0;
             VenteRecord annulees = canceled(wrapper);
             int net = zeroIfNull(current.netAmount());
             double taux = net > 0 ? current.marge() * 100.0 / net : 0;
             return new WidgetData.Kpi(
                     net,
-                    zeroIfNull(previous.netAmount()),
+                    sansVente ? null : zeroIfNull(previous.netAmount()),
                     devise(),
                     "%d annulation(s) · %s".formatted(zeroIfNull(annulees.saleCount()), amount(annulees.netAmount())),
-                    null,
+                    reference.libelle(sansVente),
                     List.of(
                             new WidgetData.Kpi.Secondary("Marge brute", current.marge(), devise()),
                             new WidgetData.Kpi.Secondary("Taux marge", taux, "%"),
-                            new WidgetData.Kpi.Secondary("Panier", current.panierMoyen(), devise())),
+                            new WidgetData.Kpi.Secondary("Panier HT", current.panierMoyen(), devise())),
                     null);
         });
     }
@@ -80,7 +83,7 @@ public class CompositeWidgets extends AbstractWidgets {
     @Bean
     WidgetDataProvider santeStockWidget(
             StockValuationReportService stockService, ResponsableCommandeDashboardService commandeService) {
-        return WidgetDataProvider.of("sante-stock", (context, params) -> {
+        return WidgetDataProvider.enCache("sante-stock", (context, params) -> {
             StockValuationSummaryDTO stock = stockService.getStockValuationSummary();
             var peremptions = commandeService.getPeremptions();
             if (stock == null) {
@@ -119,7 +122,7 @@ public class CompositeWidgets extends AbstractWidgets {
             DashboardService dashboardService,
             ResponsableCommandeDashboardService commandeService,
             SupplierPerformanceReportService supplierService) {
-        return WidgetDataProvider.of("synthese-achats", (context, params) -> {
+        return WidgetDataProvider.enCache("synthese-achats", (context, params) -> {
             Period period = WidgetPeriods.of(context);
             AchatRecord current = dashboardService.getAchatPeriode(achatParam(period));
             AchatRecord previous = dashboardService.getAchatPeriode(achatParam(period.previous()));
@@ -154,7 +157,7 @@ public class CompositeWidgets extends AbstractWidgets {
             ReglementDiffereService differesService,
             MargeReportService margeService,
             TiersPayantReportService creancesService) {
-        return WidgetDataProvider.of("bilan-finances", (context, params) -> {
+        return WidgetDataProvider.enCache("bilan-finances", (context, params) -> {
             DiffereSummary differes = differesService.getDiffereSummary(null, Set.of(PaymentStatus.IMPAYE));
             MargeSummaryDTO marge = margeService.getMargeSummary(null, SEUIL_MARGE_BASSE, SEUIL_MARGE_HAUTE);
             long totalCreances = safe(creancesService.getCreancesSummary()).stream()

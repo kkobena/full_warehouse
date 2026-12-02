@@ -2,7 +2,7 @@ import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetection
 import { CommonModule } from '@angular/common';
 import { HttpResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, interval, Subject } from 'rxjs';
 import { catchError, finalize, takeUntil, tap } from 'rxjs/operators';
 
 import { ButtonComponent, BadgeComponent, DataTableComponent } from 'app/shared/ui';
@@ -32,6 +32,9 @@ import { RecapParam } from 'app/entities/ticketZ/model/recap-param.model';
 import { DATE_FORMAT_ISO_DATE } from 'app/shared/util/warehouse-util';
 import { NotificationService } from '../../shared/services/notification.service';
 import { formatCurrencyWithUnit } from 'app/shared/utils/format-utils';
+
+/** Rafraîchissement automatique, comme le modèle de grille « Ma caisse ». */
+const RAFRAICHISSEMENT_MS = 5 * 60 * 1000;
 
 @Component({
   selector: 'app-caissier-dashboard',
@@ -71,6 +74,9 @@ export class CaissierDashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadCurrentUser();
     this.loadDashboardData();
+    interval(RAFRAICHISSEMENT_MS)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.loadDashboardData());
   }
 
   ngOnDestroy(): void {
@@ -206,9 +212,9 @@ export class CaissierDashboardComponent implements OnInit, OnDestroy {
     );
   }
 
-  /** Naviguer vers le journal des ventes (seule page permettant de consulter le détail d'une vente) */
-  protected voirDetailVente(_vente: IVenteRecente): void {
-    this.router.navigate(['/sales-home/gestion']);
+  /** Ouvre le journal des ventes filtré sur cette vente : c'est là que se consulte son détail. */
+  protected voirDetailVente(vente: IVenteRecente): void {
+    this.router.navigate(['/sales-home/gestion'], { queryParams: { recherche: vente.numeroRecu } });
   }
 
   // ─── Helpers formatage ─────────────────────────────────────────────────────

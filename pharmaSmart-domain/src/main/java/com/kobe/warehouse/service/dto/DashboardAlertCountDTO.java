@@ -5,16 +5,17 @@ package com.kobe.warehouse.service.dto;
  * Contains counts of various alerts that the pharmacy manager needs to monitor
  */
 public record DashboardAlertCountDTO(
-        Long peremptionCount, // Produits en voie de péremption
+        Long peremptionCount, // Produits en alerte de péremption : périmés et proches (< 3 mois)
         Long ruptureCount, // Produits en rupture de stock (StockAlertType.RUPTURE)
         Long entreeCount, // Nouvelles entrées en stock (dernières 24h)
         Long ajustementCount, // Ajustements récents (dernières 24h)
         Long prixModifCount, // Modifications de prix récentes (dernières 24h)
         Long urgentCount, // Produits SEMOIS urgents (rupture + sous seuil — à commander)
         Long facturationOverdueCount, // Factures tiers-payant dont l'échéance de règlement est dépassée
-        Long comptesFournisseursOverdueCount // Commandes fournisseurs dont l'échéance de paiement est dépassée
+        Long comptesFournisseursOverdueCount, // Commandes fournisseurs dont l'échéance de paiement est dépassée
+        Long perimeCount // Parmi peremptionCount : produits dont un lot en stock est déjà périmé
         ) {
     public DashboardAlertCountDTO() {
-        this(0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L);
+        this(0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L);
     }
 }

@@ -97,6 +97,17 @@ $gray-border: #e2e8f0;
     color: #fff;
     box-shadow: 0 2px 8px rgba($success-green, 0.3);
   }
+
+  // Pastille d'information, sans écran derrière : rien ne doit suggérer qu'elle se clique.
+  &.quick-alert-static {
+    cursor: default;
+
+    &:hover,
+    &:active {
+      transform: none;
+      filter: none;
+    }
+  }
 }
 
 // Animations

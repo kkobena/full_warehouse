@@ -57,3 +57,26 @@ function toInt(value: unknown, fallback: number): number {
 export function newItemId(): string {
   return `w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
+/**
+ * Premier emplacement libre de la grille, en lisant de gauche à droite puis de haut en bas : une tuile ajoutée comble
+ * un trou plutôt que de partir en bas de page. À défaut, sous la dernière tuile.
+ */
+export function trouverPlaceLibre(
+  items: readonly { x: number; y: number; w: number; h: number }[],
+  w: number,
+  h: number,
+  colonnes = 12,
+): { x: number; y: number } {
+  const largeur = Math.min(w, colonnes);
+  const bas = items.reduce((max, i) => Math.max(max, i.y + i.h), 0);
+  const chevauche = (x: number, y: number): boolean => items.some(i => x < i.x + i.w && x + largeur > i.x && y < i.y + i.h && y + h > i.y);
+  for (let y = 0; y < bas; y++) {
+    for (let x = 0; x + largeur <= colonnes; x++) {
+      if (!chevauche(x, y)) {
+        return { x, y };
+      }
+    }
+  }
+  return { x: 0, y: bas };
+}

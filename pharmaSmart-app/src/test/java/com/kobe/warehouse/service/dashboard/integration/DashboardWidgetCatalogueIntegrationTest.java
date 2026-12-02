@@ -40,7 +40,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class DashboardWidgetCatalogueIntegrationTest {
 
     /** Widgets de mise en page : affichés par le front seul, sans fournisseur. */
-    private static final Set<String> SANS_FOURNISSEUR = Set.of("note", "titre-section");
+    private static final Set<String> SANS_FOURNISSEUR = Set.of("note", "titre-section", "bandeau-alertes");
 
     private static final AppConfigurationService DEVISE = mock(AppConfigurationService.class);
 
@@ -95,6 +95,28 @@ class DashboardWidgetCatalogueIntegrationTest {
                 .getResultList();
         assertThat(sections)
                 .containsExactlyInAnyOrder("rapport-stock.stock-valuation", "rapport-partners.supplier-performance");
+    }
+
+    @Test
+    @DisplayName("les tableaux de bord système n'emploient que des widgets du catalogue, que leurs rôles peuvent voir")
+    void tableauxDeBordSystemeCoherents() {
+        List<?> lignes = em.createNativeQuery("SELECT d.name, item ->> 'widgetKey' FROM dashboard_layout d "
+                        + "CROSS JOIN LATERAL jsonb_array_elements(d.layout_config -> 'items') AS item "
+                        + "WHERE d.user_id IS NULL AND d.component_key = 'CUSTOM'")
+                .getResultList();
+        assertThat(lignes).isNotEmpty();
+        Set<String> catalogue = new HashSet<>(widgetsDuRole("ROLE_ADMIN"));
+        Set<String> pharmacien = widgetsDuRole("ROLE_PHARMACIEN");
+        for (Object ligne : lignes) {
+            Object[] colonnes = (Object[]) ligne;
+            String cle = (String) colonnes[1];
+            assertThat(catalogue)
+                    .as("widget %s du tableau « %s »", cle, colonnes[0])
+                    .contains(cle);
+            assertThat(pharmacien)
+                    .as("widget %s du tableau « %s »", cle, colonnes[0])
+                    .contains(cle);
+        }
     }
 
     private static Set<String> widgetsDuRole(String role) {

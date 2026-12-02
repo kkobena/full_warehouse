@@ -1,4 +1,16 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, inject, OnInit, Renderer2, RendererFactory2, signal, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  Renderer2,
+  RendererFactory2,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterOutlet } from '@angular/router';
 import { LangChangeEvent, TranslateService } from '@ngx-translate/core';

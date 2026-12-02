@@ -316,7 +316,7 @@ public class MarketBasketAnalysisServiceImpl implements MarketBasketAnalysisServ
     @Override
     @Cacheable(value = "marketBasketCache", key = "'recommendations-' + #productId")
     public List<ProductAssociationDTO> getCrossSellRecommendations(Long productId) {
-        // Get recommendations for last 6 months
+        // Recommandations sur les 6 derniers mois (défaut voulu)
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusMonths(6);
 

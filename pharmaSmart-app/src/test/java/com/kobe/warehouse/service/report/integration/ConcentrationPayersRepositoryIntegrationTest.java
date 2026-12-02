@@ -186,7 +186,7 @@ class ConcentrationPayersRepositoryIntegrationTest extends AbstractReportIntegra
         @DisplayName("chaque mois porte le chiffre de chaque organisme du palmarès")
         void chiffreMensuelParOrganisme() {
             TiersPayant payeur = payeur("CNAM", 30);
-            LocalDate ceMois = LocalDate.now().withDayOfMonth(1).plusDays(2);
+            LocalDate ceMois = premierDuMois();
             facture(payeur, ceMois, 3_000_000, 0, InvoiceStatut.NOT_PAID);
             em.flush();
 
@@ -207,12 +207,7 @@ class ConcentrationPayersRepositoryIntegrationTest extends AbstractReportIntegra
         @DisplayName("les organismes hors palmarès sont réunis sous « Autres »")
         void autresOrganismesRegroupes() {
             for (int i = 0; i < 4; i++) {
-                facture(
-                        payeur("PAYEUR-" + i, 30),
-                        LocalDate.now().withDayOfMonth(1).plusDays(2),
-                        1_000_000 * (i + 1),
-                        0,
-                        InvoiceStatut.NOT_PAID);
+                facture(payeur("PAYEUR-" + i, 30), premierDuMois(), 1_000_000 * (i + 1), 0, InvoiceStatut.NOT_PAID);
             }
             em.flush();
 
@@ -226,12 +221,7 @@ class ConcentrationPayersRepositoryIntegrationTest extends AbstractReportIntegra
         void aucunMontantPerdu() {
             long avant = sommeDeLEvolution(1);
             for (int i = 0; i < 4; i++) {
-                facture(
-                        payeur("PAYEUR-" + i, 30),
-                        LocalDate.now().withDayOfMonth(1).plusDays(2),
-                        1_000_000,
-                        0,
-                        InvoiceStatut.NOT_PAID);
+                facture(payeur("PAYEUR-" + i, 30), premierDuMois(), 1_000_000, 0, InvoiceStatut.NOT_PAID);
             }
             em.flush();
 
@@ -286,6 +276,14 @@ class ConcentrationPayersRepositoryIntegrationTest extends AbstractReportIntegra
         LocalDate hier = LocalDate.now().minusDays(1);
         LocalDate premierJanvier = LocalDate.now().withDayOfYear(1);
         return hier.isBefore(premierJanvier) ? premierJanvier : hier;
+    }
+
+    /**
+     * Un jour du mois en cours qui n'est jamais dans le futur : les requêtes s'arrêtent à {@code CURRENT_DATE}. Le 2 ou
+     * le 3 du mois faisait échouer ces tests les premiers jours de chaque mois.
+     */
+    private static LocalDate premierDuMois() {
+        return LocalDate.now().withDayOfMonth(1);
     }
 
     private static LocalDate debutDeLAnnee() {

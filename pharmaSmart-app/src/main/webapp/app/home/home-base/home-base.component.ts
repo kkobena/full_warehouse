@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { VenteByTypeRecord, VenteModePaimentRecord, VenteRecord, VenteRecordWrapper } from '../../shared/model/vente-record.model';
 import { ProductStatRecord } from '../../shared/model/produit-record.model';
 import { AchatRecord } from '../../shared/model/achat-record.model';
-import { CaPeriodeFilter } from '../../shared/model/enumerations/ca-periode-filter.model';
 import { TOPS } from '../../shared/constants/pagination.constants';
 import { DashboardService } from '../dashboard.service';
 import { ProduitStatService } from '../../entities/produit/stat/produit-stat.service';
@@ -40,8 +39,8 @@ import { DiffereApiService } from '../../features/differes/data-access/services/
 import { IDiffereSummary } from '../../features/differes/data-access/models';
 import { FactureApiService } from '../../features/facturation/data-access/services/facture-api.service';
 import { IFacturationKpi } from '../../features/facturation/data-access/models';
-import dayjs from 'dayjs';
-import { calculerReference, formaterBornes, PeriodeAccueil, ReferencePeriode } from './periode-accueil';
+import { calculerReference, formaterBornes, ReferencePeriode } from '../../features/dashboard/models/period';
+import { PeriodPreset } from '../../features/dashboard/models/dashboard.model';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
 import { DataWidgetComponent } from '../../features/dashboard/widgets/data-widget/data-widget.component';
 import { DashboardContext } from '../../features/dashboard/data-access/dashboard-context';
@@ -55,7 +54,7 @@ interface TopSelection {
 
 interface PeriodOption {
   label: string;
-  value: PeriodeAccueil;
+  value: PeriodPreset;
   icon: string;
 }
 
@@ -107,17 +106,17 @@ export class HomeBaseComponent implements OnInit {
   protected readonly bandeauAlertes = widgetAccueil('bandeau-alertes');
 
   protected readonly periodeOptions: PeriodOption[] = [
-    { label: 'Auj.', value: 'jour', icon: 'pi pi-sun' },
-    { label: 'Hier', value: 'hier', icon: 'pi pi-history' },
-    { label: 'Semaine', value: 'semaine', icon: 'pi pi-calendar' },
-    { label: 'Mois', value: 'mois', icon: 'pi pi-calendar-plus' },
-    { label: 'Année', value: 'annee', icon: 'pi pi-chart-line' },
+    { label: 'Auj.', value: 'TODAY', icon: 'pi pi-sun' },
+    { label: 'Hier', value: 'YESTERDAY', icon: 'pi pi-history' },
+    { label: 'Semaine', value: 'THIS_WEEK', icon: 'pi pi-calendar' },
+    { label: 'Mois', value: 'THIS_MONTH', icon: 'pi pi-calendar-plus' },
+    { label: 'Année', value: 'THIS_YEAR', icon: 'pi pi-chart-line' },
   ];
   protected readonly graphOptions = [
     { label: 'Vue Tabulaire', value: false, icon: 'pi pi-table' },
     { label: 'Vue Graphique', value: true, icon: 'pi pi-chart-bar' },
   ];
-  protected activePeriode = signal<PeriodeAccueil>('jour');
+  protected activePeriode = signal<PeriodPreset>('TODAY');
   protected readonly isLoading = computed(() => this.chargementPeriode() || this.chargementSyntheses());
   protected lastUpdate = signal<Date | null>(null);
   /** Sources qui n'ont pas répondu au dernier chargement : leurs chiffres sont ceux d'avant. */
@@ -203,7 +202,7 @@ export class HomeBaseComponent implements OnInit {
   protected readonly peutVoirQualiteFournisseurs = computed(() => this.peutOuvrir('rapport-partners'));
   /** Période affichée, transmise aux écrans de détail (liens « Détail » des cartes). */
   protected readonly periodeDetail = computed<PeriodeDetail>(() => {
-    const { fromDate, toDate } = formaterBornes(this.activePeriode(), dayjs());
+    const { fromDate, toDate } = formaterBornes(this.activePeriode());
     return { du: fromDate, au: toDate };
   });
 
@@ -297,7 +296,7 @@ export class HomeBaseComponent implements OnInit {
       .subscribe(() => this.chargerSyntheses());
   }
 
-  protected onPeriodeChange(p: PeriodeAccueil): void {
+  protected onPeriodeChange(p: PeriodPreset): void {
     this.activePeriode.set(p);
     this.showGraphs.set(this.toggleStateService.toggleState());
     this.chargerDonneesPeriode();
@@ -311,7 +310,7 @@ export class HomeBaseComponent implements OnInit {
     this.chargementPeriode.set(true);
     const echecs: string[] = [];
     const periode = this.parametresPeriode();
-    const reference = calculerReference(this.activePeriode(), dayjs());
+    const reference = calculerReference(this.activePeriode());
     const sources = {
       ca: this.tolerer(this.dashboardService.fetchCa({ categorieChiffreAffaire: TypeCa.CA, ...periode }), 'CA', echecs),
       caAchat: this.tolerer(this.dashboardService.fetchCaAchat({ ...periode }), 'achats', echecs),
@@ -327,7 +326,6 @@ export class HomeBaseComponent implements OnInit {
       caPrecedent: this.tolerer(
         this.dashboardService.fetchCa({
           categorieChiffreAffaire: TypeCa.CA,
-          dashboardPeriode: CaPeriodeFilter.daily,
           fromDate: reference.fromDate,
           toDate: reference.toDate,
           heureMax: reference.heureMax,
@@ -336,7 +334,7 @@ export class HomeBaseComponent implements OnInit {
         echecs,
       ),
       topFournisseurs: this.tolerer(this.chargerTopFournisseurs(this.TOP_MAX_FOURNISSEUR().value), 'achats par fournisseur', echecs),
-      facturationKpi: this.tolerer(this.factureApiService.getKpi(formaterBornes(this.activePeriode(), dayjs())), 'recouvrement', echecs),
+      facturationKpi: this.tolerer(this.factureApiService.getKpi(formaterBornes(this.activePeriode())), 'recouvrement', echecs),
     };
 
     forkJoin(sources).subscribe(data => {
@@ -481,16 +479,13 @@ export class HomeBaseComponent implements OnInit {
    * Achats par fournisseur de la période affichée : ce service n'accepte que des dates.
    */
   private chargerTopFournisseurs(limit: number) {
-    const { fromDate, toDate } = formaterBornes(this.activePeriode(), dayjs());
+    const { fromDate, toDate } = formaterBornes(this.activePeriode());
     return this.supplierService.getTopSuppliersByPeriode(fromDate, toDate, limit);
   }
 
-  /**
-   * Paramètres de période de toutes les sources : des dates explicites, que `buildPeriode` respecte
-   * en mode `daily`. Les autres modes y recalculaient une fenêtre glissante de 8 jours, d'un mois…
-   */
-  private parametresPeriode(): { dashboardPeriode: CaPeriodeFilter; fromDate: string; toDate: string } {
-    return { dashboardPeriode: CaPeriodeFilter.daily, ...formaterBornes(this.activePeriode(), dayjs()) };
+  /** Paramètres de période de toutes les sources : des dates explicites, seules lues par `buildPeriode`. */
+  private parametresPeriode(): { fromDate: string; toDate: string } {
+    return formaterBornes(this.activePeriode());
   }
 
   private onCaSuccess(ca: VenteRecordWrapper | null): void {

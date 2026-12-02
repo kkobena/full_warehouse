@@ -6,22 +6,17 @@ import java.util.Objects;
 import org.apache.commons.lang3.tuple.Pair;
 
 public interface CommonStatService {
+    /**
+     * Bornes des statistiques : les dates reçues ({@code fromDate} / {@code toDate}), seule source de vérité ;
+     * absentes, la journée en cours. Les périodes nommées (« semaine », « mois »…) se calculent chez l'appelant, par la
+     * règle commune ({@link PeriodeCalendaire} côté serveur, {@code period.ts} côté écran). L'ancien paramètre
+     * {@code dashboardPeriode}, qui recalculait ici une fenêtre glissante, a été retiré ; un client qui l'enverrait
+     * encore le voit ignoré.
+     */
     default Pair<LocalDate, LocalDate> buildPeriode(VenteRecordParamDTO venteRecordParam) {
-        LocalDate now = LocalDate.now();
-        LocalDate end = now;
-        if (Objects.nonNull(venteRecordParam.getFromDate())) {
-            now = venteRecordParam.getFromDate();
-        }
-        if (Objects.nonNull(venteRecordParam.getToDate())) {
-            end = venteRecordParam.getToDate();
-        }
-
-        return switch (venteRecordParam.getDashboardPeriode()) {
-            case daily -> Pair.of(now, end);
-            case weekly -> Pair.of(now.minusWeeks(1), now);
-            case monthly -> Pair.of(now.minusMonths(1), now);
-            case halfyearly -> Pair.of(now.minusMonths(6), now);
-            case yearly -> Pair.of(now.minusYears(1), now);
-        };
+        LocalDate aujourdhui = LocalDate.now();
+        return Pair.of(
+                Objects.requireNonNullElse(venteRecordParam.getFromDate(), aujourdhui),
+                Objects.requireNonNullElse(venteRecordParam.getToDate(), aujourdhui));
     }
 }

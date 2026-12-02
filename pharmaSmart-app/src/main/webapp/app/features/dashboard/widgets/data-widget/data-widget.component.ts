@@ -147,7 +147,12 @@ export class DataWidgetComponent implements WidgetComponent {
       /** Comparaisons supplémentaires ; sans valeur de référence, la ligne dit seulement à quoi on compare. */
       comparaisons: (data.comparaisons ?? []).map(c => {
         const ecart = ecartPct(data.value, c.valeur);
-        return { libelle: c.libelle, pct: ecart, pctLabel: ecart == null ? null : formatEvolution(ecart), classe: this.classeEvolution(ecart) };
+        return {
+          libelle: c.libelle,
+          pct: ecart,
+          pctLabel: ecart == null ? null : formatEvolution(ecart),
+          classe: this.classeEvolution(ecart),
+        };
       }),
       parts: partsEnPourcentage(data.repartition, data.unit).map((p, i) => ({ ...p, couleur: couleurs[i % couleurs.length] })),
       /** Secondaires, chacune avec son évolution contre la période comparée quand le serveur la fournit. */

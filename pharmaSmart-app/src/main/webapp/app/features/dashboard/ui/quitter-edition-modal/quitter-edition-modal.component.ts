@@ -14,9 +14,7 @@ export type ChoixQuitterEdition = 'enregistrer' | 'abandonner';
   imports: [ButtonComponent],
   template: `
     <div class="modal-header">
-      <h2 class="modal-title fs-5">
-        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>Modifications non enregistrées
-      </h2>
+      <h2 class="modal-title fs-5"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>Modifications non enregistrées</h2>
       <button type="button" class="btn-close" aria-label="Continuer l'édition" (click)="activeModal.dismiss()"></button>
     </div>
 

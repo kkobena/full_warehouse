@@ -218,11 +218,19 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     defaultViz: 'TABLE',
     usesPeriod: false,
   }),
-  data('alertes-stock', 'Alertes de stock', 'Produits en rupture et sous le seuil critique', 'STOCK', 'pi pi-exclamation-triangle', [4, 3], {
-    visualizations: ['HBAR', 'BAR', 'TABLE'],
-    defaultViz: 'HBAR',
-    usesPeriod: false,
-  }),
+  data(
+    'alertes-stock',
+    'Alertes de stock',
+    'Produits en rupture et sous le seuil critique',
+    'STOCK',
+    'pi pi-exclamation-triangle',
+    [4, 3],
+    {
+      visualizations: ['HBAR', 'BAR', 'TABLE'],
+      defaultViz: 'HBAR',
+      usesPeriod: false,
+    },
+  ),
   data(
     'peremptions',
     'Péremptions à venir',
@@ -243,11 +251,7 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     'STOCK',
     'pi pi-sync',
     [6, 2],
-    kpi(
-      false,
-      'HAUSSE',
-      'Rotation annuelle = quantités vendues sur 12 mois ÷ stock. Rapide : plus de 4 fois par an ; lente : moins de 2.',
-    ),
+    kpi(false, 'HAUSSE', 'Rotation annuelle = quantités vendues sur 12 mois ÷ stock. Rapide : plus de 4 fois par an ; lente : moins de 2.'),
   ),
   data('analyse-abc', 'Analyse ABC', 'Poids des classes A, B et C dans le CA', 'STOCK', 'pi pi-sort-amount-down', [6, 3], {
     visualizations: ['TABLE', 'BAR'],
@@ -397,12 +401,20 @@ const DEFINITIONS: readonly WidgetDefinition[] = [
     defaultViz: 'BAR',
     usesPeriod: false,
   }),
-  data('creances-par-organisme', 'Créances tiers payant', "Ancienneté de l'encours, puis le détail par organisme", 'FINANCES', 'pi pi-building', [6, 5], {
-    visualizations: ['TABLE', 'HBAR'],
-    defaultViz: 'TABLE',
-    usesPeriod: false,
-    chartColumns: ['encours'],
-  }),
+  data(
+    'creances-par-organisme',
+    'Créances tiers payant',
+    "Ancienneté de l'encours, puis le détail par organisme",
+    'FINANCES',
+    'pi pi-building',
+    [6, 5],
+    {
+      visualizations: ['TABLE', 'HBAR'],
+      defaultViz: 'TABLE',
+      usesPeriod: false,
+      chartColumns: ['encours'],
+    },
+  ),
   data(
     'differes-encours',
     'Restant dû des différés',

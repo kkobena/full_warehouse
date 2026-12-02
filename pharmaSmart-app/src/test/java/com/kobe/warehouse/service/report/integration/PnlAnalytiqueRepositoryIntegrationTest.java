@@ -229,7 +229,7 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
         @DisplayName("chaque mois porte le taux de marge de la famille")
         void tauxMensuel() {
             Produit produit = produitAnalysable("DOLIPRANE", 1_000);
-            vendu(produit, 10, LocalDate.now().withDayOfMonth(1).plusDays(2));
+            vendu(produit, 10, premierDuMois());
             em.flush();
 
             Object[] ligne = repository.findEvolutionMonthlyByFamille().stream()
@@ -245,7 +245,7 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
         void ordreChronologique() {
             Produit produit = produitAnalysable("DOLIPRANE", 1_000);
             vendu(produit, 10, moisDansLAnnee(2));
-            vendu(produit, 10, LocalDate.now().withDayOfMonth(1).plusDays(1));
+            vendu(produit, 10, premierDuMois());
             em.flush();
 
             assertThat(repository.findEvolutionMonthlyByFamille())
@@ -265,7 +265,7 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
             Rayon rayon = rangeAuRayon(produit, "ANTALGIQUES");
             assertThat(rayon).isNotNull();
             vendu(produit, 10, moisDansLAnnee(2));
-            vendu(produit, 10, LocalDate.now().withDayOfMonth(1).plusDays(1));
+            vendu(produit, 10, premierDuMois());
             em.flush();
 
             String famille = produit.getFamille().getLibelle();
@@ -284,7 +284,7 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
         @DisplayName("l'évolution se limite à cinq familles")
         void cinqFamilles() {
             Produit produit = produitAnalysable("DOLIPRANE", 1_000);
-            vendu(produit, 10, LocalDate.now().withDayOfMonth(1).plusDays(1));
+            vendu(produit, 10, premierDuMois());
             em.flush();
 
             long familles = repository.findEvolutionMonthlyByFamille().stream()
@@ -299,11 +299,7 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
         @DisplayName("l'évolution par segment porte la nature de vente")
         void evolutionParSegment() {
             Produit produit = produitAnalysable("DOLIPRANE", 1_000);
-            venteDeNature(
-                    NatureVente.ASSURANCE,
-                    produit,
-                    10,
-                    LocalDate.now().withDayOfMonth(1).plusDays(1));
+            venteDeNature(NatureVente.ASSURANCE, produit, 10, premierDuMois());
             em.flush();
 
             assertThat(repository.findEvolutionMonthlyBySegment()).anyMatch(row -> "ASSURANCE".equals(row[2]));
@@ -314,11 +310,7 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
         void ordreChronologiqueParSegment() {
             Produit produit = produitAnalysable("DOLIPRANE", 1_000);
             venteDeNature(NatureVente.COMPTANT, produit, 10, moisDansLAnnee(2));
-            venteDeNature(
-                    NatureVente.COMPTANT,
-                    produit,
-                    10,
-                    LocalDate.now().withDayOfMonth(1).plusDays(1));
+            venteDeNature(NatureVente.COMPTANT, produit, 10, premierDuMois());
             em.flush();
 
             assertThat(repository.findEvolutionMonthlyBySegment())
@@ -348,6 +340,14 @@ class PnlAnalytiqueRepositoryIntegrationTest extends AbstractReportIntegrationTe
     }
 
     /** Le premier d'un mois antérieur, sans sortir de l'année en cours. */
+    /**
+     * Un jour du mois en cours qui n'est jamais dans le futur : les requêtes s'arrêtent à {@code CURRENT_DATE}. Le 2 ou
+     * le 3 du mois faisait échouer ces tests les premiers jours de chaque mois.
+     */
+    private static LocalDate premierDuMois() {
+        return LocalDate.now().withDayOfMonth(1);
+    }
+
     private static LocalDate moisDansLAnnee(int moisEnArriere) {
         LocalDate mois = LocalDate.now().withDayOfMonth(1).minusMonths(moisEnArriere);
         LocalDate premierJanvier = LocalDate.now().withDayOfYear(1);

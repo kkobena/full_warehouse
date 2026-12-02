@@ -20,7 +20,12 @@ import { DashboardItem, WidgetComponent } from '../../models/dashboard.model';
   template: `
     <div class="bandeau" role="group" aria-label="Alertes à traiter">
       @if (critiques().length > 0) {
-        <section [style.flex-grow]="critiques().length" [style.max-width]="largeurMax(critiques().length)" class="groupe groupe-critique" aria-labelledby="bandeau-critique">
+        <section
+          [style.flex-grow]="critiques().length"
+          [style.max-width]="largeurMax(critiques().length)"
+          class="groupe groupe-critique"
+          aria-labelledby="bandeau-critique"
+        >
           <h3 class="groupe-titre" id="bandeau-critique">Critique</h3>
           @for (alerte of critiques(); track alerte.code) {
             <ng-container [ngTemplateOutlet]="carte" [ngTemplateOutletContext]="{ $implicit: alerte }" />
@@ -28,7 +33,12 @@ import { DashboardItem, WidgetComponent } from '../../models/dashboard.model';
         </section>
       }
       @if (aTraiter().length > 0) {
-        <section [style.flex-grow]="aTraiter().length" [style.max-width]="largeurMax(aTraiter().length)" class="groupe groupe-a-traiter" aria-labelledby="bandeau-a-traiter">
+        <section
+          [style.flex-grow]="aTraiter().length"
+          [style.max-width]="largeurMax(aTraiter().length)"
+          class="groupe groupe-a-traiter"
+          aria-labelledby="bandeau-a-traiter"
+        >
           <h3 class="groupe-titre" id="bandeau-a-traiter">À traiter</h3>
           @for (alerte of aTraiter(); track alerte.code) {
             <ng-container [ngTemplateOutlet]="carte" [ngTemplateOutletContext]="{ $implicit: alerte }" />
@@ -70,7 +80,10 @@ import { DashboardItem, WidgetComponent } from '../../models/dashboard.model';
           <i aria-hidden="true" class="pi pi-angle-right carte-chevron"></i>
         </a>
       } @else {
-        <span [class]="'carte carte-statique carte-' + (alerte.gravite === 'CRITIQUE' ? 'critique' : 'a-traiter')" [title]="infobulle(alerte)">
+        <span
+          [class]="'carte carte-statique carte-' + (alerte.gravite === 'CRITIQUE' ? 'critique' : 'a-traiter')"
+          [title]="infobulle(alerte)"
+        >
           <ng-container [ngTemplateOutlet]="contenu" [ngTemplateOutletContext]="{ $implicit: alerte }" />
         </span>
       }

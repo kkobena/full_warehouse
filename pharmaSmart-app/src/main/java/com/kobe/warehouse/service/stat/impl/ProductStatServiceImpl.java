@@ -218,8 +218,9 @@ public class ProductStatServiceImpl implements ProductStatService {
         specification =
                 specification.and(this.salesLineRepository.filterByPeriode(periode.getLeft(), periode.getRight()));
         if (nonNull(produitRecordParam.getProduitId())) {
-            specification =
-                    specification.and(this.salesLineRepository.filterByPeriode(periode.getLeft(), periode.getRight()));
+            // Réappliquait le filtre de période : le filtre produit était sans effet
+            specification = specification.and(
+                    this.salesLineRepository.filterByProduitId(Math.toIntExact(produitRecordParam.getProduitId())));
         }
         specification = specification.and(this.salesLineRepository.notCanceled());
         specification = specification.and(

@@ -51,8 +51,10 @@ import { DashboardContext } from '../../data-access/dashboard-context';
       </button>
       <ng-template #aideComparaison>
         <div class="text-start">
-          <p class="mb-1"><strong>Période comparable</strong> : jour → même jour de la semaine précédente ; semaine, mois,
-          trimestre, année en cours → même avancement de la précédente.</p>
+          <p class="mb-1">
+            <strong>Période comparable</strong> : jour → même jour de la semaine précédente ; semaine, mois, trimestre, année en cours →
+            même avancement de la précédente.
+          </p>
           <p class="mb-1"><strong>Période précédente</strong> : même durée, juste avant.</p>
           <p class="mb-0"><strong>Même période N-1</strong> : mêmes dates, un an plus tôt.</p>
         </div>

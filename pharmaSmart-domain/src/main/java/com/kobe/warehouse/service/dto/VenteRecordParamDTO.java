@@ -15,7 +15,7 @@ public class VenteRecordParamDTO {
     private boolean differeOnly;
     private StatGroupBy venteStatGroupBy = StatGroupBy.DAY;
     private CategorieChiffreAffaire categorieChiffreAffaire = CategorieChiffreAffaire.CA;
-    private DashboardPeriode dashboardPeriode = DashboardPeriode.daily;
+
     private int start;
     private int limit = 10;
 
@@ -85,15 +85,6 @@ public class VenteRecordParamDTO {
 
     public VenteRecordParamDTO setCategorieChiffreAffaire(CategorieChiffreAffaire categorieChiffreAffaire) {
         this.categorieChiffreAffaire = categorieChiffreAffaire;
-        return this;
-    }
-
-    public DashboardPeriode getDashboardPeriode() {
-        return dashboardPeriode;
-    }
-
-    public VenteRecordParamDTO setDashboardPeriode(DashboardPeriode dashboardPeriode) {
-        this.dashboardPeriode = dashboardPeriode;
         return this;
     }
 

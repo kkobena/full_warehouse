@@ -32,12 +32,14 @@ import { Chart, ChartConfiguration, ChartData, registerables } from 'chart.js';
 import { BlobDownloadService } from '../../../shared/services/blob-download.service';
 
 import { DeviseDirective } from 'app/shared/utils/devise';
+import { resolvePeriod } from '../../../features/dashboard/models/period';
+import { PeriodPreset } from '../../../features/dashboard/models/dashboard.model';
 
 Chart.register(...registerables);
 
 interface PeriodOption {
   label: string;
-  value: string;
+  value: PeriodPreset | 'custom';
 }
 
 @Component({
@@ -72,7 +74,7 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
   @ViewChild('familyChartCanvas') familyChartCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('basketChartCanvas') basketChartCanvas?: ElementRef<HTMLCanvasElement>;
 
-  selectedPeriod = signal<string>('week');
+  selectedPeriod = signal<PeriodPreset | 'custom'>('LAST_7_DAYS');
   startDate = signal<NgbDateStruct>(this.getDefaultStartDate());
   endDate = signal<NgbDateStruct>(this.dateToNgbStruct(new Date()));
   summary = signal<IDashboardCASummary | null>(null);
@@ -83,10 +85,13 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
   isLoading = signal<boolean>(false);
   summaryFinances = signal<IFinancesSummary | null>(null);
   periodOptions: PeriodOption[] = [
-    { label: "Aujourd'hui", value: 'today' },
-    { label: '7 derniers jours', value: 'week' },
-    { label: '30 derniers jours', value: 'month' },
-    { label: 'Cette année', value: 'year' },
+    // Mêmes bornes que le tableau de bord (`resolvePeriod`) : 7 derniers jours = J−6 → J, pas 8 jours
+    { label: "Aujourd'hui", value: 'TODAY' },
+    { label: 'Hier', value: 'YESTERDAY' },
+    { label: '7 derniers jours', value: 'LAST_7_DAYS' },
+    { label: '30 derniers jours', value: 'LAST_30_DAYS' },
+    { label: 'Ce mois-ci', value: 'THIS_MONTH' },
+    { label: 'Cette année', value: 'THIS_YEAR' },
     { label: 'Période personnalisée', value: 'custom' },
   ];
   // Format methods using shared utilities
@@ -205,8 +210,9 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
     const period = this.selectedPeriod();
     if (period !== 'custom') {
       const { start, end } = this.getDateRange();
-      this.startDate.set(this.dateToNgbStruct(new Date(start)));
-      this.endDate.set(this.dateToNgbStruct(new Date(end)));
+      // `new Date('YYYY-MM-DD')` lit une date UTC : la veille à l'ouest de Greenwich
+      this.startDate.set(isoVersNgb(start));
+      this.endDate.set(isoVersNgb(end));
     }
     this.loadDashboard();
   }
@@ -503,10 +509,9 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Début des « 7 derniers jours », la période par défaut. */
   private getDefaultStartDate(): NgbDateStruct {
-    const date = new Date();
-    date.setDate(date.getDate() - 7);
-    return this.dateToNgbStruct(date);
+    return isoVersNgb(resolvePeriod('LAST_7_DAYS').start);
   }
 
   private dateToNgbStruct(date: Date): NgbDateStruct {
@@ -519,34 +524,10 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
 
   private getDateRange(): { start: string; end: string } {
     const period = this.selectedPeriod();
-    const end = new Date();
-    let start = new Date();
-
-    switch (period) {
-      case 'today':
-        start = new Date();
-        break;
-      case 'week':
-        start.setDate(end.getDate() - 7);
-        break;
-      case 'month':
-        start.setDate(end.getDate() - 30);
-        break;
-      case 'year':
-        start.setFullYear(end.getFullYear(), 0, 1);
-        break;
-      case 'custom': {
-        const customEnd = this.ngbStructToDate(this.endDate());
-        start = this.ngbStructToDate(this.startDate());
-        end.setTime(customEnd.getTime());
-        break;
-      }
+    if (period === 'custom') {
+      return { start: formatDate(this.ngbStructToDate(this.startDate())), end: formatDate(this.ngbStructToDate(this.endDate())) };
     }
-
-    return {
-      start: formatDate(start),
-      end: formatDate(end),
-    };
+    return resolvePeriod(period);
   }
 
   private agregerParTypeVente(
@@ -630,4 +611,9 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
 function lireDateIso(valeur: string | null): NgbDateStruct | null {
   const correspondance = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valeur ?? '');
   return correspondance ? { year: +correspondance[1], month: +correspondance[2], day: +correspondance[3] } : null;
+}
+
+function isoVersNgb(iso: string): NgbDateStruct {
+  const [year, month, day] = iso.split('-').map(Number);
+  return { year, month, day };
 }

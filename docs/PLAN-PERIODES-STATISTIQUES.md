@@ -119,6 +119,42 @@ faux pour un pharmacien, qui les lit comme calendaires, et les écarts avec le p
 |---|---|---|
 | 5.1 | Si aucun `WARN` n'a été relevé chez les clients pilotes : retirer `dashboardPeriode`, `DashboardPeriode` et `CaPeriodeFilter`, et les branches de `buildPeriode` | S |
 
+## État d'avancement — 2/12/2026
+
+Les cinq phases sont faites. La phase 5 a été avancée le jour même, sans observation chez les clients pilotes :
+aucun client du dépôt (écran web, `sales-android`, `src-tauri`) n'envoyait plus `dashboardPeriode`, et un client
+externe qui l'enverrait encore le voit ignoré (Spring ne lie pas un paramètre inconnu) — il obtient la période de ses
+dates au lieu d'une erreur.
+
+- **1.1 / 1.2** — `PeriodeCalendaireTest` couvre `buildPeriode` (dates respectées, journée en cours par défaut, modes
+  dépréciés) ; un mode autre que `daily` est journalisé en WARN avec le point d'accès (`PeriodesDepreciees`). Le test
+  fige le **nouveau** comportement, pas l'ancien : l'ancien est décrit au § 1.1.
+- **2.1** — `service/stat/PeriodeCalendaire` (record `debut`/`fin`) : périodes à date (`aDate`), `precedente`,
+  `reference(comparaison)`, `heureLimite`, `libelle`. `WidgetPeriods.Period.previous/reference` et `Reference.dates`
+  la délèguent.
+- **2.2** — `buildPeriode` : `daily` inchangé ; les autres modes deviennent la période calendaire à date jusqu'à
+  `fromDate` (ancienne sémantique : `fromDate` était la fin de la fenêtre). `DashboardPeriode` et le champ
+  `dashboardPeriode` sont `@Deprecated(forRemoval = true)` ; côté front, `@deprecated` sur les deux modèles.
+- **2.3** — `home-base/periode-accueil.ts` supprimé : `formaterBornes`, `calculerReference` (avec le choix de
+  comparaison) et `derniersJours` sont dans `features/dashboard/models/period.ts`. L'accueil travaille en
+  `PeriodPreset` et n'envoie plus `dashboardPeriode`.
+- **3.1** — `dashboard-ca` : bornes par `resolvePeriod` (7 jours = J−6 → J) ; « Hier » et « Ce mois-ci » ajoutés.
+- **3.2** — revue : seuls les raccourcis de la fiche produit (`features/products/ui/period-date-filter.ts`) étaient
+  faux — « Hier » couvrait hier **et** aujourd'hui, « 7 j » 8 jours, « 3 mois » 91, « 1 an » 366. Ils passent par la
+  règle commune. Le classement mensuel (`top-products`) et la barre du pilotage étaient justes. Les listes de
+  facturation, avoirs et différés démarrent « il y a un mois » : un filtre par défaut modifiable, pas un préréglage
+  nommé — laissé tel quel.
+- **3.3** — les défauts de six mois (avoirs : liste, PDF, Excel ; recommandations du panier) sont commentés comme
+  voulus. Aucun écran n'affiche ces défauts : la liste des avoirs envoie toujours ses dates, le PDF les imprime
+  (« du … au … »), les recommandations ne sont appelées par aucun écran.
+- **4.1** — fait avec l'alignement de la comparaison du tableau de bord : `achats-periode` et `synthese-achats`
+  comparent à `reference(...)`, en journées entières, avec un libellé daté.
+- **4.2** — `ProductStatServiceImpl` filtre sur `filterByProduitId` ; `ProductStatServiceImplFiltreProduitTest`.
+- **5.1** — retirés : `DashboardPeriode`, le champ `dashboardPeriode` de `VenteRecordParamDTO`, la conversion
+  journalisée (`PeriodesDepreciees`) et, côté écran, `CaPeriodeFilter` et le champ des deux modèles de paramètres.
+  `buildPeriode` ne lit plus que `fromDate` / `toDate`. `PeriodeCalendaire.aDate`, qui ne servait qu'à la conversion,
+  est retiré avec elle. Les points 1.1 et 1.2 (avertissement) n'ont donc plus d'objet.
+
 ## 4. Critères de fin
 
 - Une période donnée (« Semaine », « 7 derniers jours », « Mois ») couvre **le même nombre de jours** sur l'accueil,

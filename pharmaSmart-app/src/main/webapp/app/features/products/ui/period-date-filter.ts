@@ -2,21 +2,26 @@ import { signal } from '@angular/core';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { AppPillOption } from 'app/shared/ui';
 import { NGB_DATE_TO_ISO } from 'app/shared/util/warehouse-util';
+import { derniersJours, resolvePeriod } from 'app/features/dashboard/models/period';
+import { DateRange } from 'app/features/dashboard/models/dashboard.model';
 
-/** Raccourci de période : label affiché + nombre de jours en arrière (absent = "Ce mois") */
+/**
+ * Raccourci de période : label affiché + ses bornes, calculées par la règle commune (`period.ts`). « 7 j » couvre
+ * 7 jours (J−6 → J) et « Hier » la seule journée d'hier — ils couvraient 8 et 2 jours.
+ */
 export interface PeriodShortcut {
   label: string;
   key: string;
-  days?: number;
+  bornes: (today: Date) => DateRange;
 }
 
 export const DEFAULT_PERIOD_SHORTCUTS: PeriodShortcut[] = [
-  { label: "Aujourd'hui", key: 'today', days: 0 },
-  { label: 'Hier', key: 'yesterday', days: 1 },
-  { label: '7 j', key: '7d', days: 7 },
-  { label: 'Ce mois', key: 'month' },
-  { label: '3 mois', key: '3m', days: 90 },
-  { label: '1 an', key: '1y', days: 365 },
+  { label: "Aujourd'hui", key: 'today', bornes: today => resolvePeriod('TODAY', today) },
+  { label: 'Hier', key: 'yesterday', bornes: today => resolvePeriod('YESTERDAY', today) },
+  { label: '7 j', key: '7d', bornes: today => resolvePeriod('LAST_7_DAYS', today) },
+  { label: 'Ce mois', key: 'month', bornes: today => resolvePeriod('THIS_MONTH', today) },
+  { label: '3 mois', key: '3m', bornes: today => derniersJours(90, today) },
+  { label: '1 an', key: '1y', bornes: today => derniersJours(365, today) },
 ];
 
 /**
@@ -48,19 +53,18 @@ export function createPeriodDateFilter(options: { shortcuts?: PeriodShortcut[]; 
     day: date.getDate(),
   });
 
-  const shortcutDate = (daysAgo: number): NgbDateStruct => {
-    const d = new Date();
-    d.setDate(d.getDate() - daysAgo);
-    return toStruct(d);
+  const isoToStruct = (iso: string): NgbDateStruct => {
+    const [year, month, day] = iso.split('-').map(Number);
+    return { year, month, day };
   };
 
-  const initial = shortcuts.find(s => s.key === options.defaultKey);
+  const initial = shortcuts.find(s => s.key === options.defaultKey)?.bornes(new Date());
 
   const filter = {
     periodItems,
     activePeriod: signal<string>(options.defaultKey),
-    fromDate: initial?.days !== undefined ? shortcutDate(initial.days) : toStruct(new Date()),
-    toDate: toStruct(new Date()),
+    fromDate: initial ? isoToStruct(initial.start) : toStruct(new Date()),
+    toDate: initial ? isoToStruct(initial.end) : toStruct(new Date()),
     fromDateStr: '',
     toDateStr: '',
 
@@ -69,10 +73,9 @@ export function createPeriodDateFilter(options: { shortcuts?: PeriodShortcut[]; 
       if (!shortcut) {
         return;
       }
-      const today = new Date();
-      filter.toDate = toStruct(today);
-      filter.fromDate =
-        shortcut.days !== undefined ? shortcutDate(shortcut.days) : toStruct(new Date(today.getFullYear(), today.getMonth(), 1));
+      const { start, end } = shortcut.bornes(new Date());
+      filter.fromDate = isoToStruct(start);
+      filter.toDate = isoToStruct(end);
       filter.fromDateStr = '';
       filter.toDateStr = '';
       filter.activePeriod.set(shortcut.key);

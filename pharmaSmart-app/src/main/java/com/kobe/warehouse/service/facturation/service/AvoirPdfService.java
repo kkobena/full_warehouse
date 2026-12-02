@@ -112,6 +112,7 @@ public class AvoirPdfService extends CommonReportService {
                 !CollectionUtils.isEmpty(params.statuts()) ? params.statuts() : List.of(AvoirStatut.values());
         LocalDate start = params.startDate() != null
                 ? params.startDate()
+                // Sans dates : les 6 derniers mois (défaut voulu, ce n'est pas une période de comparaison)
                 : LocalDate.now().minusMonths(6);
         LocalDate end = params.endDate() != null ? params.endDate() : LocalDate.now();
         String numAvoir = (params.numAvoir() != null && !params.numAvoir().isBlank())

@@ -6,7 +6,7 @@
 #   → http://localhost:8080 (le backend local garde 9080)
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     container_name: pharma_smart_postgres
     environment:
       POSTGRES_USER: postgres

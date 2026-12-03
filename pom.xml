@@ -263,7 +263,7 @@
     <skip.npm>false</skip.npm>
     <!-- Passer -Dskip.prettier=true pour sauter le formatage du front ; suit skip.npm par défaut -->
     <skip.prettier>${skip.npm}</skip.prettier>
-    <sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
+    <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
     <spring.profiles.active>dev</spring.profiles.active>
     <springdoc-openapi.version>3.2.0</springdoc-openapi.version>

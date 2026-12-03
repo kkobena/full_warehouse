@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { TauriPrinterService } from '../../../../shared/services/tauri-printer.service';
@@ -25,12 +24,9 @@ import { handleBlobForTauri } from '../../../../shared/util/tauri-util';
  */
 @Injectable({ providedIn: 'root' })
 export class PrintService {
-  private readonly http = inject(HttpClient);
   private readonly notificationService = inject(NotificationService);
   private readonly tauriPrinterService = inject(TauriPrinterService);
   private readonly apiService = inject(SalesApiService);
-
-  private readonly API_URL = 'api/sales';
 
   /**
    * Print invoice for a sale (facture)

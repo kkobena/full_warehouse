@@ -81,7 +81,6 @@
             [itemCount]="salesLines().length"
             [netAmount]="currentSale()?.netAmount || 0"
             [partAssurance]="currentSale()?.partTiersPayant || 0"
-            [partClient]="currentSale()?.amountToBePaid || 0"
             [saleType]="'ASSURANCE'"
             [thirdPartyDetails]="thirdPartyDetails()"
             [taxAmount]="currentSale()?.taxAmount || 0"

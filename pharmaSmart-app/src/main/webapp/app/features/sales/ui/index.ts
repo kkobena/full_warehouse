@@ -24,3 +24,4 @@ export * from './fiche-client-panel/fiche-client-panel.component';
 export * from './ordonnance-bouton/ordonnance-bouton.component';
 export * from './ordonnance-panel/ordonnance-panel.component';
 export * from './prescripteurs-modal/prescripteurs-modal.component';
+export * from './choix-produit-scan-modal/choix-produit-scan-modal.component';

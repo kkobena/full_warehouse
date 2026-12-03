@@ -60,7 +60,6 @@ export interface PaymentHandlingContext {
   config: PaymentHandlingConfig;
   // Signals
   currentSale: Signal<ISales | null>;
-  salesLines: Signal<unknown[]>;
   canSave: Signal<boolean>;
   isCashRegisterOpen: Signal<boolean>;
   // Fonctions de l'hôte
@@ -103,7 +102,6 @@ const DEFAULT_TOLERANCE_THRESHOLD = 5;
  *   customerDisplay: this.customerDisplay,
  *   config: { saleType: 'COMPTANT', allowDiffere: true },
  *   currentSale: this.facade.currentSale,
- *   salesLines: this.facade.salesLines,
  *   canSave: this.canSave,
  *   isCashRegisterOpen: this.isCashRegisterOpen,
  *   getPaymentModeComponent: () => this.paymentMode(),
@@ -120,7 +118,7 @@ const DEFAULT_TOLERANCE_THRESHOLD = 5;
  * ```
  */
 export function createPaymentHandling(context: PaymentHandlingContext) {
-  const { facade, notificationService, customerDisplay, config, currentSale, salesLines, canSave, isCashRegisterOpen } = context;
+  const { facade, notificationService, customerDisplay, config, currentSale, canSave, isCashRegisterOpen } = context;
   const toleranceThreshold = config.toleranceThreshold ?? DEFAULT_TOLERANCE_THRESHOLD;
 
   /**

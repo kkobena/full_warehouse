@@ -74,26 +74,6 @@ export class AuthorizationService {
   }
 
   /**
-   * Request authorization to modify price
-   */
-  requestPriceModificationAuthorization(
-    saleId: number | undefined,
-    saleType: 'COMPTANT' | 'ASSURANCE' | 'CARNET' = 'COMPTANT',
-  ): Observable<boolean> {
-    return this.requestAuthorization(saleId, Authority.PR_MODIFIER_PRIX, saleType);
-  }
-
-  /**
-   * Request authorization to cancel sale
-   */
-  requestCancelSaleAuthorization(
-    saleId: number | undefined,
-    saleType: 'COMPTANT' | 'ASSURANCE' | 'CARNET' = 'COMPTANT',
-  ): Observable<boolean> {
-    return this.requestAuthorization(saleId, Authority.PR_ANNULATION_VENTE, saleType);
-  }
-
-  /**
    * Check if current user can apply discount without authorization
    */
   canApplyDiscount(): boolean {

@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
   ChangeDetectionStrategy,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -41,7 +42,13 @@ import { SaleCreationComponent } from '../sale-creation/sale-creation.component'
 import { SaleAssuranceComponent } from '../sale-assurance/sale-assurance.component';
 import { SaleCarnetComponent } from '../sale-carnet/sale-carnet.component';
 import { SaleDevisComponent } from '../sale-devis/sale-devis.component';
-import { CustomerOverlayPanelComponent, FicheClientPanelComponent, OrdonnancePanelComponent, PendingSalesListComponent } from '../../ui';
+import {
+  ChoixProduitScanModalComponent,
+  CustomerOverlayPanelComponent,
+  FicheClientPanelComponent,
+  OrdonnancePanelComponent,
+  PendingSalesListComponent,
+} from '../../ui';
 import { FicheClientPanelService } from '../../data-access/services/fiche-client-panel.service';
 import { OrdonnancePanelService } from '../../data-access/services/ordonnance-panel.service';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
@@ -58,7 +65,6 @@ import { timeout } from 'rxjs/operators';
 import { ProduitSearch, SalesStatut } from '../../../../shared/model';
 import { PackComptoirService } from '../../data-access/services/pack-comptoir.service';
 import { SaleForEditInfo, SaleId } from '../../../../shared/model/sales.model';
-import { GlobalScannerService } from '../../../../shared/global-scanner.service';
 import { ProduitService } from '../../../../entities/produit/produit.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { ScanAudioFeedbackService } from '../../../../shared/services/scan-audio-feedback.service';
@@ -130,14 +136,13 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   protected readonly navHorizontale = signal(this.largeurNavHorizontale.matches);
   protected userSeller = signal<IUser | null>(null);
   protected appendTo = 'body'; // Utilisé dans app-select-search du template
-  protected produitSelected: any | null = null;
-  protected readonly disableButton = signal(true);
   protected pendingSalesSidebar = signal(false);
   /** Panneau d'aide (raccourcis et navigation au clavier), ouvert depuis le menu des types de vente. */
   protected aideOuverte = inject(SalesHelpService).ouvert;
   protected countPendingSales = signal('0');
-  // Responsive state - passé aux composants enfants
-  protected isSmallScreen = signal(false);
+  /** Écran de moins de 1800 px : suit le redimensionnement et le passage de la fenêtre sur un autre écran. */
+  private readonly largeurEcranReduit = window.matchMedia('(max-width: 1799.98px)');
+  protected readonly isSmallScreen = signal(this.largeurEcranReduit.matches);
   protected isCashRegisterOpen = signal(false);
   private router = inject(Router);
   private readonly apiService = inject(SalesApiService);
@@ -149,11 +154,10 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   private remiseCacheService = inject(RemiseCacheService);
   protected remises = this.remiseCacheService.remises;
   private readonly translate = inject(TranslateService);
-  /** Conservé pour le cas où GlobalScannerService est appelé directement ailleurs. */
   /** Orchestrateur unifié HID + CDC — point d'entrée unique pour le scan vente. */
   private readonly salesScanner = inject(SalesScannerService);
   private readonly packComptoir = inject(PackComptoirService);
-  /** Mode scanner courant exposé au template (badge SERIAL / bouton reconnexion). */
+  /** Mode scanner courant exposé au template (badge SERIAL). */
   protected readonly scannerMode = this.salesScanner.scannerMode;
   private produitService = inject(ProduitService);
   private notificationService = inject(NotificationService);
@@ -215,45 +219,47 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   private isDevisFromRoute = signal(false);
   protected isDevisMode = computed(() => this.isDevis() || this.isDevisFromRoute());
   // Scan global - file d'attente multi-scan
-  private scanQueue: string[] = [];
+  /**
+   * Codes scannés pas encore traités, avec leur heure d'arrivée. Tous y entrent, même pendant une mise à
+   * jour de la vente : une rafale de scans n'en perd plus aucun. La file se vide un code à la fois, et
+   * seulement quand la vente n'est pas en cours de mise à jour (`loading`).
+   */
+  private scanQueue: { code: string; at: number }[] = [];
+  /** Un code est en cours de traitement : recherche, recherche de pack, ou choix du caissier. */
   private processingQueue = false;
-  private pendingScanCode = signal<string | null>(null);
-  /** Timer d'expiration du scan en attente (évite un rejeu fantôme si loading reste bloqué). */
+  /** Timer d'expiration des scans en attente (évite un rejeu fantôme si loading reste bloqué). */
   private pendingScanTimer: ReturnType<typeof setTimeout> | null = null;
   /** Dernier code scanné + timestamp — pour ignorer les rebonds / doubles déclenchements. */
   private lastScan: { code: string; at: number } | null = null;
   /** Fenêtre anti-rebond : un même code reçu sous ce délai est ignoré. */
   private static readonly DEDUP_WINDOW_MS = 400;
-  /** TTL d'un scan mis en attente pendant un loading. */
+  /** TTL d'un scan resté en file pendant un loading. */
   private static readonly PENDING_TTL_MS = 5000;
   /** Timeout HTTP de la recherche produit après scan. */
   private static readonly SCAN_SEARCH_TIMEOUT_MS = 3000;
+  /** Produits proposés au choix sur un scan ambigu : autant que de touches 1 à 9. */
+  private static readonly SCAN_CHOIX_MAX = 9;
 
   constructor() {
     const changerNav = (e: MediaQueryListEvent): void => this.navHorizontale.set(e.matches);
+    const changerEcran = (e: MediaQueryListEvent): void => this.isSmallScreen.set(e.matches);
     this.largeurNavHorizontale.addEventListener('change', changerNav);
-    inject(DestroyRef).onDestroy(() => this.largeurNavHorizontale.removeEventListener('change', changerNav));
+    this.largeurEcranReduit.addEventListener('change', changerEcran);
+    inject(DestroyRef).onDestroy(() => {
+      this.largeurNavHorizontale.removeEventListener('change', changerNav);
+      this.largeurEcranReduit.removeEventListener('change', changerEcran);
+    });
     this.showStock.set(this.authorizationService.canShowStock());
     this.salesFacade.resetCurrentSale();
-    // Auto-disable button when no product selected
+    // La file de scans reprend dès que la vente n'est plus en cours de mise à jour.
     effect(() => {
-      this.disableButton.set(!this.produitSelected);
-    });
-
-    // Effect pour traiter un scan en attente quand le chargement se termine
-    effect(() => {
-      const code = this.pendingScanCode();
-      const isLoading = this.salesFacade.loading();
-      if (code && !isLoading) {
-        this.clearPendingScanTimer();
-        this.pendingScanCode.set(null);
-        setTimeout(() => this.enqueueScan(code), 100);
+      if (!this.salesFacade.loading()) {
+        untracked(() => this.processNextScan());
       }
     });
   }
 
   ngOnInit(): void {
-    this.checkScreenSize();
     this.salesFacade.resetCurrentSale();
 
     // Initialiser le scanner — détection automatique USB (CDC/HID) sans requête DB
@@ -335,7 +341,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
       interval(60000)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-          this.reloadPendingSalesCount();
+          this.loadPendingSalesCount();
         });
     }
   }
@@ -513,10 +519,6 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
   }
 
-  protected reconnectScanner(): void {
-    this.salesScanner.reconnect();
-  }
-
   // ===== Transitions entre onglets =====
 
   protected toggleSidebar(): void {
@@ -600,16 +602,6 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     this.salesFacade.setSelectedCustomer(null);
     this.active.set(toTab);
     this.focusActiveTab();
-  }
-
-  private checkScreenSize(): void {
-    this.isSmallScreen.set(window.innerWidth < 1800);
-  }
-
-  private reloadPendingSalesCount(): void {
-    // if (this.salesFacade.currentSale() == null) {
-    this.loadPendingSalesCount();
-    // }
   }
 
   private getMessateOnNavChange(evt: NgbNavChangeEvent): string {
@@ -805,25 +797,23 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
       return;
     }
     this.lastScan = { code, at: now };
-
+    this.scanQueue.push({ code, at: now });
     if (this.salesFacade.loading()) {
-      this.pendingScanCode.set(code);
-      this.armPendingScanTimer(code);
-      return;
+      this.armPendingScanTimer();
     }
-    this.scanQueue.push(code);
     this.processNextScan();
   }
 
-  /** Arme le TTL : si loading reste bloqué, on abandonne le scan plutôt que de le rejouer plus tard hors contexte. */
-  private armPendingScanTimer(code: string): void {
-    this.clearPendingScanTimer();
+  /** Arme le TTL : si loading reste bloqué, on abandonne les scans plutôt que de les rejouer plus tard hors contexte. */
+  private armPendingScanTimer(): void {
+    if (this.pendingScanTimer) {
+      return;
+    }
     this.pendingScanTimer = setTimeout(() => {
       this.pendingScanTimer = null;
-      if (this.pendingScanCode() === code) {
-        this.pendingScanCode.set(null);
-        this.scanAudio.beepError();
-        this.notificationService.warning('Scan abandonné — chargement trop long', 'Scan');
+      this.purgerScansPerimes();
+      if (this.scanQueue.length > 0) {
+        this.armPendingScanTimer();
       }
     }, SalesHomeComponent.PENDING_TTL_MS);
   }
@@ -835,24 +825,51 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /** Retire les scans restés trop longtemps en file, en le disant : le caissier doit les rescanner. */
+  private purgerScansPerimes(): void {
+    const limite = Date.now() - SalesHomeComponent.PENDING_TTL_MS;
+    const perimes = this.scanQueue.filter(scan => scan.at < limite);
+    if (perimes.length === 0) {
+      return;
+    }
+    this.scanQueue = this.scanQueue.filter(scan => scan.at >= limite);
+    this.scanAudio.beepError();
+    const detail = perimes.length > 1 ? `${perimes.length} scans abandonnés` : 'Scan abandonné';
+    this.notificationService.warning(`${detail} — chargement trop long, scannez à nouveau`, 'Scan');
+  }
+
   private processNextScan(): void {
-    if (this.processingQueue || this.scanQueue.length === 0) {
+    if (this.processingQueue || this.salesFacade.loading()) {
+      return;
+    }
+    this.purgerScansPerimes();
+    const suivant = this.scanQueue.shift();
+    if (!suivant) {
+      this.clearPendingScanTimer();
       return;
     }
     this.processingQueue = true;
-    const raw = this.scanQueue.shift()!;
-    this.searchAndDispatch(raw);
+    this.searchAndDispatch(suivant.code);
+  }
+
+  /** Le code courant est traité : on passe au suivant (qui attend, si besoin, la fin du loading). */
+  private libererFileDeScans(): void {
+    this.processingQueue = false;
+    this.processNextScan();
   }
 
   private searchAndDispatch(code: string): void {
+    // Le code reste « en cours » tant que la suite (pack, choix du caissier) n'est pas terminée.
+    let suiteAsynchrone = false;
     this.produitService
-      .search({ page: 0, size: 5, search: code }, false)
+      .search({ page: 0, size: SalesHomeComponent.SCAN_CHOIX_MAX, search: code }, false)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         timeout(SalesHomeComponent.SCAN_SEARCH_TIMEOUT_MS),
         finalize(() => {
-          this.processingQueue = false;
-          this.processNextScan();
+          if (!suiteAsynchrone) {
+            this.libererFileDeScans();
+          }
         }),
       )
       .subscribe({
@@ -863,19 +880,13 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
             this.dispatchScannedProduct(results[0], code);
           } else if (results.length === 0) {
             // Aucun article : c'est peut-être l'étiquette d'un pack monté par l'officine.
+            suiteAsynchrone = true;
             this.chercherPack(code);
           } else {
+            // Plusieurs articles : rien n'est ajouté d'office, le caissier choisit.
+            suiteAsynchrone = true;
             this.scanAudio.beepWarning();
-            const labels = results
-              .slice(0, 3)
-              .map(p => p.libelle ?? '?')
-              .join(', ');
-            const suffix = results.length > 3 ? ` (+${results.length - 3} autres)` : '';
-            this.notificationService.warning(
-              `${results.length} produits correspondent à « ${code} » : ${labels}${suffix}. Le 1er a été ajouté — vérifiez la ligne.`,
-              'Scan ambigu',
-            );
-            this.dispatchScannedProduct(results[0], code);
+            this.choisirProduitScanne(results, code);
           }
         },
         error: (err: unknown) => {
@@ -890,6 +901,31 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   /**
+   * Scan ambigu : plusieurs produits partagent le code. Le caissier choisit dans une fenêtre ; Échap ou
+   * Annuler n'ajoute rien. Les scans suivants attendent la réponse.
+   */
+  private choisirProduitScanne(produits: ProduitSearch[], code: string): void {
+    this.clearActiveInputAfterScan(code);
+    const ref = this.modalService.open(ChoixProduitScanModalComponent, { centered: true, size: 'lg' });
+    ref.componentInstance.code = code;
+    ref.componentInstance.produits = produits;
+    ref.result
+      .then(
+        (produit: ProduitSearch) => this.dispatchScannedProduct(produit, code),
+        () => {
+          /* annulé : rien n'est ajouté */
+        },
+      )
+      .finally(() => {
+        // Les scans arrivés pendant le choix n'ont pas attendu un loading bloqué : leur délai repart de zéro.
+        const maintenant = Date.now();
+        this.scanQueue.forEach(scan => (scan.at = maintenant));
+        this.libererFileDeScans();
+        this.focusActiveTab();
+      });
+  }
+
+  /**
    * Le code scanné désigne-t-il un pack en vigueur ? Ses articles s'ajoutent alors au panier, chacun sur
    * sa ligne et à sa quantité ; le serveur reconnaît le pack complet et pose la remise. Un pack ne se
    * vend qu'au comptant, comme toute promotion.
@@ -897,7 +933,10 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   private chercherPack(code: string): void {
     this.packComptoir
       .chercher(code)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.libererFileDeScans()),
+      )
       .subscribe(pack => {
         if (!pack) {
           this.scanAudio.beepError();
@@ -911,14 +950,14 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
           return;
         }
         this.scanAudio.beepSuccess();
-        this.clearActiveInputAfterScan();
+        this.clearActiveInputAfterScan(code);
         this.packComptoir.ajouter(pack, (produit, quantite) => creation.ajouterArticleDePack(produit, quantite));
       });
   }
 
   private dispatchScannedProduct(product: ProduitSearch, codeScan?: string): void {
     // Nettoyer l'input actif (code-barres du scanner visible dans un champ)
-    this.clearActiveInputAfterScan();
+    this.clearActiveInputAfterScan(codeScan);
 
     switch (this.active()) {
       case 'comptant':
@@ -938,10 +977,10 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Nettoie les traces du scan : reset le product-search et vide l'input actif
+   * Nettoie les traces du scan : reset le product-search et retire le code-barres de l'input actif
    * si ce n'est pas le champ produit (ex: champ paiement).
    */
-  private clearActiveInputAfterScan(): void {
+  private clearActiveInputAfterScan(code?: string): void {
     // 1. Reset le product-search (supprime le texte code-barres + cache dropdown)
     switch (this.active()) {
       case 'comptant':
@@ -959,12 +998,14 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
         break;
     }
 
-    // 2. Si le focus est dans un autre input (ex: champ paiement), vider le code-barres
+    // 2. Si le focus est dans un autre input (ex: champ paiement), retirer le code-barres qu'y a tapé
+    //    la douchette — et lui seul : un montant en cours de frappe reste en place.
     const activeEl = document.activeElement;
-    if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) {
+    if (code && (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement)) {
       const isProductSearch = activeEl.closest('app-product-search');
-      if (!isProductSearch) {
-        activeEl.value = '';
+      const position = activeEl.value.lastIndexOf(code);
+      if (!isProductSearch && position >= 0) {
+        activeEl.value = activeEl.value.slice(0, position) + activeEl.value.slice(position + code.length);
         activeEl.dispatchEvent(new Event('input', { bubbles: true }));
       }
     }

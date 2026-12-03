@@ -50,8 +50,6 @@ export class SaleSummaryComponent {
   thirdPartyTotal = input<number>(0);
   thirdPartyDetails = input<ThirdPartyAmount[]>([]);
   partAssurance = input<number>(0);
-  partClient = input<number>(0);
-  showAvoirBadge = input<boolean>(false);
 
   // Dernière monnaie
   lastChangeGiven = input<number>(0);

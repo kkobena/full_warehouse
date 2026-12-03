@@ -2,21 +2,18 @@ import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy,
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgbDateParserFormatter, NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateParserFormatter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 import { FrenchDateParserFormatter } from '../../../../config/french-date-parser-formatter';
 import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
 import { ButtonComponent, DataTableComponent, IconFieldComponent, AppTableLazyLoadEvent, ToolbarComponent } from '../../../../shared/ui';
 import { ITEMS_PER_PAGE } from '../../../../shared/constants/pagination.constants';
-import { DATE_FORMAT_ISO_DATE } from '../../../../shared/util/warehouse-util';
 import {
   IRetourClient,
   ModeReglementRetour,
   MotifRetourClient,
   RetourClientApiService,
 } from '../../data-access/services/retour-client-api.service';
-import { RetourClientModalComponent } from '../../ui/retour-client-modal/retour-client-modal.component';
-import { ISales } from '../../../../shared/model';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { CardComponent } from 'app/shared/ui';
 
@@ -50,7 +47,6 @@ export class RetourClientComponent implements OnInit {
 
   private readonly api = inject(RetourClientApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly modalService = inject(NgbModal);
 
   protected loading = signal(false);
   protected readonly retours = signal<IRetourClient[]>([]);
@@ -61,9 +57,6 @@ export class RetourClientComponent implements OnInit {
   protected search = '';
   protected fromDate: NgbDateStruct = this.todayNgb();
   protected toDate: NgbDateStruct = this.todayNgb();
-
-  protected saleIdInput: number | null = null;
-  protected saleDateInput: Date = new Date();
 
   protected readonly motifOptions: { label: string; value: MotifRetourClient }[] = [
     { label: 'Erreur de dispensation', value: 'ERREUR_DISPENSATION' },
@@ -116,23 +109,6 @@ export class RetourClientComponent implements OnInit {
 
   protected onSearch(): void {
     this.loadPage(0);
-  }
-
-  protected openRetourModal(sale?: ISales): void {
-    let input: ISales;
-    if (sale) {
-      input = sale;
-    } else {
-      if (!this.saleIdInput) return;
-      const saleDate = DATE_FORMAT_ISO_DATE(this.saleDateInput ?? new Date());
-      if (!saleDate) return;
-      input = { saleId: { id: this.saleIdInput, saleDate } } as ISales;
-    }
-    const ref = this.modalService.open(RetourClientModalComponent, { centered: true, size: 'xl', backdrop: 'static' });
-    ref.componentInstance.sale = input;
-    ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
-      if (result) this.loadPage(0);
-    });
   }
 
   protected motifLabelOf(motif?: string): string {

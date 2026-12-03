@@ -112,7 +112,6 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, ProductSea
   initSaleForEditInfo = model<SaleForEditInfo>(null);
   showStock = input(false);
   // Outputs
-  productAddedSuccess = output();
   switchToComptant = output();
   selectedLineId = signal<number | null>(null);
 
@@ -236,7 +235,6 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, ProductSea
       allowDiffere: true,
     },
     currentSale: this.facade.currentSale,
-    salesLines: this.facade.salesLines,
     canSave: this.canSave,
     isCashRegisterOpen: this.isCashRegisterOpenSignal,
     getPaymentModeComponent: () => {

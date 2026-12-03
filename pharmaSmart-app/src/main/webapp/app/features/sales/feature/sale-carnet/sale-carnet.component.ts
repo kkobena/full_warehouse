@@ -241,7 +241,6 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, ProductSearch
       allowDiffere: true, // Vente différée autorisée pour CARNET
     },
     currentSale: this.facade.currentSale,
-    salesLines: this.facade.salesLines,
     canSave: this.canSave,
     isCashRegisterOpen: this.isCashRegisterOpenSignal,
     getPaymentModeComponent: () => {

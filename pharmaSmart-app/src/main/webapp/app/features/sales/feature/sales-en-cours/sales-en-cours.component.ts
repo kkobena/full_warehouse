@@ -62,7 +62,6 @@ export class SalesEnCoursComponent implements OnInit {
   protected typeVentes = ['TOUT', 'VNO', 'VO'];
   protected typeVenteSelected = 'TOUT';
   protected search = '';
-  protected useSimpleSale = false;
   private readonly api = inject(SalesApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

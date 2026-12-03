@@ -297,8 +297,6 @@ export class SalesJournalComponent implements OnInit {
     this.saveParams();
   }
 
-  protected suggerer(sales: ISales): void {}
-
   protected lazyLoading(event: AppTableLazyLoadEvent): void {
     if (event.first != null && event.rows != null) {
       this.page.set(event.first / event.rows);

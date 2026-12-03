@@ -57,7 +57,6 @@ export class PaymentModeComponent {
   // ===== Inputs =====
   readonly amountToBePaid = input.required<number>();
   readonly maxPaymentModes = input<number>(3);
-  readonly showBankFields = input<boolean>(true);
   readonly isDiffere = input<boolean>(false); // Vente différée nécessite commentaire obligatoire
   readonly saleType = input<string>('COMPTANT');
   readonly hasSansBon = input<boolean>(false);
@@ -119,18 +118,6 @@ export class PaymentModeComponent {
     }
 
     return 0;
-  });
-  readonly isComplete = computed(() => {
-    // Pour calculer si paiement complet, on considère le montant effectif payé
-    // (pour CASH, c'est min(amount, amountToBePaid) car l'excédent = monnaie)
-    const effectivePaid = this.selectedModes().reduce((sum, entry) => {
-      if (entry.mode.code === PaymentModeCode.CASH) {
-        // Pour CASH, ne compter que jusqu'à amountToBePaid (le reste = monnaie)
-        return sum + Math.min(entry.amount || 0, this.amountToBePaid());
-      }
-      return sum + (entry.amount || 0);
-    }, 0);
-    return effectivePaid >= this.amountToBePaid();
   });
   readonly needsBankFields = computed(() => {
     const bankCodes = [PaymentModeCode.CB, PaymentModeCode.VIREMENT, PaymentModeCode.CH];
@@ -407,32 +394,6 @@ export class PaymentModeComponent {
 
   modeItemIconClasses(mode: IPaymentMode): string {
     return `${this.modeIcon(mode.code)} mode-item-icon mode-item-icon--${this.modeColorSuffix(mode.code)}`;
-  }
-
-  /**
-   * Méthode publique pour récupérer le montant total saisi
-   * Utilisée par le composant parent pour récupérer le montant avant validation
-   */
-  getEntryAmount(): number {
-    return this.totalPaid();
-  }
-
-  /**
-   * Méthode publique pour récupérer le commentaire
-   */
-  getComment(): string {
-    return this.comment();
-  }
-
-  /**
-   * Méthode publique pour récupérer les informations bancaires
-   */
-  getBankInfo(): { reference: string; bank: string; location: string } {
-    return {
-      reference: this.bankReference(),
-      bank: this.bank(),
-      location: this.location(),
-    };
   }
 
   /**

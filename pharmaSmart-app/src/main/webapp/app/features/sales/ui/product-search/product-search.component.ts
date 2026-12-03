@@ -20,7 +20,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { APPEND_TO, PRODUIT_COMBO_MIN_LENGTH } from '../../../../shared/constants/pagination.constants';
 import { ProduitSearch } from '../../../../shared/model';
 import { ProduitService } from '../../../../entities/produit/produit.service';
-import { catchError, debounceTime, filter, of, Subject, Subscription } from 'rxjs';
+import { catchError, debounceTime, EMPTY, filter, map, Observable, of, Subject, Subscription, switchMap } from 'rxjs';
+import { HttpResponse } from '@angular/common/http';
 import { ScanDetectorService, ScanEvent } from '../../../../shared/scan-detector.service';
 import { GlobalScannerService } from '../../../../shared/global-scanner.service';
 import { CommonModule } from '@angular/common';
@@ -57,7 +58,6 @@ export class ProductSearchComponent implements OnInit, OnDestroy {
   pageSize = input<number>(10);
   storageId = input<number | null>(null);
   style = input<{}>({ width: '100%' });
-  inputStyle = input<{}>({ width: '100%' });
   enableScanner = input<boolean>(true);
   disabled = input<boolean>(false);
 
@@ -115,8 +115,16 @@ export class ProductSearchComponent implements OnInit, OnDestroy {
   private scanSubscription?: Subscription;
 
   constructor() {
-    // Debounce search
-    this.searchTrigger$.pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef)).subscribe(search => this.loadProduits(search));
+    // Une seule recherche à la fois : `switchMap` abandonne la précédente. Sans lui, la réponse lente
+    // à « doli » pouvait arriver après celle de « doliprane », écraser la liste et même déclencher
+    // une sélection automatique sur un résultat périmé.
+    this.searchTrigger$
+      .pipe(
+        debounceTime(300),
+        switchMap(search => this.chargerProduits(search)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ search, res }) => this.appliquerResultats(search, res));
     this.typeaheadSink$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
@@ -457,14 +465,12 @@ export class ProductSearchComponent implements OnInit, OnDestroy {
       });
   }
 
-  private loadProduits(search: string): void {
-    // Ignorer les recherches obsolètes (input vidé par reset() après un scan global)
-    const inputEl = this.produitboxEl()?.nativeElement.querySelector('input');
-    if (inputEl && !inputEl.value?.trim()) {
-      return;
+  /** Lance la recherche ; rien si le champ a été vidé entre-temps (reset() après un scan global). */
+  private chargerProduits(search: string): Observable<{ search: string; res: HttpResponse<ProduitSearch[]> | null }> {
+    if (!this.saisieCourante()) {
+      return EMPTY;
     }
-
-    this.produitService
+    return this.produitService
       .search(
         {
           page: 0,
@@ -475,31 +481,43 @@ export class ProductSearchComponent implements OnInit, OnDestroy {
         this.storageId() !== null,
       )
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
+        map(res => ({ search, res })),
         catchError(() => {
           // « Aucun résultat » est un état normal ; une panne API n'en est pas un : on la dit.
           this.signalerErreurRecherche();
-          return of(null);
+          return of({ search, res: null });
         }),
-      )
-      .subscribe(res => {
-        if (res === null) {
-          this.produits.set([]);
-          this.selectProduit.set(null);
-          return;
-        }
-        this.erreurRecherche.set(false);
-        const result = res.body || [];
-        this.produits.set(result);
-        // Sélection automatique SEULEMENT quand le texte est un code exact et unique (voir ci-dessous) ;
-        // pour un libellé, l'utilisateur choisit dans le dropdown (évite les sélections involontaires).
-        const exact = this.correspondanceExacte(search, result);
-        if (exact) {
-          this.selectionnerAutomatiquement(exact);
-        } else {
-          this.selectProduit.set(null);
-        }
-      });
+      );
+  }
+
+  private appliquerResultats(search: string, res: HttpResponse<ProduitSearch[]> | null): void {
+    // Le champ a pu être vidé pendant la requête (scan, reset) : la réponse n'a plus de destinataire.
+    if (!this.saisieCourante()) {
+      return;
+    }
+    if (res === null) {
+      this.produits.set([]);
+      this.selectProduit.set(null);
+      return;
+    }
+    this.erreurRecherche.set(false);
+    const result = res.body || [];
+    this.produits.set(result);
+    // Sélection automatique SEULEMENT quand le texte est un code exact et unique (voir ci-dessous) ;
+    // pour un libellé, l'utilisateur choisit dans le dropdown (évite les sélections involontaires).
+    const exact = this.correspondanceExacte(search, result);
+    if (exact) {
+      this.selectionnerAutomatiquement(exact);
+    } else {
+      this.selectProduit.set(null);
+    }
+  }
+
+  /** Texte présent dans le champ ; une chaîne vide quand le champ est vidé (ou absent du DOM). */
+  private saisieCourante(): string {
+    const inputEl: HTMLInputElement | null | undefined = this.produitboxEl()?.nativeElement.querySelector('input');
+    // Sans champ dans le DOM (tests, rendu différé), on ne bloque pas la recherche.
+    return inputEl ? inputEl.value.trim() : ' ';
   }
 
   private signalerErreurRecherche(): void {

@@ -40,7 +40,6 @@ import { AuthorizationService } from '../../data-access/services/authorization.s
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { ICustomer, IRemise, ISalesLine, ProduitSearch } from '../../../../shared/model';
-import { IUser } from '../../../../core/user/user.model';
 import {
   createDeconditionnementHandling,
   createForceStockHandling,
@@ -97,7 +96,6 @@ export class SaleCreationComponent implements OnInit, ProductSearchHost {
   });
   paymentMode = viewChild<PaymentModeComponent>('paymentMode');
   initSaleForEditInfo = model<SaleForEditInfo>(null);
-  productAddedSuccess = output();
   cashRegisterOpened = output();
   // Modal and responsive state
   readonly isCashRegisterOpen = input(false);
@@ -119,8 +117,6 @@ export class SaleCreationComponent implements OnInit, ProductSearchHost {
   // Force Stock state signals
   waitingForForceStockSuccess = signal<boolean>(false);
   forceStockContext = signal<'addProduct' | 'editCell' | null>(null);
-  // Vendeur sélectionné
-  selectedSeller = signal<IUser | null>(null);
   // UI state for sidebar and pending sales
   // Services
   protected facade = inject(SalesFacade);
@@ -229,7 +225,6 @@ export class SaleCreationComponent implements OnInit, ProductSearchHost {
       allowDiffere: true,
     },
     currentSale: this.facade.currentSale,
-    salesLines: this.facade.salesLines,
     canSave: this.canSave,
     isCashRegisterOpen: this.isCashRegisterOpenSignal,
     getPaymentModeComponent: () => {
@@ -264,7 +259,6 @@ export class SaleCreationComponent implements OnInit, ProductSearchHost {
     destroyRef: this.destroyRef,
     productHandling: this.productHandling,
     resetForNewSale: () => this.resetForNewSale(),
-    onProductAddedExtra: () => this.productAddedSuccess.emit(),
   });
 
   constructor() {
@@ -300,12 +294,6 @@ export class SaleCreationComponent implements OnInit, ProductSearchHost {
     this.facade.customerRemovedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.productHandling.focusProductSearch();
     });
-
-    // Initialiser le vendeur avec celui du store
-    const currentSeller = this.facade.seller();
-    if (currentSeller) {
-      this.selectedSeller.set(currentSeller);
-    }
 
     // Vérifier si l'utilisateur peut modifier les prix
     this.canEditPrice.set(this.authorizationService.canModifyPrice());
@@ -685,16 +673,6 @@ export class SaleCreationComponent implements OnInit, ProductSearchHost {
     } else {
       this.doFinalizePresale(transform);
     }
-  }
-
-  onSellerChange(seller: IUser): void {
-    this.selectedSeller.set(seller);
-    // Utiliser le facade pour définir le vendeur dans le store centralisé
-    this.facade.setSeller(seller);
-    // Le vendeur sera associé à la vente lors de la sauvegarde
-
-    // Retour du focus sur le champ produit
-    this.focusProductSearch();
   }
 
   handleKeyboardEvent(event: KeyboardEvent): void {

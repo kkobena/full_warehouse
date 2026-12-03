@@ -111,7 +111,6 @@ export class SaleDevisComponent implements OnInit, AfterViewInit, ProductSearchH
   readonly isDevis = input(true);
   // Outputs
   switchToComptant = output();
-  cashRegisterOpened = output();
   // State signals
   readonly saleType = signal<'COMPTANT'>('COMPTANT');
   readonly selectedLineId = signal<number | null>(null);

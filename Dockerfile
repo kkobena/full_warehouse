@@ -25,7 +25,7 @@ COPY pharmaSmart-app/src/main/webapp ./pharmaSmart-app/src/main/webapp
 RUN npm run webapp:prod
 
 # ─── 2. Jar Spring Boot ──────────────────────────────────────────────────────────────────────
-FROM maven:3.9-eclipse-temurin-25 AS back
+FROM maven:3.10-eclipse-temurin-25 AS back
 WORKDIR /build
 
 COPY pom.xml sonar-project.properties checkstyle.xml ./

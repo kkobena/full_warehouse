@@ -2196,6 +2196,16 @@ SELECT pg_temp.verif_vide('remises', 'Prix de référence inférieur au catalogu
      WHERE ptp.prix_type = 'REFERENCE' AND ptp.price >= fp.prix_uni
 $q$);
 
+-- VTE-53 montre le tarif négocié CNAM sur CE produit : sans lui, la part assurance retombe sur
+-- le prix catalogue et le parcours échoue sur des données, pas sur le code.
+SELECT pg_temp.verif_compte('remises', 'Tarif négocié CNAM du produit de VTE-53', $q$
+    SELECT 1 FROM produit_tiers_payant_prix ptp
+      JOIN produit p ON p.id = ptp.produit_id
+      JOIN tiers_payant tp ON tp.id = ptp.tiers_payant_id
+     WHERE p.libelle LIKE 'PHLOROGLUCINOL ARROW 160 mg%'
+       AND tp.name = 'CNAM' AND ptp.prix_type = 'REFERENCE' AND ptp.enabled
+$q$, 1);
+
 -- ===========================================================================
 -- FACTURATION TIERS-PAYANT
 -- ===========================================================================

@@ -32,6 +32,8 @@ import com.kobe.warehouse.domain.enumeration.OptionPrixType;
 import com.kobe.warehouse.domain.enumeration.PaymentStatus;
 import com.kobe.warehouse.domain.enumeration.PrioriteTiersPayant;
 import com.kobe.warehouse.domain.enumeration.SalesStatut;
+import com.kobe.warehouse.domain.enumeration.TiersPayantCategorie;
+import com.kobe.warehouse.domain.enumeration.TiersPayantStatut;
 import com.kobe.warehouse.domain.enumeration.TransactionType;
 import com.kobe.warehouse.repository.AssuredCustomerRepository;
 import com.kobe.warehouse.repository.CashSaleRepository;
@@ -88,9 +90,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -2476,5 +2482,90 @@ class ThirdPartySaleServiceImplTest {
 
         assertEquals(SalesStatut.PROCESSING, testSale.getStatut());
         verify(thirdPartySaleRepository, never()).save(any());
+    }
+
+    // ============================================
+    // Tests for changerAssuranceEnCarnet() — lot 7
+    // ============================================
+
+    @Nested
+    @DisplayName("assurance → carnet, client et lignes gardés")
+    class PasserEnCarnet {
+
+        private ClientTiersPayant compteCarnet;
+
+        @BeforeEach
+        void monter() {
+            testClientTiersPayant.getTiersPayant().setCategorie(TiersPayantCategorie.ASSURANCE);
+            TiersPayant carnet = new TiersPayant();
+            carnet.setId(2);
+            carnet.setFullName("Carnet entreprise");
+            carnet.setCategorie(TiersPayantCategorie.CARNET);
+            compteCarnet = new ClientTiersPayant();
+            compteCarnet.setId(2);
+            compteCarnet.setTiersPayant(carnet);
+            compteCarnet.setTaux((short) 100);
+            compteCarnet.setPriorite(PrioriteTiersPayant.R0);
+            compteCarnet.setAssuredCustomer(testCustomer);
+            testCustomer.setClientTiersPayants(new HashSet<>(Set.of(testClientTiersPayant, compteCarnet)));
+            lenient()
+                    .when(thirdPartySaleRepository.findByIdAndSaleDate(1L, testDate))
+                    .thenReturn(Optional.of(testSale));
+        }
+
+        @Test
+        @DisplayName("passe la vente en carnet et la reventile sur les seuls comptes carnet")
+        void passeEnCarnet() {
+            when(thirdPartyClientManager.saveTiersPayantLinesOnChangeCustomer(eq(testSale), any()))
+                    .thenReturn(null);
+
+            thirdPartySaleService.changerAssuranceEnCarnet(new SaleId(1L, testDate));
+
+            assertEquals(NatureVente.CARNET, testSale.getNatureVente());
+            assertEquals(testCustomer, testSale.getCustomer());
+            assertEquals(testCustomer, testSale.getAyantDroit());
+            verify(thirdPartySaleLineService).deleteAll(List.of(testThirdPartySaleLine));
+            assertTrue(testSale.getThirdPartySaleLines().isEmpty(), "les parts assurance sont retirées de la vente");
+
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<Predicate<ClientTiersPayant>> filtre = ArgumentCaptor.forClass(Predicate.class);
+            verify(thirdPartyClientManager).saveTiersPayantLinesOnChangeCustomer(eq(testSale), filtre.capture());
+            assertTrue(filtre.getValue().test(compteCarnet));
+            assertFalse(filtre.getValue().test(testClientTiersPayant));
+        }
+
+        @Test
+        @DisplayName("refuse un client sans compte carnet actif, sans rien toucher")
+        void refuseSansCompteCarnet() {
+            compteCarnet.setStatut(TiersPayantStatut.DISABLED);
+            SaleId id = new SaleId(1L, testDate);
+
+            GenericError erreur =
+                    assertThrows(GenericError.class, () -> thirdPartySaleService.changerAssuranceEnCarnet(id));
+
+            assertTrue(erreur.getMessage().contains("pas de compte carnet"));
+            assertEquals(NatureVente.ASSURANCE, testSale.getNatureVente());
+            verify(thirdPartySaleLineService, never()).deleteAll(any());
+        }
+
+        @Test
+        @DisplayName("refuse une vente qui n'est pas une vente assurance en cours")
+        void refuseHorsAssuranceEnCours() {
+            testSale.setStatut(SalesStatut.CLOSED);
+            SaleId id = new SaleId(1L, testDate);
+
+            assertThrows(GenericError.class, () -> thirdPartySaleService.changerAssuranceEnCarnet(id));
+            assertEquals(NatureVente.ASSURANCE, testSale.getNatureVente());
+        }
+
+        @Test
+        @DisplayName("un plafond dépassé remonte en PlafondVenteException")
+        void plafondDepasse() {
+            when(thirdPartyClientManager.saveTiersPayantLinesOnChangeCustomer(eq(testSale), any()))
+                    .thenReturn("Plafond atteint");
+            SaleId id = new SaleId(1L, testDate);
+
+            assertThrows(PlafondVenteException.class, () -> thirdPartySaleService.changerAssuranceEnCarnet(id));
+        }
     }
 }

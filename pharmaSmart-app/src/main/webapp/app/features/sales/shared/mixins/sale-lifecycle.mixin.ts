@@ -1,4 +1,4 @@
-import { DestroyRef, inject } from '@angular/core';
+import { DestroyRef, Injector, afterNextRender, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
 import { ProductHandling } from './product-handling.mixin';
@@ -47,6 +47,7 @@ export function createSaleLifecycle(context: SaleLifecycleContext) {
   const { facade, destroyRef, productHandling, resetForNewSale } = context;
   // Appelé dans l'initialiseur de champ du composant : le contexte d'injection est disponible.
   const panierFocus = inject(PanierFocusService);
+  const injector = inject(Injector);
 
   /**
    * Initialise toutes les souscriptions communes du cycle de vie
@@ -89,13 +90,22 @@ export function createSaleLifecycle(context: SaleLifecycleContext) {
     });
 
     if (context.onResumePendingSale !== false) {
-      facade.resumePendingSaleSuccess$.pipe(takeUntilDestroyed(destroyRef)).subscribe(() => {
+      const reprendre = (): void => {
         if (context.onResumePendingSale) {
           context.onResumePendingSale();
         } else {
           productHandling.focusProductSearch();
         }
-      });
+      };
+      facade.resumePendingSaleSuccess$.pipe(takeUntilDestroyed(destroyRef)).subscribe(reprendre);
+
+      // Reprendre une vente d'un autre type fait basculer d'onglet APRÈS l'événement : l'onglet
+      // (détruit quand on le quitte) naît trop tard pour le recevoir, le bus ne rejouant rien
+      // (lot 6). Il le lit donc à sa création, et y répond une fois rendu — son en-tête assurance
+      // et son champ de recherche existent alors.
+      if (facade.lastEvent()?.type === 'RESUME_PENDING_SALE') {
+        afterNextRender(reprendre, { injector });
+      }
     }
   }
 

@@ -9,6 +9,7 @@ import com.kobe.warehouse.security.navaccess.NavAction;
 import com.kobe.warehouse.security.navaccess.RequiresNavAccess;
 import com.kobe.warehouse.service.dto.ClientTiersPayantDTO;
 import com.kobe.warehouse.service.dto.ResponseDTO;
+import com.kobe.warehouse.service.dto.SaleDTO;
 import com.kobe.warehouse.service.dto.SaleLineDTO;
 import com.kobe.warehouse.service.dto.ThirdPartySaleDTO;
 import com.kobe.warehouse.service.dto.UtilisationCleSecuriteDTO;
@@ -17,6 +18,7 @@ import com.kobe.warehouse.service.dto.records.UpdateTiersPayantTauxInfo;
 import com.kobe.warehouse.service.errors.BadRequestAlertException;
 import com.kobe.warehouse.service.errors.CashRegisterException;
 import com.kobe.warehouse.service.errors.PlafondVenteException;
+import com.kobe.warehouse.service.sale.SaleDataService;
 import com.kobe.warehouse.service.sale.ThirdPartySaleService;
 import com.kobe.warehouse.service.sale.dto.FinalyseSaleDTO;
 import com.kobe.warehouse.service.sale.dto.UpdateSale;
@@ -51,12 +53,14 @@ public class ThirdPartySaleResource {
     private static final String ENTITY_NAME = "sales";
     private final Logger log = LoggerFactory.getLogger(ThirdPartySaleResource.class);
     private final ThirdPartySaleService saleService;
+    private final SaleDataService saleDataService;
 
     @Value("${pharma-smart.clientApp.name}")
     private String applicationName;
 
-    public ThirdPartySaleResource(ThirdPartySaleService saleService) {
+    public ThirdPartySaleResource(ThirdPartySaleService saleService, SaleDataService saleDataService) {
         this.saleService = saleService;
+        this.saleDataService = saleDataService;
     }
 
     @PutMapping("/sales/assurance/put-on-hold")
@@ -113,8 +117,7 @@ public class ThirdPartySaleResource {
 
     @PutMapping("/sales/increment-item/quantity-requested/assurance")
     @Transactional(noRollbackFor = {PlafondVenteException.class})
-    public ResponseEntity<SaleLineDTO> incrementItemQtyRequested(@Valid @RequestBody SaleLineDTO saleLineDTO)
-            throws URISyntaxException {
+    public ResponseEntity<SaleLineDTO> incrementItemQtyRequested(@Valid @RequestBody SaleLineDTO saleLineDTO) {
         return ResponseEntity.accepted().body(saleService.updateItemQuantityRequested(saleLineDTO, true));
     }
 
@@ -209,6 +212,20 @@ public class ThirdPartySaleResource {
 
         return ResponseEntity.ok()
                 .body(saleService.changeCashSaleToThirdPartySale(new SaleId(saleId, SaleDate), natureVente));
+    }
+
+    /**
+     * Assurance → carnet, client et lignes gardés (lot 7). Sans {@code @Transactional} ici : la
+     * transformation est validée, puis la vente est relue et renvoyée. Refus (client sans compte carnet,
+     * plafond) : rien n'est modifié, l'erreur remonte telle quelle.
+     */
+    @PutMapping("/sales/assurance/{id}/{saleDate}/en-carnet")
+    @RequiresNavAccess(
+            value = {"ventes", "nouvelle-vente", "nouvelle-prevente"},
+            action = NavAction.EDIT)
+    public ResponseEntity<SaleDTO> passerEnCarnet(@PathVariable Long id, @PathVariable LocalDate saleDate) {
+        saleService.changerAssuranceEnCarnet(new SaleId(id, saleDate));
+        return relireVente(id, saleDate);
     }
 
     @PutMapping("/sales/assurance/transform/add-customer")
@@ -325,5 +342,139 @@ public class ThirdPartySaleResource {
     public ResponseEntity<Void> updateTiersPayantTaux(@Valid @RequestBody UpdateTiersPayantTauxInfo request) {
         saleService.updateTiersPayantTaux(request.clientTiersPayantId(), request.saleId(), request.taux());
         return ResponseEntity.accepted().build();
+    }
+
+    // ── Variantes qui renvoient la vente recalculée ───────────────────────────────────────────────
+    //
+
+    @PostMapping(
+            value = "/sales/add-item/assurance",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> addItemPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.createOrUpdateSaleLine(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/increment-item/quantity-requested/assurance",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> incrementItemQtyRequestedPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemQuantityRequested(saleLineDTO, true);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/set-item/quantity-requested/assurance",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> setItemQtyRequestedPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemQuantityRequested(saleLineDTO, false);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/update-item/non-rembourse/assurance",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> updateItemNonRemboursePuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemNonRembourse(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/sales/delete-item/assurance/{id}/{saleDate}",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> deleteSaleItemPuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.deleteSaleLineById(new SaleLineId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/assurance/add-remise",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> addRemisePuisRelire(
+            @Valid @RequestBody UpdateSaleInfo updateSaleInfo,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.processDiscount(updateSaleInfo);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/sales/assurance/remove-remise/{id}/{saleDate}",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> removeRemiseSalePuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.removeDiscount(new SaleId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/sales/remove-tiers-payant/assurance/{id}/{saleId}/{saleDate}",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> removeThirdPartySaleLineToSalesPuisRelire(
+            @PathVariable("id") Integer clientTiersPayantId,
+            @PathVariable("saleId") Long saleId,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.removeThirdPartySaleLineToSales(clientTiersPayantId, new SaleId(saleId, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/add-assurance/assurance/{id}/{saleDate}",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> addThirdPartySaleLineToSalesPuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @Valid @RequestBody ClientTiersPayantDTO dto,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.addThirdPartySaleLineToSales(dto, new SaleId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/assurance/change/customer",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> changeCustomerPuisRelire(
+            @Valid @RequestBody UpdateSaleInfo updateSaleInfo,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.changeCustomer(updateSaleInfo);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/assurance/ayant-droit",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> addAyantDroitPuisRelire(
+            @Valid @RequestBody UpdateSaleInfo updateSaleInfo,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.addAyantDroitToSale(updateSaleInfo);
+        return relireVente(venteId, venteDate);
+    }
+
+    private ResponseEntity<SaleDTO> relireVente(Long venteId, LocalDate venteDate) {
+        return ResponseEntity.ok(saleDataService.fetchPurchaseBy(venteId, venteDate));
     }
 }

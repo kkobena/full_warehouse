@@ -4,6 +4,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.kobe.warehouse.security.AuthoritiesConstants;
 import com.kobe.warehouse.security.jwt.JwtAuthenticationConverter;
+import com.kobe.warehouse.web.filter.SpaWebFilter;
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -114,7 +115,13 @@ public class SecurityConfiguration {
                         .hasAuthority(AuthoritiesConstants.ADMIN)
                         // All other /api/** endpoints require authentication
                         .requestMatchers(request -> request.getRequestURI().startsWith("/api/"))
-                        .authenticated())
+                        .authenticated()
+                        // Routes de l'application Angular (lien direct, rechargement de page) : servies par
+                        // index.html via SpaWebFilter, qui passe APRÈS cette chaîne. Sans cette règle, elles
+                        // ne correspondaient à rien et recevaient un 401 — l'application conteneurisée ne
+                        // s'ouvrait que depuis « / ». En dernier : les règles précédentes gardent la main.
+                        .requestMatchers(SpaWebFilter::estRouteDuClient)
+                        .permitAll())
                 // Return 401 Unauthorized for unauthenticated API requests
                 .exceptionHandling(exceptionHandling -> exceptionHandling.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),

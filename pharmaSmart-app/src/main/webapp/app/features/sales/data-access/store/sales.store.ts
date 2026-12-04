@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+import { Observable, Subject } from 'rxjs';
 import { ISales, SaleId } from '../../../../shared/model/sales.model';
 import { ICustomer, IClientTiersPayant } from '../../../../shared/model';
 import { ISalesLine } from '../../../../shared/model';
@@ -172,10 +173,20 @@ const initialState: SalesState = {
  * this.store.addSalesLine(salesLine);
  */
 export const SalesStore = signalStore(
-  { providedIn: 'root' },
+  // Pas de `providedIn: 'root'` : fourni par l'écran (voir `sales-providers.ts`) — lot 8.
 
   // State definition
   withState(initialState),
+
+  // Bus d'événements (lot 6) : un Subject, pas un signal. Lu par `toObservable`, un signal passe par
+  // un effect : deux événements émis dans le même tick n'en livraient qu'un — le dernier — et un abonné
+  // tardif recevait le dernier événement passé comme s'il venait d'arriver. `lastEvent` reste un
+  // état (lecture ponctuelle) ; on s'ABONNE à `events$`.
+  withProps(() => ({ _events: new Subject<SaleEvent>() })),
+  withProps(store => ({
+    /** Chaque événement, dans l'ordre, une seule fois, sans rejeu à l'abonnement. */
+    events$: store._events.asObservable() as Observable<SaleEvent>,
+  })),
 
   // Computed selectors
   withComputed(store => ({
@@ -575,12 +586,12 @@ export const SalesStore = signalStore(
     },
 
     /**
-     * Emit a business event (replaces Subject.next() in sub-facades)
-     * The monotonic seq counter guarantees signal change detection fires.
+     * Émet un événement métier : mémorisé dans `lastEvent`, puis livré à chaque abonné de `events$`.
      */
     emitEvent(type: SaleEventType, payload?: any): void {
-      const nextSeq = store._eventSeq() + 1;
-      patchState(store, { lastEvent: { type, payload, seq: nextSeq }, _eventSeq: nextSeq });
+      const event: SaleEvent = { type, payload, seq: store._eventSeq() + 1 };
+      patchState(store, { lastEvent: event, _eventSeq: event.seq });
+      store._events.next(event);
     },
 
     /**

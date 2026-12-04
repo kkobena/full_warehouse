@@ -1,6 +1,5 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { PromotionApiService } from '../../../promotion/data-access/services/promotion-api.service';
 import { IPackComptoir } from '../../../promotion/models/promotion.model';
@@ -9,7 +8,7 @@ import { SalesFacade } from '../facades/sales.facade';
 import { PackComptoirService } from './pack-comptoir.service';
 
 describe('PackComptoirService', () => {
-  const lastEvent = signal<SaleEvent | null>({ type: 'PRODUCT_ADDED', seq: 7 });
+  let events$: Subject<SaleEvent>;
   const pack: IPackComptoir = {
     promotionId: 9,
     libelle: 'Duo cheveux',
@@ -22,10 +21,11 @@ describe('PackComptoirService', () => {
   let service: PackComptoirService;
 
   beforeEach(() => {
-    lastEvent.set({ type: 'PRODUCT_ADDED', seq: 7 });
+    events$ = new Subject<SaleEvent>();
     TestBed.configureTestingModule({
       providers: [
-        { provide: SalesFacade, useValue: { lastEvent } },
+        PackComptoirService,
+        { provide: SalesFacade, useValue: { events$ } },
         { provide: PromotionApiService, useValue: { pack: () => of(pack) } },
         { provide: NotificationService, useValue: { warning: jest.fn() } },
       ],
@@ -33,22 +33,31 @@ describe('PackComptoirService', () => {
     service = TestBed.inject(PackComptoirService);
   });
 
-  it("attend la confirmation de chaque article avant d'ajouter le suivant, sans se fier à l'ajout précédent", () => {
+  it("attend la confirmation de chaque article avant d'ajouter le suivant", () => {
     const ajouts: [number, number][] = [];
 
     service.ajouter(pack, (produit, quantite) => ajouts.push([produit.id, quantite]));
-    TestBed.tick();
 
-    // L'évènement déjà présent (seq 7) est rejoué à l'abonnement : il ne doit pas compter.
     expect(ajouts).toEqual([[1, 1]]);
 
-    lastEvent.set({ type: 'PRODUCT_ADDED', seq: 8 });
-    TestBed.tick();
+    events$.next({ type: 'PRODUCT_ADDED', seq: 8 });
 
     // Le second article part à sa quantité dans le pack, et seulement après la confirmation du premier.
     expect(ajouts).toEqual([
       [1, 1],
       [2, 2],
     ]);
+  });
+
+  it("ne perd pas une confirmation émise pendant l'envoi lui-même", () => {
+    const ajouts: number[] = [];
+
+    // Le bus ne rejoue rien : le service doit écouter AVANT d'envoyer l'article.
+    service.ajouter(pack, produit => {
+      ajouts.push(produit.id);
+      events$.next({ type: 'PRODUCT_ADDED', seq: produit.id });
+    });
+
+    expect(ajouts).toEqual([1, 2]);
   });
 });

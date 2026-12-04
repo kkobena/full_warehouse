@@ -11,6 +11,7 @@ import com.kobe.warehouse.service.errors.NumBonAlreadyUseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Service dédié à la gestion des tiers-payants et de leurs lignes de vente.
@@ -148,4 +149,11 @@ public interface ThirdPartyClientManager {
      * @return message d'erreur si plafond dépassé, null sinon
      */
     String saveTiersPayantLinesOnChangeCustomer(ThirdPartySales thirdPartySales);
+
+    /**
+     * Comme {@link #saveTiersPayantLinesOnChangeCustomer(ThirdPartySales)}, mais sur les seuls comptes du
+     * client retenus par {@code compteRetenu} (par exemple : ses comptes carnet).
+     */
+    String saveTiersPayantLinesOnChangeCustomer(
+            ThirdPartySales thirdPartySales, Predicate<ClientTiersPayant> compteRetenu);
 }

@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+import { Observable, Subject } from 'rxjs';
 import { ISales } from '../../../../shared/model/sales.model';
 import { ISalesLine } from '../../../../shared/model/sales-line.model';
 import { IMagasin } from '../../../../shared/model/magasin.model';
@@ -78,9 +79,17 @@ const initialState: VenteDepotState = {
  * et les Subjects de la facade. Utilise le pattern ngrx/signals.
  */
 export const VenteDepotStore = signalStore(
-  { providedIn: 'root' },
+  // Pas de `providedIn: 'root'` : fourni par l'écran (voir `sales-providers.ts`) — lot 8.
 
   withState(initialState),
+
+  // Bus d'événements (lot 6) : même mécanique que SalesStore — un Subject livre chaque événement,
+  // le signal `lastEvent` n'est plus qu'un état.
+  withProps(() => ({ _events: new Subject<VenteDepotEvent>() })),
+  withProps(store => ({
+    /** Chaque événement, dans l'ordre, une seule fois, sans rejeu à l'abonnement. */
+    events$: store._events.asObservable() as Observable<VenteDepotEvent>,
+  })),
 
   withComputed(store => ({
     selectedProduct: computed(() => store.selectedProductData()),
@@ -176,8 +185,9 @@ export const VenteDepotStore = signalStore(
      * Le compteur seq monotone garantit que le signal change même si le type est identique.
      */
     emitEvent(type: VenteDepotEventType, payload?: any): void {
-      const nextSeq = store._eventSeq() + 1;
-      patchState(store, { lastEvent: { type, payload, seq: nextSeq }, _eventSeq: nextSeq });
+      const event: VenteDepotEvent = { type, payload, seq: store._eventSeq() + 1 };
+      patchState(store, { lastEvent: event, _eventSeq: event.seq });
+      store._events.next(event);
     },
 
     /**

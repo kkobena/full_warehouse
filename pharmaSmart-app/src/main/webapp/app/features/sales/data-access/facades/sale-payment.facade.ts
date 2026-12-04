@@ -14,7 +14,8 @@ import { extractApiError } from './sale-facade.utils';
 /**
  * Payment Facade — Save, standby, presale, devis, pending, print
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class SalePaymentFacade {
   private readonly store = inject(SalesStore);
   private readonly apiService = inject(SalesApiService);
@@ -138,10 +139,18 @@ export class SalePaymentFacade {
   }
 
   putOnStandby(): void {
+    this.mettreEnAttente().subscribe();
+  }
+
+  /**
+   * Met la vente en cours en attente. Émet `true` une fois la vente mise de côté (store réinitialisé,
+   * `STANDBY_SUCCESS` émis), `false` en cas d'échec (message déjà affiché).
+   */
+  mettreEnAttente(): Observable<boolean> {
     const currentSale = this.store.currentSale();
     if (!currentSale) {
       console.error('No current sale to put on standby');
-      return;
+      return of(false);
     }
 
     this.store.setIsSaving(true);
@@ -150,25 +159,24 @@ export class SalePaymentFacade {
     const saleType = this.store.saleType();
     const standbyObservable$ =
       saleType === 'COMPTANT' ? this.apiService.putComptantOnStandby(currentSale) : this.apiService.putAssuranceOnStandby(currentSale);
-    standbyObservable$
-      .pipe(
-        tap(result => {
-          if (result?.success) {
-            this.store.resetCurrentSale();
-            this.store.emitEvent('STANDBY_SUCCESS');
-          }
-        }),
-        catchError(error => {
-          console.error('Error putting sale on standby:', error);
-          const { errorMessage } = extractApiError(error, 'Erreur lors de la mise en attente');
-          this.notificationService.error(errorMessage);
-          this.store.setError(errorMessage);
-          this.reloadAfterConflict(error, currentSale.saleId);
-          return EMPTY;
-        }),
-        finalize(() => this.store.setIsSaving(false)),
-      )
-      .subscribe();
+    return standbyObservable$.pipe(
+      tap(result => {
+        if (result?.success) {
+          this.store.resetCurrentSale();
+          this.store.emitEvent('STANDBY_SUCCESS');
+        }
+      }),
+      map(result => result?.success === true),
+      catchError(error => {
+        console.error('Error putting sale on standby:', error);
+        const { errorMessage } = extractApiError(error, 'Erreur lors de la mise en attente');
+        this.notificationService.error(errorMessage);
+        this.store.setError(errorMessage);
+        this.reloadAfterConflict(error, currentSale.saleId);
+        return of(false);
+      }),
+      finalize(() => this.store.setIsSaving(false)),
+    );
   }
 
   finalizePresale(sale: ISales, transform = true): Observable<boolean | null> {

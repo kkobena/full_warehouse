@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -283,8 +284,15 @@ public class ThirdPartyClientManagerImpl implements ThirdPartyClientManager {
 
     @Override
     public String saveTiersPayantLinesOnChangeCustomer(ThirdPartySales thirdPartySales) {
+        return saveTiersPayantLinesOnChangeCustomer(thirdPartySales, compte -> true);
+    }
+
+    @Override
+    public String saveTiersPayantLinesOnChangeCustomer(
+            ThirdPartySales thirdPartySales, Predicate<ClientTiersPayant> compteRetenu) {
         List<ClientTiersPayant> clientTiersPayants = ((AssuredCustomer) thirdPartySales.getCustomer())
                 .getClientTiersPayants().stream()
+                        .filter(compteRetenu)
                         .sorted(Comparator.comparingInt(c -> c.getPriorite().getValue()))
                         .toList();
 

@@ -6,11 +6,13 @@ import com.kobe.warehouse.security.navaccess.NavAction;
 import com.kobe.warehouse.security.navaccess.RequiresNavAccess;
 import com.kobe.warehouse.service.dto.CashSaleDTO;
 import com.kobe.warehouse.service.dto.ResponseDTO;
+import com.kobe.warehouse.service.dto.SaleDTO;
 import com.kobe.warehouse.service.dto.SaleLineDTO;
 import com.kobe.warehouse.service.dto.UtilisationCleSecuriteDTO;
 import com.kobe.warehouse.service.dto.records.UpdateSaleInfo;
 import com.kobe.warehouse.service.errors.BadRequestAlertException;
 import com.kobe.warehouse.service.errors.CashRegisterException;
+import com.kobe.warehouse.service.sale.SaleDataService;
 import com.kobe.warehouse.service.sale.SaleService;
 import com.kobe.warehouse.service.sale.dto.FinalyseSaleDTO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,12 +37,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiresNavAccess({"ventes", "nouvelle-vente", "nouvelle-prevente"})
 public class SalesResource {
 
+    /**
+     * Paramètres qui demandent, en réponse, la vente recalculée (voir les variantes « PuisRelire
+     * »).
+     */
+    static final String VENTE_ID = "venteId";
+
+    static final String VENTE_DATE = "venteDate";
     private static final String ENTITY_NAME = "sales";
-
     private final SaleService saleService;
+    private final SaleDataService saleDataService;
 
-    public SalesResource(SaleService saleService) {
+    public SalesResource(SaleService saleService, SaleDataService saleDataService) {
         this.saleService = saleService;
+        this.saleDataService = saleDataService;
     }
 
     @PutMapping("/sales/comptant/put-on-hold")
@@ -190,5 +200,124 @@ public class SalesResource {
     public ResponseEntity<Void> cloneDevis(@Valid @RequestBody SaleId saleId) {
         saleService.cloneDevis(saleId);
         return ResponseEntity.accepted().build();
+    }
+
+    // ── Variantes qui renvoient la vente recalculée ───────────────────────────────────────────────
+
+    @PostMapping(
+            value = "/sales/add-item/comptant",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> addItemComptantPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.addOrUpdateSaleLine(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/increment-item/quantity-requested",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> incrementItemQtyRequestedPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemQuantityRequested(saleLineDTO, true);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/set-item/quantity-requested",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> setItemQtyRequestedPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemQuantityRequested(saleLineDTO, false);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/update-item/price",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> updateItemPricePuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemRegularPrice(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/update-item/quantity-sold",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> updateItemQtySoldPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.updateItemQuantitySold(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/sales/delete-item/{id}/{saleDate}",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> deleteSaleItemPuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.deleteSaleLineById(new SaleLineId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/comptant/add-remise",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> addRemisePuisRelire(
+            @Valid @RequestBody UpdateSaleInfo updateSaleInfo,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.processDiscount(updateSaleInfo);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/sales/comptant/remove-remise/{id}/{saleDate}",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> removeRemiseFromCashSalePuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.removeRemiseFromCashSale(new SaleId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/sales/comptant/add-customer",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> addCustommerToCashSalePuisRelire(
+            @Valid @RequestBody UpdateSaleInfo updateSaleInfo,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.setCustomer(updateSaleInfo);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/sales/comptant/remove-customer/{id}/{saleDate}",
+            params = {VENTE_ID, VENTE_DATE})
+    public ResponseEntity<SaleDTO> removeCustommerToCashSalePuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(VENTE_ID) Long venteId,
+            @RequestParam(VENTE_DATE) LocalDate venteDate) {
+        saleService.removeCustomer(new SaleId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    private ResponseEntity<SaleDTO> relireVente(Long venteId, LocalDate venteDate) {
+        return ResponseEntity.ok(saleDataService.fetchPurchaseBy(venteId, venteDate));
     }
 }

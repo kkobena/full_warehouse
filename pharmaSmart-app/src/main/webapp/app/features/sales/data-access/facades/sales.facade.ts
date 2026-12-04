@@ -1,5 +1,4 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { SalesStore } from '../store/sales.store';
 import { SaleEvent } from '../store/sales.store';
@@ -15,9 +14,10 @@ import { SalePaymentFacade } from './sale-payment.facade';
  * Les 13 consommateurs continuent d'injecter SalesFacade sans modification.
  *
  * Events are now centralized in the store via `lastEvent` signal.
- * Observable streams are derived from `toObservable(store.lastEvent)` for backward compat.
+ * Observable streams are derived from `store.events$` (a Subject: every event, once, no replay).
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class SalesFacade {
   // ── Sub-facades ────────────────────────────────────────────
   private readonly lifecycleFacade = inject(SaleLifecycleFacade);
@@ -83,15 +83,15 @@ export class SalesFacade {
   resetCurrentSale = this.store.resetCurrentSale.bind(this.store);
 
   // ============================================
-  // EVENTS — Derived from store lastEvent signal
+  // EVENTS — Derived from store events$
   // ============================================
 
-  /** Shared observable of all store events (skips initial null) */
-  private readonly lastEvent$ = toObservable(this.store.lastEvent).pipe(filter((e): e is SaleEvent => e !== null));
+  /** Tous les événements du store, chacun livré une fois (lot 6 : plus de `toObservable`). */
+  readonly events$ = this.store.events$;
 
-  /** Helper: filter lastEvent$ by type and map to void */
+  /** Helper: filter events$ by type and map to void */
   private eventOf(type: SaleEvent['type']) {
-    return this.lastEvent$.pipe(
+    return this.events$.pipe(
       filter((e: SaleEvent) => e.type === type),
       map((): void => undefined),
     );
@@ -109,7 +109,7 @@ export class SalesFacade {
   readonly remiseUpdatedSuccess$ = this.eventOf('REMISE_UPDATED');
   readonly resumePendingSaleSuccess$ = this.eventOf('RESUME_PENDING_SALE');
 
-  readonly tiersPayantAddedSuccess$ = this.lastEvent$.pipe(
+  readonly tiersPayantAddedSuccess$ = this.events$.pipe(
     filter((e: SaleEvent) => e.type === 'TIERS_PAYANT_ADDED'),
     map((e: SaleEvent): IClientTiersPayant => e.payload as IClientTiersPayant),
   );
@@ -134,6 +134,7 @@ export class SalesFacade {
   initializeDevisCarnetSale = this.lifecycleFacade.initializeDevisCarnetSale.bind(this.lifecycleFacade);
   transformCashSaleToAssurance = this.lifecycleFacade.transformCashSaleToAssurance.bind(this.lifecycleFacade);
   transformCashSaleToCarnet = this.lifecycleFacade.transformCashSaleToCarnet.bind(this.lifecycleFacade);
+  passerAssuranceEnCarnet = this.lifecycleFacade.passerAssuranceEnCarnet.bind(this.lifecycleFacade);
 
   // ============================================
   // PRODUCT — Delegate to SaleProductFacade
@@ -172,6 +173,7 @@ export class SalesFacade {
   saveSale = this.paymentFacade.saveSale.bind(this.paymentFacade);
   saveAssuranceSale = this.paymentFacade.saveAssuranceSale.bind(this.paymentFacade);
   putOnStandby = this.paymentFacade.putOnStandby.bind(this.paymentFacade);
+  mettreEnAttente = this.paymentFacade.mettreEnAttente.bind(this.paymentFacade);
   finalizePresale = this.paymentFacade.finalizePresale.bind(this.paymentFacade);
   saveDevis = this.paymentFacade.saveDevis.bind(this.paymentFacade);
   saveDevisCarnet = this.paymentFacade.saveDevisCarnet.bind(this.paymentFacade);

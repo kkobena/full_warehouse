@@ -46,10 +46,10 @@ import {
   createKeyboardShortcuts,
   createProductHandling,
   createSaleLifecycle,
-  ProductSearchHost,
 } from '../../shared/mixins';
 import { UninsuredCustomerFormComponent } from '../../../../entities/customer/uninsured-customer-form/uninsured-customer-form.component';
 import { SaleForEditInfo } from '../../../../shared/model/sales.model';
+import { SaleTabHost } from '../../shared/sale-tab-host';
 
 /**
  * SaleDevisComponent
@@ -87,7 +87,7 @@ import { SaleForEditInfo } from '../../../../shared/model/sales.model';
     NgxSpinnerModule,
   ],
 })
-export class SaleDevisComponent implements OnInit, AfterViewInit, ProductSearchHost {
+export class SaleDevisComponent implements OnInit, AfterViewInit, SaleTabHost {
   // ViewChild references
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
   readonly quantityComponent = computed(() => {

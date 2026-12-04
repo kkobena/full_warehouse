@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, map, Observable, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, map, Observable, of, pipe, switchMap, tap } from 'rxjs';
 import { SalesStore } from '../store/sales.store';
 import { SalesApiService } from '../services/sales-api.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -21,7 +21,8 @@ interface CreateSaleConfig {
 /**
  * Lifecycle Facade — Création, initialisation, chargement, annulation, transformation
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class SaleLifecycleFacade {
   private readonly store = inject(SalesStore);
   private readonly apiService = inject(SalesApiService);
@@ -113,30 +114,35 @@ export class SaleLifecycleFacade {
         this.store.setLoading(true);
         this.store.clearError();
       }),
+      // Les erreurs sont traitées DANS le switchMap : un catchError posé sur le flux du rxMethod le
+      // terminerait au premier échec, et plus aucune annulation ne partirait jusqu'au rechargement
+      // de l'application (la façade est un singleton).
       switchMap(() => {
         const currentSale = this.store.currentSale();
         if (!currentSale?.id || !currentSale.saleId) {
-          throw new Error('Aucune vente en cours');
+          this.store.setError('Aucune vente en cours');
+          this.store.setLoading(false);
+          return EMPTY;
         }
         const saleId: SaleId = currentSale.saleId;
-        const isVno = this.store.saleType() === 'COMPTANT';
-        if (isVno) {
-          return this.apiService.deletePreventeComptant(saleId);
-        } else {
-          return this.apiService.deletePreventeAssurance(saleId);
-        }
-      }),
-      tap(() => {
-        this.store.resetCurrentSale();
-        this.store.setLoading(false);
-        this.store.emitEvent('CANCEL_SALE');
-      }),
-      catchError(error => {
-        console.error('Error canceling sale:', error);
-        const { errorMessage } = extractApiError(error, "Erreur lors de l'annulation de la vente");
-        this.store.setError(errorMessage);
-        this.store.setLoading(false);
-        return EMPTY;
+        const suppression$ =
+          this.store.saleType() === 'COMPTANT'
+            ? this.apiService.deletePreventeComptant(saleId)
+            : this.apiService.deletePreventeAssurance(saleId);
+        return suppression$.pipe(
+          tap(() => {
+            this.store.resetCurrentSale();
+            this.store.setLoading(false);
+            this.store.emitEvent('CANCEL_SALE');
+          }),
+          catchError(error => {
+            console.error('Error canceling sale:', error);
+            const { errorMessage } = extractApiError(error, "Erreur lors de l'annulation de la vente");
+            this.store.setError(errorMessage);
+            this.store.setLoading(false);
+            return EMPTY;
+          }),
+        );
       }),
     ),
   );
@@ -180,6 +186,33 @@ export class SaleLifecycleFacade {
 
   transformCashSaleToCarnet(): void {
     this.doTransformCashSale('CARNET');
+  }
+
+  /**
+   * Assurance → carnet en gardant le client et les produits (lot 7). Émet `true` une fois la vente
+   * carnet dans le store, `false` si le serveur refuse (le message est déjà affiché) : c'est
+   * seulement alors que l'écran change d'onglet.
+   */
+  passerAssuranceEnCarnet(): Observable<boolean> {
+    const saleId = this.store.currentSale()?.saleId;
+    if (!saleId) {
+      return of(false);
+    }
+    this.store.setLoading(true);
+    return this.apiService.passerAssuranceEnCarnet(saleId).pipe(
+      tap(sale => {
+        this.store.setSaleType('CARNET');
+        this.store.setCurrentSale(sale);
+        this.store.setSelectedCustomer(sale.customer ?? null);
+      }),
+      map(() => true),
+      catchError(err => {
+        const { errorMessage } = extractApiError(err, 'Impossible de passer la vente en carnet');
+        this.notificationService.error(errorMessage);
+        return of(false);
+      }),
+      finalize(() => this.store.setLoading(false)),
+    );
   }
 
   // ── Private helpers ────────────────────────────────────────

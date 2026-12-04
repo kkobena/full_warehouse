@@ -22,6 +22,7 @@ import { ButtonComponent, OffcanvasComponent, SelectSearchComponent } from '../.
 import { NgxSpinnerComponent, NgxSpinnerService } from 'ngx-spinner';
 
 import { VenteDepotFacade } from '../../data-access/facades/vente-depot.facade';
+import { provideVenteDepotState } from '../../data-access/sales-providers';
 import { RemiseCacheService } from '../../data-access/services/remise-cache.service';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
@@ -54,7 +55,7 @@ import { SalesHelpService } from '../../data-access/services/sales-help.service'
   host: {
     '(window:keydown)': 'handleKeyboardEvent($event)',
   },
-  providers: [fournirInfobullesEnHaut()],
+  providers: [provideVenteDepotState(), fournirInfobullesEnHaut()],
   imports: [
     SalesHelpPanelComponent,
     OffcanvasComponent,
@@ -205,7 +206,7 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
   // ── Lifecycle ─────────────────────────────────────────────────
 
   ngOnInit(): void {
-    this.facade.resetForNewSession();
+    // Store fourni par cet écran (lot 8) : il naît vide, sans reset.
     this.facade.init();
 
     // Initialise le caissier

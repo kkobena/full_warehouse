@@ -72,6 +72,14 @@ public interface ThirdPartySaleService {
 
     SaleId changeCashSaleToThirdPartySale(SaleId saleId, NatureVente natureVente) throws PlafondVenteException;
 
+    /**
+     * Passe une vente assurance en cours en vente carnet, en gardant son client et ses lignes : la
+     * part tiers payant est reventilée sur les seuls comptes carnet du client, l'ayant droit retombe
+     * sur l'assuré. Refusée si le client n'a aucun compte carnet actif, ou si le plafond serait
+     * dépassé — la vente reste alors une vente assurance, inchangée.
+     */
+    void changerAssuranceEnCarnet(SaleId saleId) throws GenericError, PlafondVenteException;
+
     void updateTransformedSale(ThirdPartySaleDTO dto) throws PlafondVenteException;
 
     void changeCustomer(UpdateSaleInfo updateSaleInfo) throws GenericError, PlafondVenteException;

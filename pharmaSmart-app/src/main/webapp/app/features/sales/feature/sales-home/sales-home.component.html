@@ -291,6 +291,7 @@
                 <ng-template ngbNavContent>
                   <app-sale-assurance
                     (switchToComptant)="onSwitchToComptant()"
+                    (cashRegisterOpened)="onCashRegisterStatusChanged()"
                     [(initSaleForEditInfo)]="initSaleForEditInfo"
                     [isCashRegisterOpen]="isCashRegisterOpen()"
                     [isPresale]="isPresaleMode()"

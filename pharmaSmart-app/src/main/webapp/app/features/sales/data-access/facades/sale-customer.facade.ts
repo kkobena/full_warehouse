@@ -4,12 +4,17 @@ import { SalesStore } from '../store/sales.store';
 import { SalesApiService } from '../services/sales-api.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { UpdateSaleInfo } from '../../../../shared/model/sales.model';
-import { IClientTiersPayant, ICustomer, ISales } from '../../../../shared/model';
+import { IClientTiersPayant, ICustomer } from '../../../../shared/model';
 
 /**
  * Customer Facade — Client, tiers payants
+ *
+ * Client, ayant droit et tiers payants : le serveur renvoie la vente recalculée, posée telle quelle
+ * (lot 5). Seul le retrait de l'assuré (assurance / carnet, sans écran qui y mène) relit encore la
+ * vente après l'avoir réenregistrée entière.
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class SaleCustomerFacade {
   private readonly store = inject(SalesStore);
   private readonly apiService = inject(SalesApiService);
@@ -36,7 +41,6 @@ export class SaleCustomerFacade {
 
     updateObservable$
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error setting customer:', error);
           return EMPTY;
@@ -64,17 +68,19 @@ export class SaleCustomerFacade {
     this.store.setLoading(true);
     this.store.setSelectedCustomer(null);
 
-    const updatedSale: ISales = {
-      ...currentSale,
-      customerId: undefined,
-    };
+    // Au comptant, la route dédiée renvoie la vente recalculée. Le test d'origine portait sur
+    // `natureVente === 'VO'`, valeur que `natureVente` (COMPTANT / ASSURANCE / CARNET) ne prend
+    // jamais : une vente comptant partait sur l'enregistrement d'une vente assurance.
+    // Aucun écran ne retire l'assuré d'une vente assurance ou carnet ; l'appel historique est gardé.
+    const retrait$ =
+      this.store.saleType() === 'COMPTANT'
+        ? this.apiService.removeCustomerFromCashSale(currentSale.saleId)
+        : this.apiService
+            .updateAssuranceSale({ ...currentSale, customerId: undefined })
+            .pipe(switchMap(() => this.apiService.findSale(currentSale.saleId!)));
 
-    const updateObservable$ =
-      currentSale.natureVente === 'VO' ? this.apiService.updateComptantSale(updatedSale) : this.apiService.updateAssuranceSale(updatedSale);
-
-    updateObservable$
+    retrait$
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error removing customer:', error);
           return EMPTY;
@@ -115,7 +121,6 @@ export class SaleCustomerFacade {
       this.apiService
         .removeThirdPartyFromSales(tiersPayant.id, currentSale.saleId)
         .pipe(
-          switchMap(() => this.apiService.findSale(currentSale.saleId!)),
           catchError(error => {
             console.error('Error removing tiers payant:', error);
             this.notificationService.error('Erreur lors de la suppression du tiers payant');
@@ -158,7 +163,6 @@ export class SaleCustomerFacade {
     this.apiService
       .changeAyantDroit(updateSaleInfo)
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error setting ayant droit:', error);
           this.notificationService.error("Erreur lors de la mise à jour de l'ayant droit");
@@ -182,7 +186,6 @@ export class SaleCustomerFacade {
       this.apiService
         .addTiersPayantComplementaire(currentSale.saleId, tiersPayant)
         .pipe(
-          switchMap(() => this.apiService.findSale(currentSale.saleId!)),
           catchError(error => {
             console.error('Error adding tiers payant:', error);
             this.notificationService.error("Erreur lors de l'ajout du tiers payant complémentaire");

@@ -60,18 +60,19 @@ import { AccountService } from '../../../../core/auth/account.service';
 import { CashRegisterService } from '../../../../entities/cash-register/cash-register.service';
 import { RemiseCacheService } from '../../data-access/services/remise-cache.service';
 import { SalesApiService } from '../../data-access/services/sales-api.service';
-import { finalize, interval, TimeoutError } from 'rxjs';
+import { finalize, interval, tap, TimeoutError } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { ProduitSearch, SalesStatut } from '../../../../shared/model';
 import { PackComptoirService } from '../../data-access/services/pack-comptoir.service';
+import { provideSalesState } from '../../data-access/sales-providers';
+import { SaleTabHost } from '../../shared/sale-tab-host';
 import { SaleForEditInfo, SaleId } from '../../../../shared/model/sales.model';
 import { ProduitService } from '../../../../entities/produit/produit.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { ScanAudioFeedbackService } from '../../../../shared/services/scan-audio-feedback.service';
 import { SalesScannerService } from '../../data-access/services/sales-scanner.service';
 import { ScanOrchestratorService } from '../../../../shared/scanner';
-import { getNavChangeMessage, SaleType } from '../../../../entities/sales/selling-home/sale-helper';
-import { TranslateService } from '@ngx-translate/core';
+import { SaleType } from '../../../../entities/sales/selling-home/sale-helper';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { AbilityService } from '../../../../core/auth/ability.service';
@@ -85,7 +86,7 @@ import { AbilityService } from '../../../../core/auth/ability.service';
     '[attr.data-comptoir-mode]': 'comptoirMode()',
     '[attr.data-comptoir-doc]': "isPresaleMode() || isDevisMode() ? 'true' : null",
   },
-  providers: [ScanOrchestratorService, SalesScannerService, fournirInfobullesEnHaut()],
+  providers: [provideSalesState(), ScanOrchestratorService, SalesScannerService, fournirInfobullesEnHaut()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SalesHelpPanelComponent,
@@ -126,6 +127,21 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   protected saleAssurance = viewChild<SaleAssuranceComponent>(SaleAssuranceComponent);
   protected saleCarnet = viewChild<SaleCarnetComponent>(SaleCarnetComponent);
   protected saleDevis = viewChild<SaleDevisComponent>(SaleDevisComponent);
+
+  /**
+   * L'onglet de vente affiché (lot 10) : le seul endroit où le type de vente choisit un écran.
+   * Scan, focus et remise à zéro de la recherche passent par lui.
+   */
+  private readonly ongletActif = computed<SaleTabHost | undefined>(() => {
+    switch (this.active()) {
+      case 'assurance':
+        return this.saleAssurance();
+      case 'carnet':
+        return this.saleCarnet();
+      default:
+        return this.isDevisMode() ? this.saleDevis() : this.saleCreation();
+    }
+  });
   protected active = signal('comptant');
   protected sidebarCollapsed = signal(false);
   /**
@@ -153,7 +169,6 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   private destroyRef = inject(DestroyRef);
   private remiseCacheService = inject(RemiseCacheService);
   protected remises = this.remiseCacheService.remises;
-  private readonly translate = inject(TranslateService);
   /** Orchestrateur unifié HID + CDC — point d'entrée unique pour le scan vente. */
   private readonly salesScanner = inject(SalesScannerService);
   private readonly packComptoir = inject(PackComptoirService);
@@ -250,7 +265,6 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
       this.largeurEcranReduit.removeEventListener('change', changerEcran);
     });
     this.showStock.set(this.authorizationService.canShowStock());
-    this.salesFacade.resetCurrentSale();
     // La file de scans reprend dès que la vente n'est plus en cours de mise à jour.
     effect(() => {
       if (!this.salesFacade.loading()) {
@@ -260,7 +274,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.salesFacade.resetCurrentSale();
+    // Le store est fourni par cet écran (lot 8) : il naît vide, aucun reset n'est nécessaire.
 
     // Initialiser le scanner — détection automatique USB (CDC/HID) sans requête DB
     void this.salesScanner.setup();
@@ -373,6 +387,8 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
    * Recharge l'état de la caisse (appelé après ouverture de caisse depuis un composant enfant)
    */
   protected onCashRegisterStatusChanged(): void {
+    // Un onglet vient d'ouvrir la caisse : elle l'est, sans attendre la confirmation du serveur.
+    this.isCashRegisterOpen.set(true);
     this.cashRegisterService
       .getConnectedUserHasOpenCashRegister()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -478,38 +494,10 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /** Clic sur un onglet : ngbNav ne bascule jamais seul, le changement passe par changerTypeDeVente. */
   protected onNavChange(evt: NgbNavChangeEvent): void {
-    this.salesFacade.setSelectedProduct(null);
-    const fromTab = this.active();
-    const toTab = evt.nextId;
-    const currentSale = this.salesFacade.currentSale();
-    const asCurrentSale = currentSale && currentSale.salesLines && currentSale.salesLines.length > 0;
-    if (!this.isDevisMode() && asCurrentSale) {
-      evt.preventDefault();
-      this.confirmDialog.onConfirm(
-        () => {
-          this.dispatchTabTransition(fromTab, toTab);
-          this.active.set(toTab);
-          this.focusActiveTab();
-        },
-        'Changement de type de vente',
-        this.isFromVo(fromTab) ? 'La vente sera mise en attente. Voulez-vous continuer ?' : this.getMessateOnNavChange(evt),
-      );
-    } else {
-      if (asCurrentSale) {
-        evt.preventDefault();
-        this.confirmDialog.onConfirm(
-          () => {
-            this.salesFacade.resetCurrentSale();
-            this.goToNextTab(toTab);
-          },
-          'Changement de type de vente',
-          'La proforma en cours sera perdue. Souhaitez-vous continuer ?',
-        );
-      } else {
-        this.goToNextTab(toTab);
-      }
-    }
+    evt.preventDefault();
+    this.changerTypeDeVente(evt.nextId);
   }
 
   protected onSelectUser(): void {
@@ -604,64 +592,91 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     this.focusActiveTab();
   }
 
-  private getMessateOnNavChange(evt: NgbNavChangeEvent): string {
-    return getNavChangeMessage(evt.nextId, this.translate);
-  }
-  private isFromVo(fromTab: string): boolean {
-    return fromTab === SaleType.ASSURANCE || fromTab === SaleType.CARNET;
-  }
   /**
-   * Dispatch de la transition entre deux onglets quand une vente est en cours.
-   * Utilisé par onNavChange() et switchToTab().
+   * Seul chemin d'un changement de type de vente, au clic comme au clavier (Alt+1/2/3) — lot 7.
+   * Sans produit au panier, on bascule directement. Sinon, après confirmation :
+   *   - comptant → assurance / carnet : la vente est transformée ;
+   *   - assurance → carnet : elle passe en carnet, client et produits gardés ;
+   *   - toute autre sortie d'une vente assurance ou carnet : elle est mise en attente, et le dit.
+   * L'onglet ne change qu'une fois l'opération réussie : un refus laisse le caissier sur sa vente.
    */
-  private dispatchTabTransition(fromTab: string, toTab: string): void {
-    if (fromTab === SaleType.COMPTANT && toTab === SaleType.ASSURANCE) {
-      this.switchComptantToAssurance();
-    } else if (fromTab === SaleType.COMPTANT && toTab === SaleType.CARNET) {
-      this.switchComptantToCarnet();
-    } else if (fromTab === SaleType.ASSURANCE && toTab === SaleType.COMPTANT) {
-      this.switchAssuranceToComptant();
-    } else if (fromTab === SaleType.ASSURANCE && toTab === SaleType.CARNET) {
-      this.switchAssuranceToCarnet();
-    } else if (fromTab === SaleType.CARNET && toTab === SaleType.COMPTANT) {
-      this.switchCarnetToComptant();
-    } else if (fromTab === SaleType.CARNET && toTab === SaleType.ASSURANCE) {
-      this.switchCarnetToAssurance();
+  private changerTypeDeVente(versOnglet: string): void {
+    const depuisOnglet = this.active();
+    if (versOnglet === depuisOnglet) {
+      return;
     }
+    this.salesFacade.setSelectedProduct(null);
+    const vente = this.salesFacade.currentSale();
+    if (!vente?.salesLines?.length) {
+      this.goToNextTab(versOnglet);
+      return;
+    }
+    if (this.isDevisMode()) {
+      this.confirmDialog.onConfirm(
+        () => {
+          this.salesFacade.resetCurrentSale();
+          this.goToNextTab(versOnglet);
+        },
+        'Changement de type de vente',
+        'La proforma en cours sera perdue. Souhaitez-vous continuer ?',
+      );
+      return;
+    }
+    this.confirmDialog.onConfirm(
+      () => this.executerChangementDeType(depuisOnglet, versOnglet, vente.numberTransaction),
+      'Changement de type de vente',
+      this.messageChangementDeType(depuisOnglet, versOnglet, vente.numberTransaction),
+    );
   }
 
-  /** COMPTANT → ASSURANCE : vide le client puis transforme la vente en assurance */
-  private switchComptantToAssurance(): void {
-    this.salesFacade.setSelectedCustomer(null);
-    this.onChangeCashSaleToVo();
+  private messageChangementDeType(depuisOnglet: string, versOnglet: string, numero?: string): string {
+    if (depuisOnglet === SaleType.COMPTANT) {
+      return versOnglet === SaleType.CARNET
+        ? 'La vente sera transformée en vente carnet. Voulez-vous continuer ?'
+        : 'La vente sera transformée en vente assurance. Voulez-vous continuer ?';
+    }
+    if (depuisOnglet === SaleType.ASSURANCE && versOnglet === SaleType.CARNET) {
+      return 'La vente passera en carnet, avec son client et ses produits. Voulez-vous continuer ?';
+    }
+    return `${this.libelleVente(numero)} sera mise en attente${this.isPresaleMode() ? '' : ' (F11 pour la reprendre)'}. Voulez-vous continuer ?`;
   }
 
-  /** COMPTANT → CARNET : vide le client puis transforme la vente en carnet */
-  private switchComptantToCarnet(): void {
-    this.salesFacade.setSelectedCustomer(null);
-    this.onChangeCashSaleToCarnet();
+  private executerChangementDeType(depuisOnglet: string, versOnglet: string, numero?: string): void {
+    const basculer = (): void => {
+      this.active.set(versOnglet);
+      this.focusActiveTab();
+    };
+    if (depuisOnglet === SaleType.COMPTANT) {
+      this.salesFacade.setSelectedCustomer(null);
+      if (versOnglet === SaleType.CARNET) {
+        this.onChangeCashSaleToCarnet();
+      } else {
+        this.onChangeCashSaleToVo();
+      }
+      basculer();
+      return;
+    }
+    const operation$ =
+      depuisOnglet === SaleType.ASSURANCE && versOnglet === SaleType.CARNET
+        ? this.salesFacade.passerAssuranceEnCarnet()
+        : this.salesFacade.mettreEnAttente().pipe(
+            tap(misEnAttente => {
+              if (misEnAttente) {
+                this.notificationService.success(
+                  `${this.libelleVente(numero)} mise en attente${this.isPresaleMode() ? '' : ' — F11 pour la reprendre'}`,
+                );
+              }
+            }),
+          );
+    operation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(reussi => {
+      if (reussi) {
+        basculer();
+      }
+    });
   }
 
-  /** ASSURANCE → COMPTANT : annule la vente VO en cours (mise en attente) */
-  private switchAssuranceToComptant(): void {
-    this.salesFacade.resetCurrentSale();
-  }
-
-  /** ASSURANCE → CARNET : transforme la vente assurance en carnet (conserve le client) */
-  private switchAssuranceToCarnet(): void {
-    this.salesFacade.setSelectedCustomer(null);
-    this.salesFacade.resetCurrentSale();
-  }
-
-  /** CARNET → COMPTANT : annule la vente carnet en cours */
-  private switchCarnetToComptant(): void {
-    this.salesFacade.resetCurrentSale();
-  }
-
-  /** CARNET → ASSURANCE : vide le client puis transforme la vente en assurance */
-  private switchCarnetToAssurance(): void {
-    this.salesFacade.setSelectedCustomer(null);
-    this.salesFacade.resetCurrentSale();
+  private libelleVente(numero?: string): string {
+    return numero ? `La vente n° ${numero}` : 'La vente';
   }
 
   /**
@@ -670,23 +685,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
    * Pour le focus INITIAL sur recherche client (ASSURANCE/CARNET), voir ngAfterViewChecked des composants enfants
    */
   private focusActiveTab(): void {
-    setTimeout(() => {
-      switch (this.active()) {
-        case 'comptant':
-          if (this.isDevisMode()) {
-            this.saleDevis()?.focusProductSearch();
-          } else {
-            this.saleCreation()?.focusProductSearch();
-          }
-          break;
-        case 'assurance':
-          this.saleAssurance()?.focusProductSearch();
-          break;
-        case 'carnet':
-          this.saleCarnet()?.focusProductSearch();
-          break;
-      }
-    }, 100);
+    setTimeout(() => this.ongletActif()?.focusProductSearch(), 100);
   }
 
   /**
@@ -760,32 +759,9 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
   }
 
-  /**
-   * Bascule vers un onglet avec confirmation si une vente est en cours.
-   * Réutilise la même logique que onNavChange() pour la confirmation.
-   */
+  /** Alt+1/2/3 : même chemin que le clic. */
   private switchToTab(tab: string): void {
-    const fromTab = this.active();
-    if (tab === fromTab) {
-      return;
-    }
-
-    const currentSale = this.salesFacade.currentSale();
-    if (currentSale && currentSale.salesLines && currentSale.salesLines.length > 0) {
-      this.confirmDialog.onConfirm(
-        () => {
-          this.dispatchTabTransition(fromTab, tab);
-          this.active.set(tab);
-          this.focusActiveTab();
-        },
-        'Changement de type de vente',
-        'Vous avez une vente en cours. Voulez-vous vraiment changer de type de vente ?',
-      );
-    } else {
-      this.salesFacade.setSelectedCustomer(null);
-      this.active.set(tab);
-      this.focusActiveTab();
-    }
+    this.changerTypeDeVente(tab);
   }
 
   // ===== Scan global - file d'attente et dispatch =====
@@ -959,21 +935,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     // Nettoyer l'input actif (code-barres du scanner visible dans un champ)
     this.clearActiveInputAfterScan(codeScan);
 
-    switch (this.active()) {
-      case 'comptant':
-        if (this.isDevisMode()) {
-          this.saleDevis()?.onProductScanned(product, codeScan);
-        } else {
-          this.saleCreation()?.onProductScanned(product, codeScan);
-        }
-        break;
-      case 'assurance':
-        this.saleAssurance()?.onProductScanned(product, codeScan);
-        break;
-      case 'carnet':
-        this.saleCarnet()?.onProductScanned(product, codeScan);
-        break;
-    }
+    this.ongletActif()?.onProductScanned(product, codeScan);
   }
 
   /**
@@ -982,21 +944,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
    */
   private clearActiveInputAfterScan(code?: string): void {
     // 1. Reset le product-search (supprime le texte code-barres + cache dropdown)
-    switch (this.active()) {
-      case 'comptant':
-        if (this.isDevisMode()) {
-          this.saleDevis()?.productSearchComponent()?.reset();
-        } else {
-          this.saleCreation()?.productSearchComponent()?.reset();
-        }
-        break;
-      case 'assurance':
-        this.saleAssurance()?.productSearchComponent()?.reset();
-        break;
-      case 'carnet':
-        this.saleCarnet()?.productSearchComponent()?.reset();
-        break;
-    }
+    this.ongletActif()?.productSearchComponent()?.reset();
 
     // 2. Si le focus est dans un autre input (ex: champ paiement), retirer le code-barres qu'y a tapé
     //    la douchette — et lui seul : un montant en cours de frappe reste en place.

@@ -3,7 +3,7 @@ import { catchError, EMPTY, finalize, Observable, switchMap, tap } from 'rxjs';
 import { SalesStore } from '../store/sales.store';
 import { SalesApiService } from '../services/sales-api.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { SaleId } from '../../../../shared/model/sales.model';
+import { ISales, SaleId } from '../../../../shared/model/sales.model';
 import { IRemise, ISalesLine, ProduitSearch } from '../../../../shared/model';
 import { createSalesLineFromProduct } from '../utils/sales-line.utils';
 import { extractApiError, handlePlafondVenteWarning } from './sale-facade.utils';
@@ -19,8 +19,13 @@ interface ExecuteAndReloadOptions {
 
 /**
  * Product Facade — Produits, quantités, prix, remises
+ *
+ * Chaque opération reçoit du serveur la vente recalculée et la pose dans le store . Seuls les chemins d'erreur qui doivent montrer l'état
+ * réel (stock insuffisant, plafond atteint — la ligne est alors enregistrée malgré l'erreur) relisent
+ * encore la vente.
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class SaleProductFacade {
   private readonly store = inject(SalesStore);
   private readonly apiService = inject(SalesApiService);
@@ -40,14 +45,18 @@ export class SaleProductFacade {
     this.store.setLoading(true);
 
     this.apiService
-      .addItemComptant(newLine)
+      .addItemComptant(newLine, currentSale.saleId)
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error adding product:', error);
           const { errorMessage, errorKey } = extractApiError(error, "Erreur lors de l'ajout du produit");
           this.store.setError(errorMessage);
-          this.store.setLastErrorDetails({ errorKey, originalError: error, attemptedLine: newLine, reserveInfo: error.error?.payload });
+          this.store.setLastErrorDetails({
+            errorKey,
+            originalError: error,
+            attemptedLine: newLine,
+            reserveInfo: error.error?.payload,
+          });
           this.notificationService.error(errorMessage);
           return EMPTY;
         }),
@@ -63,33 +72,33 @@ export class SaleProductFacade {
   }
 
   onAddProduit(salesLine: ISalesLine): void {
-    this.addProductWithStockHandling(salesLine, this.apiService.addItemComptant(salesLine));
+    this.addProductWithStockHandling(salesLine, vente => this.apiService.addItemComptant(salesLine, vente));
   }
 
   onAddProduitCarnet(salesLine: ISalesLine): void {
-    this.addProductWithStockHandling(salesLine, this.apiService.addItemAssurance(salesLine));
+    this.addProductWithStockHandling(salesLine, vente => this.apiService.addItemAssurance(salesLine, vente));
   }
 
   onAddProduitDevis(salesLine: ISalesLine): void {
-    this.addProductWithStockHandling(salesLine, this.apiService.addItemComptant(salesLine));
+    this.addProductWithStockHandling(salesLine, vente => this.apiService.addItemComptant(salesLine, vente));
   }
 
   updateItemQtyRequested(salesLine: ISalesLine): void {
     const saleType = this.store.saleType();
-    const apiCall =
+    const apiCall = (vente: SaleId): Observable<ISales> =>
       saleType === 'ASSURANCE' || saleType === 'CARNET'
-        ? this.apiService.incrementItemQtyRequestedAssurance(salesLine)
-        : this.apiService.incrementItemQtyRequested(salesLine);
+        ? this.apiService.incrementItemQtyRequestedAssurance(salesLine, vente)
+        : this.apiService.incrementItemQtyRequested(salesLine, vente);
 
     this.executeQtyUpdate(true, apiCall);
   }
 
   updateItemQtyRequestedWithSet(salesLine: ISalesLine): void {
     const saleType = this.store.saleType();
-    const apiCall =
+    const apiCall = (vente: SaleId): Observable<ISales> =>
       saleType === 'ASSURANCE' || saleType === 'CARNET'
-        ? this.apiService.setItemQtyRequestedAssurance(salesLine)
-        : this.apiService.setItemQtyRequested(salesLine);
+        ? this.apiService.setItemQtyRequestedAssurance(salesLine, vente)
+        : this.apiService.setItemQtyRequested(salesLine, vente);
 
     this.executeQtyUpdate(false, apiCall);
   }
@@ -100,9 +109,9 @@ export class SaleProductFacade {
       return;
     }
     const saleType = this.store.saleType();
+    const vente = currentSale.saleId;
     this.executeAndReloadSale(
-      saleType === 'COMPTANT' ? this.apiService.deleteItem(saleLineId) : this.apiService.deleteItemFromAssurance(saleLineId),
-      currentSale.saleId,
+      saleType === 'COMPTANT' ? this.apiService.deleteItem(saleLineId, vente) : this.apiService.deleteItemFromAssurance(saleLineId, vente),
       {
         errorMessage: 'Erreur lors de la suppression de la ligne',
         successEvent: 'LINE_REMOVED',
@@ -131,7 +140,7 @@ export class SaleProductFacade {
       saleCompositeId: currentSale.saleId,
     };
 
-    this.executeAndReloadSale(this.apiService.updateItemQtySold(updatedLine), currentSale.saleId, {
+    this.executeAndReloadSale(this.apiService.updateItemQtySold(updatedLine, currentSale.saleId), {
       errorMessage: 'Erreur lors de la mise à jour de la quantité',
       successEvent: 'LINE_UPDATED',
     });
@@ -159,12 +168,11 @@ export class SaleProductFacade {
     const saleType = this.store.saleType();
     const apiCall =
       saleType === 'ASSURANCE' || saleType === 'CARNET'
-        ? this.apiService.setItemQtyRequestedAssurance(updatedLine)
-        : this.apiService.setItemQtyRequested(updatedLine);
+        ? this.apiService.setItemQtyRequestedAssurance(updatedLine, currentSale.saleId)
+        : this.apiService.setItemQtyRequested(updatedLine, currentSale.saleId);
 
     apiCall
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error updating quantity requested:', error);
           const { errorMessage, errorKey } = extractApiError(error, 'Erreur lors de la mise à jour de la quantité demandée');
@@ -216,7 +224,7 @@ export class SaleProductFacade {
       saleCompositeId: currentSale.saleId,
     };
 
-    this.executeAndReloadSale(this.apiService.updateItemPrice(updatedLine), currentSale.saleId, {
+    this.executeAndReloadSale(this.apiService.updateItemPrice(updatedLine, currentSale.saleId), {
       errorMessage: 'Erreur lors de la mise à jour du prix',
     });
   }
@@ -237,8 +245,14 @@ export class SaleProductFacade {
     }
 
     this.executeAndReloadSale(
-      this.apiService.updateItemNonRembourse({ ...line, nonRembourse, saleCompositeId: currentSale.saleId }),
-      currentSale.saleId,
+      this.apiService.updateItemNonRembourse(
+        {
+          ...line,
+          nonRembourse,
+          saleCompositeId: currentSale.saleId,
+        },
+        currentSale.saleId,
+      ),
       { errorMessage: 'Erreur lors de la mise à jour du remboursement de la ligne' },
     );
   }
@@ -254,7 +268,7 @@ export class SaleProductFacade {
     const isComptant = saleType === 'COMPTANT';
     const key = { id: currentSale.saleId, value: remise?.id! };
 
-    let action$;
+    let action$: Observable<ISales>;
     if (remise) {
       action$ = isComptant ? this.apiService.addRemise(key) : this.apiService.addAssuranceRemise(key);
     } else {
@@ -263,7 +277,7 @@ export class SaleProductFacade {
         : this.apiService.removeRemiseFromAssuranceSale(currentSale.saleId);
     }
 
-    this.executeAndReloadSale(action$, currentSale.saleId, {
+    this.executeAndReloadSale(action$, {
       errorMessage: 'Erreur lors de la mise à jour de la remise',
       successEvent: 'REMISE_UPDATED',
     });
@@ -271,7 +285,7 @@ export class SaleProductFacade {
 
   // ── Private helpers ────────────────────────────────────────
 
-  private addProductWithStockHandling(salesLine: ISalesLine, addApiCall$: Observable<any>): void {
+  private addProductWithStockHandling(salesLine: ISalesLine, ajouter: (vente: SaleId) => Observable<ISales>): void {
     const currentSale = this.store.currentSale();
     if (!currentSale?.saleId) {
       console.error('No current sale to add product to');
@@ -280,9 +294,8 @@ export class SaleProductFacade {
 
     this.store.setLoading(true);
 
-    addApiCall$
+    ajouter(currentSale.saleId)
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error adding product:', error);
           const { errorMessage, errorKey } = extractApiError(error, "Erreur lors de l'ajout du produit");
@@ -349,7 +362,7 @@ export class SaleProductFacade {
       });
   }
 
-  private executeQtyUpdate(isAjoutProduit: boolean, apiCall$: Observable<any>): void {
+  private executeQtyUpdate(isAjoutProduit: boolean, modifier: (vente: SaleId) => Observable<ISales>): void {
     const currentSale = this.store.currentSale();
     if (!currentSale?.saleId) {
       console.error('No current sale to update product');
@@ -358,9 +371,8 @@ export class SaleProductFacade {
 
     this.store.setLoading(true);
 
-    apiCall$
+    modifier(currentSale.saleId)
       .pipe(
-        switchMap(() => this.apiService.findSale(currentSale.saleId!)),
         catchError(error => {
           console.error('Error updating product quantity:', error);
           const { errorMessage, errorKey } = extractApiError(error, 'Erreur lors de la mise à jour du produit');
@@ -383,12 +395,12 @@ export class SaleProductFacade {
       });
   }
 
-  private executeAndReloadSale(apiCall$: Observable<any>, saleId: SaleId, options: ExecuteAndReloadOptions): void {
+  /** Exécute une opération qui renvoie la vente recalculée, puis la pose dans le store. */
+  private executeAndReloadSale(apiCall$: Observable<ISales>, options: ExecuteAndReloadOptions): void {
     this.store.setLoading(true);
 
     apiCall$
       .pipe(
-        switchMap(() => this.apiService.findSale(saleId)),
         catchError(error => {
           console.error('Error:', error);
           this.notificationService.error(options.errorMessage);

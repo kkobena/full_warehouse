@@ -18,18 +18,37 @@ public class SpaWebFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // Request URI includes the contextPath if any, removed it.
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        if (!path.startsWith("/api")
-                && !path.startsWith("/api-user-account")
-                && !path.startsWith("/management")
-                && !path.startsWith("/v3/api-docs")
-                && !path.contains(".")
-                && path.matches("/(.*)")) {
+        if (estRouteDuClient(chemin(request))) {
             request.getRequestDispatcher("/index.html").forward(request, response);
             return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * Route de l'application Angular ({@code /login}, {@code /sales-home}…) : tout chemin hors API
+     * et sans point (un point désigne un fichier statique). Seul critère, partagé avec la chaîne de
+     * sécurité : ce filtre, enregistré comme {@code @Component}, passe APRÈS Spring Security ; sans
+     * règle qui laisse passer ces chemins, un lien direct ou un rechargement de page recevait un 401
+     * avant d'atteindre {@code index.html}.
+     */
+    public static boolean estRouteDuClient(String path) {
+        return !path.startsWith("/api")
+                && !path.startsWith("/management")
+                && !path.startsWith("/v3/api-docs")
+                && !path.contains(".")
+                && path.matches("/(.*)");
+    }
+
+    /** La même règle, pour un matcher de la chaîne de sécurité (requêtes de lecture seulement). */
+    public static boolean estRouteDuClient(HttpServletRequest request) {
+        String methode = request.getMethod();
+        return ("GET".equals(methode) || "HEAD".equals(methode)) && estRouteDuClient(chemin(request));
+    }
+
+    // Request URI includes the contextPath if any, removed it.
+    private static String chemin(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
     }
 }

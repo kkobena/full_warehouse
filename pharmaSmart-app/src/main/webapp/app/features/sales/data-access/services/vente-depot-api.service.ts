@@ -7,6 +7,7 @@ import { createRequestOptions } from '../../../../shared/util/request-util';
 import { FinalyseSale, ISales, SaleId, UpdateSaleInfo } from '../../../../shared/model/sales.model';
 import { ISalesLine, SaleLineId } from '../../../../shared/model/sales-line.model';
 import { map } from 'rxjs/operators';
+import { relireVente } from './sales-api.service';
 
 /**
  * Service HTTP dédié aux ventes dépôt (/api/vente-depot/*)
@@ -57,51 +58,48 @@ export class VenteDepotApiService {
     return this.http.post<ISales>(this.resourceUrl, sales, { observe: 'response' });
   }
 
-  addItem(salesLine: ISalesLine): Observable<HttpResponse<ISalesLine>> {
-    return this.http.post<ISalesLine>(`${this.resourceUrl}/add-item`, salesLine, { observe: 'response' });
+  // Opérations sur les lignes et la remise : chacune renvoie la vente recalculée, demandée par
+  // `relireVente` (lot 5 du plan d'amélioration du module des ventes) — plus de second appel `findSale`.
+
+  addItem(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.post<ISales>(`${this.resourceUrl}/add-item`, salesLine, { params: relireVente(vente) });
   }
 
-  updateItemQtyRequested(salesLine: ISalesLine): Observable<HttpResponse<ISalesLine>> {
-    return this.http.put<ISalesLine>(`${this.resourceUrl}/update-item/quantity-requested`, salesLine, { observe: 'response' });
+  updateItemQtySold(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/update-item/quantity-sold`, salesLine, { params: relireVente(vente) });
   }
 
-  updateItemQtySold(salesLine: ISalesLine): Observable<HttpResponse<ISalesLine>> {
-    return this.http.put<ISalesLine>(`${this.resourceUrl}/update-item/quantity-sold`, salesLine, { observe: 'response' });
+  updateItemPrice(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/update-item/price`, salesLine, { params: relireVente(vente) });
   }
 
-  updateItemPrice(salesLine: ISalesLine): Observable<HttpResponse<ISalesLine>> {
-    return this.http.put<ISalesLine>(`${this.resourceUrl}/update-item/price`, salesLine, { observe: 'response' });
-  }
-
-  deleteItem(id: SaleLineId): Observable<HttpResponse<{}>> {
-    return this.http.delete(`${this.resourceUrl}/delete-item/${id.id}/${id.saleDate}`, { observe: 'response' });
+  deleteItem(id: SaleLineId, vente: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/delete-item/${id.id}/${id.saleDate}`, { params: relireVente(vente) });
   }
 
   save(sales: ISales): Observable<HttpResponse<FinalyseSale>> {
     return this.http.put<FinalyseSale>(`${this.resourceUrl}/save`, sales, { observe: 'response' });
   }
 
-  addRemise(key: UpdateSaleInfo): Observable<HttpResponse<{}>> {
-    return this.http.put(`${this.resourceUrl}/add-remise`, key, { observe: 'response' });
+  addRemise(key: UpdateSaleInfo): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/add-remise`, key, { params: relireVente(key.id) });
   }
 
-  removeRemise(saleId: SaleId): Observable<HttpResponse<{}>> {
-    return this.http.delete(`${this.resourceUrl}/remove-remise/${saleId.id}/${saleId.saleDate}`, { observe: 'response' });
+  removeRemise(saleId: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/remove-remise/${saleId.id}/${saleId.saleDate}`, { params: relireVente(saleId) });
   }
 
   changeDepot(id: SaleId, depotId: number): Observable<HttpResponse<SaleId>> {
     const options = createRequestOptions({ depotId, saleId: id.id, saleDate: id.saleDate });
     return this.http.get<SaleId>(`${this.resourceUrl}/change-depot`, { params: options, observe: 'response' });
   }
-  incrementItemQtyRequested(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/increment-item/quantity-requested`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+
+  incrementItemQtyRequested(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/increment-item/quantity-requested`, salesLine, { params: relireVente(vente) });
   }
-  setItemQtyRequested(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/set-item/quantity-requested`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+
+  setItemQtyRequested(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/set-item/quantity-requested`, salesLine, { params: relireVente(vente) });
   }
   printInvoice(id: SaleId): Observable<Blob> {
     return this.http.get(`${this.resourceUrl}/print/invoice/${id.id}/${id.saleDate}`, { responseType: 'blob' });

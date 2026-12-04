@@ -20,6 +20,8 @@ import com.kobe.warehouse.domain.enumeration.NatureVente;
 import com.kobe.warehouse.domain.enumeration.OrigineVente;
 import com.kobe.warehouse.domain.enumeration.PrioriteTiersPayant;
 import com.kobe.warehouse.domain.enumeration.SalesStatut;
+import com.kobe.warehouse.domain.enumeration.TiersPayantCategorie;
+import com.kobe.warehouse.domain.enumeration.TiersPayantStatut;
 import com.kobe.warehouse.domain.enumeration.TransactionType;
 import com.kobe.warehouse.domain.enumeration.TypeVente;
 import com.kobe.warehouse.repository.AssuredCustomerRepository;
@@ -495,6 +497,43 @@ public class ThirdPartySaleServiceImpl extends SaleCommonService implements Thir
         this.cashSaleRepository.delete(cashSale);
         this.displayNet(c.getPartAssure());
         return c.getId();
+    }
+
+    @Override
+    // Contrairement au reste du service, un plafond dépassé annule tout : la vente reste en assurance.
+    @Transactional
+    public void changerAssuranceEnCarnet(SaleId saleId) throws GenericError, PlafondVenteException {
+        ThirdPartySales vente = thirdPartySaleRepository
+                .findByIdAndSaleDate(saleId.getId(), saleId.getSaleDate())
+                .orElseThrow(() -> new GenericError("Vente introuvable"));
+        if (vente.getNatureVente() != NatureVente.ASSURANCE
+                || !Set.of(SalesStatut.ACTIVE, SalesStatut.PROCESSING).contains(vente.getStatut())) {
+            throw new GenericError("Seule une vente assurance en cours peut passer en carnet");
+        }
+        if (!(vente.getCustomer() instanceof AssuredCustomer client)
+                || client.getClientTiersPayants().stream().noneMatch(ThirdPartySaleServiceImpl::estCompteCarnetActif)) {
+            throw new GenericError(
+                    "Ce client n'a pas de compte carnet : la vente reste une vente assurance", "clientSansCarnet");
+        }
+
+        List<ThirdPartySaleLine> partsAssurance = new ArrayList<>(vente.getThirdPartySaleLines());
+        thirdPartySaleLineService.deleteAll(partsAssurance);
+        vente.getThirdPartySaleLines().clear();
+        vente.setNatureVente(NatureVente.CARNET);
+        vente.setAyantDroit(client);
+        vente.setUpdatedAt(LocalDateTime.now());
+        vente.setEffectiveUpdateDate(vente.getUpdatedAt());
+        String message = thirdPartyClientManager.saveTiersPayantLinesOnChangeCustomer(
+                vente, ThirdPartySaleServiceImpl::estCompteCarnetActif);
+        if (StringUtils.hasLength(message)) {
+            throw new PlafondVenteException(new ThirdPartySaleDTO(vente), message);
+        }
+    }
+
+    private static boolean estCompteCarnetActif(ClientTiersPayant compte) {
+        return compte.getStatut() == TiersPayantStatut.ACTIF
+                && compte.getTiersPayant().getCategorie() == TiersPayantCategorie.CARNET
+                && compte.getTiersPayant().getStatut() == TiersPayantStatut.ACTIF;
     }
 
     private ThirdPartySales findById(SaleId id) {

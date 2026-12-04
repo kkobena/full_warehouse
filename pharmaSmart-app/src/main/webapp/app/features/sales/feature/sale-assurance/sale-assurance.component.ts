@@ -52,10 +52,10 @@ import {
   createPaymentHandling,
   createProductHandling,
   createSaleLifecycle,
-  ProductSearchHost,
 } from '../../shared/mixins';
 import { SaleForEditInfo } from '../../../../shared/model/sales.model';
 import { IThirdPartySaleLine } from '../../../../shared/model/third-party-sale-line';
+import { SaleTabHost } from '../../shared/sale-tab-host';
 
 /**
  * Composant Container : Création de vente ASSURANCE
@@ -89,7 +89,7 @@ import { IThirdPartySaleLine } from '../../../../shared/model/third-party-sale-l
     NgxSpinnerModule,
   ],
 })
-export class SaleAssuranceComponent implements OnInit, AfterViewInit, ProductSearchHost {
+export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHost {
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
   readonly quantityComponent = computed(() => {
     const section = this.productSearchComponent();
@@ -113,6 +113,8 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, ProductSea
   showStock = input(false);
   // Outputs
   switchToComptant = output();
+  /** La caisse vient d'être ouverte depuis cet onglet : le parent relit son état (lot 10). */
+  cashRegisterOpened = output();
   selectedLineId = signal<number | null>(null);
 
   // Modal and responsive state
@@ -173,7 +175,13 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, ProductSea
   private destroyRef = inject(DestroyRef);
   private spinner = inject(NgxSpinnerService);
   // Computed pour convertir l'input isCashRegisterOpen en Signal<boolean>
-  private isCashRegisterOpenSignal = computed(() => this.isCashRegisterOpen() ?? false);
+  private isCashRegisterOpenSignal = computed(() => (this.isCashRegisterOpen() ?? false) || this.caisseOuverteIci());
+  /**
+   * Vrai dès que le formulaire de caisse ouvert depuis cet onglet a réussi (lot 10). Le parent relit
+   * l'état de la caisse par HTTP : en attendre la réponse — autrefois par un délai de 100 ms —
+   * pouvait rouvrir le formulaire sur un poste lent.
+   */
+  private readonly caisseOuverteIci = signal(false);
   // ===== Product Handling Mixin =====
   private productHandling = createProductHandling({
     facade: this.facade,
@@ -1058,8 +1066,11 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, ProductSea
   private openCashRegister(): void {
     showCommonModal(this.modalService, CashRegisterFormComponent, {}, (resp: boolean) => {
       if (resp) {
-        // Finaliser la vente via le mixin après ouverture de la caisse
-        setTimeout(() => this.paymentHandling.completeSale(), 100);
+        this.caisseOuverteIci.set(true);
+        // Le parent n'en était pas prévenu : il croyait la caisse fermée jusqu'au rechargement.
+        this.cashRegisterOpened.emit();
+        // Finaliser la vente via le mixin, sans attendre la relecture du parent.
+        this.paymentHandling.completeSale();
       }
     });
   }

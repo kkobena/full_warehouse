@@ -1,8 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { filter, finalize, map, switchMap } from 'rxjs/operators';
+import { filter, finalize, map } from 'rxjs/operators';
 
 import { VenteDepotStore } from '../store/vente-depot.store';
 import { VenteDepotApiService } from '../services/vente-depot-api.service';
@@ -21,13 +20,14 @@ import { IUser } from '../../../../core/user/user.model';
  *
  * Délègue les appels HTTP à VenteDepotApiService et SalesApiService.
  * Centralise l'état dans VenteDepotStore (ngrx/signals).
- * Expose des Observables typés via toObservable(store.lastEvent) que
+ * Expose des Observables typés via store.events$ que
  * le composant consomme pour réagir aux résultats des opérations.
  *
  * Expose aussi les méthodes/signals nécessaires pour la compatibilité
  * avec les mixins (product-handling, force-stock, deconditionnement).
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class VenteDepotFacade {
   private readonly store = inject(VenteDepotStore);
   private readonly api = inject(VenteDepotApiService);
@@ -62,30 +62,30 @@ export class VenteDepotFacade {
 
   // ── Observables typés (remplacent les Subjects) ──────────────
 
-  readonly productOpResult$ = toObservable(this.store.lastEvent).pipe(
-    filter(e => e?.type === 'PRODUCT_ADDED'),
-    map(e => e!.payload as SaveResponse),
+  readonly productOpResult$ = this.store.events$.pipe(
+    filter(e => e.type === 'PRODUCT_ADDED'),
+    map(e => e.payload as SaveResponse),
   );
 
   /** Observable filtré sur les ajouts réussis (pour product-handling mixin). */
   readonly productAddedSuccess$ = this.productOpResult$.pipe(filter(r => r.success));
 
   /** Observable filtré sur les mises à jour de lignes réussies. */
-  readonly lineUpdatedSuccess$ = toObservable(this.store.lastEvent).pipe(
-    filter(e => e?.type === 'LINE_UPDATED'),
-    map(e => e!.payload as SaveResponse),
+  readonly lineUpdatedSuccess$ = this.store.events$.pipe(
+    filter(e => e.type === 'LINE_UPDATED'),
+    map(e => e.payload as SaveResponse),
     filter(r => r.success),
   );
 
   /** Observable émis après un rechargement de vente (pour force-stock cancel en mode editCell). */
-  readonly saleReloadedSuccess$ = toObservable(this.store.lastEvent).pipe(
-    filter(e => e?.type === ('SALE_RELOADED' as any)),
+  readonly saleReloadedSuccess$ = this.store.events$.pipe(
+    filter(e => e.type === ('SALE_RELOADED' as any)),
     map((): void => undefined),
   );
 
-  readonly saleFinalized$ = toObservable(this.store.lastEvent).pipe(
-    filter(e => e?.type === 'SALE_FINALIZED'),
-    map(e => e!.payload as FinalyseSale),
+  readonly saleFinalized$ = this.store.events$.pipe(
+    filter(e => e.type === 'SALE_FINALIZED'),
+    map(e => e.payload as FinalyseSale),
   );
 
   // ── Initialisation ───────────────────────────────────────────
@@ -144,10 +144,7 @@ export class VenteDepotFacade {
 
   addItemToSale(salesLine: ISalesLine): void {
     const saleId = this.store.currentSale()!.saleId;
-    this.handleSaleUpdate(
-      this.api.addItem({ ...salesLine, saleCompositeId: saleId }).pipe(switchMap(() => this.salesApi.findSale(saleId))),
-      salesLine,
-    );
+    this.handleSaleUpdate(this.api.addItem({ ...salesLine, saleCompositeId: saleId }, saleId), salesLine);
   }
 
   addOrIncrementProduct(salesLine: ISalesLine): void {
@@ -166,23 +163,17 @@ export class VenteDepotFacade {
 
   removeItemFromSale(id: SaleLineId): void {
     const saleId = this.store.currentSale()!.saleId;
-    this.handleSaleUpdate(this.api.deleteItem(id).pipe(switchMap(() => this.salesApi.findSale(saleId))));
+    this.handleSaleUpdate(this.api.deleteItem(id, saleId));
   }
 
   updateItemQtyRequested(salesLine: ISalesLine): void {
     const saleId = this.store.currentSale()!.saleId;
-    this.handleSaleUpdate(
-      this.api.incrementItemQtyRequested({ ...salesLine, saleCompositeId: saleId }).pipe(switchMap(() => this.salesApi.findSale(saleId))),
-      salesLine,
-    );
+    this.handleSaleUpdate(this.api.incrementItemQtyRequested({ ...salesLine, saleCompositeId: saleId }, saleId), salesLine);
   }
 
   updateItemQtyRequestedWithSet(salesLine: ISalesLine): void {
     const saleId = this.store.currentSale()!.saleId;
-    this.handleSaleUpdate(
-      this.api.setItemQtyRequested({ ...salesLine, saleCompositeId: saleId }).pipe(switchMap(() => this.salesApi.findSale(saleId))),
-      salesLine,
-    );
+    this.handleSaleUpdate(this.api.setItemQtyRequested({ ...salesLine, saleCompositeId: saleId }, saleId), salesLine);
   }
 
   updateLineQuantityRequested(lineId: number, newQty: number): void {
@@ -197,11 +188,8 @@ export class VenteDepotFacade {
     const updatedLine: ISalesLine = { ...line, quantityRequested: newQty, saleCompositeId: currentSale.saleId };
     this.store.setLoading(true);
     this.api
-      .setItemQtyRequested(updatedLine)
-      .pipe(
-        switchMap(() => this.salesApi.findSale(currentSale.saleId)),
-        finalize(() => this.store.setLoading(false)),
-      )
+      .setItemQtyRequested(updatedLine, currentSale.saleId)
+      .pipe(finalize(() => this.store.setLoading(false)))
       .subscribe({
         next: (sale: ISales) => {
           this.store.setCurrentSale(sale);
@@ -233,7 +221,7 @@ export class VenteDepotFacade {
       return;
     }
     const updatedLine: ISalesLine = { ...line, quantitySold: newQty, saleCompositeId: currentSale.saleId };
-    this.handleSaleUpdate(this.api.updateItemQtySold(updatedLine).pipe(switchMap(() => this.salesApi.findSale(currentSale.saleId))));
+    this.handleSaleUpdate(this.api.updateItemQtySold(updatedLine, currentSale.saleId));
   }
 
   updateLinePrice(lineId: number, newPrice: number): void {
@@ -246,13 +234,13 @@ export class VenteDepotFacade {
       return;
     }
     const updatedLine: ISalesLine = { ...line, regularUnitPrice: newPrice, saleCompositeId: currentSale.saleId };
-    this.handleSaleUpdate(this.api.updateItemPrice(updatedLine).pipe(switchMap(() => this.salesApi.findSale(currentSale.saleId))));
+    this.handleSaleUpdate(this.api.updateItemPrice(updatedLine, currentSale.saleId));
   }
 
   updateRemise(remise?: IRemise): void {
     const saleId = this.store.currentSale()!.saleId;
     const action$ = remise ? this.api.addRemise({ id: saleId, value: remise.id }) : this.api.removeRemise(saleId);
-    this.handleSaleUpdate(action$.pipe(switchMap(() => this.salesApi.findSale(saleId))));
+    this.handleSaleUpdate(action$);
   }
 
   changeDepot(saleId: SaleId, depotId: number): Observable<HttpResponse<SaleId>> {

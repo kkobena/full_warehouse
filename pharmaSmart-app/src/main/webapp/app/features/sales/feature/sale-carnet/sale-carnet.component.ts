@@ -48,9 +48,9 @@ import {
   createPaymentHandling,
   createProductHandling,
   createSaleLifecycle,
-  ProductSearchHost,
 } from '../../shared/mixins';
 import { SaleForEditInfo } from '../../../../shared/model/sales.model';
+import { SaleTabHost } from '../../shared/sale-tab-host';
 
 /**
  * SaleCarnetComponent
@@ -86,7 +86,7 @@ import { SaleForEditInfo } from '../../../../shared/model/sales.model';
     NgxSpinnerModule,
   ],
 })
-export class SaleCarnetComponent implements OnInit, AfterViewInit, ProductSearchHost {
+export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
   // Services
 
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
@@ -154,7 +154,13 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, ProductSearch
   private modalService = inject(NgbModal);
   private destroyRef = inject(DestroyRef);
   // Computed pour convertir l'input isCashRegisterOpen en Signal<boolean>
-  private isCashRegisterOpenSignal = computed(() => this.isCashRegisterOpen() ?? false);
+  private isCashRegisterOpenSignal = computed(() => (this.isCashRegisterOpen() ?? false) || this.caisseOuverteIci());
+  /**
+   * Vrai dès que le formulaire de caisse ouvert depuis cet onglet a réussi (lot 10). Le parent relit
+   * l'état de la caisse par HTTP : en attendre la réponse — autrefois par un délai de 100 ms —
+   * pouvait rouvrir le formulaire sur un poste lent.
+   */
+  private readonly caisseOuverteIci = signal(false);
   // ===== Product Handling Mixin =====
   private productHandling = createProductHandling({
     facade: this.facade,
@@ -790,10 +796,11 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, ProductSearch
   private openCashRegister(): void {
     showCommonModal(this.modalService, CashRegisterFormComponent, {}, (resp: boolean) => {
       if (resp) {
+        this.caisseOuverteIci.set(true);
         // Notifier le parent que la caisse est maintenant ouverte
         this.cashRegisterOpened.emit();
-        // Finaliser la vente via le mixin après ouverture de la caisse
-        setTimeout(() => this.paymentHandling.completeSale(), 100);
+        // Finaliser la vente via le mixin, sans attendre la relecture du parent.
+        this.paymentHandling.completeSale();
       }
     });
   }

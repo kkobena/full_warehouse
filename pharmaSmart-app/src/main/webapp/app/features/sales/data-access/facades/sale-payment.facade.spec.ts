@@ -7,6 +7,7 @@ import { PrintService } from '../services/print.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { ISales } from '../../../../shared/model/sales.model';
 import { SalesStatut } from '../../../../shared/model';
+import { provideSalesState } from '../sales-providers';
 
 /**
  * Verrou optimiste, volet client : un 409 à l'encaissement signifie que la vente a été écrite
@@ -28,6 +29,7 @@ describe('SalePaymentFacade — conflit de version', () => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
+        ...provideSalesState(),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: NotificationService, useValue: notification },

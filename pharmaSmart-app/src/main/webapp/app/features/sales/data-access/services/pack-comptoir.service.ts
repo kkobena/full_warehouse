@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { Observable, catchError, concatMap, filter, from, of, take, timeout } from 'rxjs';
 import { ProduitSearch } from '../../../../shared/model';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -18,12 +17,12 @@ const ARTICLE_TIMEOUT_MS = 60_000;
  *
  * Partagé par les deux chemins d'un scan : le champ de recherche du comptoir, et le scanner global.
  */
-@Injectable({ providedIn: 'root' })
+/** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
+@Injectable()
 export class PackComptoirService {
   private readonly promotionApi = inject(PromotionApiService);
   private readonly facade = inject(SalesFacade);
   private readonly notification = inject(NotificationService);
-  private readonly evenements$ = toObservable(this.facade.lastEvent);
 
   /** Le pack en vigueur qui porte ce code ; nul s'il n'y en a pas (le code est alors simplement inconnu). */
   chercher(code: string): Observable<IPackComptoir | null> {
@@ -40,27 +39,31 @@ export class PackComptoirService {
     let ajoutes = 0;
     from(pack.composants)
       .pipe(
-        concatMap(composant => {
-          // `productAddedSuccess$` rejoue le dernier évènement à l'abonnement : on attend un ajout
-          // POSTÉRIEUR à cet envoi, reconnu à son numéro de séquence.
-          const avant = this.facade.lastEvent()?.seq ?? 0;
-          const confirme = this.evenements$.pipe(
-            filter(e => e?.type === 'PRODUCT_ADDED' && e.seq > avant),
-            take(1),
-            timeout(ARTICLE_TIMEOUT_MS),
-          );
-          ajouterArticle(
-            Object.assign(new ProduitSearch(), {
-              id: composant.produitId,
-              libelle: composant.libelle,
-              regularUnitPrice: composant.regularUnitPrice,
-              itemQty: composant.itemQty,
-              parentId: composant.parentId ?? undefined,
+        concatMap(
+          composant =>
+            // On écoute AVANT d'envoyer : le bus ne rejoue rien, une confirmation émise pendant
+            // l'envoi lui-même serait sinon perdue.
+            new Observable<unknown>(abonne => {
+              const confirmation = this.facade.events$
+                .pipe(
+                  filter(e => e.type === 'PRODUCT_ADDED'),
+                  take(1),
+                  timeout(ARTICLE_TIMEOUT_MS),
+                )
+                .subscribe(abonne);
+              ajouterArticle(
+                Object.assign(new ProduitSearch(), {
+                  id: composant.produitId,
+                  libelle: composant.libelle,
+                  regularUnitPrice: composant.regularUnitPrice,
+                  itemQty: composant.itemQty,
+                  parentId: composant.parentId ?? undefined,
+                }),
+                composant.quantite,
+              );
+              return confirmation;
             }),
-            composant.quantite,
-          );
-          return confirme;
-        }),
+        ),
       )
       .subscribe({
         next: () => ajoutes++,

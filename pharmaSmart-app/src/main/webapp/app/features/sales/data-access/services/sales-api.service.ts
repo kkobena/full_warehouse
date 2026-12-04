@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import type { IDataMatrixInfo } from '../../../../shared/model/data-matrix-info.model';
@@ -160,9 +160,10 @@ export class SalesApiService {
    * @param saleId
    * @param clientTiersPayant
    */
-  addTiersPayantComplementaire(saleId: SaleId, clientTiersPayant: IClientTiersPayant): Observable<HttpResponse<{}>> {
-    return this.http.put(`${this.resourceUrl}/add-assurance/assurance/${saleId.id}/${saleId.saleDate}`, clientTiersPayant, {
-      observe: 'response',
+  /** Ajoute un tiers payant complémentaire ; renvoie la vente recalculée. */
+  addTiersPayantComplementaire(saleId: SaleId, clientTiersPayant: IClientTiersPayant): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/add-assurance/assurance/${saleId.id}/${saleId.saleDate}`, clientTiersPayant, {
+      params: relireVente(saleId),
     });
   }
 
@@ -196,144 +197,97 @@ export class SalesApiService {
   // ============================================
   // SALES LINE OPERATIONS
   // ============================================
+  //
+  // Chaque opération renvoie la vente recalculée par le serveur (lot 5 du plan d'amélioration du
+  // module) : les paramètres `venteId` / `venteDate` choisissent la variante qui relit la vente dans
+  // la même requête, au lieu de renvoyer la ligne et d'obliger à un second appel `findSale`. Sans eux,
+  // le serveur répond comme avant — c'est ce qu'attend encore l'application Android.
 
-  /**
-   * Add item to comptant sale
-   * Backend recalculates all amounts and returns updated line
-   */
-  addItemComptant(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .post<ISalesLine>(`${this.resourceUrl}/add-item/comptant`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Ajoute un produit à une vente comptant (ou un devis). */
+  addItemComptant(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.post<ISales>(`${this.resourceUrl}/add-item/comptant`, salesLine, { params: relireVente(vente) });
   }
 
-  /**
-   * Add item to assurance/carnet sale
-   * Backend recalculates all amounts and returns updated line
-   * Used for both ASSURANCE and CARNET (differentiated by sale type)
-   */
-  addItemAssurance(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .post<ISalesLine>(`${this.resourceUrl}/add-item/assurance`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Ajoute un produit à une vente assurance ou carnet. */
+  addItemAssurance(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.post<ISales>(`${this.resourceUrl}/add-item/assurance`, salesLine, { params: relireVente(vente) });
   }
 
-  /**
-   * Update item quantity sold
-   * Backend recalculates all amounts
-   */
-  updateItemQtySold(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/update-item/quantity-sold`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Change la quantité servie d'une ligne. */
+  updateItemQtySold(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/update-item/quantity-sold`, salesLine, { params: relireVente(vente) });
   }
 
-  /**
-   * INCREMENT item quantity requested
-   * Used when adding product from search with force stock
-   * Backend ADDS the quantity to existing quantity
-   */
-  incrementItemQtyRequested(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/increment-item/quantity-requested`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** AJOUTE la quantité à celle de la ligne (produit ajouté de nouveau depuis la recherche, forçage de stock). */
+  incrementItemQtyRequested(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/increment-item/quantity-requested`, salesLine, { params: relireVente(vente) });
   }
 
-  /**
-   * INCREMENT item quantity requested
-   * Used when adding product from search with force stock
-   * Backend ADDS the quantity to existing quantity
-   */
-  incrementItemQtyRequestedAssurance(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/increment-item/quantity-requested/assurance`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Variante assurance / carnet de {@link incrementItemQtyRequested}. */
+  incrementItemQtyRequestedAssurance(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/increment-item/quantity-requested/assurance`, salesLine, {
+      params: relireVente(vente),
+    });
   }
 
-  /**
-   * SET (REPLACE) item quantity requested
-   * Used when editing quantity from table cell
-   * Backend REPLACES the quantity (does not increment)
-   */
-  setItemQtyRequested(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/set-item/quantity-requested`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** REMPLACE la quantité demandée de la ligne (saisie dans le tableau). */
+  setItemQtyRequested(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/set-item/quantity-requested`, salesLine, { params: relireVente(vente) });
   }
 
-  /**
-   * SET (REPLACE) item quantity requested
-   * Used when editing quantity from table cell
-   * Backend REPLACES the quantity (does not increment)
-   */
-  setItemQtyRequestedAssurance(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/set-item/quantity-requested/assurance`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Variante assurance / carnet de {@link setItemQtyRequested}. */
+  setItemQtyRequestedAssurance(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/set-item/quantity-requested/assurance`, salesLine, {
+      params: relireVente(vente),
+    });
   }
 
-  /** Marque ou démarque une ligne « non remboursée » (ventes assurance et carnet) ; le serveur recalcule la vente. */
-  updateItemNonRembourse(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/update-item/non-rembourse/assurance`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Marque ou démarque une ligne « non remboursée » (ventes assurance et carnet). */
+  updateItemNonRembourse(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/update-item/non-rembourse/assurance`, salesLine, {
+      params: relireVente(vente),
+    });
   }
 
-  /**
-   * Update item price
-   * Backend recalculates all amounts
-   */
-  updateItemPrice(salesLine: ISalesLine): Observable<ISalesLine> {
-    return this.http
-      .put<ISalesLine>(`${this.resourceUrl}/update-item/price`, salesLine, { observe: 'response' })
-      .pipe(map(res => res.body!));
+  /** Change le prix unitaire d'une ligne. */
+  updateItemPrice(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/update-item/price`, salesLine, { params: relireVente(vente) });
   }
 
-  /**
-   * Delete item from sale
-   */
-  deleteItem(id: SaleLineId): Observable<void> {
-    return this.http
-      .delete<void>(`${this.resourceUrl}/delete-item/${id.id}/${id.saleDate}`, { observe: 'response' })
-      .pipe(map((): void => undefined));
+  /** Supprime une ligne d'une vente comptant. */
+  deleteItem(id: SaleLineId, vente: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/delete-item/${id.id}/${id.saleDate}`, { params: relireVente(vente) });
   }
 
-  /**
-   * Delete item from sale
-   */
-  deleteItemFromAssurance(id: SaleLineId): Observable<void> {
-    return this.http
-      .delete<void>(`${this.resourceUrl}/delete-item/assurance/${id.id}/${id.saleDate}`, { observe: 'response' })
-      .pipe(map((): void => undefined));
+  /** Supprime une ligne d'une vente assurance ou carnet. */
+  deleteItemFromAssurance(id: SaleLineId, vente: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/delete-item/assurance/${id.id}/${id.saleDate}`, {
+      params: relireVente(vente),
+    });
   }
 
-  /**
-   * Add global remise (discount) to cash sale
-   */
-  addRemise(key: UpdateSaleInfo): Observable<HttpResponse<void>> {
-    return this.http.put<void>(`${this.resourceUrl}/comptant/add-remise`, key, { observe: 'response' });
+  /** Applique une remise globale à une vente comptant. */
+  addRemise(key: UpdateSaleInfo): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/comptant/add-remise`, key, { params: relireVente(key.id) });
   }
 
-  /*
-   * Add global remise (discount) to assurance/carnet sale
-   */
-  addAssuranceRemise(key: UpdateSaleInfo): Observable<HttpResponse<void>> {
-    return this.http.put<void>(this.resourceUrl + '/assurance/add-remise', key, { observe: 'response' });
+  /** Applique une remise globale à une vente assurance ou carnet. */
+  addAssuranceRemise(key: UpdateSaleInfo): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/assurance/add-remise`, key, { params: relireVente(key.id) });
   }
 
-  /**
-   * Remove remise from cash sale
-   */
-  removeRemiseFromCashSale(saleId: SaleId): Observable<HttpResponse<void>> {
-    return this.http.delete<void>(`${this.resourceUrl}/comptant/remove-remise/${saleId.id}/${saleId.saleDate}`, { observe: 'response' });
+  /** Retire la remise d'une vente comptant. */
+  removeRemiseFromCashSale(saleId: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/comptant/remove-remise/${saleId.id}/${saleId.saleDate}`, {
+      params: relireVente(saleId),
+    });
   }
 
-  /**
-   * Remove remise from assurance/carnet sale
-   * @param saleId
-   */
-  removeRemiseFromAssuranceSale(saleId: SaleId): Observable<HttpResponse<void>> {
-    return this.http.delete<void>(`${this.resourceUrl}/assurance/remove-remise/${saleId.id}/${saleId.saleDate}`, { observe: 'response' });
+  /** Retire la remise d'une vente assurance ou carnet. */
+  removeRemiseFromAssuranceSale(saleId: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/assurance/remove-remise/${saleId.id}/${saleId.saleDate}`, {
+      params: relireVente(saleId),
+    });
   }
 
   // ============================================
@@ -393,6 +347,14 @@ export class SalesApiService {
   }
 
   /**
+   * Passe une vente assurance en vente carnet, client et lignes gardés ; renvoie la vente recalculée.
+   * Refusé (client sans compte carnet, plafond) : la vente reste inchangée.
+   */
+  passerAssuranceEnCarnet(saleId: SaleId): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/assurance/${saleId.id}/${saleId.saleDate}/en-carnet`, null);
+  }
+
+  /**
    * Transform a comptant sale to VO (ASSURANCE or CARNET)
    * Returns the SaleId of the transformed sale
    */
@@ -406,9 +368,10 @@ export class SalesApiService {
       .pipe(map(res => res.body!));
   }
 
-  removeThirdPartyFromSales(id: number, saleId: SaleId): Observable<HttpResponse<{}>> {
-    return this.http.delete(`${this.resourceUrl}/remove-tiers-payant/assurance/${id}/${saleId.id}/${saleId.saleDate}`, {
-      observe: 'response',
+  /** Retire un tiers payant de la vente ; renvoie la vente recalculée. */
+  removeThirdPartyFromSales(id: number, saleId: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/remove-tiers-payant/assurance/${id}/${saleId.id}/${saleId.saleDate}`, {
+      params: relireVente(saleId),
     });
   }
 
@@ -416,20 +379,30 @@ export class SalesApiService {
    * Add customer to cash sale (comptant)
    * @param keyValue
    */
-  addCustommerToCashSale(keyValue: UpdateSaleInfo): Observable<HttpResponse<void>> {
-    return this.http.put<void>(this.resourceUrl + '/comptant/add-customer', keyValue, { observe: 'response' });
+  /** Pose le client d'une vente comptant ; renvoie la vente recalculée. */
+  addCustommerToCashSale(keyValue: UpdateSaleInfo): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/comptant/add-customer`, keyValue, { params: relireVente(keyValue.id) });
   }
 
   /**
    * Change customer of an insurance/carnet sale
    * @param keyValue
    */
-  changeAssuranceCustomer(keyValue: UpdateSaleInfo): Observable<HttpResponse<void>> {
-    return this.http.put<void>(this.resourceUrl + '/assurance/change/customer', keyValue, { observe: 'response' });
+  /** Retire le client d'une vente comptant ; renvoie la vente recalculée. */
+  removeCustomerFromCashSale(saleId: SaleId): Observable<ISales> {
+    return this.http.delete<ISales>(`${this.resourceUrl}/comptant/remove-customer/${saleId.id}/${saleId.saleDate}`, {
+      params: relireVente(saleId),
+    });
   }
 
-  changeAyantDroit(updateSaleInfo: UpdateSaleInfo): Observable<HttpResponse<void>> {
-    return this.http.put<void>(this.resourceUrl + '/assurance/ayant-droit', updateSaleInfo, { observe: 'response' });
+  /** Change l'assuré d'une vente assurance ou carnet ; renvoie la vente recalculée. */
+  changeAssuranceCustomer(keyValue: UpdateSaleInfo): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/assurance/change/customer`, keyValue, { params: relireVente(keyValue.id) });
+  }
+
+  /** Change l'ayant droit de la vente ; renvoie la vente recalculée. */
+  changeAyantDroit(updateSaleInfo: UpdateSaleInfo): Observable<ISales> {
+    return this.http.put<ISales>(`${this.resourceUrl}/assurance/ayant-droit`, updateSaleInfo, { params: relireVente(updateSaleInfo.id) });
   }
 
   // ============================================
@@ -537,4 +510,12 @@ export class SalesApiService {
 /** Version lue par le client, pour le contrôle de verrou optimiste ; absente = pas de contrôle. */
 function versionParam(version?: number | null): Record<string, number> {
   return version != null ? { version } : {};
+}
+
+/**
+ * Paramètres qui demandent au serveur de répondre par la vente recalculée au lieu de la ligne ou
+ * d'une réponse vide (lot 5 du plan d'amélioration du module des ventes). Partagé avec la vente dépôt.
+ */
+export function relireVente(vente: SaleId): HttpParams {
+  return new HttpParams().set('venteId', vente.id).set('venteDate', vente.saleDate);
 }

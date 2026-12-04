@@ -122,6 +122,40 @@ WHERE fp.prix_uni > 0
   AND (p.id % 11) = 0
 ON CONFLICT DO NOTHING;
 
+-- Le produit du parcours VTE-53 (tarif négocié CNAM) porte son tarif QUOI QU'IL ARRIVE. La sélection
+-- ci-dessus dépend de l'identifiant (multiple de 11), donc de l'ordre de chargement : le produit
+-- l'avait au chargement sur lequel le parcours a été écrit, plus au suivant — et le parcours
+-- montrait alors une part assurance calculée sur le prix catalogue (4 022 au lieu de 3 420).
+-- Même formule : 85 % de 5 745, arrondi à 5 F, soit 4 885.
+INSERT INTO produit_tiers_payant_prix (
+    produit_id, tiers_payant_id, price, rate, prix_type, enabled, created, updated, user_id
+)
+SELECT
+    p.id,
+    tp.id,
+    GREATEST((5 * round((fp.prix_uni * 0.85) / 5.0))::int, 5),
+    1.0,
+    'REFERENCE',
+    true,
+    now(), now(),
+    (SELECT id FROM app_user WHERE login = 'admin' LIMIT 1)
+FROM produit p
+JOIN LATERAL (
+    SELECT x.prix_uni
+      FROM fournisseur_produit x
+      JOIN fournisseur f ON f.id = x.fournisseur_id AND f.parent_id IS NULL
+     WHERE x.produit_id = p.id
+     ORDER BY x.id LIMIT 1
+) fp ON true
+CROSS JOIN (SELECT id FROM tiers_payant WHERE name IN ('MUGEFCI', 'CNAM')) tp
+WHERE fp.prix_uni > 0
+  AND p.libelle LIKE 'PHLOROGLUCINOL ARROW 160 mg%'
+  AND NOT EXISTS (
+      SELECT 1 FROM produit_tiers_payant_prix x
+       WHERE x.produit_id = p.id AND x.tiers_payant_id = tp.id
+  )
+ON CONFLICT DO NOTHING;
+
 -- Un tiers payant qui impose son propre taux sur quelques produits, sans
 -- toucher au prix : c'est le cas POURCENTAGE.
 INSERT INTO produit_tiers_payant_prix (

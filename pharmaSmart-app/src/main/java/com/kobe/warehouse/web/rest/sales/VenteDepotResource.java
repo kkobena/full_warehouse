@@ -5,9 +5,11 @@ import com.kobe.warehouse.domain.SaleLineId;
 import com.kobe.warehouse.security.navaccess.NavAction;
 import com.kobe.warehouse.security.navaccess.RequiresNavAccess;
 import com.kobe.warehouse.service.dto.DepotExtensionSaleDTO;
+import com.kobe.warehouse.service.dto.SaleDTO;
 import com.kobe.warehouse.service.dto.SaleLineDTO;
 import com.kobe.warehouse.service.dto.records.UpdateSaleInfo;
 import com.kobe.warehouse.service.errors.BadRequestAlertException;
+import com.kobe.warehouse.service.sale.SaleDataService;
 import com.kobe.warehouse.service.sale.SaleDepotExtensionService;
 import com.kobe.warehouse.service.sale.dto.FinalyseSaleDTO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,9 +37,11 @@ public class VenteDepotResource {
     private static final String ENTITY_NAME = "sales";
 
     private final SaleDepotExtensionService saleDepotExtensionService;
+    private final SaleDataService saleDataService;
 
-    public VenteDepotResource(SaleDepotExtensionService saleDepotExtensionService) {
+    public VenteDepotResource(SaleDepotExtensionService saleDepotExtensionService, SaleDataService saleDataService) {
         this.saleDepotExtensionService = saleDepotExtensionService;
+        this.saleDataService = saleDataService;
     }
 
     @PostMapping
@@ -140,5 +144,101 @@ public class VenteDepotResource {
         var id = new SaleId(saleId, SaleDate);
         saleDepotExtensionService.changeDepot(id, depotId);
         return ResponseEntity.ok().body(id);
+    }
+
+    // ── Variantes qui renvoient la vente recalculée ───────────────────────────────────────────────
+
+    @PostMapping(
+            value = "/add-item",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> addItemPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.addOrUpdateSaleLine(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/increment-item/quantity-requested",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> incrementItemQtyRequestedPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.updateItemQuantityRequested(saleLineDTO, true);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/set-item/quantity-requested",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> setItemQtyRequestedPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.updateItemQuantityRequested(saleLineDTO, false);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/update-item/price",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> updateItemPricePuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.updateItemRegularPrice(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/update-item/quantity-sold",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> updateItemQtySoldPuisRelire(
+            @Valid @RequestBody SaleLineDTO saleLineDTO,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.updateItemQuantitySold(saleLineDTO);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/delete-item/{id}/{saleDate}",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> deleteSaleItemPuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.deleteSaleLineById(new SaleLineId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    @PutMapping(
+            value = "/add-remise",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> addRemisePuisRelire(
+            @Valid @RequestBody UpdateSaleInfo updateSaleInfo,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.processDiscount(updateSaleInfo);
+        return relireVente(venteId, venteDate);
+    }
+
+    @DeleteMapping(
+            value = "/remove-remise/{id}/{saleDate}",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    public ResponseEntity<SaleDTO> removeRemiseSalePuisRelire(
+            @PathVariable("id") Long id,
+            @PathVariable("saleDate") LocalDate saleDate,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleDepotExtensionService.removeRemiseFromSale(new SaleId(id, saleDate));
+        return relireVente(venteId, venteDate);
+    }
+
+    private ResponseEntity<SaleDTO> relireVente(Long venteId, LocalDate venteDate) {
+        return ResponseEntity.ok(saleDataService.fetchPurchaseBy(venteId, venteDate));
     }
 }

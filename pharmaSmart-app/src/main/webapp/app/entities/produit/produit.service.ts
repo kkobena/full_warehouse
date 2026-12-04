@@ -96,6 +96,14 @@ export class ProduitService {
     return this.http.get<ProduitSearch[]>(url, { params: options, observe: 'response' });
   }
 
+  /**
+   * Recherche du comptoir : la même que `search`, sans le prix d'achat des fournisseurs, dont la vente ne se sert
+   * pas. Les écrans d'achat gardent `search`, qui le renvoie.
+   */
+  rechercherAuComptoir(req?: any, searchByStorage = false): Observable<HttpResponse<ProduitSearch[]>> {
+    return this.search({ ...req, prixAchat: false }, searchByStorage);
+  }
+
   searchByStorage(req?: any): Observable<HttpResponse<ProduitSearch[]>> {
     const options = createRequestOptions(req);
     return this.http.get<ProduitSearch[]>(`${this.resourceUrl}/search-by-storage`, {

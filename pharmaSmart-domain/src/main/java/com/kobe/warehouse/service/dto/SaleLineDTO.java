@@ -49,6 +49,10 @@ public class SaleLineDTO {
 
     private Integer taxAmount;
 
+    // Prix d'achat : lus à l'arrivée (import), jamais écrits dans une réponse. Ils partaient dans le
+    // navigateur du caissier à chaque opération sans qu'aucun écran ne les affiche ; les états de marge ont
+    // leurs propres DTO (docs/PLAN-ALLEGEMENT-PAYLOADS-VENTE.md, § 10).
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Integer costAmount;
 
     private LocalDateTime createdAt;

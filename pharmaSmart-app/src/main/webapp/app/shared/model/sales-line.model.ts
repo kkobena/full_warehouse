@@ -15,7 +15,6 @@ export interface ISalesLine {
   grossAmount?: number;
   netAmount?: number;
   taxAmount?: number;
-  costAmount?: number;
   createdAt?: string;
   updatedAt?: string;
   sales?: ISales | null;
@@ -61,7 +60,6 @@ export class SalesLine implements ISalesLine {
     public grossAmount?: number,
     public netAmount?: number,
     public taxAmount?: number,
-    public costAmount?: number,
     public createdAt?: string,
     public updatedAt?: string,
     public sales?: ISales | null,

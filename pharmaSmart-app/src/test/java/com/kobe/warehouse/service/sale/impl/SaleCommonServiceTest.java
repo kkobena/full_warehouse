@@ -184,6 +184,8 @@ class SaleCommonServiceTest {
     void finalizationRejectsInvalidPaymentsAndDeferredAnonymousSale() {
         CashSale sale = cashSale();
         sale.setSalesLines(Set.of(line(1, 100, 10, 0)));
+        // Le montant dû est celui de la vente enregistrée, pas celui du corps.
+        sale.setAmountToBePaid(100);
         CashRegister register = new CashRegister();
         when(cashRegisterService.getLastOpiningUserCashRegisterByUser(user)).thenReturn(register);
         SaleDTO insufficient = saleDto(false, 50, 100);
@@ -272,15 +274,28 @@ class SaleCommonServiceTest {
 
         CashSale paid = cashSale();
         paid.setSalesLines(Set.of(line(1, 100, 10, 0)));
+        paid.setAmountToBePaid(100);
         service.save(paid, saleDto(false, 100, 100));
         assertEquals(PaymentStatus.PAYE, paid.getPaymentStatus());
 
         CashSale unpaid = cashSale();
         unpaid.setCustomer(new Customer());
         unpaid.setSalesLines(Set.of(line(1, 100, 10, 0)));
+        unpaid.setAmountToBePaid(100);
         service.save(unpaid, saleDto(true, 90, 100));
         assertEquals(PaymentStatus.IMPAYE, unpaid.getPaymentStatus());
         assertEquals(10, unpaid.getRestToPay());
+    }
+
+    @Test
+    void leMontantDuDuCorpsNeRemplacePasCeluiDeLaVente() {
+        CashSale sale = cashSale();
+        sale.setSalesLines(Set.of(line(1, 100, 10, 0)));
+        sale.setAmountToBePaid(100);
+        when(cashRegisterService.getLastOpiningUserCashRegisterByUser(user)).thenReturn(new CashRegister());
+
+        // Un corps qui annonce 50 dus ne fait pas passer un règlement de 50.
+        assertThrows(PaymentAmountException.class, () -> service.save(sale, saleDto(false, 50, 50)));
     }
 
     @Test

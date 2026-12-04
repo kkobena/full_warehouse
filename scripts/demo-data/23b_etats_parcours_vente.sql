@@ -145,3 +145,16 @@ SELECT pg_temp.poser_stock('ITRACONAZOLE TEVA 100 mg, gélule - UNITE', 'SAFETY_
 SELECT pg_temp.poser_stock('DOLIPRANE 500 mg, gélule',    'SAFETY_STOCK', 0, 0);
 
 DROP FUNCTION pg_temp.poser_stock(text, text, int, int);
+
+-- La suggestion de réassort ouverte (17c) a été bâtie sur les réserves d'avant : une réserve vidée
+-- ici ne couvre plus sa ligne. On la ramène à ce que la réserve contient, et on la retire si
+-- elle n'a plus rien à transférer.
+DELETE FROM ligne_reassort lr
+ USING suggestion_reassort s, stock_produit o
+ WHERE s.id = lr.reassort_id AND s.type_reassort = 'RAYON' AND s.statut = 'OPEN'
+   AND o.id = lr.stock_src_produit_id AND o.qty_stock + o.qty_ug <= 0;
+UPDATE ligne_reassort lr
+   SET quantity = o.qty_stock + o.qty_ug
+  FROM suggestion_reassort s, stock_produit o
+ WHERE s.id = lr.reassort_id AND s.type_reassort = 'RAYON' AND s.statut = 'OPEN'
+   AND o.id = lr.stock_src_produit_id AND lr.quantity > o.qty_stock + o.qty_ug;

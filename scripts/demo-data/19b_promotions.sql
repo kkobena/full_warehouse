@@ -74,14 +74,18 @@ SELECT sl.id, sl.sale_date, sl.produit_id, s.magasin_id,
    AND sl.sales_amount > 0
    AND sl.discount_amount::numeric / sl.sales_amount >= 0.095;
 
--- La liste d'articles d'une promotion est courte : les douze articles les plus
--- remisés sur la période.
+-- La liste d'articles d'une promotion est courte : une douzaine d'articles parmi les plus remisés
+-- sur la période. Six des plus remisés à 10 % (lignes entièrement promues) et six des plus remisés
+-- au-delà (promotion cumulée avec la grille) : pris en bloc, les douze premiers donnaient tantôt
+-- cinq lignes de chaque sorte, tantôt quatre, au gré du catalogue tiré.
 CREATE TEMP TABLE tmp_promo_article ON COMMIT DROP AS
-SELECT produit_id
-  FROM tmp_promo_ligne
- GROUP BY produit_id
- ORDER BY count(*) DESC, produit_id
- LIMIT 12;
+SELECT produit_id FROM (
+    SELECT produit_id FROM tmp_promo_ligne WHERE taux < 0.125
+     GROUP BY produit_id ORDER BY count(*) DESC, produit_id LIMIT 6) pleines
+UNION
+SELECT produit_id FROM (
+    SELECT produit_id FROM tmp_promo_ligne WHERE taux >= 0.125
+     GROUP BY produit_id ORDER BY count(*) DESC, produit_id LIMIT 6) cumulees;
 
 WITH promo AS (
     INSERT INTO promotion (code, libelle, type, valeur, date_debut, date_fin, statut, cumulable,

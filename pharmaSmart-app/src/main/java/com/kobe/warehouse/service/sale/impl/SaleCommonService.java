@@ -313,7 +313,11 @@ public abstract class SaleCommonService {
         c.setStatut(SalesStatut.CLOSED);
         c.setDiffere(dto.isDiffere());
         c.setCommentaire(dto.getCommentaire());
-        if (!c.isDiffere() && dto.getPayrollAmount() < dto.getAmountToBePaid()) {
+        // Le montant dû est celui que le serveur a calculé à chaque opération sur la vente, pas celui
+        // que le poste renvoie : un corps altéré ne doit pas solder une vente payée en partie. La
+        // valeur du corps ne sert que si la vente n'en porte aucune.
+        int aPayer = Objects.requireNonNullElse(c.getAmountToBePaid(), dto.getAmountToBePaid());
+        if (!c.isDiffere() && dto.getPayrollAmount() < aPayer) {
             throw new PaymentAmountException();
         }
         if (c.isDiffere() && c.getCustomer() == null) {
@@ -323,7 +327,7 @@ public abstract class SaleCommonService {
         this.posteRepository
                 .findFirstByAddressOrName(dto.getCaisseEndNum(), dto.getCaisseNum())
                 .ifPresent(c::setLastCaisse);
-        c.setRestToPay(calculateRestToPay(dto.getPayrollAmount(), dto.getAmountToBePaid()));
+        c.setRestToPay(calculateRestToPay(dto.getPayrollAmount(), aPayer));
         controlerLimiteCredit(c);
         controlerOrdonnanceObligatoire(c);
         c.setUpdatedAt(LocalDateTime.now());

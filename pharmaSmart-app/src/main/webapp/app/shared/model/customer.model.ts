@@ -1,6 +1,4 @@
-import { ISales } from 'app/shared/model/sales.model';
 import { IProduit } from 'app/shared/model/produit.model';
-import { IPayment } from 'app/shared/model/payment.model';
 import { IClientTiersPayant } from 'app/shared/model/client-tiers-payant.model';
 import { ITiersPayant } from './tierspayant.model';
 
@@ -14,9 +12,7 @@ export interface ICustomer {
   createdAt?: string;
   updatedAt?: string;
   produits?: IProduit[];
-  sales?: ISales[];
   encours?: number;
-  payments?: IPayment[];
   fullName?: string;
   type?: string;
   code?: string;
@@ -49,9 +45,7 @@ export class Customer implements ICustomer {
     public email?: string,
     public createdAt?: string,
     public updatedAt?: string,
-    public sales?: ISales[],
     public produits?: IProduit[],
-    public payments?: IPayment[],
     public encours?: number,
     public fullName?: string,
     public type?: string,

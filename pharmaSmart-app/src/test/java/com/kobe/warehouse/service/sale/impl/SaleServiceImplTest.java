@@ -471,6 +471,59 @@ class SaleServiceImplTest {
         finalizationOrder.verify(salesRepository).save(eagerSale);
     }
 
+    /**
+     * Le montant dû vient de la vente enregistrée, pas du corps : un poste qui l'annonce plus bas ne
+     * solde pas une vente payée en partie.
+     */
+    @Test
+    void testSave_MontantDuDuCorpsIgnore_RefuseUnReglementInsuffisant() {
+        CashSaleDTO dto = new CashSaleDTO();
+        dto.setSaleId(new SaleId(1L, testDate));
+        dto.setCustomerId(1);
+        dto.setPayrollAmount(400);
+        dto.setAmountToBePaid(400);
+
+        CashSale eagerSale = new CashSale();
+        eagerSale.setId(1L);
+        eagerSale.setSaleDate(testDate);
+        eagerSale.setAmountToBePaid(1000);
+        eagerSale.setNetAmount(1000);
+        eagerSale.setSalesLines(new HashSet<>(List.of(testSalesLine)));
+        eagerSale.setUser(testUser);
+
+        when(cashSaleRepository.findOneWithEagerSalesLines(anyLong(), any())).thenReturn(Optional.of(eagerSale));
+        when(uninsuredCustomerRepository.getReferenceById(1)).thenReturn(new UninsuredCustomer());
+        lenient().when(storageService.getUser()).thenReturn(testUser);
+
+        assertThrows(PaymentAmountException.class, () -> saleService.save(dto));
+        verify(salesRepository, never()).save(any());
+    }
+
+    /** Le corps réduit de l'écran n'envoie plus de montant dû : le reste à payer se calcule sur celui de la vente. */
+    @Test
+    void testSave_SansMontantDuDansLeCorps_UtiliseCeluiDeLaVente() throws Exception {
+        CashSaleDTO dto = new CashSaleDTO();
+        dto.setSaleId(new SaleId(1L, testDate));
+        dto.setCustomerId(1);
+        dto.setPayrollAmount(1000);
+
+        CashSale eagerSale = new CashSale();
+        eagerSale.setId(1L);
+        eagerSale.setSaleDate(testDate);
+        eagerSale.setAmountToBePaid(1000);
+        eagerSale.setNetAmount(1000);
+        eagerSale.setSalesLines(new HashSet<>(List.of(testSalesLine)));
+        eagerSale.setUser(testUser);
+
+        when(cashSaleRepository.findOneWithEagerSalesLines(anyLong(), any())).thenReturn(Optional.of(eagerSale));
+        when(uninsuredCustomerRepository.getReferenceById(1)).thenReturn(new UninsuredCustomer());
+        lenient().when(storageService.getUser()).thenReturn(testUser);
+
+        assertTrue(saleService.save(dto).success());
+        assertEquals(0, eagerSale.getRestToPay().intValue());
+        assertEquals(SalesStatut.CLOSED, eagerSale.getStatut());
+    }
+
     @Test
     void testSave_SaleNotFound_HasNoSideEffect() {
         CashSaleDTO dto = new CashSaleDTO();

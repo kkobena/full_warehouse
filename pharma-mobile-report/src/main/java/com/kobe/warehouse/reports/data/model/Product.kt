@@ -296,17 +296,20 @@ data class SalesStats(
 /**
  * Product search result - maps to ProduitSearch DTO from backend.
  * Uses the new structure with fournisseurs, rayons, and stocks arrays.
+ *
+ * Noms camelCase : le serveur n'écrit plus les noms en minuscules (colonnes de la base). Ceux-ci restent en
+ * « alternate » pour un serveur pas encore mis à jour.
  */
 @Parcelize
 data class ProductSearchResult(
     @SerializedName("id") val id: Int,
-    @SerializedName("codecipprincipalid") val codeCipPrincipalId: Int?,
+    @SerializedName(value = "codeCipPrincipalId", alternate = ["codecipprincipalid"]) val codeCipPrincipalId: Int?,
     @SerializedName("libelle") val libelle: String,
-    @SerializedName("codeeanlabo") val codeEanLabo: String?,
-    @SerializedName("parentid") val parentId: Int?,
+    @SerializedName(value = "codeEanLabo", alternate = ["codeeanlabo"]) val codeEanLabo: String?,
+    @SerializedName(value = "parentId", alternate = ["parentid"]) val parentId: Int?,
     @SerializedName("deconditionnable") val deconditionnable: Boolean = false,
-    @SerializedName("itemqty") val itemQty: Int = 1,
-    @SerializedName("vatrate") val vatRate: Int = 0,
+    @SerializedName(value = "itemQty", alternate = ["itemqty"]) val itemQty: Int = 1,
+    @SerializedName(value = "vatRate", alternate = ["vatrate"]) val vatRate: Int = 0,
     @SerializedName("fournisseurs") val fournisseurs: List<ProduitFournisseurSearch> = emptyList(),
     @SerializedName("rayons") val rayons: List<ProduitRayonSearch> = emptyList(),
     @SerializedName("stocks") val stocks: List<ProduitStockSearch> = emptyList(),

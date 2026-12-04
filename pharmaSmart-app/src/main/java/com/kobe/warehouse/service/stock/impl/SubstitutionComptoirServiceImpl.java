@@ -51,7 +51,8 @@ public class SubstitutionComptoirServiceImpl implements SubstitutionComptoirServ
             // Rien à proposer d'un produit qu'on ne peut pas servir : même règle que la vente (stock du rayon).
             if (produit.totalQuantity() > 0) {
                 TypeSubstitut type = types.get(produit.id());
-                proposes.add(new SubstitutPropose(produit, type.name(), type.getLibelle()));
+                // Proposé au comptoir : sans le prix d'achat.
+                proposes.add(new SubstitutPropose(produit.sansPrixAchat(), type.name(), type.getLibelle()));
             }
         }
         proposes.sort(Comparator.comparing((SubstitutPropose p) -> TypeSubstitut.valueOf(p.typeSubstitut()))

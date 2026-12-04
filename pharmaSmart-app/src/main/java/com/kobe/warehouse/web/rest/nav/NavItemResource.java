@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -67,6 +68,12 @@ public class NavItemResource {
 
     /**
      * GET /api/nav/my-items : retourne l'arbre de navigation de l'utilisateur courant.
+     *
+     * <p>Le plus gros appel d'un chargement de l'application (une soixantaine de Ko), pour un arbre qui ne change
+     * qu'avec les droits de l'utilisateur. {@code private, no-cache} : le navigateur le garde, mais le redemande à
+     * chaque fois en présentant son empreinte ; {@code WebConfigurer#etagMenuUtilisateur} répond alors 304 sans
+     * corps s'il n'a pas changé. Sans cet en-tête, Spring Security poserait {@code no-store} et l'empreinte ne
+     * servirait à rien.
      */
     @GetMapping("/nav/my-items")
     public ResponseEntity<List<NavNodeDTO>> getMyNavItems() {
@@ -76,7 +83,9 @@ public class NavItemResource {
                 .map(u -> u.getAuthorities().stream().map(Authority::getName).collect(Collectors.toSet()))
                 .orElse(Set.of());
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow();
-        return ResponseEntity.ok(navItemService.buildTreeForRoles(roles, login));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noCache().cachePrivate())
+                .body(navItemService.buildTreeForRoles(roles, login));
     }
 
     /**

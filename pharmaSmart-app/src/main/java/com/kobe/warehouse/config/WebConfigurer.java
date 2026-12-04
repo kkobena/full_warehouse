@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.server.WebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.boot.web.server.servlet.ConfigurableServletWebServerFactory;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,6 +21,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.filter.ShallowEtagHeaderFilter;
 
 /**
  * Configuration of web application with Servlet 3.0 APIs.
@@ -80,6 +82,20 @@ public class WebConfigurer implements ServletContextInitializer, WebServerFactor
             return "";
         }
         return extractedPath.substring(0, extractionEndIndex);
+    }
+
+    /**
+     * Empreinte (ETag) du menu de l'utilisateur : le serveur le construit toujours, mais ne renvoie que {@code 304}
+     * sans corps quand le navigateur présente la même empreinte. Limité à cette route : ailleurs, le corps mis en
+     * mémoire tampon par le filtre (téléchargements, PDF) coûterait plus qu'il ne rapporte.
+     */
+    @Bean
+    public FilterRegistrationBean<ShallowEtagHeaderFilter> etagMenuUtilisateur() {
+        FilterRegistrationBean<ShallowEtagHeaderFilter> enregistrement =
+                new FilterRegistrationBean<>(new ShallowEtagHeaderFilter());
+        enregistrement.addUrlPatterns("/api/nav/my-items");
+        enregistrement.setName("etagMenuUtilisateur");
+        return enregistrement;
     }
 
     @Bean

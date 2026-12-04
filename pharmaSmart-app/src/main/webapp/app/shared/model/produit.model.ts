@@ -194,7 +194,8 @@ export class ProduitFournisseurSearch {
   codeCip: string;
   codeEan: string;
   prixUni: number;
-  prixAchat: number;
+  /** Absent au comptoir (`ProduitService.rechercherAuComptoir`) : seuls les écrans d'achat le reçoivent. */
+  prixAchat?: number;
 }
 
 export class ProduitRayonSearch {

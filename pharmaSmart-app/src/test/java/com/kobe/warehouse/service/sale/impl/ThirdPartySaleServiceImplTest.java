@@ -1346,6 +1346,8 @@ class ThirdPartySaleServiceImplTest {
         tpDTO.setId(1);
         tpDTO.setNumBon("BON-OPTION-PRIX");
         dto.setTiersPayants(new ArrayList<>(List.of(tpDTO)));
+        // Le montant dû est celui de la vente enregistrée (le corps n'en décide pas) : au prix de l'option.
+        testSale.setAmountToBePaid(1100);
 
         lenient()
                 .when(thirdPartySaleRepository.findOneWithEagerSalesLines(anyLong(), any(LocalDate.class)))

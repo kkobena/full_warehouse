@@ -34,7 +34,10 @@ public class ProduitFavoriResource {
     @GetMapping
     @NavAccessExempt("lecture, nécessaire à la vente pour tous les rôles")
     public ResponseEntity<List<ProduitSearch>> lister() {
-        return ResponseEntity.ok(produitFavoriService.lister());
+        // Grille du comptoir : le prix d'achat n'a rien à y faire.
+        return ResponseEntity.ok(produitFavoriService.lister().stream()
+                .map(ProduitSearch::sansPrixAchat)
+                .toList());
     }
 
     /** Pour remplir la grille : les produits les plus vendus au comptoir, pas encore épinglés. Relève du catalogue. */

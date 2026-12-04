@@ -428,7 +428,7 @@ export class ProductSearchComponent implements OnInit, OnDestroy {
 
   private searchByBarcode(barcode: string): void {
     this.produitService
-      .search(
+      .rechercherAuComptoir(
         {
           page: 0,
           size: 1,
@@ -471,7 +471,7 @@ export class ProductSearchComponent implements OnInit, OnDestroy {
       return EMPTY;
     }
     return this.produitService
-      .search(
+      .rechercherAuComptoir(
         {
           page: 0,
           size: this.pageSize(),

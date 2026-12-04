@@ -38,7 +38,10 @@ scenario('VTE-70', async ({ etape, page }) => {
     await page.getByRole('button', { name: 'Voir la fiche client' }).click();
     await expect(panneau).toContainText('Dernières délivrances');
   });
-  const premiere = panneau.locator('tbody tr').filter({ has: page.locator('.pharma-product-name') }).first();
+  const premiere = panneau
+    .locator('tbody tr')
+    .filter({ has: page.locator('.pharma-product-name') })
+    .first();
   const produit = (await premiere.locator('.pharma-product-name').innerText()).trim();
   expect(produit).not.toBe('');
 

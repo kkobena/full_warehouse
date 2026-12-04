@@ -19,6 +19,8 @@ interface ProductApiService {
     @Query("search") query: String,
     @Query("size") limit: Int = 4,
     @Query("magasinId") magasinId: Int = 1,
+    // Le comptoir ne reçoit pas le prix d'achat des fournisseurs : l'application ne s'en sert pas.
+    @Query("prixAchat") prixAchat: Boolean = false,
   ): Response<List<Product>>
 
   /**

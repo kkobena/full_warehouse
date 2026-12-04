@@ -9,6 +9,7 @@ import { createRequestOptions } from '../../../../shared/util/request-util';
 import { FinalyseSale, ISales, SaleId, UpdateSaleInfo } from '../../../../shared/model/sales.model';
 import { ISalesLine, SaleLineId } from '../../../../shared/model/sales-line.model';
 import { IClientTiersPayant } from '../../../../shared/model';
+import { construireCorpsCloture } from './corps-cloture-vente';
 
 /**
  * Sales API Service
@@ -37,7 +38,9 @@ export class SalesApiService {
    * Save a cash sale (finalize)
    */
   saveCashSale(sales: ISales): Observable<FinalyseSale> {
-    return this.http.put<FinalyseSale>(this.resourceUrl + '/comptant/save', sales, { observe: 'response' }).pipe(map(res => res.body!));
+    return this.http
+      .put<FinalyseSale>(this.resourceUrl + '/comptant/save', construireCorpsCloture(sales, 'VNO'), { observe: 'response' })
+      .pipe(map(res => res.body!));
   }
 
   /**
@@ -58,7 +61,9 @@ export class SalesApiService {
    * Save an insurance sale (finalize)
    */
   saveAssuranceSale(sales: ISales): Observable<FinalyseSale> {
-    return this.http.put<FinalyseSale>(this.resourceUrl + '/assurance/save', sales, { observe: 'response' }).pipe(map(res => res.body!));
+    return this.http
+      .put<FinalyseSale>(this.resourceUrl + '/assurance/save', construireCorpsCloture(sales, 'VO'), { observe: 'response' })
+      .pipe(map(res => res.body!));
   }
 
   /**
@@ -67,11 +72,13 @@ export class SalesApiService {
   finalizePresaleComptant(sales: ISales, transform = true): Observable<void> {
     if (transform) {
       return this.http
-        .put<void>(`${this.resourceUrl}/comptant/finalize-prevente-and-transform`, sales, { observe: 'response' })
+        .put<void>(`${this.resourceUrl}/comptant/finalize-prevente-and-transform`, construireCorpsCloture(sales, 'VNO'), {
+          observe: 'response',
+        })
         .pipe(map((): void => undefined));
     }
     return this.http
-      .put<void>(`${this.resourceUrl}/comptant/finalize-prevente`, sales, { observe: 'response' })
+      .put<void>(`${this.resourceUrl}/comptant/finalize-prevente`, construireCorpsCloture(sales, 'VNO'), { observe: 'response' })
       .pipe(map((): void => undefined));
   }
 
@@ -81,11 +88,13 @@ export class SalesApiService {
   finalizePresaleAssurance(sales: ISales, transform = true): Observable<void> {
     if (transform) {
       return this.http
-        .put<void>(`${this.resourceUrl}/assurance/finalize-prevente-and-transform`, sales, { observe: 'response' })
+        .put<void>(`${this.resourceUrl}/assurance/finalize-prevente-and-transform`, construireCorpsCloture(sales, 'VO'), {
+          observe: 'response',
+        })
         .pipe(map((): void => undefined));
     }
     return this.http
-      .put<void>(`${this.resourceUrl}/assurance/finalize-prevente`, sales, { observe: 'response' })
+      .put<void>(`${this.resourceUrl}/assurance/finalize-prevente`, construireCorpsCloture(sales, 'VO'), { observe: 'response' })
       .pipe(map((): void => undefined));
   }
 
@@ -300,7 +309,7 @@ export class SalesApiService {
    */
   putComptantOnStandby(sales: ISales): Observable<FinalyseSale> {
     return this.http
-      .put<FinalyseSale>(`${this.resourceUrl}/comptant/put-on-hold`, sales, { observe: 'response' })
+      .put<FinalyseSale>(`${this.resourceUrl}/comptant/put-on-hold`, construireCorpsCloture(sales, 'VNO'), { observe: 'response' })
       .pipe(map(res => res.body!));
   }
 
@@ -310,7 +319,7 @@ export class SalesApiService {
    */
   putAssuranceOnStandby(sales: ISales): Observable<FinalyseSale> {
     return this.http
-      .put<FinalyseSale>(`${this.resourceUrl}/assurance/put-on-hold`, sales, { observe: 'response' })
+      .put<FinalyseSale>(`${this.resourceUrl}/assurance/put-on-hold`, construireCorpsCloture(sales, 'VO'), { observe: 'response' })
       .pipe(map(res => res.body!));
   }
 

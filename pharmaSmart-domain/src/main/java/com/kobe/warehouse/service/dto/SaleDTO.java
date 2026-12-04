@@ -1,5 +1,6 @@
 package com.kobe.warehouse.service.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.kobe.warehouse.Util;
@@ -46,7 +47,12 @@ public class SaleDTO implements Serializable {
     private Integer htAmount;
     private Integer netAmount;
     private Integer taxAmount;
+    // Prix d'achat et marge : lus à l'arrivée (import), jamais écrits dans une réponse. Ils partaient dans le
+    // navigateur du caissier à chaque opération sans qu'aucun écran ne les affiche ; les états de marge ont
+    // leurs propres DTO (docs/PLAN-ALLEGEMENT-PAYLOADS-VENTE.md, § 10).
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Integer costAmount;
+
     private SalesStatut statut;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -69,11 +75,17 @@ public class SaleDTO implements Serializable {
     private boolean imported = false;
     private boolean differe;
     private boolean avoir;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Integer margeUg = 0;
+
     private Integer montantttcUg = 0;
     private Integer montantnetUg = 0;
     private Integer montantTvaUg = 0;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Integer marge = 0;
+
     private int montantRendue;
     private NatureVente natureVente;
     private TypePrescription typePrescription;

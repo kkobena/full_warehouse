@@ -23,7 +23,7 @@ export class ProductSearchService {
       return of([]);
     }
 
-    return this.produitService.search({ search: query.trim(), size }, searchByStorage).pipe(
+    return this.produitService.rechercherAuComptoir({ search: query.trim(), size }, searchByStorage).pipe(
       map(response => response.body || []),
       catchError(error => {
         console.error('Error searching products:', error);

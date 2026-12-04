@@ -307,21 +307,32 @@ public class ProduitResource {
                         pageable));
     }
 
+    /** Lecture d'un code-barres par l'application de vente Android : sans prix d'achat, comme tout le comptoir. */
     @GetMapping("/produits/code/{code}")
     @NavAccessExempt("lecture du catalogue, nécessaire à la vente et aux commandes pour tous les rôles")
     public ResponseEntity<List<ProduitSearch>> findByCode(@PathVariable("code") String code) {
 
-        return ResponseEntity.ok().body(produitService.searchProducts(code, null, Pageable.ofSize(1)));
+        return ResponseEntity.ok()
+                .body(sansPrixAchat(produitService.searchProducts(code, null, Pageable.ofSize(1)), false));
     }
 
+    /**
+     * Recherche produit, partagée par la vente et les achats.
+     *
+     * @param prixAchat {@code false} au comptoir : le prix d'achat des fournisseurs n'est alors pas renvoyé. Il vaut
+     *     {@code true} par défaut parce que les écrans d'achat (bon d'entrée, promotions, suggestions) en ont besoin.
+     *     Ce n'est pas un contrôle d'accès : il évite d'envoyer le prix à chaque recherche du poste de caisse.
+     */
     @GetMapping("/produits/search")
     @NavAccessExempt("lecture du catalogue, nécessaire à la vente et aux commandes pour tous les rôles")
     public ResponseEntity<List<ProduitSearch>> search(
             @RequestParam(name = "search") String search,
             @RequestParam(required = false, name = "magasinId") Integer magasinId,
+            @RequestParam(name = "prixAchat", defaultValue = "true") boolean prixAchat,
             Pageable pageable) {
 
-        return ResponseEntity.ok().body(produitService.searchProducts(search, magasinId, pageable));
+        return ResponseEntity.ok()
+                .body(sansPrixAchat(produitService.searchProducts(search, magasinId, pageable), prixAchat));
     }
 
     @GetMapping("/produits/activity")
@@ -338,8 +349,16 @@ public class ProduitResource {
     public ResponseEntity<List<ProduitSearch>> searchByStorage(
             @RequestParam(name = "search") String search,
             @RequestParam(name = "storageId") Integer storageId,
+            @RequestParam(name = "prixAchat", defaultValue = "true") boolean prixAchat,
             Pageable pageable) {
-        return ResponseEntity.ok().body(produitService.searchProductsByStorage(storageId, search, pageable));
+        return ResponseEntity.ok()
+                .body(sansPrixAchat(produitService.searchProductsByStorage(storageId, search, pageable), prixAchat));
+    }
+
+    private static List<ProduitSearch> sansPrixAchat(List<ProduitSearch> produits, boolean prixAchat) {
+        return prixAchat
+                ? produits
+                : produits.stream().map(ProduitSearch::sansPrixAchat).toList();
     }
 
     @GetMapping("/produits/{id}/generiques")

@@ -850,7 +850,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     // Le code reste « en cours » tant que la suite (pack, choix du caissier) n'est pas terminée.
     let suiteAsynchrone = false;
     this.produitService
-      .search({ page: 0, size: SalesHomeComponent.SCAN_CHOIX_MAX, search: code }, false)
+      .rechercherAuComptoir({ page: 0, size: SalesHomeComponent.SCAN_CHOIX_MAX, search: code }, false)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         timeout(SalesHomeComponent.SCAN_SEARCH_TIMEOUT_MS),

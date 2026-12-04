@@ -5,14 +5,9 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.kobe.warehouse.domain.AssuredCustomer;
 import com.kobe.warehouse.domain.Customer;
-import com.kobe.warehouse.domain.SalePayment;
 import com.kobe.warehouse.domain.UninsuredCustomer;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -30,8 +25,6 @@ public class CustomerDTO {
     private String fullName;
     private int encours;
     private String categorie;
-    private List<SaleDTO> sales = new ArrayList<>();
-    private Set<SalePayment> payments = new HashSet<>();
     private String code;
     private LocalDateTime updatedAt;
     private LocalDateTime createdAt;
@@ -139,23 +132,6 @@ public class CustomerDTO {
     public CustomerDTO setCategorie(String categorie) {
         this.categorie = categorie;
         return this;
-    }
-
-    public List<SaleDTO> getSales() {
-        return sales;
-    }
-
-    public CustomerDTO setSales(List<SaleDTO> sales) {
-        this.sales = sales;
-        return this;
-    }
-
-    public Set<SalePayment> getPayments() {
-        return payments;
-    }
-
-    public void setPayments(Set<SalePayment> payments) {
-        this.payments = payments;
     }
 
     public String getCode() {

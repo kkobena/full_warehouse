@@ -15,7 +15,6 @@ export interface ISales {
   grossAmount?: number;
   netAmount?: number;
   taxAmount?: number;
-  costAmount?: number;
   statut?: SalesStatut;
   createdAt?: string;
   updatedAt?: string;
@@ -42,7 +41,6 @@ export interface ISales {
   montantRenduArrondi?: number; // Montant arrondi rendu au client
   restToPay?: number;
   payrollAmount?: number;
-  marge?: number;
   differe?: boolean;
   caisseEndNum?: string;
   caisseNum?: string;
@@ -77,7 +75,6 @@ export class Sales implements ISales {
     public grossAmount?: number,
     public netAmount?: number,
     public taxAmount?: number,
-    public costAmount?: number,
     public statut?: SalesStatut,
     public createdAt?: string,
     public updatedAt?: string,

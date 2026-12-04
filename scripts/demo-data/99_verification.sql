@@ -2284,6 +2284,64 @@ SELECT pg_temp.verif_compte('stock', 'Produits vedettes vendables', $q$
        AND p.libelle ~ '^(DOLIPRANE|EFFERALGAN) '
 $q$, 3);
 
+-- Le libellé que les parcours tapent : « DOLIPRANE 500 mg » sert la gélule. Toutes les boîtes
+-- qui y répondent tiennent la campagne (07_stock.sql, vedettes nommées).
+SELECT pg_temp.verif_vide('stock', 'DOLIPRANE 500 mg vendable toute une campagne', $q$
+    SELECT p.id FROM produit p
+     WHERE p.libelle LIKE 'DOLIPRANE 500 mg%' AND p.type_produit = 'PACKAGE'
+       AND NOT EXISTS (SELECT 1 FROM stock_produit sp
+                         JOIN storage st ON st.id = sp.storage_id AND st.storage_type = 'PRINCIPAL'
+                        WHERE sp.produit_id = p.id AND sp.qty_stock >= 100)
+$q$);
+
+-- États nommés par les parcours de vente (23b_etats_parcours_vente.sql, 03c, 17b). Chacun est
+-- l'objet même d'un parcours : un écart ici est un parcours qui échouera.
+SELECT pg_temp.verif_vide('parcours', 'États de stock nommés (VTE-41, 42, 43, 49, 62, 65)', $q$
+    SELECT e.libelle
+      FROM (VALUES ('ALLOPURINOL BIOGARAN 200 mg', 'PRINCIPAL',    5, 5),
+                   ('ALLOPURINOL BIOGARAN 200 mg', 'SAFETY_STOCK', 20, NULL),
+                   ('COTON HYDROPHILE 100G',       'PRINCIPAL',    4, 4),
+                   ('COTON HYDROPHILE 100G',       'SAFETY_STOCK', 0, 0),
+                   ('ATORVASTATINE VIATRIS SANTE 80 mg', 'PRINCIPAL', 20, NULL),
+                   ('VASELINE PURE 250ML',         'PRINCIPAL',   10, NULL),
+                   ('ITRACONAZOLE TEVA 100 mg, gélule', 'PRINCIPAL', 5, NULL),
+                   ('DOLIPRANE 500 mg, gélule',    'PRINCIPAL',  100, NULL),
+                   ('DOLIPRANE 500 mg, gélule',    'SAFETY_STOCK', 0, 0),
+                   ('ITRACONAZOLE TEVA 100 mg, gélule - UNITE', 'SAFETY_STOCK', 0, 0)
+           ) AS e(libelle, type_stockage, mini, maxi)
+      LEFT JOIN LATERAL (
+          SELECT COALESCE(sum(sp.qty_stock), 0) AS qte
+            FROM produit p
+            JOIN stock_produit sp ON sp.produit_id = p.id
+            JOIN storage st ON st.id = sp.storage_id
+                           AND st.storage_type = e.type_stockage AND st.magasin_id = 1
+           -- Même désignation que 23b : la boîte d'abord, une unité par son libellé complet.
+           WHERE p.id = (SELECT x.id FROM produit x WHERE x.libelle LIKE e.libelle || '%'
+                          ORDER BY (x.type_produit = 'PACKAGE') DESC, x.libelle LIMIT 1)) q ON TRUE
+     WHERE q.qte < e.mini OR (e.maxi IS NOT NULL AND q.qte > e.maxi)
+$q$);
+
+SELECT pg_temp.verif_vide('parcours', 'Produits nommés au catalogue (VTE-22, 42, 43)', $q$
+    SELECT x.libelle
+      FROM (VALUES ('LEVEMIR FLEXPEN 100 Unités/mL, solution injectable en stylo prérempli', 2340),
+                   ('ALLOPURINOL BIOGARAN 200 mg, comprimé', NULL),
+                   ('ITRACONAZOLE TEVA 100 mg, gélule', NULL)) AS x(libelle, prix)
+     WHERE NOT EXISTS (SELECT 1 FROM produit p
+                        WHERE p.libelle = x.libelle AND p.type_produit = 'PACKAGE'
+                          AND (x.prix IS NULL OR p.regular_unit_price = x.prix))
+$q$);
+
+SELECT pg_temp.verif_compte('parcours', 'ITRACONAZOLE TEVA déconditionnable, avec son unité (VTE-43)', $q$
+    SELECT 1 FROM produit b
+      JOIN produit u ON u.parent_id = b.id AND u.type_produit = 'DETAIL'
+     WHERE b.libelle = 'ITRACONAZOLE TEVA 100 mg, gélule' AND b.deconditionnable
+$q$, 1);
+
+SELECT pg_temp.verif_compte('parcours', 'VASELINE PURE 250ML parmi les favoris (VTE-65)', $q$
+    SELECT 1 FROM produit_favori f JOIN produit p ON p.id = f.produit_id
+     WHERE p.libelle = 'VASELINE PURE 250ML'
+$q$, 1);
+
 -- Un organisme SANS email doit subsister : la certification fiscale (FNE) le
 -- refuse, et c'est le seul moyen de montrer ce garde-fou à l'écran.
 SELECT pg_temp.verif_compte('facturation', 'Organisme sans email (garde-fou FNE)', $q$

@@ -28,8 +28,9 @@ import { IClientTiersPayant, IProduit, IRemise, ISalesLine } from '../../../../s
 import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { AddPrixFormComponent } from '../../../products/ui/prix-reference/add-prix-form/add-prix-form.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { PanierFocusService } from '../../data-access/services/panier-focus.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 import { ProduitSignaux, ProduitSignauxApiService } from '../../data-access/services/produit-signaux-api.service';
 import {
   formaterDatePeremption,
@@ -154,6 +155,7 @@ export class ProductListComponent {
   private addRemisePopover = viewChild<NgbPopover>('addRemisePopover');
   private readonly notificationService = inject(NotificationService);
   private readonly panierFocus = inject(PanierFocusService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   private readonly hote: ElementRef<HTMLElement> = inject(ElementRef);
 
   /** Cible à retrouver quand le panier est rechargé après une correction au clavier. */
@@ -427,7 +429,8 @@ export class ProductListComponent {
   private selectionnerEtFocaliser(ligne: ISalesLine): void {
     this.assurerPage(ligne);
     this.lineSelected.emit(ligne);
-    setTimeout(() => this.focaliserLigne(ligne.id), 30);
+    // Après le rendu : la ligne peut être sur une autre page, qu'assurerPage vient de demander.
+    this.planificateurFocus.planifier(() => this.focaliserLigne(ligne.id));
   }
 
   /** Ctrl+↑/↓ dans une cellule : valide la valeur saisie (si elle a changé) puis ouvre la même colonne ailleurs. */
@@ -507,7 +510,8 @@ export class ProductListComponent {
       }
     }
     if (this.cible) {
-      setTimeout(() => this.appliquerCible());
+      // Hors de l'effect qui nous appelle : retrouver la cible émet `lineSelected` vers le parent.
+      this.planificateurFocus.planifier(() => this.appliquerCible());
     }
   }
 
@@ -530,7 +534,7 @@ export class ProductListComponent {
     }
     this.assurerPage(ligne);
     this.lineSelected.emit(ligne);
-    setTimeout(() => (cible.colonne ? this.ouvrirCellule(ligne.id, cible.colonne) : this.focaliserLigne(ligne.id)), 50);
+    this.planificateurFocus.planifier(() => (cible.colonne ? this.ouvrirCellule(ligne.id, cible.colonne) : this.focaliserLigne(ligne.id)));
   }
 
   private annoncerDemande(line: ISalesLine, quantite: number): void {
@@ -566,6 +570,10 @@ export class ProductListComponent {
       const cellule = ligne.querySelector<HTMLElement>(`app-editable-cell[data-col="${candidate}"]`);
       if (cellule) {
         cellule.click();
+        // La cellule cherche son champ par un setTimeout(0), qui passe AVANT son rendu quand l'ouverture
+        // vient du code (Ctrl+↑/↓) : le focus restait dans la cellule de départ, l'autre ouverte à vide.
+        // On le donne une fois le champ rendu ; la cellule en sélectionne alors la valeur.
+        this.planificateurFocus.planifier(() => cellule.querySelector<HTMLInputElement>('input')?.focus());
         return;
       }
     }
@@ -683,7 +691,7 @@ export class ProductListComponent {
 
   /** À l'ouverture du popover de remise, le focus va sur la première remise : tout se fait ensuite au clavier. */
   protected focaliserPremiereRemise(): void {
-    setTimeout(() => document.querySelector<HTMLElement>('.remise-popover-item')?.focus(), 0);
+    this.planificateurFocus.planifier(() => document.querySelector<HTMLElement>('.remise-popover-item')?.focus());
   }
 
   /** Taux affiché selon le type de vente */

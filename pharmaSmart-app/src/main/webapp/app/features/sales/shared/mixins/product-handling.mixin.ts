@@ -7,6 +7,7 @@ import { createSalesLineFromProduct } from '../../data-access/utils/sales-line.u
 import { of, switchMap } from 'rxjs';
 import { AlerteSanteGuardService } from '../../data-access/services/alerte-sante-guard.service';
 import { SubstitutionComptoirService } from '../../data-access/services/substitution-comptoir.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 /**
  * Type pour les infos de produit en attente d'affichage
@@ -107,6 +108,7 @@ export function createProductHandling(context: ProductHandlingContext) {
   // Appelé dans l'initialiseur de champ du composant : le contexte d'injection est disponible.
   const alerteSanteGuard = inject(AlerteSanteGuardService);
   const substitution = inject(SubstitutionComptoirService);
+  const planificateurFocus = inject(PlanificateurFocus);
   let ordonnanceRappelee = false;
 
   /**
@@ -133,9 +135,7 @@ export function createProductHandling(context: ProductHandlingContext) {
    * Met le focus sur le composant de recherche produit
    */
   function focusProductSearch(): void {
-    setTimeout(() => {
-      host.productSearchComponent()?.getFocus();
-    }, 100);
+    planificateurFocus.planifier(() => host.productSearchComponent()?.getFocus());
   }
 
   /**
@@ -189,11 +189,12 @@ export function createProductHandling(context: ProductHandlingContext) {
 
     facade.setSelectedProduct(product);
 
-    // Focus sur quantité après sélection
-    setTimeout(() => {
+    // Focus sur quantité après sélection. La remise à 1 passe par la même file : une quantité
+    // rétablie ensuite (équivalent choisi) est demandée après, donc appliquée après.
+    planificateurFocus.planifier(() => {
       host.quantityComponent()?.focusProduitControl();
       host.quantityComponent()?.reset(1);
-    }, 100);
+    });
   }
 
   /**

@@ -6,7 +6,7 @@ import { ButtonComponent, CardComponent, DataTableComponent, LigneNavigableDirec
 import { ICustomer } from '../../../../shared/model';
 import { CustomerService } from '../../../../entities/customer/customer.service';
 import { FormAyantDroitComponent } from '../../../../entities/customer/form-ayant-droit/form-ayant-droit.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 
 @Component({
   selector: 'app-ayant-droit-list-modal',

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { NavApiService, INavRole, IAuthority } from 'app/core/data-access/nav-api.service';
 import { NotificationService } from 'app/shared/services/notification.service';
-import { showCommonModal } from 'app/entities/sales/selling-home/sale-helper';
+import { showCommonModal } from 'app/shared/dialog/show-common-modal';
 import { RoleFormComponent } from './ui/role-form.component';
 import { NgbConfirmDialogService } from '../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { ButtonComponent, DataTableComponent, ToolbarComponent } from '../../../shared/ui';

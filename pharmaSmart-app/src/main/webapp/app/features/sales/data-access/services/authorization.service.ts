@@ -3,7 +3,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { from, Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthorizationModalComponent } from '../../ui/authorization-modal/authorization-modal.component';
-import { HasAuthorityService } from '../../../../entities/sales/service/has-authority.service';
+import { HasAuthorityService } from '../../../../core/auth/has-authority.service';
 import { Authority } from '../../../../shared/constants/authority.constants';
 
 /**

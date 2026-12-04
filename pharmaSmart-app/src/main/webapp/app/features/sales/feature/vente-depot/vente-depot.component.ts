@@ -36,7 +36,7 @@ import {
 } from '../../shared/mixins';
 
 import { AccountService } from '../../../../core/auth/account.service';
-import { UserVendeurService } from '../../../../entities/sales/service/user-vendeur.service';
+import { UserVendeurService } from '../../data-access/services/user-vendeur.service';
 import { TauriPrinterService } from '../../../../shared/services/tauri-printer.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 
@@ -49,6 +49,7 @@ import { IUser } from '../../../../core/user/user.model';
 import { ErrorService } from '../../../../shared/error.service';
 import { SalesHelpPanelComponent } from '../../ui/sales-help-panel/sales-help-panel.component';
 import { SalesHelpService } from '../../data-access/services/sales-help.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 @Component({
   selector: 'app-vente-depot',
@@ -116,6 +117,7 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
 
   // ── Mixins ──────────────────────────────────────────────────
   private readonly spinner = inject(NgxSpinnerService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   private productHandling = createProductHandling({
     facade: this.facade as any,
     customerDisplay: this.customerDisplay,
@@ -467,10 +469,8 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
   }
 
   private focusDepotBox(): void {
-    setTimeout(() => {
-      const depotSelect = document.querySelector('.depot-select .ng-select') as HTMLElement;
-      depotSelect?.focus();
-    }, 50);
+    // Après le ng-select produit, qui reprend le focus en se refermant sur la sélection refusée.
+    this.planificateurFocus.planifier(() => document.querySelector<HTMLElement>('.depot-select .ng-select')?.focus());
   }
 
   private onCommonError(error: any): void {

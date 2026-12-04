@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   computed,
   DestroyRef,
@@ -50,6 +49,7 @@ import {
 import { UninsuredCustomerFormComponent } from '../../../../entities/customer/uninsured-customer-form/uninsured-customer-form.component';
 import { SaleForEditInfo } from '../../../../shared/model/sales.model';
 import { SaleTabHost } from '../../shared/sale-tab-host';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 /**
  * SaleDevisComponent
@@ -87,7 +87,7 @@ import { SaleTabHost } from '../../shared/sale-tab-host';
     NgxSpinnerModule,
   ],
 })
-export class SaleDevisComponent implements OnInit, AfterViewInit, SaleTabHost {
+export class SaleDevisComponent implements OnInit, SaleTabHost {
   // ViewChild references
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
   readonly quantityComponent = computed(() => {
@@ -146,6 +146,7 @@ export class SaleDevisComponent implements OnInit, AfterViewInit, SaleTabHost {
   private spinner = inject(NgxSpinnerService);
   private modalService = inject(NgbModal);
   private destroyRef = inject(DestroyRef);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
 
   // ===== Product Handling Mixin =====
   private productHandling = createProductHandling({
@@ -227,9 +228,7 @@ export class SaleDevisComponent implements OnInit, AfterViewInit, SaleTabHost {
     {
       focusProductSearch: () => this.focusProductSearch(),
       focusQuantity: () => this.productSearchComponent()?.focusProduitControl(),
-      focusCustomer: () => {
-        setTimeout(() => this.searchInput()?.nativeElement.focus(), 100);
-      },
+      focusCustomer: () => this.focaliserRechercheClient(),
       addProduct: () => {
         const product = this.selectedProduct();
         if (product) {
@@ -278,9 +277,12 @@ export class SaleDevisComponent implements OnInit, AfterViewInit, SaleTabHost {
    * Appelée par le composant parent lors du changement de tab
    */
   public focusProductSearch(): void {
-    setTimeout(() => {
-      this.productSearchComponent()?.getFocus();
-    }, 100);
+    this.productHandling.focusProductSearch();
+  }
+
+  /** Ouverture du devis : la recherche client, toujours affichée — un devis exige un client. */
+  public focusInitial(): void {
+    this.focaliserRechercheClient();
   }
 
   ngOnInit(): void {
@@ -294,11 +296,8 @@ export class SaleDevisComponent implements OnInit, AfterViewInit, SaleTabHost {
     this.lifecycle.initializeSubscriptions();
   }
 
-  ngAfterViewInit(): void {
-    // Force le focus sur la recherche client au chargement initial
-    setTimeout(() => {
-      this.searchInput()?.nativeElement.focus();
-    }, 200);
+  private focaliserRechercheClient(): void {
+    this.planificateurFocus.planifier(() => (this.searchInput()?.nativeElement as HTMLInputElement | undefined)?.focus());
   }
 
   // ===== Customer Search & Selection =====

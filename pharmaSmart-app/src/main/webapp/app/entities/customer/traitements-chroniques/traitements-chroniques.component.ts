@@ -6,7 +6,7 @@ import { BadgeComponent, ButtonComponent, DataTableComponent, DetailGridComponen
 import { ErrorService } from 'app/shared/error.service';
 import { NotificationService } from 'app/shared/services/notification.service';
 import { NgbConfirmDialogService } from 'app/shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { CustomerService } from '../customer.service';
 import { ITraitementChronique } from '../customer-fiche.model';
 import { TraitementChroniqueFormComponent } from './traitement-chronique-form.component';

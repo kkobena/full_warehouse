@@ -474,6 +474,23 @@ public class ThirdPartySaleResource {
         return relireVente(venteId, venteDate);
     }
 
+    /**
+     * Comme {@link #updateTiersPayantTaux}, mais renvoie la vente recalculée (parts des tiers
+     * payants, reste à payer) : plus de relecture côté client. Le dépassement de plafond garde sa
+     * sémantique — le taux est enregistré, l'erreur remonte.
+     */
+    @PutMapping(
+            value = "/sales/assurance/update-tiers-payant-taux",
+            params = {SalesResource.VENTE_ID, SalesResource.VENTE_DATE})
+    @Transactional(noRollbackFor = {PlafondVenteException.class})
+    public ResponseEntity<SaleDTO> updateTiersPayantTauxPuisRelire(
+            @Valid @RequestBody UpdateTiersPayantTauxInfo request,
+            @RequestParam(SalesResource.VENTE_ID) Long venteId,
+            @RequestParam(SalesResource.VENTE_DATE) LocalDate venteDate) {
+        saleService.updateTiersPayantTaux(request.clientTiersPayantId(), request.saleId(), request.taux());
+        return relireVente(venteId, venteDate);
+    }
+
     private ResponseEntity<SaleDTO> relireVente(Long venteId, LocalDate venteDate) {
         return ResponseEntity.ok(saleDataService.fetchPurchaseBy(venteId, venteDate));
     }

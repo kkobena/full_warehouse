@@ -22,18 +22,25 @@
 SELECT to_regclass('produit_favori') IS NOT NULL AS table_favoris \gset
 \if :table_favoris
 WITH frequents AS (
-    SELECT sl.produit_id, count(DISTINCT s.id) AS nb_ventes
-      FROM sales s
-           JOIN sales_line sl ON sl.sales_id = s.id
-           JOIN produit p ON p.id = sl.produit_id
-     WHERE s.dtype = 'CashSale'
-       AND s.statut = 'CLOSED'
-       AND s.canceled = FALSE
-       AND s.nature_vente = 'COMPTANT'
-       AND p.status = 'ENABLE'
+    SELECT p.id AS produit_id, COALESCE(v.nb_ventes, 0) AS nb_ventes
+      FROM produit p
+      LEFT JOIN (SELECT sl.produit_id, count(DISTINCT s.id) AS nb_ventes
+                   FROM sales s
+                        JOIN sales_line sl ON sl.sales_id = s.id
+                  WHERE s.dtype = 'CashSale'
+                    AND s.statut = 'CLOSED'
+                    AND s.canceled = FALSE
+                    AND s.nature_vente = 'COMPTANT'
+                  GROUP BY sl.produit_id) v ON v.produit_id = p.id
+     WHERE p.status = 'ENABLE'
        AND p.statut_legal = 'SANS_LISTE'
-     GROUP BY sl.produit_id
-     ORDER BY nb_ventes DESC, sl.produit_id
+       -- VASELINE PURE 250ML en est, vendue ou non : VTE-65 l'ajoute au panier d'un clic sur sa
+       -- tuile (2 060 F). Son stock au rayon est garanti par 23b.
+       AND (v.produit_id IS NOT NULL OR p.libelle = 'VASELINE PURE 250ML')
+       -- Pas le DOLIPRANE 500 mg, le plus vendu : un favori reçoit une réserve (17c), et VTE-41
+       -- veut sa réserve vide (23b) pour montrer le forçage plutôt qu'un transfert.
+       AND p.libelle NOT LIKE 'DOLIPRANE 500 mg%'
+     ORDER BY (p.libelle = 'VASELINE PURE 250ML') DESC, nb_ventes DESC, p.id
      LIMIT 7
 ),
 rupture AS (
@@ -42,6 +49,8 @@ rupture AS (
       FROM produit p
      WHERE p.status = 'ENABLE'
        AND p.statut_legal = 'SANS_LISTE'
+       -- Pas un produit dont 23b repose le stock : la tuile perdrait sa rupture.
+       AND p.libelle NOT IN ('VASELINE PURE 250ML', 'COTON HYDROPHILE 100G')
        AND EXISTS (SELECT 1
                      FROM stock_produit sp JOIN storage st ON st.id = sp.storage_id
                     WHERE sp.produit_id = p.id AND st.storage_type = 'PRINCIPAL')

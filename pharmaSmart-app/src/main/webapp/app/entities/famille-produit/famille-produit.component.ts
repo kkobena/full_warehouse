@@ -8,7 +8,7 @@ import { IFamilleProduit } from '../../shared/model/famille-produit.model';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
 import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { ErrorService } from '../../shared/error.service';
 import { FileUploadDialogComponent } from '../groupe-tiers-payant/file-upload-dialog/file-upload-dialog.component';
 import { finalize } from 'rxjs/operators';

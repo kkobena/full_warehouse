@@ -30,7 +30,7 @@ import {
 } from 'app/shared/ui';
 import { ImportProduitModalComponent } from '../../../../../entities/produit/import-produit-modal/import-produit-modal.component';
 import { IResponseDto } from '../../../../../shared/util/response-dto';
-import { showCommonModal } from '../../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../../shared/dialog/show-common-modal';
 import { ImportProduitReponseModalComponent } from '../../../../../entities/produit/import-produit-reponse-modal/import-produit-reponse-modal.component';
 import { DevisePipe } from 'app/shared/utils/devise';
 

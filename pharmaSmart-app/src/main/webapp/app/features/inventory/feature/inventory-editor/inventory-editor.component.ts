@@ -21,7 +21,7 @@ import { StorageService } from '../../../../entities/storage/storage.service';
 import { RayonService } from '../../../../entities/rayon/rayon.service';
 import { IStorage } from '../../../../shared/model/magasin.model';
 import { IRayon } from '../../../../shared/model/rayon.model';
-import { HasAuthorityService } from '../../../../entities/sales/service/has-authority.service';
+import { HasAuthorityService } from '../../../../core/auth/has-authority.service';
 import { Authority } from '../../../../shared/constants/authority.constants';
 import { ConfigurationService } from '../../../../shared/configuration.service';
 import { InventoryCategoryType } from '../../../../shared/model/store-inventory.model';

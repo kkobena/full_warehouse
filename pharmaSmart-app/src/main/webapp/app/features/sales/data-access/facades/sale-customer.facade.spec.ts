@@ -130,17 +130,15 @@ describe('SaleCustomerFacade', () => {
       expect(store.loading()).toBe(false);
     });
 
-    it('vente assurance : garde le réenregistrement de la vente, puis la relit', () => {
+    it("vente assurance : l'assuré porte la vente, rien n'est retiré ni réenregistré", () => {
       store.setSaleType('ASSURANCE');
+      store.setSelectedCustomer(client);
 
       facade.removeCustomer();
 
-      const maj = httpMock.expectOne(r => r.method === 'PUT' && r.url.endsWith('api/sales/assurance'));
-      expect(maj.request.body.customerId).toBeUndefined();
-      maj.flush({});
-      httpMock.expectOne(r => r.method === 'GET' && r.url.endsWith('api/sales/7/2026-12-03')).flush(venteRecue);
-
-      expect(store.lastEvent()?.type).toBe('CUSTOMER_REMOVED');
+      httpMock.expectNone(() => true);
+      expect(store.selectedCustomer()).toEqual(client);
+      expect(store.lastEvent()?.type).not.toBe('CUSTOMER_REMOVED');
     });
   });
 

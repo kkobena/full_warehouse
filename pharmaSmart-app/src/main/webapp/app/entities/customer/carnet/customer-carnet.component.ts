@@ -18,7 +18,7 @@ import { ITiersPayant } from '../../../shared/model';
 import { TiersPayantService } from '../../tiers-payant/tierspayant.service';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { HttpResponse } from '@angular/common/http';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { FormTiersPayantComponent } from '../../tiers-payant/form-tiers-payant/form-tiers-payant.component';
 import { Observable, Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';

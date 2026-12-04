@@ -52,7 +52,7 @@ import {
 import { FicheClientPanelService } from '../../data-access/services/fiche-client-panel.service';
 import { OrdonnancePanelService } from '../../data-access/services/ordonnance-panel.service';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
-import { UserVendeurService } from '../../../../entities/sales/service/user-vendeur.service';
+import { UserVendeurService } from '../../data-access/services/user-vendeur.service';
 import { IUser } from '../../../../core/user/user.model';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
 import { MagasinService } from 'app/features/magasin/data-access/services/magasin.service';
@@ -72,10 +72,11 @@ import { NotificationService } from '../../../../shared/services/notification.se
 import { ScanAudioFeedbackService } from '../../../../shared/services/scan-audio-feedback.service';
 import { SalesScannerService } from '../../data-access/services/sales-scanner.service';
 import { ScanOrchestratorService } from '../../../../shared/scanner';
-import { SaleType } from '../../../../entities/sales/selling-home/sale-helper';
+import { SaleType } from '../../models/enumerations/sale-type.enum';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { AbilityService } from '../../../../core/auth/ability.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 @Component({
   selector: 'app-sales-home',
@@ -122,6 +123,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   protected readonly ordonnancePanel = inject(OrdonnancePanelService);
   protected userVendeurService = inject(UserVendeurService); // Pour liste vendeurs uniquement
   private readonly confirmDialog = inject(NgbConfirmDialogService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   // Références aux composants enfants (tabs) pour déléguer l'ajout de produits
   protected saleCreation = viewChild<SaleCreationComponent>(SaleCreationComponent);
   protected saleAssurance = viewChild<SaleAssuranceComponent>(SaleAssuranceComponent);
@@ -350,6 +352,15 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    // Focus d'arrivée sur l'écran, décidé par l'onglet affiché (le devis ouvert par sa route,
+    // notamment) — mais seulement si personne ne l'a déjà : au comptant, la recherche produit se
+    // l'est donné à sa création, et le caissier y tape peut-être déjà. La reprendre refermerait sa
+    // liste de suggestions (getFocus ferme le ng-select).
+    this.planificateurFocus.planifier(() => {
+      if (!document.activeElement || document.activeElement === document.body) {
+        this.ongletActif()?.focusInitial();
+      }
+    });
     if (!this.isPresaleMode()) {
       this.loadPendingSalesCount();
       interval(60000)
@@ -680,12 +691,13 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Met le focus sur le champ de recherche produit du composant enfant actif
-   * NOTE: Appelé lors du changement de tab ou après actions (ajout/modification produit)
-   * Pour le focus INITIAL sur recherche client (ASSURANCE/CARNET), voir ngAfterViewChecked des composants enfants
+   * Rend le focus à l'onglet actif, qui le place lui-même (`focusInitial`) : recherche produit au
+   * comptant, recherche client en assurance et carnet tant qu'aucun client n'est choisi.
+   * Appelé au changement d'onglet et après les actions de l'écran (reprise, scan, chargement).
    */
   private focusActiveTab(): void {
-    setTimeout(() => this.ongletActif()?.focusProductSearch(), 100);
+    // Après le rendu : l'onglet qu'on vient d'activer existe, et décide seul de son focus d'ouverture.
+    this.planificateurFocus.planifier(() => this.ongletActif()?.focusInitial());
   }
 
   /**

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { AccountService } from '../../../core/auth/account.service';
-import { AbilityService } from '../../../core/auth/ability.service';
+import { AccountService } from './account.service';
+import { AbilityService } from './ability.service';
 
 /**
  * Service de vérification des permissions.

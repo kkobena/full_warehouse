@@ -13,7 +13,7 @@ import { NGB_DATE_OFFSET_MONTHS, NGB_DATE_TO_ISO } from 'app/shared/util/warehou
 import { ISales } from 'app/shared/model/sales.model';
 import { ISalesLine } from 'app/shared/model/sales-line.model';
 import { CustomerService } from '../customer.service';
-import { SalesService } from '../../sales/sales.service';
+import { SalesService } from '../../../features/sales/data-access/services/sales.service';
 
 /** Onglet « Achats » de la fiche client : historique des ventes clôturées et détail de la facture sélectionnée. */
 @Component({

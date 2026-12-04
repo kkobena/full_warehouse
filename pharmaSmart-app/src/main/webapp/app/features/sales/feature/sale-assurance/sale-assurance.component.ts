@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -34,8 +33,8 @@ import {
 } from '../../ui';
 import { AssureFormStepComponent } from '../../../../entities/customer/assure-form-step/assure-form-step.component';
 import { FormAyantDroitComponent } from '../../../../entities/customer/form-ayant-droit/form-ayant-droit.component';
-import { AddComplementaireComponent } from '../../../../entities/sales/selling-home/assurance/add-complementaire/add-complementaire.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { AddComplementaireComponent } from '../../ui/add-complementaire/add-complementaire.component';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { PaymentCompleteEvent, PaymentModeComponent } from '../../ui/payment-mode/payment-mode.component';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
 import { CustomerSearchService } from '../../data-access/services/customer-search.service';
@@ -56,6 +55,7 @@ import {
 import { SaleForEditInfo } from '../../../../shared/model/sales.model';
 import { IThirdPartySaleLine } from '../../../../shared/model/third-party-sale-line';
 import { SaleTabHost } from '../../shared/sale-tab-host';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 /**
  * Composant Container : Création de vente ASSURANCE
@@ -89,7 +89,7 @@ import { SaleTabHost } from '../../shared/sale-tab-host';
     NgxSpinnerModule,
   ],
 })
-export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHost {
+export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
   readonly quantityComponent = computed(() => {
     const section = this.productSearchComponent();
@@ -174,6 +174,7 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
   private modalService = inject(NgbModal);
   private destroyRef = inject(DestroyRef);
   private spinner = inject(NgxSpinnerService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   // Computed pour convertir l'input isCashRegisterOpen en Signal<boolean>
   private isCashRegisterOpenSignal = computed(() => (this.isCashRegisterOpen() ?? false) || this.caisseOuverteIci());
   /**
@@ -308,8 +309,8 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
       // Initialiser les tiers payants dans le composant UI (remplace l'ancien effect)
       this.insuranceDataBar()?.initializeFromCustomer(customer);
 
-      // Focus sur le premier champ de numéro de bon
-      setTimeout(() => this.insuranceDataBar()?.focusFirstBon(), 100);
+      // Focus sur le premier champ de numéro de bon (la barre attend le rendu de ses champs)
+      this.insuranceDataBar()?.focusFirstBon();
     },
   });
 
@@ -350,7 +351,7 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
       if (currentSale?.saleId) {
         const updatedTiersPayants = currentSale.tiersPayants || [];
         this.insuranceDataBar()?.updateTiersPayants(updatedTiersPayants);
-        setTimeout(() => this.productHandling.focusProductSearch(), 200);
+        this.productHandling.focusProductSearch();
       }
     },
   });
@@ -393,15 +394,17 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
         const updatedTiersPayants = [...currentTiersPayants, newTiersPayant];
         this.insuranceDataBar()?.updateTiersPayants(updatedTiersPayants);
       }
-      setTimeout(() => this.insuranceDataBar()?.focusLastBon(), 100);
+      this.insuranceDataBar()?.focusLastBon();
     });
   }
 
-  ngAfterViewInit(): void {
-    // Force le focus sur la recherche client au chargement initial
-    setTimeout(() => {
-      this.insuranceDataBar()?.searchInput()?.nativeElement.focus();
-    }, 200);
+  /** Ouverture de l'onglet : la recherche client si elle est affichée, sinon la recherche produit. */
+  public focusInitial(): void {
+    this.planificateurFocus.planifier(() => {
+      if (!this.insuranceDataBar()?.focaliserRechercheClient()) {
+        this.productSearchComponent()?.getFocus();
+      }
+    });
   }
 
   /**
@@ -473,9 +476,7 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
         const total = currentSale.salesAmount || 0;
         this.customerDisplay.updateDisplayForTotal(total);
         // Focus sur le champ cash du payment-mode déjà affiché
-        setTimeout(() => {
-          this.paymentModeComponent()?.focusFirstMode();
-        }, 100);
+        this.paymentModeComponent()?.focusFirstMode();
       }
     }
   }
@@ -917,9 +918,7 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
     }
     currentSale.differe = true;
     this.isDiffere.set(true);
-    setTimeout(() => {
-      this.paymentModeComponent()?.focusCommentInput();
-    }, 100);
+    this.paymentModeComponent()?.focusCommentInput();
   }
 
   private removeTiersPayantLocally(tiersPayant: IClientTiersPayant): void {
@@ -1044,9 +1043,7 @@ export class SaleAssuranceComponent implements OnInit, AfterViewInit, SaleTabHos
 
   private focusCustomerSearch(): void {
     // Focus sur le champ de recherche client dans la barre assurance
-    setTimeout(() => {
-      this.insuranceDataBar()?.searchInput()?.nativeElement.focus();
-    }, 100);
+    this.planificateurFocus.planifier(() => this.insuranceDataBar()?.focaliserRechercheClient());
   }
 
   private resetForNewSale(): void {

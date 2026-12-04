@@ -121,6 +121,27 @@ SELECT u.*, row_number() OVER (ORDER BY u.prio, md5(u.cis)) AS rang
 -- Surplus d'isolées : on garde de quoi atteindre mille produits (marge pour les rejets de DCI).
 DELETE FROM tmp_bdpm_sel WHERE rang > 1080;
 
+-- Spécialités NOMMÉES par un parcours de vente : présentes quoi que donne le tirage ci-dessus.
+-- Le tirage est stable pour un référentiel donné, mais il suffit qu'il change pour qu'un
+-- parcours cherche un produit absent (« Aucun résultat ») et échoue sans rien dire du code.
+--   LEVEMIR FLEXPEN              VTE-22 : produit thermosensible écarté du restock (2 340 F,
+--                                prix d'une isolée, voir § 4)
+--   ALLOPURINOL BIOGARAN 200 mg  VTE-42 : transfert réserve → rayon (stock posé par 23b)
+--   ITRACONAZOLE TEVA 100 mg     VTE-43, STK-20/21, REF-55/56 : boîte déconditionnable (§ 9)
+-- Absentes du tirage, elles sont ajoutées (rang 0, priorité 0) ; les produits déjà retenus gardent
+-- leur ordre d'insertion, donc leurs identifiants. Présentes, elles gardent leur rang — et c'est
+-- pourquoi la coupe à mille (§ 3) les exempte : LEVEMIR, tiré avec un rang élevé, y tombait.
+CREATE TEMP TABLE tmp_bdpm_nommees (libelle text PRIMARY KEY);
+INSERT INTO tmp_bdpm_nommees VALUES ('LEVEMIR FLEXPEN 100 Unités/mL, solution injectable en stylo prérempli'),
+                                    ('ALLOPURINOL BIOGARAN 200 mg, comprimé'),
+                                    ('ITRACONAZOLE TEVA 100 mg, gélule');
+
+INSERT INTO tmp_bdpm_sel (cis, libelle, forme, gid, tg, nsa, homeo, prio, rm, rang)
+SELECT c.cis, c.libelle, c.forme, c.gid, c.tg, c.nsa, c.homeo, 0, 1, 0
+  FROM tmp_bdpm_c c
+ WHERE c.libelle IN (SELECT libelle FROM tmp_bdpm_nommees)
+   AND NOT EXISTS (SELECT 1 FROM tmp_bdpm_sel s WHERE s.libelle = c.libelle);
+
 -- ---------------------------------------------------------------------------
 -- 3. Substances actives : toute molécule retenue existe dans le catalogue des DCI
 -- ---------------------------------------------------------------------------
@@ -162,7 +183,8 @@ DELETE FROM tmp_bdpm_sel s
  WHERE s.nsa = 2 AND (SELECT count(*) FROM tmp_bdpm_sa a WHERE a.cis = s.cis) < 2;
 
 DELETE FROM tmp_bdpm_sel WHERE rang > (SELECT rang FROM (
-    SELECT rang, row_number() OVER (ORDER BY prio, md5(cis)) AS n FROM tmp_bdpm_sel) x WHERE n = 1000);
+    SELECT rang, row_number() OVER (ORDER BY prio, md5(cis)) AS n FROM tmp_bdpm_sel) x WHERE n = 1000)
+   AND libelle NOT IN (SELECT libelle FROM tmp_bdpm_nommees);
 
 -- ---------------------------------------------------------------------------
 -- 4. Prix de référence : un prix de groupe pour les génériques, par hachage pour le reste
@@ -253,6 +275,26 @@ JOIN famille_produit f ON f.code = CASE WHEN s.homeo THEN '1040'
                                         ELSE '1030' END
 JOIN tva t ON t.taux = CASE WHEN s.homeo THEN 18 ELSE 0 END
 ON CONFLICT (libelle, type_produit) DO NOTHING;
+
+-- Les spécialités nommées par les parcours (§ 2) sont au catalogue : sinon on dit à quelle étape
+-- elles sont tombées, ici, plutôt qu'un parcours « Aucun résultat » au bout de la campagne.
+DO $$
+DECLARE
+    v_nom   text;
+    v_cis   text;
+BEGIN
+    FOR v_nom IN SELECT libelle FROM tmp_bdpm_nommees LOOP
+        CONTINUE WHEN EXISTS (SELECT 1 FROM produit WHERE libelle = v_nom AND type_produit = 'PACKAGE');
+        SELECT cis INTO v_cis FROM ref_specialite WHERE libelle = v_nom;
+        RAISE EXCEPTION 'Spécialité nommée absente du catalogue : « % » (cis %) — candidate : %, retenue : %, molécule rattachée : %, prix : %, CIP : %',
+            v_nom, v_cis,
+            EXISTS (SELECT 1 FROM tmp_bdpm_c WHERE cis = v_cis),
+            EXISTS (SELECT 1 FROM tmp_bdpm_sel WHERE cis = v_cis),
+            EXISTS (SELECT 1 FROM tmp_bdpm_sa WHERE cis = v_cis AND rang = 1),
+            EXISTS (SELECT 1 FROM tmp_bdpm_prix WHERE cis = v_cis),
+            EXISTS (SELECT 1 FROM tmp_cip_bdpm WHERE cis = v_cis);
+    END LOOP;
+END $$;
 
 -- Stupéfiants et psychotropes : la traçabilité du lot est obligatoire et le retour interdit
 -- (StatutLegal.isRetourInterdit). Sans un seul produit concerné, le refus de retour ne peut
@@ -359,7 +401,9 @@ SELECT p.id AS boite_id,
   JOIN famille_produit f ON f.id = p.famille_id AND f.code IN ('1030', '1050')
  WHERE s.forme ~* '^(comprimé|gélule)'
    AND p.statut_legal NOT IN ('STUPEFIANTS', 'PSO')
- ORDER BY md5(p.id::text)
+ -- La boîte des parcours de déconditionnement (VTE-43, STK-20/21, REF-55/56) d'abord : le
+ -- tirage par identifiant change avec l'ordre d'insertion, et elle n'en sortait plus.
+ ORDER BY (p.libelle = 'ITRACONAZOLE TEVA 100 mg, gélule') DESC, md5(p.id::text)
  LIMIT 25;
 
 UPDATE produit p
@@ -432,6 +476,7 @@ DROP TABLE tmp_bdpm_produit;
 DROP TABLE tmp_bdpm_prix;
 DROP TABLE tmp_bdpm_sa;
 DROP TABLE tmp_bdpm_sel;
+DROP TABLE tmp_bdpm_nommees;
 DROP TABLE tmp_bdpm_c;
 
 DO $$

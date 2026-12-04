@@ -48,7 +48,7 @@ insidieux que l'arrêt franc ci-dessus, qui ne concerne que les caractères hors
 
 ### 1. Créer la base
 
-Les trois étapes sont **volontairement distinctes** : elles n'ont ni les mêmes prérequis, ni
+Les étapes sont **volontairement distinctes** : elles n'ont ni les mêmes prérequis, ni
 les mêmes droits, ni la même fréquence. Les enchaîner dans un seul script rendrait illisible
 la cause d'un échec.
 
@@ -85,6 +85,18 @@ mvnw.cmd flyway:migrate ^
 
 Le mot de passe est celui de `application-dev.yml`. Si `create_database.sql` a créé le rôle
 avec un autre (`-v pwd=...`), utiliser celui-là.
+
+### 2 bis. Charger le référentiel médicament (BDPM)
+
+Flyway **crée** les tables `ref_*` (`V2.1.19`) mais ne les **remplit pas**. Sans ce chargement,
+`03c_produits_bdpm.sql` s'arrête sur « 0 produit issu du référentiel », et `run_all.sql` avec lui.
+
+```bash
+cd scripts/sql
+psql -U pharma_smart -d pharma_smart_demo -v ON_ERROR_STOP=1 -f run_all.sql
+```
+
+Une fois par base : `00_reset.sql` préserve ces tables, et le script est rejouable (upsert).
 
 ### 3. Charger les données
 
@@ -148,11 +160,10 @@ par les scripts `03c`, `14d`, `17c`, `20` à `23`.
 
 ### Référentiel médicament (BDPM) et DCI
 
-Les tables `ref_*` sont chargées par **Flyway** (`V2.1.19`, `V2.1.28` à `V2.1.31`) ;
-`00_reset.sql` les préserve. `03c` constitue les 1 000 médicaments du catalogue à partir de **vraies spécialités**
+Les tables `ref_*` sont **créées** par Flyway (`V2.1.19`) et **remplies** par
+`scripts/sql/run_all.sql` (étape 2 bis) ; `00_reset.sql` les préserve. `03c` constitue les 1 000 médicaments du catalogue à partir de **vraies spécialités**
 (avec leurs vrais CIP et EAN13), avec leur DCI ; `20` joue le rapprochement
-produit/spécialité et pose des décisions (validées, rejetées, en attente). Les fichiers de
-`scripts/sql/` ne servent plus qu'à recharger ce référentiel hors Flyway.
+produit/spécialité et pose des décisions (validées, rejetées, en attente).
 
 Limites assumées : les retours clients sont tous *non restockables* (quarantaine), car
 `validerRetour` crédite le stock sans toucher aux lots, ce qui briserait l'invariant ; les
@@ -186,6 +197,7 @@ la fenêtre récente.
 | `13_consommations.sql` | Cumuls mensuels par contrat et par organisme. |
 | `14_facturation.sql` | Factures tiers-payant mensuelles par organisme. |
 | `15_reference.sql` | Compteurs de numérotation par jour et par type. |
+| `23b_etats_parcours_vente.sql` | États de stock NOMMÉS par les parcours de vente (rayon et réserve de quelques produits précis : transfert proposé, avoir, forçage, déconditionnement, favori). Après tout ce qui touche au stock, avant `24`, pour que le journal retombe sur ces états. |
 | `24_mouvements.sql` | Journal des mouvements (tous types), inventaires d'ouverture et annuel, photos de stock. En dernier. |
 | `25_objectifs_pilotage.sql` | Objectifs mensuels du pilotage (CA TTC, marge, taux de marge, taux de remise), années N et N-1. |
 | `26_agregats_pilotage.sql` | Agrégats du pilotage (ventes, achats, encaissements, stock mensuel) sur tout l'historique : sans lui, les onglets du pilotage ne voient que la dernière semaine. Après 24. |

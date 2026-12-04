@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   computed,
   DestroyRef,
@@ -33,7 +32,7 @@ import {
 import { PaymentCompleteEvent, PaymentModeComponent } from '../../ui/payment-mode/payment-mode.component';
 import { CashRegisterFormComponent } from '../../../../entities/cash-register/user-cash-register/cash-register-form/cash-register-form.component';
 import { CustomerCarnetComponent } from '../../../../entities/customer/carnet/customer-carnet.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -51,6 +50,7 @@ import {
 } from '../../shared/mixins';
 import { SaleForEditInfo } from '../../../../shared/model/sales.model';
 import { SaleTabHost } from '../../shared/sale-tab-host';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 /**
  * SaleCarnetComponent
@@ -86,7 +86,7 @@ import { SaleTabHost } from '../../shared/sale-tab-host';
     NgxSpinnerModule,
   ],
 })
-export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
+export class SaleCarnetComponent implements OnInit, SaleTabHost {
   // Services
 
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
@@ -151,6 +151,7 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
   private customerDisplay = inject(CustomerDisplayService);
   private customerSearchService = inject(CustomerSearchService);
   private spinner = inject(NgxSpinnerService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   private modalService = inject(NgbModal);
   private destroyRef = inject(DestroyRef);
   // Computed pour convertir l'input isCashRegisterOpen en Signal<boolean>
@@ -232,8 +233,8 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
       // Initialiser les tiers payants dans le composant UI
       this.insuranceDataBar()?.initializeFromCustomer(customer);
 
-      // Focus sur le premier champ de numéro de bon
-      setTimeout(() => this.insuranceDataBar()?.focusFirstBon(), 100);
+      // Focus sur le premier champ de numéro de bon (la barre attend le rendu de ses champs)
+      this.insuranceDataBar()?.focusFirstBon();
     },
   });
   // ===== Payment Handling Mixin =====
@@ -282,7 +283,7 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
       focusProductSearch: () => this.focusProductSearch(),
       focusQuantity: () => this.productSearchComponent()?.focusProduitControl(),
       focusCustomer: () => {
-        setTimeout(() => this.insuranceDataBar()?.searchInput()?.nativeElement.focus(), 100);
+        this.planificateurFocus.planifier(() => this.insuranceDataBar()?.focaliserRechercheClient());
       },
       addProduct: () => {
         const product = this.selectedProduct();
@@ -312,7 +313,7 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
       if (currentSale?.saleId) {
         const updatedTiersPayants = currentSale.tiersPayants || [];
         this.insuranceDataBar()?.updateTiersPayants(updatedTiersPayants);
-        setTimeout(() => this.productHandling.focusProductSearch(), 200);
+        this.productHandling.focusProductSearch();
       }
     },
   });
@@ -334,9 +335,7 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
    * Appelée par le composant parent lors du changement de tab
    */
   public focusProductSearch(): void {
-    setTimeout(() => {
-      this.productSearchComponent()?.getFocus();
-    }, 100);
+    this.productHandling.focusProductSearch();
   }
 
   ngOnInit(): void {
@@ -357,11 +356,13 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
     this.lifecycle.initializeSubscriptions();
   }
 
-  ngAfterViewInit(): void {
-    // Force le focus sur la recherche client au chargement initial
-    setTimeout(() => {
-      this.insuranceDataBar()?.searchInput()?.nativeElement.focus();
-    }, 200);
+  /** Ouverture de l'onglet : la recherche client si elle est affichée, sinon la recherche produit. */
+  public focusInitial(): void {
+    this.planificateurFocus.planifier(() => {
+      if (!this.insuranceDataBar()?.focaliserRechercheClient()) {
+        this.productSearchComponent()?.getFocus();
+      }
+    });
   }
 
   // ===== Handlers pour InsuranceDataBarComponent =====
@@ -406,9 +407,7 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
         this.customerDisplay.updateDisplayForTotal(total);
 
         // Focus sur le champ cash
-        setTimeout(() => {
-          this.paymentModeComponent()?.focusFirstMode();
-        }, 100);
+        this.paymentModeComponent()?.focusFirstMode();
       }
     }
   }
@@ -768,9 +767,7 @@ export class SaleCarnetComponent implements OnInit, AfterViewInit, SaleTabHost {
     }
     currentSale.differe = true;
     this.isDiffere.set(true);
-    setTimeout(() => {
-      this.paymentModeComponent()?.focusCommentInput();
-    }, 100);
+    this.paymentModeComponent()?.focusCommentInput();
   }
 
   // ===== Handlers pour remise globale (depuis ProductListComponent caption) =====

@@ -11,7 +11,7 @@ import { ActivatedRoute, Data, ParamMap, RouterLink } from '@angular/router';
 import { Statut } from '../../../shared/model/enumerations/statut.model';
 import { ImportProduitModalComponent } from '../../produit/import-produit-modal/import-produit-modal.component';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { ImportProduitReponseModalComponent } from '../../produit/import-produit-reponse-modal/import-produit-reponse-modal.component';
 import { combineLatest } from 'rxjs';
 import { FormsModule } from '@angular/forms';

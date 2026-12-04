@@ -1,5 +1,5 @@
-import { ICustomer } from '../../../shared/model';
-import { IThirdPartySaleLine } from '../../../shared/model/third-party-sale-line';
+import { ICustomer } from '../../../../shared/model/index';
+import { IThirdPartySaleLine } from '../../../../shared/model/third-party-sale-line';
 
 export class UpdateSale {
   id: number;

@@ -130,8 +130,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/comptant/add-remise")
     suspend fun addDiscountToCashSale(
-        @Body updateSaleInfo: UpdateSaleInfo
-    ): Response<Void>
+        @Body updateSaleInfo: UpdateSaleInfo,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Remove discount from cash sale
@@ -139,8 +141,10 @@ interface SalesApiService {
     @DELETE("api/sales/comptant/remove-remise/{id}/{saleDate}")
     suspend fun removeDiscountFromCashSale(
         @Path("id") id: Long,
-        @Path("saleDate") saleDate: String
-    ): Response<Void>
+        @Path("saleDate") saleDate: String,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Add discount to assurance sale
@@ -148,8 +152,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/assurance/add-remise")
     suspend fun addDiscountToAssuranceSale(
-        @Body updateSaleInfo: UpdateSaleInfo
-    ): Response<Void>
+        @Body updateSaleInfo: UpdateSaleInfo,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Add discount to carnet sale
@@ -158,8 +164,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/assurance/add-remise")
     suspend fun addDiscountToCarnetSale(
-        @Body updateSaleInfo: UpdateSaleInfo
-    ): Response<Void>
+        @Body updateSaleInfo: UpdateSaleInfo,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Set sale line quantity requested (for comptant sales)
@@ -168,8 +176,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/set-item/quantity-requested")
     suspend fun updateItemQuantityComptant(
-        @Body saleLine: SaleLine
-    ): Response<SaleLine>
+        @Body saleLine: SaleLine,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Set sale line quantity requested (for assurance/carnet sales)
@@ -178,8 +188,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/set-item/quantity-requested/assurance")
     suspend fun updateItemQuantityAssurance(
-        @Body saleLine: SaleLine
-    ): Response<SaleLine>
+        @Body saleLine: SaleLine,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Update sale line price (requires authorization)
@@ -188,8 +200,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/update-item/price")
     suspend fun updateItemPrice(
-        @Body saleLine: SaleLine
-    ): Response<SaleLine>
+        @Body saleLine: SaleLine,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Delete sale line by ID and date (requires authorization)
@@ -200,8 +214,10 @@ interface SalesApiService {
     @DELETE("api/sales/delete-item/{id}/{saleDate}")
     suspend fun deleteItem(
         @Path("id") id: Long,
-        @Path("saleDate") saleDate: String
-    ): Response<Void>
+        @Path("saleDate") saleDate: String,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Create new COMPTANT sale with first product line
@@ -220,8 +236,10 @@ interface SalesApiService {
      */
     @POST("api/sales/add-item/comptant")
     suspend fun addItemToComptantSale(
-        @Body saleLine: SaleLine
-    ): Response<SaleLine>
+        @Body saleLine: SaleLine,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Create new ASSURANCE/CARNET sale (VO) with first product line
@@ -240,8 +258,10 @@ interface SalesApiService {
      */
     @POST("api/sales/add-item/assurance")
     suspend fun addItemToVOSale(
-        @Body saleLine: SaleLine
-    ): Response<SaleLine>
+        @Body saleLine: SaleLine,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Finalize COMPTANT sale with payments
@@ -306,8 +326,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/assurance/ayant-droit")
     suspend fun addAyantDroit(
-        @Body updateSaleInfo: UpdateSaleInfo
-    ): Response<Void>
+        @Body updateSaleInfo: UpdateSaleInfo,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Remove discount from assurance/carnet sale
@@ -316,8 +338,10 @@ interface SalesApiService {
     @DELETE("api/sales/assurance/remove-remise/{id}/{saleDate}")
     suspend fun removeDiscountFromAssuranceSale(
         @Path("id") id: Long,
-        @Path("saleDate") saleDate: String
-    ): Response<Void>
+        @Path("saleDate") saleDate: String,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Add complementary tiers payant to assurance sale
@@ -327,8 +351,10 @@ interface SalesApiService {
     suspend fun addTiersPayantToSale(
         @Path("id") id: Long,
         @Path("saleDate") saleDate: String,
-        @Body clientTiersPayant: ClientTiersPayant
-    ): Response<Void>
+        @Body clientTiersPayant: ClientTiersPayant,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Remove tiers payant from assurance sale
@@ -338,8 +364,10 @@ interface SalesApiService {
     suspend fun removeTiersPayantFromSale(
         @Path("tiersPayantId") tiersPayantId: Long,
         @Path("id") id: Long,
-        @Path("saleDate") saleDate: String
-    ): Response<Void>
+        @Path("saleDate") saleDate: String,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 
     /**
      * Update tiers payant coverage rate on assurance sale
@@ -347,8 +375,10 @@ interface SalesApiService {
      */
     @PUT("api/sales/assurance/update-tiers-payant-taux")
     suspend fun updateTiersPayantTaux(
-        @Body request: UpdateTiersPayantTauxRequest
-    ): Response<Void>
+        @Body request: UpdateTiersPayantTauxRequest,
+        @Query("venteId") venteId: Long,
+        @Query("venteDate") venteDate: String
+    ): Response<Sale>
 }
 
 data class UpdateTiersPayantTauxRequest(

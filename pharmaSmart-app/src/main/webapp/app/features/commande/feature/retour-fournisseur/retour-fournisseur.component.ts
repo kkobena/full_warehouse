@@ -15,7 +15,7 @@ import { ITEMS_PER_PAGE } from 'app/shared/constants/pagination.constants';
 import { NGB_DATE_TO_ISO } from 'app/shared/util/warehouse-util';
 import { RetourBonService } from '../../../../entities/commande/retour_fournisseur/retour-bon.service';
 import { SupplierResponseModalComponent } from '../../../../entities/commande/retour_fournisseur/supplier-response-modal.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { AvoirEncoursComponent } from './avoir-encours/avoir-encours.component';
 import { AvoirFournisseurService } from '../../../../entities/commande/retour_fournisseur/avoir-fournisseur.service';
 import { BlobDownloadService } from '../../../../shared/services/blob-download.service';

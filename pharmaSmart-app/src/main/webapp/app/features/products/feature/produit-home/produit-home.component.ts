@@ -28,7 +28,7 @@ import { ProduitListComponent, ProduitMenuAction } from '../../ui/produit-list/p
 import { ProduitDetailPanelComponent } from '../../ui/produit-detail-panel/produit-detail-panel.component';
 import { ImportProduitModalComponent } from '../../../../entities/produit/import-produit-modal/import-produit-modal.component';
 import { IResponseDto } from '../../../../shared/util/response-dto';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { ImportProduitReponseModalComponent } from '../../../../entities/produit/import-produit-reponse-modal/import-produit-reponse-modal.component';
 import { CommandeRapideModalComponent } from '../../ui/commande-rapide-modal/commande-rapide-modal.component';
 import { ProduitGeneriquesModalComponent } from '../../ui/generiques-modal/produit-generiques-modal.component';

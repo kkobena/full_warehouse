@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ButtonComponent, PasswordComponent } from '../../../../shared/ui';
-import { VoSalesService } from '../../../../entities/sales/service/vo-sales.service';
-import { SalesService } from '../../../../entities/sales/sales.service';
+import { VoSalesService } from '../../data-access/services/vo-sales.service';
+import { SalesService } from '../../data-access/services/sales.service';
 import { UtilisationCleSecurite } from '../../../../entities/action-autorisation/utilisation-cle-securite.model';
 
 /**

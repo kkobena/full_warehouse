@@ -7,7 +7,7 @@ import { AssureFormStepService } from './assure-form-step.service';
 import { CustomerService } from '../customer.service';
 import { ErrorService } from '../../../shared/error.service';
 import { FormTiersPayantComponent } from '../../tiers-payant/form-tiers-payant/form-tiers-payant.component';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';

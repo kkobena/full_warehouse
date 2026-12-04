@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { SERVER_API_URL } from 'app/app.constants';
 import { createRequestOptions } from 'app/shared/util/request-util';
 import { ISales } from 'app/shared/model/sales.model';
-import { UpdateSale } from './customer-edit-modal/update-sale.model';
+import { UpdateSale } from '../../ui/customer-edit-modal/update-sale.model';
 
 type EntityArrayResponseType = HttpResponse<ISales[]>;
 

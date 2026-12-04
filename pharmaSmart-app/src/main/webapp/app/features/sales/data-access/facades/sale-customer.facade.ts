@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { catchError, EMPTY, finalize, switchMap } from 'rxjs';
+import { catchError, EMPTY, finalize } from 'rxjs';
 import { SalesStore } from '../store/sales.store';
 import { SalesApiService } from '../services/sales-api.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -10,8 +10,7 @@ import { IClientTiersPayant, ICustomer } from '../../../../shared/model';
  * Customer Facade — Client, tiers payants
  *
  * Client, ayant droit et tiers payants : le serveur renvoie la vente recalculée, posée telle quelle
- * (lot 5). Seul le retrait de l'assuré (assurance / carnet, sans écran qui y mène) relit encore la
- * vente après l'avoir réenregistrée entière.
+ * (lot 5), sans relecture.
  */
 /** Fourni par l'écran (voir `sales-providers.ts`), pas à la racine : un état par écran — lot 8. */
 @Injectable()
@@ -59,27 +58,25 @@ export class SaleCustomerFacade {
       });
   }
 
+  /**
+   * Retire le client d'une vente COMPTANT (route dédiée, vente recalculée en réponse).
+   *
+   * Sur une vente assurance ou carnet, l'assuré porte les tiers payants : le retirer n'a pas de sens,
+   * et aucun écran n'y mène (le panneau client n'est affiché qu'au comptant). La branche qui le
+   * faisait réenregistrait la vente entière puis la relisait ; elle est retirée — l'appel n'a pas
+   * d'effet. On change d'assuré par `setCustomer`.
+   */
   removeCustomer(): void {
     const currentSale = this.store.currentSale();
-    if (!currentSale?.saleId) {
+    if (!currentSale?.saleId || this.store.saleType() !== 'COMPTANT') {
       return;
     }
 
     this.store.setLoading(true);
     this.store.setSelectedCustomer(null);
 
-    // Au comptant, la route dédiée renvoie la vente recalculée. Le test d'origine portait sur
-    // `natureVente === 'VO'`, valeur que `natureVente` (COMPTANT / ASSURANCE / CARNET) ne prend
-    // jamais : une vente comptant partait sur l'enregistrement d'une vente assurance.
-    // Aucun écran ne retire l'assuré d'une vente assurance ou carnet ; l'appel historique est gardé.
-    const retrait$ =
-      this.store.saleType() === 'COMPTANT'
-        ? this.apiService.removeCustomerFromCashSale(currentSale.saleId)
-        : this.apiService
-            .updateAssuranceSale({ ...currentSale, customerId: undefined })
-            .pipe(switchMap(() => this.apiService.findSale(currentSale.saleId!)));
-
-    retrait$
+    this.apiService
+      .removeCustomerFromCashSale(currentSale.saleId)
       .pipe(
         catchError(error => {
           console.error('Error removing customer:', error);

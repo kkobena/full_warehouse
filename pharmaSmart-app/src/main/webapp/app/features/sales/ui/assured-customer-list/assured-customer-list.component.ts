@@ -1,10 +1,10 @@
 import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
-import { ICustomer, ISales } from '../../../shared/model';
-import { CustomerService } from '../../customer/customer.service';
+import { ICustomer, ISales } from '../../../../shared/model/index';
+import { CustomerService } from '../../../../entities/customer/customer.service';
 import { FormsModule } from '@angular/forms';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { ITEMS_PER_PAGE } from '../../../shared/constants/pagination.constants';
-import { CurrentSaleService } from '../service/current-sale.service';
+import { ITEMS_PER_PAGE } from '../../../../shared/constants/pagination.constants';
+import { CurrentSaleService } from '../../data-access/services/current-sale.service';
 import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -17,7 +17,7 @@ import {
   DataTableComponent,
   LigneNavigableDirective,
   IconFieldComponent,
-} from '../../../shared/ui';
+} from '../../../../shared/ui/index';
 
 @Component({
   selector: 'app-assured-customer-list',

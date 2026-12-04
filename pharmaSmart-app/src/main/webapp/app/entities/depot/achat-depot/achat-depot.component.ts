@@ -4,7 +4,7 @@ import { NgbDateStruct, NgbDropdown, NgbDropdownItem, NgbDropdownMenu, NgbDropdo
 import { ITEMS_PER_PAGE } from '../../../shared/constants/pagination.constants';
 import { ISales, SaleId } from '../../../shared/model/sales.model';
 import { IUser } from '../../../core/user/user.model';
-import { SalesService } from '../../sales/sales.service';
+import { SalesService } from '../../../features/sales/data-access/services/sales.service';
 import { UserService } from '../../../core/user/user.service';
 import { debounceTime, Subject } from 'rxjs';
 import { TauriPrinterService } from '../../../shared/services/tauri-printer.service';

@@ -24,7 +24,7 @@ import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-d
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { TauriPrinterService } from '../../../../shared/services/tauri-printer.service';
 import { handleBlobForTauri } from '../../../../shared/util/tauri-util';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { ImportationNewCommandeComponent } from '../../../../entities/commande/importation-new-commande.component';
 import { ICommandeResponse } from '../../../../shared/model/commande-response.model';
 import { CommandeImportResponseDialogComponent } from '../../../../entities/commande/commande-import-response-dialog.component';

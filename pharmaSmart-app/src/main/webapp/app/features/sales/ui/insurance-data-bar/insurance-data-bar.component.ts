@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   computed,
   ElementRef,
@@ -25,6 +24,7 @@ import { DatePipe } from '@angular/common';
 import { IS_ISO_DATE_PAST } from '../../../../shared/util/warehouse-util';
 import { OrdonnanceBoutonComponent } from '../ordonnance-bouton/ordonnance-bouton.component';
 import { FicheClientPanelService } from '../../data-access/services/fiche-client-panel.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 @Component({
   selector: 'app-insurance-data-bar',
@@ -33,7 +33,7 @@ import { FicheClientPanelService } from '../../data-access/services/fiche-client
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./insurance-data-bar.component.scss'],
 })
-export class InsuranceDataBarComponent implements OnInit, AfterViewInit {
+export class InsuranceDataBarComponent implements OnInit {
   searchInput = viewChild<ElementRef>('searchInput');
 
   // Inputs
@@ -77,6 +77,7 @@ export class InsuranceDataBarComponent implements OnInit, AfterViewInit {
   protected divClass: Signal<string> = computed(() => this.getDivClassForCount(this.selectedTiersPayants().length));
   protected divCustomer: Signal<string> = computed(() => this.getDivCustomerClassForCount(this.selectedTiersPayants().length));
   private readonly customerService = inject(CustomerService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   private bonInputs = viewChildren<ElementRef>('tpInput');
 
   constructor() {
@@ -98,12 +99,15 @@ export class InsuranceDataBarComponent implements OnInit, AfterViewInit {
     }
   }
 
-  ngAfterViewInit(): void {
-    // Délai pour s'assurer que le focus reste sur la recherche client
-    // après le rendu complet de tous les composants enfants
-    setTimeout(() => {
-      this.searchInput()?.nativeElement.focus();
-    }, 250);
+  /**
+   * Donne le focus à la recherche client, si elle est affichée (pas de client, ou recherche rouverte).
+   * Rend `false` sinon : l'onglet le donne alors ailleurs. Le focus d'ouverture, autrefois posé ici
+   * par un délai de 250 ms, est décidé par l'onglet (`focusInitial`, lot 10).
+   */
+  focaliserRechercheClient(): boolean {
+    const champ = this.searchInput()?.nativeElement as HTMLInputElement | undefined;
+    champ?.focus();
+    return !!champ;
   }
 
   buildIClientTiersPayantFromInputs(): IClientTiersPayant[] {
@@ -201,7 +205,7 @@ export class InsuranceDataBarComponent implements OnInit, AfterViewInit {
   protected ouvrirRecherche(): void {
     this.rechercheRouverteId.set(this.customer()?.id ?? null);
     // Le champ n'existe qu'après le rendu qui suit le signal.
-    setTimeout(() => this.searchInput()?.nativeElement.focus(), 0);
+    this.planificateurFocus.planifier(() => this.focaliserRechercheClient());
   }
 
   protected fermerRecherche(): void {
@@ -289,14 +293,14 @@ export class InsuranceDataBarComponent implements OnInit, AfterViewInit {
   }
 
   private focusAndSelectBonInput(index: number | null): void {
-    setTimeout(() => {
+    // Après le rendu : les champs de bon naissent avec les tiers payants du client qu'on vient de poser.
+    this.planificateurFocus.planifier(() => {
       const inputsArray = this.bonInputs();
-      const input = index !== null ? inputsArray[index] : inputsArray[inputsArray.length - 1];
-      if (input) {
-        input.nativeElement.focus();
-        input.nativeElement.select();
-      }
-    }, 100);
+      const input = (index !== null ? inputsArray[index] : inputsArray[inputsArray.length - 1])?.nativeElement as
+        HTMLInputElement | undefined;
+      input?.focus();
+      input?.select();
+    });
   }
 
   private getDivClassForCount(count: number): string {

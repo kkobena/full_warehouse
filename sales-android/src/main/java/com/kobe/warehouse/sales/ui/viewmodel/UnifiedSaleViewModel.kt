@@ -694,45 +694,15 @@ class UnifiedSaleViewModel(
             saleId = currentSale.id  // Sale.id is Long?
         )
 
-        val result = when (saleType) {
-            is SaleType.Comptant -> salesRepository.addItemToComptantSale(lineWithSaleId)
-            is SaleType.Assurance, is SaleType.Carnet -> salesRepository.addItemToVOSale(lineWithSaleId)
+        val vente = currentSale.saleId
+            ?: return Result.failure(Exception("Vente sans identifiant : ajout impossible"))
+
+        // Le serveur renvoie la vente recalculée (totaux, parts tiers payant, remise) : elle fait foi,
+        // au comptant comme en assurance (lot 5).
+        return when (saleType) {
+            is SaleType.Comptant -> salesRepository.addItemToComptantSale(lineWithSaleId, vente)
+            is SaleType.Assurance, is SaleType.Carnet -> salesRepository.addItemToVOSale(lineWithSaleId, vente)
         }
-
-        return result.fold(
-            onSuccess = { addedLine ->
-                // For VO sales: reload full sale from backend to get updated
-                // partTiersPayant, thirdPartySaleLines, amountToBePaid, etc.
-                if (saleType is SaleType.Assurance || saleType is SaleType.Carnet) {
-                    val saleId = currentSale.id
-                    val saleDate = currentSale.saleId?.saleDate
-                    if (saleId != null && saleDate != null) {
-                        return salesRepository.getSaleById(saleId, saleDate)
-                    }
-                }
-
-                // For Comptant: update locally (no TP calculations needed)
-                val existingIndex = currentSale.salesLines.indexOfFirst { it.produitId == addedLine.produitId }
-                val updatedLines = if (existingIndex >= 0) {
-                    currentSale.salesLines.toMutableList().apply {
-                        set(existingIndex, addedLine)
-                    }
-                } else {
-                    currentSale.salesLines.toMutableList().apply {
-                        add(addedLine)
-                    }
-                }
-                val newTotal = updatedLines.sumOf { it.salesAmount }
-
-                Result.success(currentSale.copy(
-                    salesLines = updatedLines,
-                    salesAmount = newTotal
-                ))
-            },
-            onFailure = { error ->
-                Result.failure(error)
-            }
-        )
     }
 
     fun updateLineQuantity(line: SaleLine, newQuantity: Int) {
@@ -741,10 +711,10 @@ class UnifiedSaleViewModel(
             return
         }
         val saleType = _currentSaleType.value
-        val hasSaleId = currentSale.id != null && currentSale.saleId?.saleDate != null
+        val vente = currentSale.saleId?.takeIf { currentSale.id != null }
 
-        if (hasSaleId) {
-            // Sale exists on backend: call backend then reload full sale
+        if (vente != null) {
+            // Vente enregistrée : le serveur renvoie la vente recalculée
             val updatedLine = line.copy(
                 quantityRequested = newQuantity,
                 quantitySold = newQuantity,
@@ -756,10 +726,8 @@ class UnifiedSaleViewModel(
                     is SaleType.Carnet -> "CARNET"
                     else -> "COMPTANT"
                 }
-                salesRepository.updateItemQuantity(updatedLine, natureVente).fold(
-                    onSuccess = {
-                        reloadCurrentSale()
-                    },
+                salesRepository.updateItemQuantity(updatedLine, vente, natureVente).fold(
+                    onSuccess = ::appliquerVenteRelue,
                     onFailure = { error ->
                         postServerError(error, "Erreur mise à jour quantité")
                     }
@@ -791,17 +759,14 @@ class UnifiedSaleViewModel(
             _errorMessage.value = "Aucune vente en cours"
             return
         }
-        val saleType = _currentSaleType.value
         val saleLineId = line.saleLineId?.id
-        val saleDate = currentSale.saleId?.saleDate
+        val vente = currentSale.saleId
 
-        if (saleLineId != null && saleDate != null) {
-            // Sale exists on backend: call backend then reload full sale
+        if (saleLineId != null && vente != null) {
+            // Vente enregistrée : le serveur renvoie la vente recalculée
             viewModelScope.launch {
-                salesRepository.deleteItem(saleLineId, saleDate).fold(
-                    onSuccess = {
-                        reloadCurrentSale()
-                    },
+                salesRepository.deleteItem(saleLineId, vente).fold(
+                    onSuccess = ::appliquerVenteRelue,
                     onFailure = { error ->
                         postServerError(error, "Erreur suppression ligne")
                     }
@@ -816,6 +781,15 @@ class UnifiedSaleViewModel(
                 salesAmount = newTotal
             )
         }
+    }
+
+    /**
+     * Pose la vente recalculée renvoyée par le serveur après une opération (lot 5) : totaux, parts
+     * tiers payant, remise et tiers payants viennent du serveur, pas d'un recalcul local.
+     */
+    private fun appliquerVenteRelue(vente: Sale) {
+        _currentRemise.value = vente.remise
+        _currentSale.value = vente
     }
 
     /**
@@ -1393,10 +1367,8 @@ class UnifiedSaleViewModel(
                 id = saleId,
                 value = ayantDroitId
             )
-            salesRepository.addAyantDroitToSale(updateSaleInfo).fold(
-                onSuccess = {
-                    reloadCurrentSale()
-                },
+            salesRepository.addAyantDroitToSale(updateSaleInfo, saleId).fold(
+                onSuccess = ::appliquerVenteRelue,
                 onFailure = { error ->
                     postServerError(error, "Erreur ajout ayant droit")
                 }
@@ -1475,10 +1447,11 @@ class UnifiedSaleViewModel(
         }
 
         viewModelScope.launch {
-            salesRepository.addDiscountToSale(updateSaleInfo, saleType).fold(
-                onSuccess = {
-                    _currentRemise.value = remise
-                    reloadCurrentSale()
+            salesRepository.addDiscountToSale(updateSaleInfo, saleId, saleType).fold(
+                onSuccess = { vente ->
+                    appliquerVenteRelue(vente)
+                    // La remise choisie reste affichée même si la vente renvoyée ne la détaille pas.
+                    if (vente.remise == null) _currentRemise.value = remise
                 },
                 onFailure = { error ->
                     postServerError(error, "Erreur application remise")
@@ -1493,22 +1466,19 @@ class UnifiedSaleViewModel(
      */
     fun removeRemise() {
         val currentSale = _currentSale.value ?: return
-        val saleId = currentSale.id ?: return
-        val saleDate = currentSale.saleId?.saleDate ?: return
+        if (currentSale.id == null) return
+        val vente = currentSale.saleId ?: return
 
         val isComptant = _currentSaleType.value is SaleType.Comptant
 
         viewModelScope.launch {
             val result = if (isComptant) {
-                salesRepository.removeDiscountFromSale(saleId, saleDate)
+                salesRepository.removeDiscountFromSale(vente)
             } else {
-                salesRepository.removeDiscountFromAssuranceSale(saleId, saleDate)
+                salesRepository.removeDiscountFromAssuranceSale(vente)
             }
             result.fold(
-                onSuccess = {
-                    _currentRemise.value = null
-                    reloadCurrentSale()
-                },
+                onSuccess = ::appliquerVenteRelue,
                 onFailure = { error ->
                     postServerError(error, "Erreur suppression remise")
                 }
@@ -1576,14 +1546,9 @@ class UnifiedSaleViewModel(
             _isLoading.value = true
             viewModelScope.launch {
                 salesRepository.updateTiersPayantTaux(saleId, tiersPayant.id.toInt(), newTaux).fold(
-                    onSuccess = {
-                        salesRepository.getSaleById(saleId.id, saleId.saleDate).fold(
-                            onSuccess = { refreshedSale ->
-                                _currentSale.value = refreshedSale
-                                _clientTiersPayants.value = refreshedSale.tiersPayants ?: emptyList()
-                            },
-                            onFailure = { error -> postServerError(error, "Erreur rechargement vente") }
-                        )
+                    onSuccess = { refreshedSale ->
+                        appliquerVenteRelue(refreshedSale)
+                        _clientTiersPayants.value = refreshedSale.tiersPayants ?: emptyList()
                         _isLoading.value = false
                     },
                     onFailure = { error ->
@@ -1611,15 +1576,10 @@ class UnifiedSaleViewModel(
         if (saleId != null && saleId.id > 0 && tiersPayant.id != null) {
             _isLoading.value = true
             viewModelScope.launch {
-                salesRepository.removeTiersPayantFromSale(tiersPayant.id, saleId.id, saleId.saleDate).fold(
-                    onSuccess = {
-                        salesRepository.getSaleById(saleId.id, saleId.saleDate).fold(
-                            onSuccess = { refreshedSale ->
-                                _currentSale.value = refreshedSale
-                                _clientTiersPayants.value = refreshedSale.tiersPayants ?: emptyList()
-                            },
-                            onFailure = { error -> postServerError(error, "Erreur rechargement vente") }
-                        )
+                salesRepository.removeTiersPayantFromSale(tiersPayant.id, saleId).fold(
+                    onSuccess = { refreshedSale ->
+                        appliquerVenteRelue(refreshedSale)
+                        _clientTiersPayants.value = refreshedSale.tiersPayants ?: emptyList()
                         _isLoading.value = false
                     },
                     onFailure = { error ->
@@ -1643,15 +1603,10 @@ class UnifiedSaleViewModel(
         if (saleId != null && saleId.id > 0) {
             _isLoading.value = true
             viewModelScope.launch {
-                salesRepository.addTiersPayantToSale(saleId.id, saleId.saleDate, tiersPayant).fold(
-                    onSuccess = {
-                        salesRepository.getSaleById(saleId.id, saleId.saleDate).fold(
-                            onSuccess = { refreshedSale ->
-                                _currentSale.value = refreshedSale
-                                _clientTiersPayants.value = refreshedSale.tiersPayants ?: emptyList()
-                            },
-                            onFailure = { error -> postServerError(error, "Erreur rechargement vente") }
-                        )
+                salesRepository.addTiersPayantToSale(saleId, tiersPayant).fold(
+                    onSuccess = { refreshedSale ->
+                        appliquerVenteRelue(refreshedSale)
+                        _clientTiersPayants.value = refreshedSale.tiersPayants ?: emptyList()
                         _isLoading.value = false
                     },
                     onFailure = { error ->
@@ -1848,24 +1803,11 @@ class UnifiedSaleViewModel(
 
 
                 // Pass natureVente to use correct endpoint (comptant vs assurance)
-                val result = salesRepository.updateItemQuantity(updatedSaleLine, sale.natureVente)
+                val result = salesRepository.updateItemQuantity(updatedSaleLine, saleCompositeId, sale.natureVente)
 
                 result.fold(
-                    onSuccess = { updatedLine ->
-                        val isVO = _currentSaleType.value !is SaleType.Comptant
-                        if (isVO) {
-                            // VO sales: reload full sale to get updated TP amounts
-                            reloadCurrentSale()
-                        } else {
-                            // Comptant: update locally (no TP amounts to refresh)
-                            val updatedLines = sale.salesLines.map { existingLine ->
-                                if (existingLine.id == updatedLine.id) updatedLine else existingLine
-                            }
-                            _currentSale.value = sale.copy(
-                                salesLines = updatedLines.toMutableList(),
-                                salesAmount = updatedLines.sumOf { it.salesAmount }
-                            )
-                        }
+                    onSuccess = { vente ->
+                        appliquerVenteRelue(vente)
                         _errorMessage.value = "Quantité mise à jour"
                     },
                     onFailure = { error ->
@@ -1940,22 +1882,11 @@ class UnifiedSaleViewModel(
                     forceStock = true
                 )
 
-                val result = salesRepository.updateItemQuantity(updatedSaleLine, sale.natureVente)
+                val result = salesRepository.updateItemQuantity(updatedSaleLine, saleCompositeId, sale.natureVente)
 
                 result.fold(
-                    onSuccess = { updatedLine ->
-                        val isVO = _currentSaleType.value !is SaleType.Comptant
-                        if (isVO) {
-                            reloadCurrentSale()
-                        } else {
-                            val updatedLines = sale.salesLines.map { existingLine ->
-                                if (existingLine.id == updatedLine.id) updatedLine else existingLine
-                            }
-                            _currentSale.value = sale.copy(
-                                salesLines = updatedLines.toMutableList(),
-                                salesAmount = updatedLines.sumOf { it.salesAmount }
-                            )
-                        }
+                    onSuccess = { vente ->
+                        appliquerVenteRelue(vente)
                         _errorMessage.value = "Quantité mise à jour (stock forcé)"
                     },
                     onFailure = { error ->
@@ -2081,20 +2012,11 @@ class UnifiedSaleViewModel(
                 // Create updated SaleLine with new price
                 val updatedSaleLine = saleLine.copy(regularUnitPrice = newPrice)
 
-                val result = salesRepository.updateItemPrice(updatedSaleLine)
+                val result = salesRepository.updateItemPrice(updatedSaleLine, sale.saleId)
 
                 result.fold(
-                    onSuccess = { updatedLine ->
-                        // Update local state with API response
-                        val updatedLines = sale.salesLines.map { existingLine ->
-                            if (existingLine.id == updatedLine.id) updatedLine else existingLine
-                        }
-                        val newTotal = updatedLines.sumOf { it.salesAmount }
-
-                        _currentSale.value = sale.copy(
-                            salesLines = updatedLines.toMutableList(),
-                            salesAmount = newTotal
-                        )
+                    onSuccess = { venteRelue ->
+                        appliquerVenteRelue(venteRelue)
                         _errorMessage.value = "Prix mis à jour"
                     },
                     onFailure = { error ->
@@ -2129,23 +2051,15 @@ class UnifiedSaleViewModel(
 
         // SaleLine has composite key SaleLineId(id, saleDate)
         val saleLineId = saleLine.id ?: 0L
-        val saleDate = sale.saleId.saleDate
 
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val result = salesRepository.deleteItem(saleLineId, saleDate)
+                val result = salesRepository.deleteItem(saleLineId, sale.saleId)
 
                 result.fold(
-                    onSuccess = {
-                        // Remove from local state
-                        val updatedLines = sale.salesLines.filter { it.id != saleLine.id }
-                        val newTotal = updatedLines.sumOf { it.salesAmount }
-
-                        _currentSale.value = sale.copy(
-                            salesLines = updatedLines.toMutableList(),
-                            salesAmount = newTotal
-                        )
+                    onSuccess = { venteRelue ->
+                        appliquerVenteRelue(venteRelue)
                         _errorMessage.value = "Ligne supprimée"
                     },
                     onFailure = { error ->

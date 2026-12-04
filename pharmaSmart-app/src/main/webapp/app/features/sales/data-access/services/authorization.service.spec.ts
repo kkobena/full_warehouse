@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { HasAuthorityService } from '../../../../entities/sales/service/has-authority.service';
+import { HasAuthorityService } from '../../../../core/auth/has-authority.service';
 import { Authority } from '../../../../shared/constants/authority.constants';
 import { AuthorizationService } from './authorization.service';
 

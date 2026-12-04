@@ -7,11 +7,14 @@ import { scenario } from '../../src/scenario';
  * présélectionne le produit dans la recherche — avec son prix et son stock du jour — et la vente
  * suit son circuit ordinaire : les contrôles de stock et de prix s'appliquent comme d'habitude.
  *
+ * Le produit re-délivré est le PREMIER de la liste, le plus récemment délivré — pas un libellé
+ * figé : la liste suit l'historique du client, et VTE-52, joué juste avant, vend à ce même client.
+ * Un nom écrit en dur (« SAVON DE MARSEILLE 100ML ») échouait donc selon l'ordre des parcours.
+ *
  * Parcours en LECTURE : la vente commencée est abandonnée.
  */
 scenario('VTE-70', async ({ etape, page }) => {
   const matricule = 'CNAM01-000098';
-  const produit = 'SAVON DE MARSEILLE 100ML';
   // Le bon doit être unique par client : l'application refuse un bon déjà employé.
   const numeroBon = 'BON' + Date.now().toString().slice(-9);
   const modale = page.locator('.modal-content');
@@ -34,11 +37,13 @@ scenario('VTE-70', async ({ etape, page }) => {
   await etape(1, async () => {
     await page.getByRole('button', { name: 'Voir la fiche client' }).click();
     await expect(panneau).toContainText('Dernières délivrances');
-    await expect(panneau).toContainText(produit);
   });
+  const premiere = panneau.locator('tbody tr').filter({ has: page.locator('.pharma-product-name') }).first();
+  const produit = (await premiere.locator('.pharma-product-name').innerText()).trim();
+  expect(produit).not.toBe('');
 
   await etape(2, async () => {
-    await panneau.locator('tr').filter({ hasText: produit }).getByRole('button', { name: 'Re-délivrer ce produit' }).click();
+    await premiere.getByRole('button', { name: 'Re-délivrer ce produit' }).click();
     await expect(panneau).toBeHidden();
     // Le produit est présélectionné, avec son prix du jour.
     await expect(contenu).toContainText(produit);

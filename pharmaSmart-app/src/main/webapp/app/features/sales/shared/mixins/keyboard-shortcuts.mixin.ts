@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
-import { KeyboardShortcut } from '../../../../entities/sales/selling-home/racourci/keyboard-shortcuts.service';
-import { TauriKeyboardService } from '../../../../entities/sales/selling-home/racourci/tauri-keyboard.service';
+import { KeyboardShortcut } from '../../services/keyboard-shortcuts.service';
+import { TauriKeyboardService } from '../../services/tauri-keyboard.service';
 import { SalesHelpService } from '../../data-access/services/sales-help.service';
 
 // ============================================

@@ -240,128 +240,50 @@ class SalesRepository(
 
 
     /**
-     * Add discount to sale
-     * Applies discount based on sale type (comptant, assurance, or carnet)
+     * Applique une remise à la vente (comptant, assurance ou carnet).
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun addDiscountToSale(
-        updateSaleInfo: UpdateSaleInfo,
-        saleType: String = "COMPTANT"
-    ): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = when (saleType) {
-                    "ASSURANCE" -> salesApiService.addDiscountToAssuranceSale(updateSaleInfo)
-                    "CARNET" -> salesApiService.addDiscountToCarnetSale(updateSaleInfo)
-                    else -> salesApiService.addDiscountToCashSale(updateSaleInfo)
-                }
-
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
+    suspend fun addDiscountToSale(updateSaleInfo: UpdateSaleInfo, vente: SaleId, saleType: String = "COMPTANT"): Result<Sale> =
+        venteRelue {
+            when (saleType) {
+                "ASSURANCE" -> salesApiService.addDiscountToAssuranceSale(updateSaleInfo, vente.id, vente.saleDate)
+                "CARNET" -> salesApiService.addDiscountToCarnetSale(updateSaleInfo, vente.id, vente.saleDate)
+                else -> salesApiService.addDiscountToCashSale(updateSaleInfo, vente.id, vente.saleDate)
             }
         }
-    }
 
     /**
-     * Remove discount from cash sale
+     * Retire la remise d'une vente comptant.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun removeDiscountFromSale(id: Long, saleDate: String): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.removeDiscountFromCashSale(id, saleDate)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun removeDiscountFromSale(vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.removeDiscountFromCashSale(vente.id, vente.saleDate, vente.id, vente.saleDate) }
 
     /**
-     * Update sale line quantity requested
-     * @param saleLine SaleLine with updated quantity
-     * @param natureVente Nature of sale: "COMPTANT", "ASSURANCE", or "CARNET"
+     * Change la quantité demandée d'une ligne ; route assurance pour ASSURANCE et CARNET.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun updateItemQuantity(
-        saleLine: com.kobe.warehouse.sales.data.model.SaleLine,
-        natureVente: String = "COMPTANT"
-    ): Result<com.kobe.warehouse.sales.data.model.SaleLine> {
-        return withContext(Dispatchers.IO) {
-            try {
-
-                // Use different endpoint based on sale type
-                val response = when (natureVente) {
-                    "ASSURANCE", "CARNET" -> salesApiService.updateItemQuantityAssurance(saleLine)
-                    else -> salesApiService.updateItemQuantityComptant(saleLine)
-                }
-
-                if (response.isSuccessful && response.body() != null) {
-                    Result.success(response.body()!!)
-                } else {
-                    val errorBody = response.errorBody()?.string()
-                    Result.failure(parseErrorResponseWithKey(errorBody))
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("SalesRepository", "EXCEPTION: ${e.message}", e)
-                Result.failure(e)
+    suspend fun updateItemQuantity(saleLine: com.kobe.warehouse.sales.data.model.SaleLine, vente: SaleId, natureVente: String = "COMPTANT"): Result<Sale> =
+        venteRelue {
+            when (natureVente) {
+                "ASSURANCE", "CARNET" -> salesApiService.updateItemQuantityAssurance(saleLine, vente.id, vente.saleDate)
+                else -> salesApiService.updateItemQuantityComptant(saleLine, vente.id, vente.saleDate)
             }
         }
-    }
 
     /**
-     * Update sale line price
-     * @param saleLine SaleLine with updated regularUnitPrice
+     * Change le prix d'une ligne (autorisation requise).
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun updateItemPrice(
-        saleLine: com.kobe.warehouse.sales.data.model.SaleLine
-    ): Result<com.kobe.warehouse.sales.data.model.SaleLine> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.updateItemPrice(saleLine)
-                if (response.isSuccessful && response.body() != null) {
-                    Result.success(response.body()!!)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun updateItemPrice(saleLine: com.kobe.warehouse.sales.data.model.SaleLine, vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.updateItemPrice(saleLine, vente.id, vente.saleDate) }
 
     /**
-     * Delete sale line by ID and date
-     * @param saleLineId Sale line ID (Long from SaleLineId.id)
-     * @param saleDate Sale date (String format: yyyy-MM-dd)
+     * Supprime une ligne (identifiant de ligne et date de la vente).
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun deleteItem(
-        saleLineId: Long,
-        saleDate: String
-    ): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.deleteItem(saleLineId, saleDate)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun deleteItem(saleLineId: Long, vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.deleteItem(saleLineId, vente.saleDate, vente.id, vente.saleDate) }
 
     /**
      * Create new COMPTANT sale with first product line
@@ -393,25 +315,11 @@ class SalesRepository(
     }
 
     /**
-     * Add product line to existing COMPTANT sale
-     * @param saleLine SaleLine with saleId, produitId, quantity, price
+     * Ajoute une ligne à une vente comptant existante.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun addItemToComptantSale(
-        saleLine: com.kobe.warehouse.sales.data.model.SaleLine
-    ): Result<com.kobe.warehouse.sales.data.model.SaleLine> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.addItemToComptantSale(saleLine)
-                if (response.isSuccessful && response.body() != null) {
-                    Result.success(response.body()!!)
-                } else {
-                    Result.failure(parseErrorResponseWithKey(response.errorBody()?.string()))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun addItemToComptantSale(saleLine: com.kobe.warehouse.sales.data.model.SaleLine, vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.addItemToComptantSale(saleLine, vente.id, vente.saleDate) }
 
     /**
      * Create new ASSURANCE/CARNET sale (VO) with first product line
@@ -435,25 +343,11 @@ class SalesRepository(
     }
 
     /**
-     * Add product line to existing ASSURANCE/CARNET sale (VO)
-     * @param saleLine SaleLine with saleId, produitId, quantity, price
+     * Ajoute une ligne à une vente assurance ou carnet existante.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun addItemToVOSale(
-        saleLine: com.kobe.warehouse.sales.data.model.SaleLine
-    ): Result<com.kobe.warehouse.sales.data.model.SaleLine> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.addItemToVOSale(saleLine)
-                if (response.isSuccessful && response.body() != null) {
-                    Result.success(response.body()!!)
-                } else {
-                    Result.failure(parseErrorResponseWithKey(response.errorBody()?.string()))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun addItemToVOSale(saleLine: com.kobe.warehouse.sales.data.model.SaleLine, vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.addItemToVOSale(saleLine, vente.id, vente.saleDate) }
 
     /**
      * Finalize COMPTANT sale with payments
@@ -594,92 +488,63 @@ class SalesRepository(
     }
 
     /**
-     * Remove discount from assurance/carnet sale
+     * Retire la remise d'une vente assurance ou carnet.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun removeDiscountFromAssuranceSale(id: Long, saleDate: String): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.removeDiscountFromAssuranceSale(id, saleDate)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun removeDiscountFromAssuranceSale(vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.removeDiscountFromAssuranceSale(vente.id, vente.saleDate, vente.id, vente.saleDate) }
 
     /**
-     * Add ayant droit (beneficiary) to assurance sale
-     * @param updateSaleInfo UpdateSaleInfo with sale ID and ayant droit customer ID as value
+     * Pose l'ayant droit d'une vente assurance.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
      */
-    suspend fun addAyantDroitToSale(updateSaleInfo: UpdateSaleInfo): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.addAyantDroit(updateSaleInfo)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    suspend fun addAyantDroitToSale(updateSaleInfo: UpdateSaleInfo, vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.addAyantDroit(updateSaleInfo, vente.id, vente.saleDate) }
 
-    suspend fun addTiersPayantToSale(saleId: Long, saleDate: String, clientTiersPayant: ClientTiersPayant): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = salesApiService.addTiersPayantToSale(saleId, saleDate, clientTiersPayant)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        }
-    }
+    /**
+     * Ajoute un tiers payant complémentaire à une vente assurance.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
+     */
+    suspend fun addTiersPayantToSale(vente: SaleId, clientTiersPayant: ClientTiersPayant): Result<Sale> =
+        venteRelue { salesApiService.addTiersPayantToSale(vente.id, vente.saleDate, clientTiersPayant, vente.id, vente.saleDate) }
 
-    suspend fun updateTiersPayantTaux(saleId: SaleId, clientTiersPayantId: Int, taux: Int): Result<Unit> {
-        return withContext(Dispatchers.IO) {
-            try {
-                val request = UpdateTiersPayantTauxRequest(saleId, clientTiersPayantId, taux)
-                val response = salesApiService.updateTiersPayantTaux(request)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
-                } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
-                }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
+    /**
+     * Change le taux de couverture d'un tiers payant de la vente.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
+     */
+    suspend fun updateTiersPayantTaux(saleId: SaleId, clientTiersPayantId: Int, taux: Int): Result<Sale> =
+        venteRelue {
+            salesApiService.updateTiersPayantTaux(
+                UpdateTiersPayantTauxRequest(saleId, clientTiersPayantId, taux), saleId.id, saleId.saleDate
+            )
         }
-    }
 
-    suspend fun removeTiersPayantFromSale(tiersPayantId: Long, saleId: Long, saleDate: String): Result<Unit> {
-        return withContext(Dispatchers.IO) {
+    /**
+     * Retire un tiers payant d'une vente assurance.
+     * Renvoie la vente recalculée par le serveur (`venteId` / `venteDate`, lot 5) : plus de relecture.
+     */
+    suspend fun removeTiersPayantFromSale(tiersPayantId: Long, vente: SaleId): Result<Sale> =
+        venteRelue { salesApiService.removeTiersPayantFromSale(tiersPayantId, vente.id, vente.saleDate, vente.id, vente.saleDate) }
+
+    /**
+     * Exécute une opération dont la réponse est la vente recalculée (variantes serveur
+     * « …PuisRelire », choisies par `venteId` / `venteDate`). Les erreurs gardent leur clé
+     * (`stock`, plafond…) : l'écran en dépend.
+     */
+    private suspend fun venteRelue(appel: suspend () -> retrofit2.Response<Sale>): Result<Sale> =
+        withContext(Dispatchers.IO) {
             try {
-                val response = salesApiService.removeTiersPayantFromSale(tiersPayantId, saleId, saleDate)
-                if (response.isSuccessful) {
-                    Result.success(Unit)
+                val response = appel()
+                val vente = response.body()
+                if (response.isSuccessful && vente != null) {
+                    Result.success(vente)
                 } else {
-                    val errorMessage = parseErrorResponse(response.errorBody()?.string())
-                    Result.failure(Exception(errorMessage))
+                    Result.failure(parseErrorResponseWithKey(response.errorBody()?.string()))
                 }
             } catch (e: Exception) {
                 Result.failure(e)
             }
         }
-    }
 
     /**
      * Parse backend error response

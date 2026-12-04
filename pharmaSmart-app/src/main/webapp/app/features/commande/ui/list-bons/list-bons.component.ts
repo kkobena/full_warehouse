@@ -27,7 +27,7 @@ import { IOrderLine } from 'app/shared/model/order-line.model';
 import { ITEMS_PER_PAGE } from 'app/shared/constants/pagination.constants';
 import { DeliveryService, IDeliveryTotals } from '../../../../entities/commande/delevery/delivery.service';
 import { NotificationService } from 'app/shared/services/notification.service';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { EtiquetteComponent } from '../delivery/etiquette/etiquette.component';
 import { CommandeReceivedComponent } from '../../feature/commande-received/commande-received.component';
 import { ReceptionConcordanceComponent } from '../reception-concordance/reception-concordance.component';

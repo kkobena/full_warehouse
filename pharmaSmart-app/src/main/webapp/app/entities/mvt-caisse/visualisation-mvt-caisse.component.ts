@@ -13,7 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { getTypeName, MvtCaisseParams } from './mvt-caisse-util';
 import { UserService } from '../../core/user/user.service';
 import { MvtParamServiceService } from './mvt-param-service.service';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { TauriPrinterService } from '../../shared/services/tauri-printer.service';
 import { PaymentId } from '../reglement/model/reglement.model';
 import { takeUntil } from 'rxjs/operators';

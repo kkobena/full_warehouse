@@ -11,7 +11,7 @@ import { CommonService } from './common.service';
 import { ComplementaireStepComponent } from './complementaire-step.component';
 import { DateNaissDirective } from '../../../shared/date-naiss.directive';
 import { CommonModule } from '@angular/common';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FormTiersPayantComponent } from '../../tiers-payant/form-tiers-payant/form-tiers-payant.component';
 import { Subject } from 'rxjs';

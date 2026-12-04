@@ -11,7 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ErrorService } from 'app/shared/error.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { showCommonModal } from '../../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../../shared/dialog/show-common-modal';
 import { NotificationService } from 'app/shared/services/notification.service';
 import { NgbConfirmDialogService } from 'app/shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 

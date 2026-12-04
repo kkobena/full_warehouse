@@ -15,7 +15,7 @@ import { FusionClientModalComponent } from './fusion-client/fusion-client-modal.
 import { TraitementsARenouvelerModalComponent } from './traitements-chroniques/traitements-a-renouveler-modal.component';
 import { CustomerDetailComponent } from './customer-detail.component';
 import { IFusionClientResult } from './customer-fiche.model';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { SpinnerComponent } from '../../shared/spinner/spinner.component';
 import { CommonModule } from '@angular/common';
 import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';

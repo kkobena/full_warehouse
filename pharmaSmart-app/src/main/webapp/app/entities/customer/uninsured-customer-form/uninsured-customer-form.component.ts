@@ -19,7 +19,7 @@ import { HttpResponse } from '@angular/common/http';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { NgbConfirmDialogService } from '../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { AssureFormStepComponent } from '../assure-form-step/assure-form-step.component';
 import { DateNaissDirective } from '../../../shared/date-naiss.directive';
 import {

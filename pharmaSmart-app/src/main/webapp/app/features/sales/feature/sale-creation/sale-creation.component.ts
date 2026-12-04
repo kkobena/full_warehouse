@@ -1,4 +1,5 @@
 import { PackComptoirService } from '../../data-access/services/pack-comptoir.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,7 +35,7 @@ import {
 import { PaymentCompleteEvent, PaymentModeComponent } from '../../ui/payment-mode/payment-mode.component';
 
 import { CashRegisterFormComponent } from '../../../../entities/cash-register/user-cash-register/cash-register-form/cash-register-form.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
@@ -130,6 +131,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   private authorizationService = inject(AuthorizationService);
   private notificationService = inject(NotificationService);
   private readonly packComptoir = inject(PackComptoirService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
   private readonly ficheClient = inject(FicheClientPanelService);
   private readonly ordonnancePanel = inject(OrdonnancePanelService);
   private customerDisplay = inject(CustomerDisplayService);
@@ -284,9 +286,12 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
    * Appelée par le composant parent lors du changement de tab
    */
   public focusProductSearch(): void {
-    setTimeout(() => {
-      this.productSearchComponent()?.getFocus();
-    }, 100);
+    this.productHandling.focusProductSearch();
+  }
+
+  /** Ouverture de l'onglet comptant : la recherche produit. */
+  public focusInitial(): void {
+    this.focusProductSearch();
   }
 
   ngOnInit(): void {
@@ -389,9 +394,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       }
       const total = currentSale.salesAmount || 0;
       this.customerDisplay.updateDisplayForTotal(total);
-      setTimeout(() => {
-        this.paymentMode()?.focusFirstMode();
-      }, 100);
+      this.paymentMode()?.focusFirstMode();
     }
   }
 
@@ -822,11 +825,9 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
           // Synchroniser avec la facade (appel API asynchrone)
           this.facade.setCustomer(customer);
 
-          // Si différé → Focus sur commentaire après un délai (pas besoin d'attendre customerSetSuccess)
+          // Si différé → Focus sur commentaire (pas besoin d'attendre customerSetSuccess)
           if (currentSale?.differe) {
-            setTimeout(() => {
-              this.paymentMode()?.focusCommentInput();
-            }, 100);
+            this.paymentMode()?.focusCommentInput();
           }
         } else {
           const message = isAvoir
@@ -917,10 +918,10 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     // Reset le state du facade (sans appeler cancelSale)
 
     // Reset product search component
-    setTimeout(() => {
+    this.planificateurFocus.planifier(() => {
       this.productSearchComponent()?.reset();
       this.productSearchComponent()?.getFocus();
-    }, 150);
+    });
   }
 
   // ===== Gestion du vendeur =====

@@ -6,7 +6,7 @@ import { IPoste } from '../../../../shared/model/poste.model';
 import { FormsModule } from '@angular/forms';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { ErrorService } from '../../../../shared/error.service';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { FormPosteComponent } from './form-poste/form-poste.component';
 import { PosteDeviceService } from './poste-device.service';
 import { IPosteDevice } from '../../../../shared/model/poste-device.model';

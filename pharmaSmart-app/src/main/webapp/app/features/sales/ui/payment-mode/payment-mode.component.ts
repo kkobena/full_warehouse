@@ -18,6 +18,7 @@ import { InputNumberComponent, SwitchComponent } from '../../../../shared/ui';
 import { IPaymentMode } from '../../../../shared/model/payment-mode.model';
 import { PaymentModeCode } from '../../../../shared/payment-mode';
 import { PaymentModeManagerService } from '../../services/payment-mode-manager.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 /**
  * Seuil de tolérance pour considérer qu'il y a de la monnaie à rendre
@@ -135,16 +136,7 @@ export class PaymentModeComponent {
   // ===== View Children =====
   private readonly paymentInputs = viewChildren(InputNumberComponent);
   private readonly commentInput = viewChild<ElementRef>('commentInput');
-  /**
-   * Nombre de modes lors du dernier passage de l'effect ci-dessous — sert à ne
-   * déclencher le focus automatique que lors d'un véritable AJOUT de mode, pas à
-   * chaque frappe. `onAmountChanged` remplace le tableau `selectedModes` (nouvelle
-   * référence) à chaque saisie pour forcer la détection de changement ; sans ce
-   * garde-fou, l'effect se redéclenchait sur CHAQUE frappe (la longueur restant
-   * `> 1` avec deux modes) et volait le focus vers le dernier champ en pleine
-   * saisie, empêchant de taper ailleurs que dans ce dernier champ.
-   */
-  private previousModesCount = 0;
+  private readonly planificateurFocus = inject(PlanificateurFocus);
 
   constructor() {
     // Initialize with CASH as soon as modes are loaded
@@ -153,15 +145,6 @@ export class PaymentModeComponent {
       if (modes.length > 0 && this.selectedModes().length === 0) {
         this.initializeWithCash();
       }
-    });
-
-    // Auto-focus last input when new mode added
-    effect(() => {
-      const modes = this.selectedModes();
-      if (modes.length > this.previousModesCount) {
-        setTimeout(() => this.focusLastInput(), 0);
-      }
-      this.previousModesCount = modes.length;
     });
   }
 
@@ -184,6 +167,8 @@ export class PaymentModeComponent {
     this.selectedModes.update(modes => [...modes, newEntry]);
     // Update add button visibility
     this.isShowAddBtn.set(this.selectedModes().length < this.maxPaymentModes());
+    // Le focus suit l'ajout fait par le caissier, et lui seul.
+    this.focusLastInput();
   }
 
   // ===== Payment Mode Management =====
@@ -225,7 +210,7 @@ export class PaymentModeComponent {
     this.manageShowAddButton(this.getInputSum());
 
     // Focus on the replaced input
-    setTimeout(() => this.focusFirstInput(), 100);
+    this.focusFirstInput();
   }
 
   /**
@@ -409,12 +394,7 @@ export class PaymentModeComponent {
    * Utilisée après sélection client pour vente différée
    */
   public focusCommentInput(): void {
-    setTimeout(() => {
-      const input = this.commentInput()?.nativeElement;
-      if (input) {
-        input.focus();
-      }
-    }, 100);
+    this.planificateurFocus.planifier(() => (this.commentInput()?.nativeElement as HTMLElement | undefined)?.focus());
   }
 
   private initializeWithCash(): void {
@@ -431,8 +411,8 @@ export class PaymentModeComponent {
       ]);
       // Initialize add button state
       this.isShowAddBtn.set(false);
-      // Focus immediately after initialization
-      queueMicrotask(() => this.focusFirstInput());
+      // Pas de focus ici : le pavé apparaît avec le premier article, et le caissier enchaîne sur le
+      // produit suivant. Le règlement prend le focus quand l'écran le demande (Entrée, F-touche).
     }
   }
 
@@ -481,26 +461,24 @@ export class PaymentModeComponent {
   }
 
   private focusFirstInput(): void {
-    setTimeout(() => {
-      const inputs = this.paymentInputs();
-      if (inputs.length > 0) {
-        inputs[0].focus();
-        // La sélection attend que le champ soit passé en mode saisie (valeur brute)
-        setTimeout(() => inputs[0].select(), 50);
-      }
-    }, 0);
+    this.focaliserChamp(inputs => inputs[0]);
   }
 
   private focusLastInput(): void {
-    setTimeout(() => {
+    this.focaliserChamp(inputs => inputs[inputs.length - 1]);
+  }
+
+  private focaliserChamp(choisir: (inputs: readonly InputNumberComponent[]) => InputNumberComponent): void {
+    this.planificateurFocus.planifier(() => {
       const inputs = this.paymentInputs();
-      if (inputs.length > 0) {
-        const lastInput = inputs[inputs.length - 1];
-        lastInput.focus();
-        // Delay select slightly to ensure focus is complete
-        setTimeout(() => lastInput.select(), 50);
+      if (inputs.length === 0) {
+        return;
       }
-    }, 0);
+      const champ = choisir(inputs);
+      champ.focus();
+      // Le focus fait passer le champ en saisie (valeur brute) : la sélection attend ce rendu-là.
+      this.planificateurFocus.planifier(() => champ.select());
+    });
   }
 }
 

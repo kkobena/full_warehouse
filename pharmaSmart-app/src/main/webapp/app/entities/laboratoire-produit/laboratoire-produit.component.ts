@@ -9,7 +9,7 @@ import { ILaboratoire } from '../../shared/model/laboratoire.model';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
 import { FormsModule } from '@angular/forms';
 import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { FileUploadDialogComponent } from '../groupe-tiers-payant/file-upload-dialog/file-upload-dialog.component';
 import { finalize } from 'rxjs/operators';

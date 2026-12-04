@@ -4,7 +4,7 @@ import { FormeProduitService } from './forme-produit.service';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
 import { IFormProduit } from '../../shared/model/form-produit.model';
 import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { NotificationService } from '../../shared/services/notification.service';
 import { ErrorService } from '../../shared/error.service';
 import { FormFormeProduitComponent } from './form-forme-produit/form-forme-produit.component';

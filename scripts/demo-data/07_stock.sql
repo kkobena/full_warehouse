@@ -409,10 +409,18 @@ END $$;
 -- ---------------------------------------------------------------------------
 -- Les vedettes : trois spécialités DOLIPRANE ou EFFERALGAN du catalogue réel (les parcours
 -- passent par elles), quel que soit leur identifiant.
+--
+-- S'y ajoutent, NOMMÉMENT, les DOLIPRANE 500 mg : c'est le libellé que les parcours tapent, et
+-- la recherche sert « DOLIPRANE 500 mg, gélule ». Les trois premiers par identifiant n'en
+-- étaient pas forcément : il arrivait à 7 unités, et la série des ventes tombait sur « Stock
+-- insuffisant » dès le cinquième parcours (VTE-30, 47, 48, 55, 56…).
 CREATE TEMP TABLE tmp_vedette AS
 SELECT id AS produit_id FROM produit
- WHERE libelle ~ '^(DOLIPRANE|EFFERALGAN) ' AND type_produit = 'PACKAGE' AND gestion_lot
- ORDER BY id LIMIT 3;
+ WHERE type_produit = 'PACKAGE' AND gestion_lot
+   AND (id IN (SELECT id FROM produit
+                WHERE libelle ~ '^(DOLIPRANE|EFFERALGAN) ' AND type_produit = 'PACKAGE' AND gestion_lot
+                ORDER BY id LIMIT 3)
+        OR libelle LIKE 'DOLIPRANE 500 mg%');
 
 -- Le complement se pose SUR UN LOT, et non sur le seul compteur de stock : la
 -- quantite d'un produit suivi par lot doit toujours egaler la somme de ses

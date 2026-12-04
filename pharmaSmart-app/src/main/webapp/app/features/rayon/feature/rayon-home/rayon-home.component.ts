@@ -13,7 +13,7 @@ import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-d
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { ErrorService } from '../../../../shared/error.service';
 import { FileUploadDialogComponent } from '../../../../entities/groupe-tiers-payant/file-upload-dialog/file-upload-dialog.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { ITEMS_PER_PAGE } from '../../../../shared/constants/pagination.constants';
 import { RayonApiService } from '../../data-access/services/rayon-api.service';
 import { RayonProduitApiService } from '../../data-access/services/rayon-produit-api.service';

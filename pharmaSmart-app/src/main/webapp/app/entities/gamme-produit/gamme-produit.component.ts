@@ -8,7 +8,7 @@ import { IGammeProduit } from '../../shared/model/gamme-produit.model';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
 import { IResponseDto } from '../../shared/util/response-dto';
 import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { NotificationService } from '../../shared/services/notification.service';
 import { ErrorService } from '../../shared/error.service';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';

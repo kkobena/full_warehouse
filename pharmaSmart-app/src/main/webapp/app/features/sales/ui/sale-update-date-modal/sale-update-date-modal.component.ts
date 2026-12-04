@@ -3,15 +3,15 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 import { NgbActiveModal, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 import { ISales } from 'app/shared/model/sales.model';
-import { SalesService } from '../sales.service';
+import { SalesService } from '../../data-access/services/sales.service';
 import { Observable } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 import { finalize } from 'rxjs/operators';
 import dayjs from 'dayjs/esm';
-import { NotificationService } from '../../../shared/services/notification.service';
-import { NGB_DATE_TO_ISO } from '../../../shared/util/warehouse-util';
-import { BadgeComponent, ButtonComponent, CardComponent } from '../../../shared/ui';
-import { PharmaDatePickerComponent } from '../../../shared/date-picker/pharma-date-picker.component';
+import { NotificationService } from '../../../../shared/services/notification.service';
+import { NGB_DATE_TO_ISO } from '../../../../shared/util/warehouse-util';
+import { BadgeComponent, ButtonComponent, CardComponent } from '../../../../shared/ui/index';
+import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
 
 @Component({
   selector: 'app-sale-update-date-modal',

@@ -202,6 +202,26 @@ class VenteRelueApresOperationTest {
     }
 
     @Test
+    @DisplayName("taux d'un tiers payant changé puis vente relue ; sans paramètres, 202 comme avant")
+    void tauxTiersPayantPuisRelecture() throws Exception {
+        String corps = "{\"saleId\":{\"id\":7,\"saleDate\":\"2026-12-03\"},\"clientTiersPayantId\":3,\"taux\":80}";
+        mvc.perform(put("/api/sales/assurance/update-tiers-payant-taux")
+                        .param("venteId", "7")
+                        .param("venteDate", "2026-12-03")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corps))
+                .andExpect(status().isOk());
+        verify(thirdPartySaleService).updateTiersPayantTaux(3, new SaleId(7L, JOUR), 80);
+        verify(saleDataService).fetchPurchaseBy(7L, JOUR);
+
+        mvc.perform(put("/api/sales/assurance/update-tiers-payant-taux")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corps))
+                .andExpect(status().isAccepted());
+        verify(saleDataService).fetchPurchaseBy(7L, JOUR);
+    }
+
+    @Test
     @DisplayName("vente dépôt : ajout puis vente relue ; sans paramètres, réponse inchangée")
     void venteDepot() throws Exception {
         mvc.perform(post("/api/vente-depot/add-item")

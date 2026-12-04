@@ -23,7 +23,7 @@ import { RechercherTiersPayantComponent, ResultatRechercheTiersPayant } from './
 import { ErrorService } from '../../shared/error.service';
 
 import { FormsModule } from '@angular/forms';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { SpinnerComponent } from '../../shared/spinner/spinner.component';
 import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { NotificationService } from '../../shared/services/notification.service';

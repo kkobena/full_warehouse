@@ -5,7 +5,7 @@ import { CustomerService } from 'app/entities/customer/customer.service';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
-import { ButtonComponent, CardComponent, ToolbarComponent } from '../../../shared/ui';
+import { ButtonComponent, CardComponent, ToolbarComponent } from '../../../../shared/ui/index';
 
 @Component({
   selector: 'app-ayant-droit-customer-list',

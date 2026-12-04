@@ -88,6 +88,9 @@
 \i 22_clients_suivi.sql
 -- Après 22 : le billetage reprend le fond de tiroir définitif de chaque caisse.
 \i 23_exploitation.sql
+-- Après 23 et avant 24 : les états de stock nommés par les parcours de vente, posés quand plus rien
+-- ne touche au stock — le journal (24) se reconstruit ensuite à rebours depuis eux.
+\i 23b_etats_parcours_vente.sql
 -- En dernier : le journal des mouvements dérive chaque mouvement de sa pièce (réceptions, ventes, retours,
 -- ajustements, répartitions, déconditionnements, inventaires), qui doivent donc toutes exister.
 \i 24_mouvements.sql

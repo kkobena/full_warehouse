@@ -19,7 +19,7 @@ import { ListLotComponent } from '../../ui/lot/list/list-lot.component';
 import { FormLotComponent } from '../../ui/lot/form/form-lot.component';
 import { EditProduitComponent } from '../../ui/delivery/edit-produit/edit-produit.component';
 import { FileResponseModalComponent } from '../../ui/file-response-modal/file-response-modal.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { CommandeId } from '../../../../shared/model/abstract-commande.model';
 import { CommandCommonService } from '../../../../entities/commande/command-common.service';
 import { NotificationService } from '../../../../shared/services/notification.service';

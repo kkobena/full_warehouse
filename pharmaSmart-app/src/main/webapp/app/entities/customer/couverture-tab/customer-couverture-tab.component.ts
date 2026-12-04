@@ -10,7 +10,7 @@ import { ErrorService } from 'app/shared/error.service';
 import { IS_ISO_DATE_PAST } from 'app/shared/util/warehouse-util';
 import { ICustomer } from 'app/shared/model/customer.model';
 import { IClientTiersPayant } from 'app/shared/model/client-tiers-payant.model';
-import { showCommonModal } from '../../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../shared/dialog/show-common-modal';
 import { CustomerService } from '../customer.service';
 import { CustomerTiersPayantComponent } from '../customer-tiers-payant/customer-tiers-payant.component';
 import { FormAyantDroitComponent } from '../form-ayant-droit/form-ayant-droit.component';

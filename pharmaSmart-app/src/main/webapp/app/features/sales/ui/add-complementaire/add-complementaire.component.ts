@@ -9,14 +9,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ClientTiersPayant, IClientTiersPayant } from '../../../../../shared/model/client-tiers-payant.model';
-import { ICustomer } from '../../../../../shared/model';
+import { ClientTiersPayant, IClientTiersPayant } from '../../../../shared/model/client-tiers-payant.model';
+import { ICustomer } from '../../../../shared/model/index';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { CustomerService } from '../../../../customer/customer.service';
+import { CustomerService } from '../../../../entities/customer/customer.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
-import { ButtonComponent, CardComponent, KeyFilterDirective, SelectComponent, SwitchComponent } from '../../../../../shared/ui';
+import { ButtonComponent, CardComponent, KeyFilterDirective, SelectComponent, SwitchComponent } from '../../../../shared/ui/index';
 
 @Component({
   selector: 'app-add-complementaire',

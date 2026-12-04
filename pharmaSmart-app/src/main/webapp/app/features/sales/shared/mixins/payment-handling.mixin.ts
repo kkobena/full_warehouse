@@ -315,10 +315,9 @@ export function createPaymentHandling(context: PaymentHandlingContext) {
         'Vente différée',
         message,
         () => {
-          // Annulé - remettre focus sur input règlement
-          setTimeout(() => {
-            context.getPaymentModeComponent()?.focusFirstMode();
-          }, 100);
+          // Annulé - remettre focus sur input règlement. Le pavé choisit lui-même le moment : après
+          // la restitution du focus par la modale qui se ferme.
+          context.getPaymentModeComponent()?.focusFirstMode();
         },
       );
     } else {

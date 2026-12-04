@@ -45,7 +45,7 @@ import { DossierSanteTabComponent } from './dossier-sante/dossier-sante-tab.comp
 import { TraitementsChroniquesComponent } from './traitements-chroniques/traitements-chroniques.component';
 import { A_RELANCER, echeanceTraitement, libelleTraitement, SUIVI_TRAITEMENT } from './traitements-chroniques/suivi-traitement';
 import { ConsentementsComponent } from './consentements/consentements.component';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { AssureFormStepComponent } from './assure-form-step/assure-form-step.component';
 import { UninsuredCustomerFormComponent } from './uninsured-customer-form/uninsured-customer-form.component';
 import { CustomerAchatsTabComponent } from './achats-tab/customer-achats-tab.component';

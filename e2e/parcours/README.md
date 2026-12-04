@@ -345,8 +345,13 @@ le motif écrit à côté.
 stock sur une base fraîchement rechargée, et **39 parcours** le vendent. Les premiers passent,
 les suivants tombent sur « Stock insuffisant » : une vingtaine d'échecs qui ne disent rien du
 code. C'est la recommandation « préférer des produits bien approvisionnés » qui n'est pas suivie
-pour ce produit-là — à trancher entre relever son stock dans `07_stock.sql` et répartir les
-parcours sur plusieurs produits.
+pour ce produit-là. **Réglé le 2026-12-04** : `07_stock.sql` le compte parmi les produits
+vedettes (600 unités au rayon), et les états de stock que d'autres parcours montrent (transfert
+réserve → rayon, avoir, déconditionnement, favori, forçage) sont posés par
+`23b_etats_parcours_vente.sql` au lieu de dépendre du tirage. Le contrôle « parcours » de
+`99_verification.sql` les vérifie au chargement : un état perdu échoue là, pas au bout d'une
+campagne. Le DOLIPRANE garde une réserve VIDE : avec de la réserve, l'écran propose un transfert
+au lieu du forçage que montre `VTE-41`.
 
 **Trouvé en écrivant `ACH-86`** : un code inconnu scanné en saisie SÉQUENTIELLE ouvrait le
 sélecteur de ligne — la fenêtre de la vue tableau — **par-dessus** le bandeau de la ligne

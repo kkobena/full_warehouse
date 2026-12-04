@@ -13,7 +13,7 @@ import {
 } from '../../../../shared/ui';
 import { ISales, SalesStatut } from '../../../../shared/model';
 import { SalesFacade } from '../../data-access/facades/sales.facade';
-import { UserVendeurService } from '../../../../entities/sales/service/user-vendeur.service';
+import { UserVendeurService } from '../../data-access/services/user-vendeur.service';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { libelleNatureVente } from 'app/shared/constants/type-vente.constants';
 

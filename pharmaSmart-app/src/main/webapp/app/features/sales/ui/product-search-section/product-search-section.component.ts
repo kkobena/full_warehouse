@@ -7,6 +7,7 @@ import { ButtonComponent, InputNumberComponent } from '../../../../shared/ui';
 import { ProduitSearch } from '../../../../shared/model';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { SubstitutionComptoirService } from '../../data-access/services/substitution-comptoir.service';
+import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 
 @Component({
   selector: 'app-product-search-section',
@@ -52,6 +53,7 @@ export class ProductSearchSectionComponent {
   });
 
   private readonly substitution = inject(SubstitutionComptoirService);
+  private readonly planificateurFocus = inject(PlanificateurFocus);
 
   /**
    * Un client est requis et manque : la recherche est grisée AVANT la frappe, avec la raison affichée,
@@ -86,10 +88,12 @@ export class ProductSearchSectionComponent {
   }
 
   focusProduitControl(): void {
-    setTimeout(() => {
+    // Demandé depuis une action déjà planifiée, il part au cycle suivant : la quantité que cette
+    // action vient de poser est alors rendue, et c'est elle que select() surligne.
+    this.planificateurFocus.planifier(() => {
       this.quantityBoxRef()?.focus();
       this.quantityBoxRef()?.select();
-    }, 50);
+    });
   }
 
   resetQuantity(qty: number): void {
@@ -114,9 +118,10 @@ export class ProductSearchSectionComponent {
         }
         this.afficherProduit(choisi);
         this.productSelected.emit(choisi);
-        // L'écran remet la quantité à 1 à chaque sélection ; on la rétablit une fois sa remise à zéro passée.
+        // L'écran remet la quantité à 1 à chaque sélection, par la file du focus : demandé après, le
+        // rétablissement passe après.
         if (quantite && quantite > 1) {
-          setTimeout(() => this.resetQuantity(quantite), 200);
+          this.planificateurFocus.planifier(() => this.resetQuantity(quantite));
         }
       });
   }

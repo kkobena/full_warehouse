@@ -9,7 +9,7 @@ import { ErrorService } from 'app/shared/error.service';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { showCommonModal } from '../sales/selling-home/sale-helper';
+import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { finalize, switchMap } from 'rxjs/operators';
 import { FileUploadDialogComponent } from './file-upload-dialog/file-upload-dialog.component';

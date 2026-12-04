@@ -2,7 +2,7 @@ import { inject, Injectable, signal, WritableSignal } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { MagasinService } from 'app/features/magasin/data-access/services/magasin.service';
 import { IMagasin } from '../../shared/model/magasin.model';
-import { SalesService } from '../sales/sales.service';
+import { SalesService } from '../../features/sales/data-access/services/sales.service';
 import { SERVER_API_URL } from '../../app.constants';
 import { FinalyseSale, ISales, SaleId, UpdateSaleInfo } from '../../shared/model/sales.model';
 import { Observable } from 'rxjs';

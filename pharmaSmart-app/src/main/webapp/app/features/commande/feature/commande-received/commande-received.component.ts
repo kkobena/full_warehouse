@@ -42,7 +42,7 @@ import { PutawayModalComponent } from '../../ui/delivery/putaway-modal/putaway-m
 import { FileResponseModalComponent } from '../../ui/file-response-modal/file-response-modal.component';
 import { CommandeResponseDialogComponent } from '../../ui/commande-response-dialog/commande-response-dialog.component';
 import { IResponseCommande } from '../../../../shared/model/response-commande.model';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { SpinnerComponent } from '../../../../shared/spinner/spinner.component';
 import { ReceptionConcordanceComponent } from '../../ui/reception-concordance/reception-concordance.component';
 import { PrixHistoriqueComponent } from '../../ui/prix-historique/prix-historique.component';

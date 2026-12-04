@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { AddPrixFormComponent } from '../add-prix-form/add-prix-form.component';
 import { ButtonComponent, CardComponent } from 'app/shared/ui';
 import { IProduit, ITiersPayant } from '../../../../../shared/model';
-import { showCommonModal } from '../../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../../shared/dialog/show-common-modal';
 import { NgbConfirmDialogService } from '../../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 
 @Component({

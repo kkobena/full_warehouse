@@ -19,7 +19,7 @@ import { PrixReference } from '../prix-reference/model/prix-reference.model';
 import { PrixReferenceService } from '../prix-reference/prix-reference.service';
 import { AddPrixFormComponent } from '../prix-reference/add-prix-form/add-prix-form.component';
 import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({

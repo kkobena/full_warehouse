@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ConfigurationService } from '../../../../shared/configuration.service';
 import { Configuration, IConfiguration } from '../../../../shared/model/configuration.model';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FormParamettreComponent } from './form-paramettre/form-paramettre.component';
 import { Router } from '@angular/router';

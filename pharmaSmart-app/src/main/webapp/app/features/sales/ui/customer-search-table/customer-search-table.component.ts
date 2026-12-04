@@ -12,7 +12,7 @@ import {
 import { ICustomer } from '../../../../shared/model';
 import { CustomerSearchService } from '../../data-access/services/customer-search.service';
 import { UninsuredCustomerFormComponent } from '../../../../entities/customer/uninsured-customer-form/uninsured-customer-form.component';
-import { showCommonModal } from '../../../../entities/sales/selling-home/sale-helper';
+import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 
 /**
  * Composant de recherche et sélection de client réutilisable.

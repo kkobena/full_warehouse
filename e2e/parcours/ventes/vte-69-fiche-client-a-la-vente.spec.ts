@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { assurerCaisseOuverte, assurerPanierVide } from '../../src/actions';
+import { executer } from '../../src/base-de-donnees';
 import { scenario } from '../../src/scenario';
 
 /**
@@ -14,6 +15,10 @@ scenario('VTE-69', async ({ etape, page }) => {
   const modale = page.locator('.modal-content');
   const panneau = page.locator('app-fiche-client-panel');
 
+  // La consommation de l'assuré est remise à zéro par toute facture définitive de son organisme
+  // (règle de ConsommationPlafondService) : les parcours de facturation l'effaçaient d'une campagne à
+  // l'autre. On repose la valeur de 13b_plafonds.sql avant de lire le plafond.
+  executer(`UPDATE client_tiers_payant SET conso_mensuelle = 35000 WHERE num = '${matricule}'`);
   await assurerCaisseOuverte(page);
   await assurerPanierVide(page);
 

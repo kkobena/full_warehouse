@@ -10,4 +10,7 @@ public interface CashRegisterSpecialisation {
     String getPaymentModeCode();
 
     String getPaymentModeLibelle();
+
+    /** Le groupe du mode ({@code PaymentGroup}) : c'est lui qui dit si un encaissement est en espèces. */
+    String getPaymentGroup();
 }

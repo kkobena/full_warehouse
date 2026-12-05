@@ -104,6 +104,14 @@ export class ProduitService {
     return this.search({ ...req, prixAchat: false }, searchByStorage);
   }
 
+  /** Produits désignés par leur identifiant, sous la forme de la recherche du comptoir (sans prix d'achat). */
+  rechercherParIdentifiants(ids: number[]): Observable<HttpResponse<ProduitSearch[]>> {
+    return this.http.get<ProduitSearch[]>(`${this.resourceUrl}/search-by-ids`, {
+      params: { ids: ids.join(',') },
+      observe: 'response',
+    });
+  }
+
   searchByStorage(req?: any): Observable<HttpResponse<ProduitSearch[]>> {
     const options = createRequestOptions(req);
     return this.http.get<ProduitSearch[]>(`${this.resourceUrl}/search-by-storage`, {

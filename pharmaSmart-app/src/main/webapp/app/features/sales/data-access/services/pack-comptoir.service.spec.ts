@@ -4,7 +4,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 import { PromotionApiService } from '../../../promotion/data-access/services/promotion-api.service';
 import { IPackComptoir } from '../../../promotion/models/promotion.model';
 import { SaleEvent } from '../store/sales.store';
-import { SalesFacade } from '../facades/sales.facade';
+import { SalesStore } from '../store/sales.store';
 import { PackComptoirService } from './pack-comptoir.service';
 
 describe('PackComptoirService', () => {
@@ -25,7 +25,7 @@ describe('PackComptoirService', () => {
     TestBed.configureTestingModule({
       providers: [
         PackComptoirService,
-        { provide: SalesFacade, useValue: { events$ } },
+        { provide: SalesStore, useValue: { events$ } },
         { provide: PromotionApiService, useValue: { pack: () => of(pack) } },
         { provide: NotificationService, useValue: { warning: jest.fn() } },
       ],

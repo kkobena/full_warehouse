@@ -1,10 +1,14 @@
+import { PastilleAltDirective } from '../pastilles-alt/pastille-alt.directive';
 import { Component, computed, inject, input, output, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgbPopover, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { ButtonComponent } from '../../../../shared/ui';
+import { ButtonComponent, ToucheComponent } from '../../../../shared/ui';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RechercheClientComptoirService } from '../../data-access/services/recherche-client-comptoir.service';
 import { CustomerSearchTableComponent } from '../customer-search-table/customer-search-table.component';
 import { ICustomer } from '../../../../shared/model';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleCustomerFacade } from '../../data-access/facades/sale-customer.facade';
 import { CommonModule } from '@angular/common';
 import { OrdonnanceBoutonComponent } from '../ordonnance-bouton/ordonnance-bouton.component';
 import { FicheClientPanelService } from '../../data-access/services/fiche-client-panel.service';
@@ -21,14 +25,32 @@ import { FicheClientPanelService } from '../../data-access/services/fiche-client
  */
 @Component({
   selector: 'app-customer-overlay-panel',
-  imports: [OrdonnanceBoutonComponent, CommonModule, ButtonComponent, FormsModule, NgbPopover, NgbTooltip, CustomerSearchTableComponent],
+  imports: [
+    PastilleAltDirective,
+    OrdonnanceBoutonComponent,
+    CommonModule,
+    ButtonComponent,
+    FormsModule,
+    NgbPopover,
+    NgbTooltip,
+    CustomerSearchTableComponent,
+    ToucheComponent,
+  ],
   templateUrl: './customer-overlay-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./customer-overlay-panel.component.scss'],
 })
 export class CustomerOverlayPanelComponent {
-  private readonly facade = inject(SalesFacade);
+  private readonly store = inject(SalesStore);
+  private readonly customerFacade = inject(SaleCustomerFacade);
   private readonly ficheClient = inject(FicheClientPanelService);
+
+  constructor() {
+    // F4 au comptant (géré par le formulaire de vente) : ouvrir la recherche client ici.
+    inject(RechercheClientComptoirService)
+      .demandes$.pipe(takeUntilDestroyed())
+      .subscribe(() => this.ouvrirRecherche());
+  }
 
   // Inputs
   /** Client passé en input (mode autonome) - prioritaire sur le store */
@@ -51,11 +73,16 @@ export class CustomerOverlayPanelComponent {
     if (!this.useStore()) {
       return this.customerInput();
     }
-    return this.facade.selectedCustomer();
+    return this.store.selectedCustomer();
   });
 
   protected getLabel(): string {
-    return 'Choisir un client';
+    return 'Choisir un client (F4)';
+  }
+
+  /** Ouvre la recherche client : choisir un client, ou le changer s'il y en a déjà un. */
+  ouvrirRecherche(): void {
+    (this.customer() ? this.editPopover() : this.addPopover())?.open();
   }
 
   protected placerLeCurseur(): void {
@@ -69,7 +96,7 @@ export class CustomerOverlayPanelComponent {
 
   protected onCustomerSelected(customer: ICustomer): void {
     if (this.useStore()) {
-      this.facade.setCustomer(customer);
+      this.customerFacade.setCustomer(customer);
     }
     this.customerSelected.emit(customer);
     this.onClose();
@@ -77,7 +104,7 @@ export class CustomerOverlayPanelComponent {
 
   protected remove(): void {
     if (this.useStore()) {
-      this.facade.removeCustomer();
+      this.customerFacade.removeCustomer();
     }
     this.customerRemoved.emit();
   }

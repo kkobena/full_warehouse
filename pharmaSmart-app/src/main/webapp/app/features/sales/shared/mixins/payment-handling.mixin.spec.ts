@@ -33,7 +33,7 @@ describe('createPaymentHandling', () => {
 
   function creer(config: Partial<PaymentHandlingConfig> = {}, extra: Partial<PaymentHandlingContext> = {}): PaymentHandling {
     return createPaymentHandling({
-      facade: facade as never,
+      paymentFacade: facade as never,
       notificationService: notificationService as never,
       customerDisplay: customerDisplay as never,
       config: { saleType: 'COMPTANT', allowDiffere: true, ...config },

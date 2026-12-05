@@ -82,8 +82,7 @@ public class SalesDataResource {
             @RequestParam(name = "excludeDepot", required = false, defaultValue = "true") boolean excludeDepot) {
 
         return ResponseEntity.ok()
-                .body(saleDataService.allPrevente(
-                        search, typeVente, userId, statuts, LocalDate.now(), LocalDate.now(), excludeDepot));
+                .body(saleDataService.listerVentesEnAttente(search, typeVente, userId, statuts, excludeDepot));
     }
 
     @GetMapping("/sales")

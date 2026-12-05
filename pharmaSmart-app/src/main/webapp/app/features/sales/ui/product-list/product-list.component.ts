@@ -1,3 +1,4 @@
+import { PastilleAltDirective } from '../pastilles-alt/pastille-alt.directive';
 import { FavoriEtoileComponent } from '../favori-etoile/favori-etoile.component';
 import {
   ChangeDetectionStrategy,
@@ -23,7 +24,14 @@ import {
   NgbPopover,
   NgbTooltip,
 } from '@ng-bootstrap/ng-bootstrap';
-import { ButtonComponent, CheckboxComponent, DataTableComponent, EditableCellComponent, IconFieldComponent } from '../../../../shared/ui';
+import {
+  ButtonComponent,
+  CheckboxComponent,
+  DataTableComponent,
+  EditableCellComponent,
+  IconFieldComponent,
+  ToucheComponent,
+} from '../../../../shared/ui';
 import { IClientTiersPayant, IProduit, IRemise, ISalesLine } from '../../../../shared/model';
 import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -55,6 +63,41 @@ export interface DetailTiersPayantLigne {
   negocie: boolean;
 }
 
+/** Sous-titre des lots prélevés d'une ligne : les deux premiers, puis « +N » ; le détail complet est dans l'infobulle. */
+export interface LotsAffiches {
+  visibles: { numLot: string; quantity: number; mois: string | null; urgence: 'perime' | 'proche' | null }[];
+  reste: number;
+  plusieurs: boolean;
+  infobulle: string;
+}
+
+/** `limite` : date en deçà de laquelle un lot est signalé « proche de la péremption » (signaux produit). */
+function resumerLots(line: ISalesLine, limite: string | null | undefined): LotsAffiches {
+  const lots = (line.lots ?? []).map(lot => {
+    const date = lot.expiryDate ?? null;
+    const urgence = !date ? null : joursAvant(date) < 0 ? ('perime' as const) : limite && date <= limite ? ('proche' as const) : null;
+    return { numLot: lot.numLot, quantity: lot.quantity, mois: date ? formaterMoisPeremption(date) : null, urgence, date };
+  });
+  return {
+    visibles: lots.slice(0, 2),
+    reste: Math.max(lots.length - 2, 0),
+    plusieurs: lots.length > 1,
+    infobulle: lots.map(l => `Lot ${l.numLot} × ${l.quantity}${l.date ? ` — exp. ${formaterDatePeremption(l.date)}` : ''}`).join('\n'),
+  };
+}
+
+/** Les tiers payants de la vente (déjà triés par priorité), avec le taux réellement appliqué à cette ligne. */
+function detaillerTiersPayants(line: ISalesLine, parPriorite: IClientTiersPayant[]): DetailTiersPayantLigne[] {
+  return parPriorite.map(tp => {
+    const negocie = line.rates?.find(r => r.compteTiersPayantId === tp.id);
+    return {
+      nom: tp.tiersPayantName ?? tp.tiersPayantFullName ?? 'Tiers payant',
+      taux: negocie ? Math.round(negocie.rate * 100) : (tp.taux ?? null),
+      negocie: !!negocie,
+    };
+  });
+}
+
 /**
  * Composant de présentation : Affichage liste des lignes de vente
  *
@@ -77,6 +120,8 @@ export interface DetailTiersPayantLigne {
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss'],
   imports: [
+    PastilleAltDirective,
+    ToucheComponent,
     FavoriEtoileComponent,
     CommonModule,
     FormsModule,
@@ -105,11 +150,15 @@ export class ProductListComponent {
   saleType = input<'COMPTANT' | 'ASSURANCE' | 'CARNET'>('COMPTANT');
   remises = input<IRemise[]>([]);
   currentRemise = input<IRemise | null>(null);
+  /** Touche qui ouvre la remise (« F8 ») quand l'écran la gère : affichée sur le bouton. Vide : rien d'affiché. */
+  toucheRemise = input('');
   showRemiseSection = input(true);
   /** La pagination n'apparaît que lorsque le panier compte PLUS de lignes que ce seuil (5 par défaut). */
   seuilPagination = input<number>(5);
   /** Tiers payants de la vente : donnent leur nom aux taux négociés du détail de prix. */
   tiersPayants = input<IClientTiersPayant[]>([]);
+  /** Lignes dont une modification attend la réponse du serveur : signalées, et non modifiables d'ici là. */
+  lignesEnCours = input<readonly number[]>([]);
   // Outputs
   quantityChanged = output<{ line: ISalesLine; newQty: number }>();
   quantityRequestedChanged = output<{ line: ISalesLine; newQty: number }>();
@@ -170,7 +219,24 @@ export class ProductListComponent {
   protected readonly signaux = signal<Map<number, ProduitSignaux>>(new Map());
   /** Seule la vente assurance distingue lignes remboursées et non remboursées (pas le carnet, pas le comptant). */
   protected readonly nonRembourseDisponible = computed(() => this.saleType() === 'ASSURANCE');
+  protected readonly enCours = computed(() => new Set(this.lignesEnCours()));
   protected readonly nombreColonnes = computed(() => 6 + (this.nonRembourseDisponible() ? 1 : 0) + (this.isEditable() ? 1 : 0));
+  /**
+   * Résumé des lots de chaque ligne, par identifiant de ligne : calculé une fois quand le panier ou les signaux
+   * produit changent, pas à chaque détection de changements (le gabarit l'appelait pour chaque ligne).
+   */
+  protected readonly lotsParLigne = computed(() => {
+    const limites = this.signaux();
+    return new Map(this.salesLines().map(line => [line.id, resumerLots(line, limites.get(line.produitId ?? -1)?.dateLimitePeremption)]));
+  });
+  /** Détail de prise en charge de chaque ligne, par identifiant de ligne (vide en comptant). */
+  protected readonly tiersPayantsParLigne = computed(() => {
+    if (this.saleType() === 'COMPTANT') {
+      return new Map<number, DetailTiersPayantLigne[]>();
+    }
+    const parPriorite = [...this.tiersPayants()].sort((a, b) => (a.priorite ?? 0) - (b.priorite ?? 0));
+    return new Map(this.salesLines().map(line => [line.id, detaillerTiersPayants(line, parPriorite)]));
+  });
 
   constructor() {
     effect(() => this.chargerSignaux(this.salesLines()));
@@ -235,6 +301,33 @@ export class ProductListComponent {
 
   onSelectLine(line: ISalesLine): void {
     this.lineSelected.emit(line);
+  }
+
+  /**
+   * Ligne d'aide du panier (barre de recherche) : les touches utiles là où est le focus. `ligne` : une ligne
+   * (ou la grille) a le focus ; `cellule` : une quantité ou un prix est en cours de modification. Ces touches
+   * n'étaient visibles que dans l'aide F1.
+   */
+  protected readonly aideClavier = signal<'ligne' | 'cellule' | null>(null);
+
+  protected onGridFocusin(event: FocusEvent): void {
+    const cible = event.target as HTMLElement;
+    if (!this.isEditable()) {
+      this.aideClavier.set(null);
+    } else if (cible.matches('tr[data-line-id], .product-list-container')) {
+      this.aideClavier.set('ligne');
+    } else if (cible instanceof HTMLInputElement && cible.dataset['col']) {
+      this.aideClavier.set('cellule');
+    } else {
+      this.aideClavier.set(null);
+    }
+  }
+
+  protected onGridFocusout(event: FocusEvent): void {
+    const vers = event.relatedTarget as Node | null;
+    if (!vers || !this.hote.nativeElement.contains(vers)) {
+      this.aideClavier.set(null);
+    }
   }
 
   /** Clic sur une ligne : sélection, et focus sur la ligne pour que le clavier la pilote ensuite. */
@@ -358,27 +451,6 @@ export class ProductListComponent {
     this.nonRembourseChanged.emit({ line, nonRembourse });
   }
 
-  /** Sous-titre des lots prélevés : les deux premiers, puis « +N » ; le détail complet est dans l'infobulle. */
-  protected lotsAffiches(line: ISalesLine): {
-    visibles: { numLot: string; quantity: number; mois: string | null; urgence: 'perime' | 'proche' | null }[];
-    reste: number;
-    plusieurs: boolean;
-    infobulle: string;
-  } {
-    const limite = this.signaux().get(line.produitId ?? -1)?.dateLimitePeremption;
-    const lots = (line.lots ?? []).map(lot => {
-      const date = lot.expiryDate ?? null;
-      const urgence = !date ? null : joursAvant(date) < 0 ? ('perime' as const) : limite && date <= limite ? ('proche' as const) : null;
-      return { numLot: lot.numLot, quantity: lot.quantity, mois: date ? formaterMoisPeremption(date) : null, urgence, date };
-    });
-    return {
-      visibles: lots.slice(0, 2),
-      reste: Math.max(lots.length - 2, 0),
-      plusieurs: lots.length > 1,
-      infobulle: lots.map(l => `Lot ${l.numLot} × ${l.quantity}${l.date ? ` — exp. ${formaterDatePeremption(l.date)}` : ''}`).join('\n'),
-    };
-  }
-
   /** Rechargés à chaque évolution du panier : le stock restant bouge à chaque vente. */
   private chargerSignaux(lignes: ISalesLine[]): void {
     const ids = [...new Set(lignes.map(l => l.produitId).filter((id): id is number => !!id))];
@@ -470,6 +542,10 @@ export class ProductListComponent {
   }
 
   private validerColonne(ligne: ISalesLine, colonne: ColonneEditable, valeur: string): boolean {
+    // Une seconde modification de la même ligne avant la réponse croiserait la première.
+    if (ligne.id != null && this.enCours().has(ligne.id)) {
+      return false;
+    }
     switch (colonne) {
       case 'qs':
         return this.onQuantitySoldChange(ligne, valeur);
@@ -603,20 +679,6 @@ export class ProductListComponent {
     return this.saleType() !== 'COMPTANT' && (line.rates?.length ?? 0) > 0;
   }
 
-  /** Les tiers payants de la vente, par priorité, avec le taux réellement appliqué à cette ligne. */
-  protected detailTiersPayants(line: ISalesLine): DetailTiersPayantLigne[] {
-    return [...this.tiersPayants()]
-      .sort((a, b) => (a.priorite ?? 0) - (b.priorite ?? 0))
-      .map(tp => {
-        const negocie = line.rates?.find(r => r.compteTiersPayantId === tp.id);
-        return {
-          nom: tp.tiersPayantName ?? tp.tiersPayantFullName ?? 'Tiers payant',
-          taux: negocie ? Math.round(negocie.rate * 100) : (tp.taux ?? null),
-          negocie: !!negocie,
-        };
-      });
-  }
-
   // Méthodes pour le footer
   getTotalQuantityRequested(): number {
     return this.salesLines().reduce((sum, line) => sum + (line.quantityRequested || 0), 0);
@@ -633,6 +695,20 @@ export class ProductListComponent {
   onRemoveRemise(): void {
     this.selectedRemise.set(null);
     this.removeRemise.emit();
+  }
+
+  /**
+   * F8 / Alt+R : ouvre la bulle de remise — modification s'il y en a une, ajout sinon. Sans effet si la vente
+   * n'en propose aucune (le bouton n'est alors pas affiché).
+   */
+  ouvrirRemise(): void {
+    if (this.currentRemise()) {
+      this.openEditRemisePopover();
+      this.editRemisePopover()?.open();
+    } else {
+      this.openAddRemisePopover();
+      this.addRemisePopover()?.open();
+    }
   }
 
   /** Ouvre le popover en mode ajout */

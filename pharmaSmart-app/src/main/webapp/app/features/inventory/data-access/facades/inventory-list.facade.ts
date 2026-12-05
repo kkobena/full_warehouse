@@ -15,6 +15,8 @@ export class InventoryListFacade {
   readonly loadingList = this.store.loadingList;
   readonly currentInventory = this.store.currentInventory;
   readonly lastEvent = this.store.lastEvent;
+  /** Chaque événement, une fois, sans rejeu : s'y abonner plutôt qu'à `lastEvent`. */
+  readonly events$ = this.store.events$;
 
   loadList(params: any): void {
     this.store.setLoadingList(true);

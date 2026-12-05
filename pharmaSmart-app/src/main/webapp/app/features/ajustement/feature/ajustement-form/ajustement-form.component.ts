@@ -13,8 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { NgbConfirmDialogService } from '../../../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
@@ -22,7 +21,7 @@ import { NotificationService } from '../../../../shared/services/notification.se
 import { ButtonComponent, CardComponent, InputNumberComponent, SelectComponent, SelectSearchComponent } from '../../../../shared/ui';
 
 import { AjustementFacade } from '../../data-access/facades/ajustement.facade';
-import { AjustEvent, ILotItem } from '../../models';
+import { ILotItem } from '../../models';
 import { IAjustement } from '../../../../shared/model/ajustement.model';
 import { IMotifAjustement } from '../../../../shared/model/motif-ajustement.model';
 import { IStorage } from '../../../../shared/model/magasin.model';
@@ -69,7 +68,6 @@ export class AjustementFormComponent implements OnInit, AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly motifSelect = viewChild('motifSelect', { read: ElementRef<HTMLElement> });
   private readonly qtyBox = viewChild('qtyBox', { read: ElementRef<HTMLElement> });
-  private lastEvent$ = toObservable(this.facade.lastEvent).pipe(filter((e): e is AjustEvent => e !== null));
 
   protected get selectedStorage(): IStorage | null {
     return this.facade.selectedStorage();
@@ -125,7 +123,7 @@ export class AjustementFormComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.facade.resetForm();
     this.facade.init();
-    this.lastEvent$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+    this.facade.events$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
       switch (event.type) {
         case 'AJUST_FINALIZED':
           this.notificationService.success('Ajustement enregistré et appliqué au stock.', 'Clôturé');

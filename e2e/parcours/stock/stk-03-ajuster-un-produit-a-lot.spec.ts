@@ -57,10 +57,24 @@ scenario('STK-03', async ({ etape, page }) => {
     // Le sens inverse : une quantité NÉGATIVE ne demande aucun lot. L'application débite
     // elle-même, du plus proche de la péremption au plus lointain (FEFO) — c'est le seul
     // ordre qui ne fabrique pas de périmés.
+    //
+    // La souris est restée sur le bouton d'ajout de l'étape 4 : son infobulle, ouverte à gauche,
+    // recouvre le champ quantité et intercepterait le clic. On l'écarte d'abord.
+    await page.mouse.move(0, 0);
+    await expect(page.locator('ngb-tooltip-window')).toBeHidden();
+
+    // L'ajout a vidé la saisie, produit compris : sans produit, le choix du lot n'apparaît
+    // jamais, et l'absence vérifiée plus bas ne prouverait rien. On le reprend donc.
+    await chercherDansSelect(page, 'produitbox', produit, produit);
+    await expect(ecran).toContainText(/Rayon\s*:/);
+    // Le produit choisi part sur une quantité de 1, donc une entrée : le lot est demandé.
+    await expect(ecran).toContainText(/Sélectionner un lot/);
+
     const qte = ecran.locator('input[placeholder="Qté (±)"]');
     await qte.click();
     await qte.fill('');
     await qte.pressSequentially('-1', { delay: 40 });
+    await expect(ecran).toContainText(/Rayon\s*:/);
     await expect(ecran).not.toContainText(/Sélectionner un lot/);
   });
 });

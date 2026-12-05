@@ -110,9 +110,12 @@ export class FicheClientPanelComponent {
     }
   }
 
+  /**
+   * Le produit est relu par son identifiant : le retrouver par son libellé passait par la recherche texte, qui
+   * ne ramenait pas un libellé accentué (« …, comprimé… ») — le produit était déclaré « plus disponible ».
+   */
   private proposer(produitId: number, libelle: string): void {
-    this.productSearch.search(libelle, 20).subscribe(resultats => {
-      const trouve = resultats.find(p => p.id === produitId);
+    this.productSearch.trouverParIdentifiant(produitId).subscribe(trouve => {
       if (trouve) {
         this.fermer();
         this.redelivrer.emit(trouve);

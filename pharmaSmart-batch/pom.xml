@@ -29,10 +29,12 @@
       <version>${project.version}</version>
     </dependency>
 
-    <!-- Spring Batch -->
+    <!-- Spring Batch. Depuis Boot 4, le dépôt de jobs JDBC est un starter à part : sans lui, le dépôt
+         vit en mémoire, le pipeline du jour se rejoue à chaque démarrage et un job en échec ne reprend
+         pas à son étape. Les tables BATCH_* sont créées par Flyway (V2.1.91). -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-batch</artifactId>
+      <artifactId>spring-boot-starter-batch-jdbc</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.batch</groupId>

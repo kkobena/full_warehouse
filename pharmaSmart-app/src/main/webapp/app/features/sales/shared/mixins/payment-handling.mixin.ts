@@ -2,7 +2,7 @@ import { Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { IPayment, ISales } from '../../../../shared/model';
 import { IPaymentMode } from '../../../../shared/model/payment-mode.model';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalePaymentFacade } from '../../data-access/facades/sale-payment.facade';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
 import { PaymentCompleteEvent } from '../../ui/payment-mode/payment-mode.component';
@@ -54,7 +54,7 @@ export interface PaymentHandlingConfig {
  * Contexte partagé pour les opérations de paiement
  */
 export interface PaymentHandlingContext {
-  facade: SalesFacade;
+  paymentFacade: SalePaymentFacade;
   notificationService: NotificationService;
   customerDisplay: CustomerDisplayService;
   config: PaymentHandlingConfig;
@@ -72,8 +72,8 @@ export interface PaymentHandlingContext {
   showConfirmDialog: (onConfirm: () => void, title: string, message: string, onCancel?: () => void) => void;
   /**
    * Fonction de sauvegarde personnalisée (optionnel)
-   * Si fournie, sera utilisée à la place de facade.saveSale()
-   * Utile pour ASSURANCE qui utilise facade.saveAssuranceSale(payments)
+   * Si fournie, sera utilisée à la place de paymentFacade.saveSale()
+   * Utile pour ASSURANCE qui utilise paymentFacade.saveAssuranceSale(payments)
    */
   customSaveSale?: (payments: IPayment[]) => Observable<ISales | null>;
 }
@@ -97,11 +97,11 @@ const DEFAULT_TOLERANCE_THRESHOLD = 5;
  * ```typescript
  * // Dans le composant
  * private paymentHandling = createPaymentHandling({
- *   facade: this.facade,
+ *   paymentFacade: this.paymentFacade,
  *   notificationService: this.notificationService,
  *   customerDisplay: this.customerDisplay,
  *   config: { saleType: 'COMPTANT', allowDiffere: true },
- *   currentSale: this.facade.currentSale,
+ *   currentSale: this.store.currentSale,
  *   canSave: this.canSave,
  *   isCashRegisterOpen: this.isCashRegisterOpen,
  *   getPaymentModeComponent: () => this.paymentMode(),
@@ -118,7 +118,7 @@ const DEFAULT_TOLERANCE_THRESHOLD = 5;
  * ```
  */
 export function createPaymentHandling(context: PaymentHandlingContext) {
-  const { facade, notificationService, customerDisplay, config, currentSale, canSave, isCashRegisterOpen } = context;
+  const { paymentFacade, notificationService, customerDisplay, config, currentSale, canSave, isCashRegisterOpen } = context;
   const toleranceThreshold = config.toleranceThreshold ?? DEFAULT_TOLERANCE_THRESHOLD;
 
   /**
@@ -217,14 +217,14 @@ export function createPaymentHandling(context: PaymentHandlingContext) {
 
   /**
    * Complète la vente après validation
-   * Utilise customSaveSale si fourni, sinon facade.saveSale()
+   * Utilise customSaveSale si fourni, sinon paymentFacade.saveSale()
    */
   function completeSale(): void {
     const sale = currentSale();
     const payments = sale?.payments || [];
 
     // Utiliser la fonction de sauvegarde personnalisée si fournie
-    const saveObservable = context.customSaveSale ? context.customSaveSale(payments) : facade.saveSale();
+    const saveObservable = context.customSaveSale ? context.customSaveSale(payments) : paymentFacade.saveSale();
 
     saveObservable.subscribe({
       next(result) {

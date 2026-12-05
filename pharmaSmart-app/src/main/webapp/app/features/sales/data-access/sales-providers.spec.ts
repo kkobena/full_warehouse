@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ISales } from '../../../shared/model/sales.model';
-import { SalesFacade } from './facades/sales.facade';
+import { SaleProductFacade } from './facades/sale-product.facade';
 import { provideSalesState, provideVenteDepotState } from './sales-providers';
 import { SalesStore } from './store/sales.store';
 import { VenteDepotStore } from './store/vente-depot.store';
@@ -32,11 +32,11 @@ describe('provideSalesState', () => {
     expect(prevente.get(SalesStore).currentSale()).toBeNull();
   });
 
-  it('relie la façade et le service de pack au store de LEUR écran', () => {
+  it('relie les façades et le service de pack au store de LEUR écran', () => {
     const injecteur = ecran();
     injecteur.get(SalesStore).setCurrentSale({ id: 3 } as ISales);
 
-    expect(injecteur.get(SalesFacade).currentSale()?.id).toBe(3);
+    expect(injecteur.get(SaleProductFacade)).toBeTruthy();
     expect(injecteur.get(PackComptoirService)).toBeTruthy();
   });
 
@@ -50,7 +50,7 @@ describe('provideSalesState', () => {
 
   it("n'est plus fourni à la racine", () => {
     expect(() => racine.get(SalesStore)).toThrow();
-    expect(() => racine.get(SalesFacade)).toThrow();
+    expect(() => racine.get(SaleProductFacade)).toThrow();
     expect(() => racine.get(VenteDepotStore)).toThrow();
   });
 

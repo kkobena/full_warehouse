@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+import { Observable, Subject } from 'rxjs';
 import { IStoreInventory } from '../../../../shared/model';
 import {
   IInventoryLine,
@@ -82,6 +83,15 @@ export const InventoryStore = signalStore(
 
   withState(initialState),
 
+  // Bus d'événements : un Subject livre chaque événement, une fois, sans rejeu à l'abonnement.
+  // Lu par `toObservable`, le signal `lastEvent` passait par un `effect` : deux événements du même
+  // tick n'en livraient que le dernier, et tout nouvel abonné recevait le dernier événement passé.
+  // `lastEvent` reste un état, lisible ponctuellement ; on s'abonne à `events$`.
+  withProps(() => ({ _events: new Subject<InventoryEvent>() })),
+  withProps(store => ({
+    events$: store._events.asObservable() as Observable<InventoryEvent>,
+  })),
+
   withComputed(store => ({
     hasPendingEdits: computed(() => Object.keys(store.pendingEdits()).length > 0),
     pendingEditCount: computed(() => Object.keys(store.pendingEdits()).length),
@@ -162,8 +172,9 @@ export const InventoryStore = signalStore(
     },
 
     emitEvent(type: InventoryEventType, payload?: any): void {
-      const nextSeq = store._eventSeq() + 1;
-      patchState(store, { lastEvent: { type, payload, seq: nextSeq }, _eventSeq: nextSeq });
+      const event: InventoryEvent = { type, payload, seq: store._eventSeq() + 1 };
+      patchState(store, { lastEvent: event, _eventSeq: event.seq });
+      store._events.next(event);
     },
 
     reset(): void {

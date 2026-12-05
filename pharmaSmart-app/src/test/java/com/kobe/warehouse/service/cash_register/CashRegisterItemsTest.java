@@ -116,6 +116,11 @@ class CashRegisterItemsTest {
             public String getPaymentModeLibelle() {
                 return mode;
             }
+
+            @Override
+            public String getPaymentGroup() {
+                return "CASH".equals(mode) ? "CASH" : null;
+            }
         };
     }
 }

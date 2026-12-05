@@ -3,12 +3,12 @@ package com.kobe.warehouse.service.dashboard.impl;
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
 import com.kobe.warehouse.domain.enumeration.OrderStatut;
 import com.kobe.warehouse.domain.enumeration.PaymentGroup;
-import com.kobe.warehouse.domain.enumeration.TypeFinancialTransaction;
-import com.kobe.warehouse.repository.CashRegisterItemRepository;
-import com.kobe.warehouse.repository.CashRegisterRepository;
 import com.kobe.warehouse.repository.CommandeRepository;
 import com.kobe.warehouse.repository.SalesRepository;
 import com.kobe.warehouse.security.SecurityUtils;
+import com.kobe.warehouse.service.cash_register.CashRegisterService;
+import com.kobe.warehouse.service.cash_register.dto.CashRegisterDTO;
+import com.kobe.warehouse.service.cash_register.dto.CashRegisterItemDTO;
 import com.kobe.warehouse.service.dashboard.CaissierDashboardService;
 import com.kobe.warehouse.service.dto.dashboard.CaisseStatusDTO;
 import com.kobe.warehouse.service.dto.dashboard.CaissierDashboardDTO;
@@ -24,7 +24,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,27 +38,15 @@ public class CaissierDashboardServiceImpl implements CaissierDashboardService {
 
     private static final DateTimeFormatter HEURE_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
-    private static final Set<String> VENTE_CASH_TRANSACTIONS = Set.of(
-            TypeFinancialTransaction.CASH_SALE.name(),
-            TypeFinancialTransaction.CREDIT_SALE.name(),
-            TypeFinancialTransaction.REGLEMENT_DIFFERE.name(),
-            TypeFinancialTransaction.REGLEMENT_TIERS_PAYANT.name(),
-            TypeFinancialTransaction.ENTREE_CAISSE.name());
-
-    private static final Set<String> EXCLUDED_PAYMENT_DTYPES = Set.of("PaymentFournisseur");
-
-    private final CashRegisterRepository cashRegisterRepository;
-    private final CashRegisterItemRepository cashRegisterItemRepository;
+    private final CashRegisterService cashRegisterService;
     private final SalesRepository salesRepository;
     private final CommandeRepository commandeRepository;
 
     public CaissierDashboardServiceImpl(
-            CashRegisterRepository cashRegisterRepository,
-            CashRegisterItemRepository cashRegisterItemRepository,
+            CashRegisterService cashRegisterService,
             SalesRepository salesRepository,
             CommandeRepository commandeRepository) {
-        this.cashRegisterRepository = cashRegisterRepository;
-        this.cashRegisterItemRepository = cashRegisterItemRepository;
+        this.cashRegisterService = cashRegisterService;
         this.salesRepository = salesRepository;
         this.commandeRepository = commandeRepository;
     }
@@ -70,88 +61,96 @@ public class CaissierDashboardServiceImpl implements CaissierDashboardService {
                 getVentesRecentes(8));
     }
 
+    /**
+     * La caisse lue par {@link CashRegisterService}, comme la liste des caisses et la tuile « Caisses et
+     * encaissements » : mêmes espèces, même attendu. Le tableau de bord tenait ses propres requêtes, et son
+     * « espèces théoriques » ignorait les sorties de caisse que l'écart, lui, retranche.
+     */
     @Override
     public CaisseStatusDTO getCaisseStatus() {
-        String login = SecurityUtils.getCurrentUserLogin().orElse(null);
-        if (login == null) return emptyStatus();
-
-        List<Object[]> rows = cashRegisterRepository.findCurrentByUserLogin(login);
-
-        if (rows.isEmpty()) {
-            return buildStatusFermee(login);
+        if (SecurityUtils.getCurrentUserLogin().isEmpty()) {
+            return emptyStatus();
         }
-
-        Object[] row = rows.getFirst();
-        Integer cashRegisterId = toInt(row[0]);
-        Long fondOuverture = toLong(row[1]);
-        LocalDateTime beginTime = toLocalDateTime(row[2]);
-        String statut = (String) row[3];
-        LocalDateTime endTime = toLocalDateTime(row[4]);
-
-        boolean isOpen = CashRegisterStatut.OPEN.name().equals(statut)
-                || CashRegisterStatut.PENDING.name().equals(statut);
-        String heureOuverture = beginTime != null ? beginTime.format(HEURE_FMT) : null;
-        String etat = isOpen ? "OUVERTE" : "FERMEE";
-
-        Long encaissementsEspeces = cashRegisterItemRepository.sumEncaissementsEspeces(
-                cashRegisterId, VENTE_CASH_TRANSACTIONS, EXCLUDED_PAYMENT_DTYPES);
-        if (encaissementsEspeces == null) encaissementsEspeces = 0L;
-        Long especesTheoriques = fondOuverture + encaissementsEspeces;
-
-        return new CaisseStatusDTO(
-                fondOuverture, encaissementsEspeces, especesTheoriques, heureOuverture, etat, isOpen ? null : endTime);
-    }
-
-    private CaisseStatusDTO buildStatusFermee(String login) {
-        List<Object> rows = cashRegisterRepository.findLastClosedTimeByUserLogin(login);
-        LocalDateTime lastClose = rows.isEmpty() ? null : toLocalDateTime(rows.getFirst());
-        return new CaisseStatusDTO(0L, 0L, 0L, null, "FERMEE", lastClose);
+        return cashRegisterService
+                .findCaisseCourante()
+                .map(caisse -> {
+                    boolean ouverte = estOuverte(caisse);
+                    if (!ouverte && !fermeeAujourdhui(caisse)) {
+                        // Aucune session aujourd'hui : la seule information utile est la dernière fermeture
+                        return new CaisseStatusDTO(0L, 0L, 0L, null, "FERMEE", caisse.getEndTime());
+                    }
+                    return new CaisseStatusDTO(
+                            (long) caisse.getCashFund(),
+                            caisse.getCashAmount(),
+                            caisse.getEspecesAttendues(),
+                            caisse.getBeginTime() == null
+                                    ? null
+                                    : caisse.getBeginTime().format(HEURE_FMT),
+                            ouverte ? "OUVERTE" : "FERMEE",
+                            ouverte ? null : caisse.getEndTime());
+                })
+                .orElseGet(this::emptyStatus);
     }
 
     private CaisseStatusDTO emptyStatus() {
         return new CaisseStatusDTO(0L, 0L, 0L, null, "FERMEE", null);
     }
 
-    private static final Set<String> GROUPES_ENCAISSE = Set.of(
-            PaymentGroup.CASH.name(),
-            PaymentGroup.MOBILE.name(),
-            PaymentGroup.CB.name(),
-            PaymentGroup.CHEQUE.name(),
-            PaymentGroup.VIREMENT.name());
+    private static boolean estOuverte(CashRegisterDTO caisse) {
+        return caisse.getStatut() == CashRegisterStatut.OPEN || caisse.getStatut() == CashRegisterStatut.PENDING;
+    }
 
+    private static boolean fermeeAujourdhui(CashRegisterDTO caisse) {
+        return caisse.getEndTime() != null && caisse.getEndTime().toLocalDate().equals(LocalDate.now());
+    }
+
+    private static final Set<PaymentGroup> GROUPES_ENCAISSE =
+            Set.of(PaymentGroup.CASH, PaymentGroup.MOBILE, PaymentGroup.CB, PaymentGroup.CHEQUE, PaymentGroup.VIREMENT);
+
+    /** Le détail de la caisse courante, par mode : celui-là même dont la liste des caisses tire ses montants. */
     @Override
     public SessionEncaissementsDTO getSessionEncaissements() {
-        String login = SecurityUtils.getCurrentUserLogin().orElse(null);
-        if (login == null) return emptySessionEncaissements();
+        if (SecurityUtils.getCurrentUserLogin().isEmpty()) {
+            return emptySessionEncaissements();
+        }
+        CashRegisterDTO caisse = cashRegisterService
+                .findCaisseCourante()
+                .filter(c -> estOuverte(c) || fermeeAujourdhui(c))
+                .orElse(null);
+        if (caisse == null) {
+            return emptySessionEncaissements();
+        }
 
-        Integer cashRegisterId = findCurrentCashRegisterId(login);
-        if (cashRegisterId == null) return emptySessionEncaissements();
+        Map<String, EncaissementParModeDTO> parMode = new LinkedHashMap<>();
+        for (CashRegisterItemDTO ligne : caisse.getCashRegisterItems()) {
+            String groupe = ligne.getPaymentGroup() == null
+                    ? null
+                    : ligne.getPaymentGroup().name();
+            parMode.merge(
+                    ligne.getPaymentModeCode(),
+                    new EncaissementParModeDTO(
+                            ligne.getPaymentModeCode(), ligne.getPaymentModeLibelle(), groupe, ligne.getMontantSigne()),
+                    (a, b) -> new EncaissementParModeDTO(
+                            a.code(), a.libelle(), a.paymentGroup(), a.montant() + b.montant()));
+        }
+        List<EncaissementParModeDTO> lignes = parMode.values().stream()
+                .filter(l -> l.montant() != 0)
+                .sorted(Comparator.comparingLong(EncaissementParModeDTO::montant)
+                        .reversed())
+                .toList();
 
-        // Lignes dynamiques : une par mode de paiement utilisé dans la session
-        List<Object[]> itemRows =
-                cashRegisterItemRepository.findEncaissementsParMode(cashRegisterId, EXCLUDED_PAYMENT_DTYPES);
-
-        List<EncaissementParModeDTO> lignes = new ArrayList<>();
         long totalEncaisse = 0L;
         long totalARecouvrerModes = 0L;
-
-        for (Object[] r : itemRows) {
-            String code = (String) r[0];
-            String libelle = (String) r[1];
-            String paymentGroup = (String) r[2];
-            long montant = toLong(r[3]);
-
-            lignes.add(new EncaissementParModeDTO(code, libelle, paymentGroup, montant));
-
-            if (GROUPES_ENCAISSE.contains(paymentGroup)) {
-                totalEncaisse += montant;
+        for (EncaissementParModeDTO l : lignes) {
+            if (l.paymentGroup() != null && GROUPES_ENCAISSE.contains(PaymentGroup.valueOf(l.paymentGroup()))) {
+                totalEncaisse += l.montant();
             } else {
-                totalARecouvrerModes += montant;
+                totalARecouvrerModes += l.montant();
             }
         }
 
         // Compléments depuis les ventes (carnet + différé)
-        List<Object[]> saleRows = salesRepository.findSalesEncaissementsForCaisse(cashRegisterId);
+        List<Object[]> saleRows = salesRepository.findSalesEncaissementsForCaisse(caisse.getId());
         long carnet = 0L, differe = 0L;
         int nombreTransactions = 0;
         if (!saleRows.isEmpty()) {
@@ -164,11 +163,6 @@ public class CaissierDashboardServiceImpl implements CaissierDashboardService {
         long totalARecouvrer = totalARecouvrerModes + carnet + differe;
 
         return new SessionEncaissementsDTO(lignes, carnet, differe, totalEncaisse, totalARecouvrer, nombreTransactions);
-    }
-
-    private Integer findCurrentCashRegisterId(String login) {
-        List<Object> rows = cashRegisterRepository.findCurrentIdByUserLogin(login);
-        return rows.isEmpty() ? null : toInt(rows.getFirst());
     }
 
     private SessionEncaissementsDTO emptySessionEncaissements() {

@@ -1,4 +1,7 @@
-﻿import { listerDestinations } from './sales-home-destinations';
+﻿import { PastillesAltComponent } from '../../ui/pastilles-alt/pastilles-alt.component';
+import { PastillesAltService } from '../../data-access/services/pastilles-alt.service';
+import { PastilleAltDirective } from '../../ui/pastilles-alt/pastille-alt.directive';
+import { listerDestinations } from './sales-home-destinations';
 import {
   AfterViewInit,
   Component,
@@ -19,6 +22,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { fournirInfobullesEnHaut } from '../../shared/infobulles-en-haut';
+import { suivreCompteurVentesEnAttente } from '../../shared/compteur-ventes-en-attente';
 import { HauteurEcranVenteDirective } from '../../shared/hauteur-ecran-vente.directive';
 import {
   NgbModal,
@@ -51,7 +55,10 @@ import {
 } from '../../ui';
 import { FicheClientPanelService } from '../../data-access/services/fiche-client-panel.service';
 import { OrdonnancePanelService } from '../../data-access/services/ordonnance-panel.service';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleLifecycleFacade } from '../../data-access/facades/sale-lifecycle.facade';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
+import { SalePaymentFacade } from '../../data-access/facades/sale-payment.facade';
 import { UserVendeurService } from '../../data-access/services/user-vendeur.service';
 import { IUser } from '../../../../core/user/user.model';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
@@ -60,7 +67,7 @@ import { AccountService } from '../../../../core/auth/account.service';
 import { CashRegisterService } from '../../../../entities/cash-register/cash-register.service';
 import { RemiseCacheService } from '../../data-access/services/remise-cache.service';
 import { SalesApiService } from '../../data-access/services/sales-api.service';
-import { finalize, interval, tap, TimeoutError } from 'rxjs';
+import { finalize, tap, TimeoutError } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { ProduitSearch, SalesStatut } from '../../../../shared/model';
 import { PackComptoirService } from '../../data-access/services/pack-comptoir.service';
@@ -90,6 +97,8 @@ import { PlanificateurFocus } from '../../data-access/services/planificateur-foc
   providers: [provideSalesState(), ScanOrchestratorService, SalesScannerService, fournirInfobullesEnHaut()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PastilleAltDirective,
+    PastillesAltComponent,
     SalesHelpPanelComponent,
     HauteurEcranVenteDirective,
     FicheClientPanelComponent,
@@ -118,7 +127,10 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   readonly isDevis = input(false);
   initSaleForEditInfo = model<SaleForEditInfo>(null);
   showStock = signal(false);
-  protected salesFacade = inject(SalesFacade);
+  protected readonly store = inject(SalesStore);
+  private readonly lifecycleFacade = inject(SaleLifecycleFacade);
+  private readonly productFacade = inject(SaleProductFacade);
+  private readonly paymentFacade = inject(SalePaymentFacade);
   protected readonly ficheClient = inject(FicheClientPanelService);
   protected readonly ordonnancePanel = inject(OrdonnancePanelService);
   protected userVendeurService = inject(UserVendeurService); // Pour liste vendeurs uniquement
@@ -233,6 +245,8 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   });
 
   protected isPresaleMode = computed(() => this.isPresale() || this.isPresaleFromRoute());
+  /** Identifiant de la vente courante : son changement est ce qui fait bouger le compteur des ventes en attente. */
+  private readonly idVenteCourante = computed(() => this.store.currentSale()?.saleId?.id ?? null);
   private isDevisFromRoute = signal(false);
   protected isDevisMode = computed(() => this.isDevis() || this.isDevisFromRoute());
   // Scan global - file d'attente multi-scan
@@ -258,6 +272,20 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   private static readonly SCAN_CHOIX_MAX = 9;
 
   constructor() {
+    // Pastilles Alt : Alt + 1/2/3 (types de vente), écoutés par handleGlobalKeyboardEvent — mêmes conditions.
+    const pastilles = inject(PastillesAltService);
+    effect(() => {
+      const touches = ['1'];
+      if (!this.isDevisMode() && this.canSaleAssurance()) {
+        touches.push('2');
+      }
+      if (this.canSaleCarnet()) {
+        touches.push('3');
+      }
+      pastilles.declarer(this, touches);
+    });
+    this.destroyRef.onDestroy(() => pastilles.retirerDeclaration(this));
+
     const changerNav = (e: MediaQueryListEvent): void => this.navHorizontale.set(e.matches);
     const changerEcran = (e: MediaQueryListEvent): void => this.isSmallScreen.set(e.matches);
     this.largeurNavHorizontale.addEventListener('change', changerNav);
@@ -269,10 +297,17 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     this.showStock.set(this.authorizationService.canShowStock());
     // La file de scans reprend dès que la vente n'est plus en cours de mise à jour.
     effect(() => {
-      if (!this.salesFacade.loading()) {
+      if (!this.store.loading()) {
         untracked(() => this.processNextScan());
       }
     });
+    // Compteur des ventes en attente : à chaque changement de vente courante et au retour sur
+    // l'onglet, plus de minuterie. Le serveur filtre sur le caissier : rien avant qu'il soit connu.
+    suivreCompteurVentesEnAttente(
+      () => this.idVenteCourante(),
+      () => !!this.store.cashier() && !this.isPresaleMode(),
+      () => this.loadPendingSalesCount(),
+    );
   }
 
   ngOnInit(): void {
@@ -290,21 +325,21 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     // Initialiser le caissier (utilisateur connecté)
     const currentUser = this.accountService.trackCurrentAccount()();
     if (currentUser) {
-      this.salesFacade.setCashier(currentUser as IUser);
+      this.store.setCashier(currentUser as IUser);
     }
     // Synchroniser le mode prevente dans le store
-    this.salesFacade.setIsPresale(this.isPresale());
+    this.store.setIsPresale(this.isPresale());
     // Synchroniser le mode devis dans le store
-    this.salesFacade.setIsDevis(this.isDevis());
+    this.store.setIsDevis(this.isDevis());
     // S'abonner au rechargement de vente (après annulation forçage stock)
-    this.salesFacade.saleReloadedToEditSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.store.saleReloadedToEditSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       history.replaceState({}, '');
       this.iniLoadSaleForEdit();
     });
 
     // S'abonner à la reprise d'une vente en attente pour switcher le tab APRÈS hydratation du store
-    this.salesFacade.resumePendingSaleSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      const saleType = this.salesFacade.saleType();
+    this.store.resumePendingSaleSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const saleType = this.store.saleType();
       if (saleType === 'ASSURANCE') {
         this.active.set('assurance');
       } else if (saleType === 'CARNET') {
@@ -329,10 +364,10 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
 
     // Initialiser le vendeur depuis le store ou depuis le caissier par défaut
-    let currentSeller = this.salesFacade.seller();
+    let currentSeller = this.store.seller();
     if (!currentSeller && currentUser) {
       currentSeller = currentUser as IUser;
-      this.salesFacade.setSeller(currentSeller);
+      this.store.setSeller(currentSeller);
     }
 
     if (currentSeller) {
@@ -361,19 +396,11 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
         this.ongletActif()?.focusInitial();
       }
     });
-    if (!this.isPresaleMode()) {
-      this.loadPendingSalesCount();
-      interval(60000)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.loadPendingSalesCount();
-        });
-    }
   }
   protected loadPendingSalesCount(): void {
     this.apiService
       .countPendingSales({
-        userId: this.salesFacade.cashier()?.id,
+        userId: this.store.cashier()?.id,
         statut: [SalesStatut.ACTIVE],
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -384,14 +411,14 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
    * Transforme la vente comptant courante en vente ASSURANCE.
    */
   protected onChangeCashSaleToVo(): void {
-    this.salesFacade.transformCashSaleToAssurance();
+    this.lifecycleFacade.transformCashSaleToAssurance();
   }
 
   /**
    * Transforme la vente comptant courante en vente CARNET.
    */
   protected onChangeCashSaleToCarnet(): void {
-    this.salesFacade.transformCashSaleToCarnet();
+    this.lifecycleFacade.transformCashSaleToCarnet();
   }
 
   /**
@@ -505,6 +532,19 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
   }
 
+  /**
+   * L'onglet est affiché, fondu de ngbNav terminé : son composant existe enfin, il peut prendre le focus.
+   *
+   * Avec les animations (le cas de tout navigateur), ngbNav ne crée le panneau du nouvel onglet qu'à la
+   * fin de la transition. La demande de focus faite au changement d'onglet (focusActiveTab) passait
+   * avant : l'onglet n'existait pas encore et le focus restait sur le lien du menu. L'ancien
+   * `setTimeout(…, 100)` tombait par chance après la transition. Sans animation, `shown` arrive tout de
+   * suite et la demande est simplement faite deux fois.
+   */
+  protected onOngletAffiche(): void {
+    this.focusActiveTab();
+  }
+
   /** Clic sur un onglet : ngbNav ne bascule jamais seul, le changement passe par changerTypeDeVente. */
   protected onNavChange(evt: NgbNavChangeEvent): void {
     evt.preventDefault();
@@ -514,7 +554,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   protected onSelectUser(): void {
     const seller = this.userSeller();
     if (seller) {
-      this.salesFacade.setSeller(seller);
+      this.store.setSeller(seller);
     }
   }
 
@@ -598,7 +638,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   private goToNextTab(toTab: any): void {
-    this.salesFacade.setSelectedCustomer(null);
+    this.store.setSelectedCustomer(null);
     this.active.set(toTab);
     this.focusActiveTab();
   }
@@ -616,8 +656,8 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     if (versOnglet === depuisOnglet) {
       return;
     }
-    this.salesFacade.setSelectedProduct(null);
-    const vente = this.salesFacade.currentSale();
+    this.productFacade.setSelectedProduct(null);
+    const vente = this.store.currentSale();
     if (!vente?.salesLines?.length) {
       this.goToNextTab(versOnglet);
       return;
@@ -625,7 +665,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     if (this.isDevisMode()) {
       this.confirmDialog.onConfirm(
         () => {
-          this.salesFacade.resetCurrentSale();
+          this.store.resetCurrentSale();
           this.goToNextTab(versOnglet);
         },
         'Changement de type de vente',
@@ -658,7 +698,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
       this.focusActiveTab();
     };
     if (depuisOnglet === SaleType.COMPTANT) {
-      this.salesFacade.setSelectedCustomer(null);
+      this.store.setSelectedCustomer(null);
       if (versOnglet === SaleType.CARNET) {
         this.onChangeCashSaleToCarnet();
       } else {
@@ -669,8 +709,8 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
     const operation$ =
       depuisOnglet === SaleType.ASSURANCE && versOnglet === SaleType.CARNET
-        ? this.salesFacade.passerAssuranceEnCarnet()
-        : this.salesFacade.mettreEnAttente().pipe(
+        ? this.lifecycleFacade.passerAssuranceEnCarnet()
+        : this.paymentFacade.mettreEnAttente().pipe(
             tap(misEnAttente => {
               if (misEnAttente) {
                 this.notificationService.success(
@@ -722,13 +762,13 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
    *
    */
   private loadSale(saleId: SaleId): void {
-    this.salesFacade.loadSale(saleId);
+    this.lifecycleFacade.loadSale(saleId);
   }
 
   private iniLoadSaleForEdit(): void {
-    const sale = this.salesFacade.currentSale();
-    const isLoading = this.salesFacade.loading();
-    const error = this.salesFacade.error();
+    const sale = this.store.currentSale();
+    const isLoading = this.store.loading();
+    const error = this.store.error();
 
     // Si erreur de chargement
     if (error && !isLoading) {
@@ -739,13 +779,13 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     // Si vente chargée avec succès
     if (sale && sale.saleId && !isLoading) {
       if (this.isPresaleMode() && sale.statut !== SalesStatut.PROCESSING) {
-        this.salesFacade.resetCurrentSale();
+        this.store.resetCurrentSale();
         this.router.navigate(['/sales']);
         return;
       }
 
       if (sale.statut === SalesStatut.CLOSED) {
-        this.salesFacade.resetCurrentSale();
+        this.store.resetCurrentSale();
         this.router.navigate(['/sales']);
         return;
       }
@@ -786,7 +826,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
     }
     this.lastScan = { code, at: now };
     this.scanQueue.push({ code, at: now });
-    if (this.salesFacade.loading()) {
+    if (this.store.loading()) {
       this.armPendingScanTimer();
     }
     this.processNextScan();
@@ -827,7 +867,7 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   }
 
   private processNextScan(): void {
-    if (this.processingQueue || this.salesFacade.loading()) {
+    if (this.processingQueue || this.store.loading()) {
       return;
     }
     this.purgerScansPerimes();

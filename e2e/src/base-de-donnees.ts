@@ -35,6 +35,18 @@ export function rejouer(script: string): void {
   psql([], readFileSync(join(__dirname, '..', '..', script), 'utf8'));
 }
 
+/**
+ * Rejoue un script du jeu de démonstration (`scripts/demo-data/<nom>`). Ces scripts commencent par
+ * `\i _header.sql`, chemin relatif au répertoire de lancement de psql — ici le conteneur, qui ne l'a pas :
+ * l'en-tête est donc inséré à sa place, et le schéma posé comme `run_all.sql` le ferait.
+ */
+export function rejouerJeuDemo(nom: string): void {
+  const dossier = join(__dirname, '..', '..', 'scripts', 'demo-data');
+  const entete = readFileSync(join(dossier, '_header.sql'), 'utf8');
+  const script = readFileSync(join(dossier, nom), 'utf8').replace(/^\\i _header\.sql[ \t\r]*$/m, () => entete);
+  psql([], `\\set schema ${SCHEMA}\n${script}`);
+}
+
 /** Joue une instruction d'écriture (jeu d'essai de fin de préparation). */
 export function executer(instruction: string): void {
   psql([], `SET search_path = ${SCHEMA}, public; ${instruction}`);

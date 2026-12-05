@@ -180,6 +180,9 @@ public abstract class AbstractDashboardIntegrationTest {
         caisse.setUpdated(LocalDateTime.now());
         caisse.setStatut(statut);
         em.persist(caisse);
+        // Le fond porte la jointure (cash_register_id), comme à l'ouverture d'une caisse : sans elle, la caisse
+        // relue n'a pas de fond.
+        fond.setCashRegister(caisse);
         em.flush();
         return caisse;
     }

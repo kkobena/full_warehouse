@@ -18,7 +18,7 @@ import { ProduitSearch } from 'app/shared/model';
 import { IOrdonnance, IOrdonnanceLigne, IOrdonnanceLigneCreation, StatutOrdonnance } from 'app/shared/model/ordonnance.model';
 import { NotificationService } from 'app/shared/services/notification.service';
 import { NGB_DATE_TO_ISO, TODAY_NGB_DATE } from 'app/shared/util/warehouse-util';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
 import { FicheClientPanelService } from '../../data-access/services/fiche-client-panel.service';
 import { OrdonnanceApiService } from '../../data-access/services/ordonnance-api.service';
 import { OrdonnancePanelService } from '../../data-access/services/ordonnance-panel.service';
@@ -74,7 +74,7 @@ export class OrdonnancePanelComponent {
     this.voirToutes() ? this.ordonnances() : this.ordonnances().filter(o => o.statut === 'EN_COURS'),
   );
   protected readonly masquees = computed(() => this.ordonnances().length - this.affichees().length);
-  protected readonly venteEnCours = computed(() => this.facade.currentSale()?.saleId ?? null);
+  protected readonly venteEnCours = computed(() => this.store.currentSale()?.saleId ?? null);
   protected readonly statuts = STATUTS;
 
   // Saisie d'une ordonnance
@@ -97,7 +97,7 @@ export class OrdonnancePanelComponent {
 
   private readonly api = inject(OrdonnanceApiService);
   private readonly panelService = inject(OrdonnancePanelService);
-  private readonly facade = inject(SalesFacade);
+  private readonly store = inject(SalesStore);
   private readonly ficheClient = inject(FicheClientPanelService);
   private readonly productSearch = inject(ProductSearchService);
   private readonly notificationService = inject(NotificationService);
@@ -277,7 +277,7 @@ export class OrdonnancePanelComponent {
 
   /** Rattache la vente en cours et lie ses lignes (même produit, ou générique du même groupe) ; relançable après un ajout. */
   protected rattacher(ordonnance: IOrdonnance): void {
-    const venteId = this.facade.currentSale()?.saleId;
+    const venteId = this.store.currentSale()?.saleId;
     if (!venteId) {
       return;
     }

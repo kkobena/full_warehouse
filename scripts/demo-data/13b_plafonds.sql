@@ -85,6 +85,14 @@ UPDATE client_tiers_payant
    SET conso_mensuelle = 35000
  WHERE num = 'CNAM01-000098';
 
+-- L'assuré de VTE-53 (tarif négocié CNAM) ne doit PAS être plafonné : le parcours lit une part
+-- CNAM de 3 420. Sa consommation tirée par 13_consommations peut dépasser les 50 000 posés
+-- ci-dessus (65 688 au chargement du 2026-12-04) : la part tombait alors à zéro (« plafonné à
+-- 0 ») et le parcours échouait sur des données. Il repart donc de zéro, comme le porteur de VTE-30.
+UPDATE client_tiers_payant
+   SET conso_mensuelle = 0
+ WHERE num = 'CNAM01-000050';
+
 -- ---------------------------------------------------------------------------
 -- Le carnet a lui aussi son plafond
 --

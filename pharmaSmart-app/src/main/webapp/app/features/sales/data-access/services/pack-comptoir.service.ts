@@ -4,7 +4,7 @@ import { ProduitSearch } from '../../../../shared/model';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { PromotionApiService } from '../../../promotion/data-access/services/promotion-api.service';
 import { IPackComptoir } from '../../../promotion/models/promotion.model';
-import { SalesFacade } from '../facades/sales.facade';
+import { SalesStore } from '../store/sales.store';
 
 /** Un article de pack peut attendre une décision du caissier (stock insuffisant, allergie) : on lui laisse le temps. */
 const ARTICLE_TIMEOUT_MS = 60_000;
@@ -21,7 +21,7 @@ const ARTICLE_TIMEOUT_MS = 60_000;
 @Injectable()
 export class PackComptoirService {
   private readonly promotionApi = inject(PromotionApiService);
-  private readonly facade = inject(SalesFacade);
+  private readonly store = inject(SalesStore);
   private readonly notification = inject(NotificationService);
 
   /** Le pack en vigueur qui porte ce code ; nul s'il n'y en a pas (le code est alors simplement inconnu). */
@@ -44,7 +44,7 @@ export class PackComptoirService {
             // On écoute AVANT d'envoyer : le bus ne rejoue rien, une confirmation émise pendant
             // l'envoi lui-même serait sinon perdue.
             new Observable<unknown>(abonne => {
-              const confirmation = this.facade.events$
+              const confirmation = this.store.events$
                 .pipe(
                   filter(e => e.type === 'PRODUCT_ADDED'),
                   take(1),

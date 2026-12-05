@@ -281,8 +281,14 @@ export class DataWidgetComponent implements WidgetComponent {
     }
   }
 
-  /** Un écart non nul se voit : rouge et gras (le signe et le montant restent écrits, pas seulement la couleur). */
-  protected estEcartSignale(valeur: unknown, type: string): boolean {
-    return type === 'ecart' && valeur != null && valeur !== '' && Number(valeur) !== 0;
+  /**
+   * Un écart non nul se voit, et son sens aussi : un manquant (négatif) en rouge, un excédent (positif) en orange.
+   * Le signe reste écrit (« −6 300 », « +2 000 ») : la couleur n'est pas seule à porter le sens.
+   */
+  protected classeEcart(valeur: unknown, type: string): string | null {
+    if (type !== 'ecart' || valeur == null || valeur === '' || Number(valeur) === 0) {
+      return null;
+    }
+    return Number(valeur) < 0 ? 'ecart-manquant' : 'ecart-excedent';
   }
 }

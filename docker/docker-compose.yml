@@ -1,9 +1,10 @@
 # Développement local : la base seule, l'application tourne depuis l'IDE ou mvnw.
 #   docker compose -f docker/docker-compose.yml up -d
 #
-# Intégration : la base et l'application en conteneurs (image construite depuis la racine).
+# Intégration : la base, l'application et le batch en conteneurs (images construites depuis la racine).
 #   docker compose -f docker/docker-compose.yml --profile app up -d --build
 #   → http://localhost:8080 (le backend local garde 9080)
+#   Journal du batch : docker logs -f pharma_smart_batch
 services:
   postgres:
     image: postgres:19
@@ -39,10 +40,32 @@ services:
       PHARMA_DB_USER: pharma_smart
       PHARMA_DB_PASSWORD: 2802_pharma_smart
       PHARMA_SMART_LICENSE_ENABLED: "false"
+      # Le pipeline nocturne (SEMOIS, classification, purge des ventes en attente…) est confié au
+      # service batch ci-dessous : sans ce réglage, l'application le jouerait aussi.
+      PHARMASMART_BATCH_ENABLED: "true"
     ports:
       - "8080:9080"
     volumes:
       - app_data:/data
+    restart: unless-stopped
+
+  # pharmaSmart-batch : pipeline nocturne à 00:30, et au démarrage. Il ne joue pas les migrations
+  # Flyway : il attend que l'application, qui les applique, soit saine.
+  batch:
+    profiles: [ "app" ]
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: batch
+    image: pharma-smart-batch:latest
+    container_name: pharma_smart_batch
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PHARMA_DB_URL: jdbc:postgresql://postgres:5432/pharma_smart
+      PHARMA_DB_USER: pharma_smart
+      PHARMA_DB_PASSWORD: 2802_pharma_smart
     restart: unless-stopped
 
 volumes:

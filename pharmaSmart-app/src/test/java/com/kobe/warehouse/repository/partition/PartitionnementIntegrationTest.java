@@ -177,6 +177,12 @@ class PartitionnementIntegrationTest {
                         periode,
                         () -> sales.findAll(sales.between(DEBUT, FIN))),
                 new Cas("Sales.findAll(toDay)", Attente.ELAGUEE, periode, () -> sales.findAll(sales.toDay())),
+                // Ventes en attente visibles : la veille et le jour, bornes explicites sur sale_date.
+                new Cas(
+                        "Sales.findAll(enAttenteVisible)",
+                        Attente.ELAGUEE,
+                        periode,
+                        () -> sales.findAll(sales.enAttenteVisible(DEBUT, DEBUT.atStartOfDay()))),
                 new Cas(
                         "Sales.findVentesRecentesByCaissier",
                         Attente.ELAGUEE,

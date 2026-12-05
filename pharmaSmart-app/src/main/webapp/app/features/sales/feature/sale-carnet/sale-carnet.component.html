@@ -12,7 +12,7 @@
     (tiersPayantsChanged)="onTiersPayantsChanged($event)"
     [ayantDroit]="null"
     [customer]="selectedCustomer()"
-    [plafondMessage]="facade.plafondIsReached() ? facade.plafondMessage() : null"
+    [plafondMessage]="store.plafondIsReached() ? store.plafondMessage() : null"
     [hasLines]="(currentSale()?.salesLines?.length ?? 0) > 0"
     [saleType]="'CARNET'"
     [tiersPayants]="currentSale()?.tiersPayants || []"
@@ -41,6 +41,7 @@
   <div class="row">
     <div class="col-lg-9 col-sm-12 col-md-12 col-xl-9 col-xxl-9">
       <app-product-list
+        [lignesEnCours]="lignesEnCours()"
         (authorizationRequired)="onAuthorizationRequired($event)"
         (equivalentsDemandes)="onEquivalentsDemandes($event)"
         (lineRemoved)="onLineRemoved($event)"
@@ -53,6 +54,7 @@
         [currentRemise]="currentSale()?.remise"
         [isEditable]="!isSaving()"
         [remises]="remises()"
+        toucheRemise="F8"
         [saleId]="currentSale()?.id"
         [saleType]="'CARNET'"
         [salesLines]="salesLines()"

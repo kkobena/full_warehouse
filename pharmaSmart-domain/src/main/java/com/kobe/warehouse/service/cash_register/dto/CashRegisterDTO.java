@@ -3,6 +3,7 @@ package com.kobe.warehouse.service.cash_register.dto;
 import com.kobe.warehouse.domain.AppUser;
 import com.kobe.warehouse.domain.CashFund;
 import com.kobe.warehouse.domain.CashRegister;
+import com.kobe.warehouse.domain.CashRegisterItem;
 import com.kobe.warehouse.domain.PaymentMode;
 import com.kobe.warehouse.domain.Ticketing;
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
@@ -40,6 +41,14 @@ public class CashRegisterDTO {
     private int canceledAmount;
 
     public CashRegisterDTO(CashRegister cashRegister) {
+        this(cashRegister, cashRegister.getCashRegisterItems());
+    }
+
+    /**
+     * @param detail le détail de la caisse par type de mouvement et mode : celui posé à la clôture, ou, pour une
+     *     caisse encore ouverte, celui que le service calcule à la volée
+     */
+    public CashRegisterDTO(CashRegister cashRegister, List<CashRegisterItem> detail) {
         this.id = cashRegister.getId();
         this.user = new UserDTO(cashRegister.getUser());
         this.initAmount = cashRegister.getInitAmount();
@@ -64,7 +73,7 @@ public class CashRegisterDTO {
         if (Objects.nonNull(updatedU)) {
             this.updatedUser = new UserDTO(updatedU);
         }
-        buildItems(cashRegister);
+        buildItems(detail);
         Ticketing ticket = cashRegister.getTicketing();
         if (Objects.nonNull(ticket)) {
             this.ticketing = new TicketingDTO(
@@ -84,11 +93,12 @@ public class CashRegisterDTO {
                     ticket.getNumberOf1(),
                     ticket.getOtherAmount(),
                     ticket.getTotalAmount());
-            this.gap = (int) (ticket.getTotalAmount() - this.estimateAmount);
+            // Le billetage compte le tiroir : le fond d'ouverture et les espèces, rien d'autre. Le comparer au
+            // total de tous les modes (carte, mobile, virement…) annonçait un manquant à chaque vente par carte,
+            // et un excédent du montant du fond à chaque caisse où rien ne s'était passé.
+            this.gap = (int) (ticket.getTotalAmount() - getEspecesAttendues());
         }
-        this.cashRegisterItems = cashRegister.getCashRegisterItems().stream()
-                .map(CashRegisterItemDTO::new)
-                .toList();
+        this.cashRegisterItems = detail.stream().map(CashRegisterItemDTO::new).toList();
     }
 
     public List<CashRegisterItemDTO> getCashRegisterItems() {
@@ -235,6 +245,11 @@ public class CashRegisterDTO {
         return this;
     }
 
+    /** Ce que le tiroir doit contenir : le fond d'ouverture plus les espèces nettes de la session. */
+    public long getEspecesAttendues() {
+        return cashFund + cashAmount;
+    }
+
     public Integer getGap() {
         return gap;
     }
@@ -262,8 +277,8 @@ public class CashRegisterDTO {
      * {@code gap} compare ensuite ce théorique au billetage : une sortie de 5 000 creusait un
      * écart apparent de 10 000, et c'est cet écart que le pharmacien cherche à expliquer.
      */
-    private void buildItems(CashRegister cashRegister) {
-        cashRegister.getCashRegisterItems().forEach(cashRegisterItem -> {
+    private void buildItems(List<CashRegisterItem> detail) {
+        detail.forEach(cashRegisterItem -> {
             PaymentMode paymentMode = cashRegisterItem.getPaymentMode();
             this.cashRegisterItems.add(new CashRegisterItemDTO(cashRegisterItem));
             long amount = signe(cashRegisterItem.getTypeFinancialTransaction())
@@ -280,7 +295,7 @@ public class CashRegisterDTO {
     }
 
     /** Une dépense retranche, tout le reste ajoute. Un type absent est traité comme une recette. */
-    private static long signe(TypeFinancialTransaction type) {
+    static long signe(TypeFinancialTransaction type) {
         return type != null && type.getCategorieTransaction() == CategorieTransaction.SORTIE_CAISSE ? -1L : 1L;
     }
 

@@ -1,6 +1,7 @@
 import { inject, Signal, signal } from '@angular/core';
 import { ISales, ISalesLine, ProduitSearch } from '../../../../shared/model';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { createSalesLineFromProduct } from '../../data-access/utils/sales-line.utils';
@@ -46,7 +47,8 @@ export interface ProductHandlingConfig {
  * Contexte partagé pour les opérations de gestion de produits
  */
 export interface ProductHandlingContext {
-  facade: SalesFacade;
+  store: InstanceType<typeof SalesStore>;
+  productFacade: SaleProductFacade;
   customerDisplay: CustomerDisplayService;
   notificationService: NotificationService;
   host: ProductSearchHost;
@@ -70,26 +72,26 @@ export interface ProductHandlingContext {
  * - Reset de la sélection
  * - Focus sur la recherche
  *
- * IMPORTANT: Le composant doit s'abonner à facade.productAddedSuccess$ pour gérer
+ * IMPORTANT: Le composant doit s'abonner à store.productAddedSuccess$ pour gérer
  * le reset et le focus après ajout réussi d'un produit.
  *
  * @example
  * ```typescript
  * // Dans le composant
  * private productHandling = createProductHandling({
- *   facade: this.facade,
+ *   store: this.store, productFacade: this.productFacade,
  *   customerDisplay: this.customerDisplay,
  *   notificationService: this.notificationService,
  *   host: this,
  *   config: { requiresCustomer: false, saleType: 'COMPTANT' },
- *   selectedProduct: this.facade.selectedProduct,
- *   currentSale: this.facade.currentSale,
- *   createSale: (line) => this.facade.createComptantSale(line),
- *   addProduct: (line) => this.facade.onAddProduit(line),
+ *   selectedProduct: this.store.selectedProduct,
+ *   currentSale: this.store.currentSale,
+ *   createSale: (line) => this.lifecycleFacade.createComptantSale(line),
+ *   addProduct: (line) => this.productFacade.onAddProduit(line),
  * });
  *
  * // Dans ngOnInit - OBLIGATOIRE pour le reset et l'affichage après succès
- * this.facade.productAddedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+ * this.store.productAddedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
  *   this.productHandling.updatePendingDisplay(); // Affiche le produit sur l'écran client
  *   this.productHandling.resetProductSelection();
  * });
@@ -101,7 +103,7 @@ export interface ProductHandlingContext {
  * ```
  */
 export function createProductHandling(context: ProductHandlingContext) {
-  const { facade, customerDisplay, notificationService, host, config, selectedProduct, currentSale } = context;
+  const { store, productFacade, customerDisplay, notificationService, host, config, selectedProduct, currentSale } = context;
 
   // Signal pour stocker les infos du produit en attente d'affichage (après succès API)
   const pendingDisplayProduct = signal<PendingDisplayProduct | null>(null);
@@ -143,7 +145,7 @@ export function createProductHandling(context: ProductHandlingContext) {
    */
   function resetProductSelection(): void {
     // Réinitialiser le produit sélectionné
-    facade.setSelectedProduct(null);
+    productFacade.setSelectedProduct(null);
 
     // Réinitialiser le composant de recherche
     host.productSearchComponent()?.reset();
@@ -163,7 +165,7 @@ export function createProductHandling(context: ProductHandlingContext) {
       return true;
     }
 
-    const hasCustomer = context.hasCustomer?.() ?? !!facade.selectedCustomer();
+    const hasCustomer = context.hasCustomer?.() ?? !!store.selectedCustomer();
     if (!hasCustomer) {
       notificationService.warning(
         config.customerRequiredMessage || "Veuillez sélectionner un client avant d'ajouter des produits",
@@ -187,7 +189,7 @@ export function createProductHandling(context: ProductHandlingContext) {
       return;
     }
 
-    facade.setSelectedProduct(product);
+    productFacade.setSelectedProduct(product);
 
     // Focus sur quantité après sélection. La remise à 1 passe par la même file : une quantité
     // rétablie ensuite (équivalent choisi) est demandée après, donc appliquée après.
@@ -206,7 +208,7 @@ export function createProductHandling(context: ProductHandlingContext) {
       return;
     }
 
-    facade.setSelectedProduct(product);
+    productFacade.setSelectedProduct(product);
     addProductToSale(product, 1, codeScan);
   }
 
@@ -224,18 +226,14 @@ export function createProductHandling(context: ProductHandlingContext) {
 
   /**
    * Ajoute un produit à la vente en cours ou crée une nouvelle vente
-   * Note: Le reset et focus sont gérés via souscription à facade.productAddedSuccess$ dans le composant
+   * Note: Le reset et focus sont gérés via souscription à store.productAddedSuccess$ dans le composant
    */
   function addProductToSale(product: ProduitSearch, quantity: number, codeScan?: string | null): void {
     // Allergie connue du patient à une molécule du produit : rien n'est ajouté sans dérogation tracée.
     // Le patient d'une vente assurance peut être un ayant droit plutôt que l'assuré principal.
     const sale = currentSale();
     const customerId =
-      facade.selectedAyantDroit?.()?.id ??
-      sale?.ayantDroit?.id ??
-      sale?.ayantDroitId ??
-      facade.selectedCustomer?.()?.id ??
-      sale?.customerId;
+      store.selectedAyantDroit?.()?.id ?? sale?.ayantDroit?.id ?? sale?.ayantDroitId ?? store.selectedCustomer?.()?.id ?? sale?.customerId;
     const panierIds = (sale?.salesLines ?? []).map(l => l.produitId).filter((id): id is number => id != null);
     alerteSanteGuard
       .verifier(customerId, product)
@@ -293,7 +291,7 @@ export function createProductHandling(context: ProductHandlingContext) {
       // Sinon ajouter à la vente existante
       context.addProduct(salesLine);
     }
-    // Reset, focus et affichage gérés via souscription à facade.productAddedSuccess$ dans le composant
+    // Reset, focus et affichage gérés via souscription à store.productAddedSuccess$ dans le composant
   }
 
   /**

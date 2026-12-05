@@ -101,6 +101,11 @@ export class VenteDepotApiService {
   setItemQtyRequested(salesLine: ISalesLine, vente: SaleId): Observable<ISales> {
     return this.http.put<ISales>(`${this.resourceUrl}/set-item/quantity-requested`, salesLine, { params: relireVente(vente) });
   }
+  /** La vente telle qu'enregistrée, pour revenir sur une saisie que le serveur a refusée. */
+  findSale(id: SaleId): Observable<ISales> {
+    return this.http.get<ISales>(`${this.resourceUrl}/${id.id}/${id.saleDate}`);
+  }
+
   printInvoice(id: SaleId): Observable<Blob> {
     return this.http.get(`${this.resourceUrl}/print/invoice/${id.id}/${id.saleDate}`, { responseType: 'blob' });
   }

@@ -1,9 +1,11 @@
+import { PastilleAltDirective } from '../pastilles-alt/pastille-alt.directive';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { FavoriEtoileComponent } from '../favori-etoile/favori-etoile.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ProductSearchComponent } from '../product-search/product-search.component';
-import { ButtonComponent, InputNumberComponent } from '../../../../shared/ui';
+import { ButtonComponent, InputNumberComponent, ToucheComponent } from '../../../../shared/ui';
 import { ProduitSearch } from '../../../../shared/model';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { SubstitutionComptoirService } from '../../data-access/services/substitution-comptoir.service';
@@ -14,7 +16,18 @@ import { PlanificateurFocus } from '../../data-access/services/planificateur-foc
   templateUrl: './product-search-section.component.html',
   styleUrls: ['./product-search-section.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ProductSearchComponent, InputNumberComponent, ButtonComponent, DevisePipe, FavoriEtoileComponent],
+  imports: [
+    PastilleAltDirective,
+    CommonModule,
+    FormsModule,
+    ProductSearchComponent,
+    InputNumberComponent,
+    ButtonComponent,
+    DevisePipe,
+    FavoriEtoileComponent,
+    NgbTooltip,
+    ToucheComponent,
+  ],
 })
 export class ProductSearchSectionComponent {
   autofocus = input<boolean>(false);

@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal, NgbNav, NgbNavChangeEvent, NgbNavContent, NgbNavItem, NgbNavLink, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, filter, finalize, map, of, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { InventoryListFacade } from '../../data-access/facades/inventory-list.facade';
 import { InventoryStore } from '../../data-access/store/inventory.store';
 import { InventoryCreateModalComponent } from '../../ui/inventory-create-modal/inventory-create-modal.component';
@@ -134,7 +134,6 @@ export class InventoryHomeComponent implements OnInit {
   private readonly confirmDialog = inject(NgbConfirmDialogService);
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
-  private lastEvent$ = toObservable(this.store.lastEvent).pipe(filter((e): e is InventoryEvent => e !== null));
 
   constructor() {
     effect(() => {
@@ -372,7 +371,7 @@ export class InventoryHomeComponent implements OnInit {
   }
 
   private subscribeToEvents(): void {
-    this.lastEvent$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event: InventoryEvent) => {
+    this.store.events$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event: InventoryEvent) => {
       switch (event.type) {
         case 'INVENTORY_CREATED':
           // Navigation handled in openCreateModal after export modal

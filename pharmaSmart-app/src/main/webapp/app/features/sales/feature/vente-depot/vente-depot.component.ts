@@ -119,7 +119,8 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
   private readonly spinner = inject(NgxSpinnerService);
   private readonly planificateurFocus = inject(PlanificateurFocus);
   private productHandling = createProductHandling({
-    facade: this.facade as any,
+    store: this.facade as any,
+    productFacade: this.facade as any,
     customerDisplay: this.customerDisplay,
     notificationService: this.notificationService,
     host: this,
@@ -133,7 +134,9 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
     addProduct: (line: ISalesLine) => this.facade.addOrIncrementProduct(line),
   });
   private forceStockHandling = createForceStockHandling({
-    facade: this.facade as any,
+    store: this.facade as any,
+    lifecycleFacade: this.facade as any,
+    productFacade: this.facade as any,
     authorizationService: this.authorizationService,
     config: { saleType: 'COMPTANT' },
     currentSale: this.facade.currentSale,
@@ -149,7 +152,8 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
     },
   });
   private deconditionnementHandling = createDeconditionnementHandling({
-    facade: this.facade as any,
+    store: this.facade as any,
+    productFacade: this.facade as any,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     getConfirmDialog: () => this.confirmDialog,
     resetProductSelection: () => this.productHandling.resetProductSelection(),
@@ -233,6 +237,11 @@ export class VenteDepotComponent implements OnInit, ProductSearchHost {
           this.onCommonError(res);
         }
       }
+    });
+
+    // Vente relue après un forçage de stock refusé dans la grille (mixin force-stock, mode editCell)
+    this.facade.saleReloadedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.productHandling.resetProductSelection();
     });
 
     // Souscription à la finalisation

@@ -433,7 +433,8 @@ final class SaleServicesUnderTest {
                 thirdPartySaleLineRepository,
                 receiptPrinterService,
                 salesRepository,
-                storageService);
+                storageService,
+                java.time.Duration.ofHours(4));
     }
 
     private static <T> T lazy(Class<T> type, Supplier<T> supplier) {

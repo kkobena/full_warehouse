@@ -104,6 +104,36 @@ describe('ButtonComponent', () => {
       expect(button().textContent?.trim()).toBe('Enregistrer');
     });
 
+    it('affiche la touche du raccourci après le libellé, sans l’ajouter au nom accessible', () => {
+      fixture.componentRef.setInput('label', 'Finaliser');
+      fixture.componentRef.setInput('raccourci', 'F9');
+      const kbd = button().querySelector('kbd');
+      expect(kbd?.textContent?.trim()).toBe('F9');
+      expect(kbd?.getAttribute('aria-hidden')).toBe('true');
+      expect(button().getAttribute('aria-keyshortcuts')).toBe('F9');
+      expect(button().getAttribute('aria-label')).toBe('Finaliser');
+    });
+
+    it('raccourciEnCoin : la touche passe dans le coin, hors du flux', () => {
+      fixture.componentRef.setInput('label', 'En attente');
+      fixture.componentRef.setInput('raccourci', 'F10');
+      fixture.componentRef.setInput('raccourciEnCoin', true);
+      expect(button().classList).toContain('app-btn-avec-coin');
+      expect(button().querySelector('kbd')?.classList).toContain('app-btn-raccourci-coin');
+    });
+
+    it('sans raccourci : ni touche ni aria-keyshortcuts ; en iconOnly, pas de touche affichée', () => {
+      fixture.componentRef.setInput('label', 'Finaliser');
+      expect(button().querySelector('kbd')).toBeNull();
+      expect(button().hasAttribute('aria-keyshortcuts')).toBe(false);
+
+      fixture.componentRef.setInput('raccourci', 'F9');
+      fixture.componentRef.setInput('icon', 'pi pi-check');
+      fixture.componentRef.setInput('iconOnly', true);
+      expect(button().querySelector('kbd')).toBeNull();
+      expect(button().getAttribute('aria-keyshortcuts')).toBe('F9');
+    });
+
     it("affiche l'icône avant le libellé par défaut", () => {
       fixture.componentRef.setInput('label', 'Enregistrer');
       fixture.componentRef.setInput('icon', 'pi pi-save');

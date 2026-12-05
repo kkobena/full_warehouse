@@ -77,9 +77,9 @@ export class VenteDepotFacade {
     filter(r => r.success),
   );
 
-  /** Observable émis après un rechargement de vente (pour force-stock cancel en mode editCell). */
+  /** Émis quand la vente a été relue (`loadSaleForEdit`, après un forçage de stock refusé dans la grille). */
   readonly saleReloadedSuccess$ = this.store.events$.pipe(
-    filter(e => e.type === ('SALE_RELOADED' as any)),
+    filter(e => e.type === 'SALE_RELOADED'),
     map((): void => undefined),
   );
 
@@ -241,6 +241,26 @@ export class VenteDepotFacade {
     const saleId = this.store.currentSale()!.saleId;
     const action$ = remise ? this.api.addRemise({ id: saleId, value: remise.id }) : this.api.removeRemise(saleId);
     this.handleSaleUpdate(action$);
+  }
+
+  /**
+   * Relit la vente enregistrée. Appelé par le mixin force-stock quand le caissier renonce à forcer
+   * le stock après avoir corrigé une quantité dans la grille : la grille affiche encore la quantité
+   * refusée, la relecture la ramène à celle du serveur. Même nom que dans `SaleLifecycleFacade`, que le mixin attend.
+   */
+  loadSaleForEdit(saleId: SaleId): void {
+    this.store.setLoading(true);
+    this.api
+      .findSale(saleId)
+      .pipe(finalize(() => this.store.setLoading(false)))
+      .subscribe({
+        next: (sale: ISales) => {
+          this.store.setCurrentSale(sale);
+          this.store.clearError();
+          this.store.emitEvent('SALE_RELOADED');
+        },
+        error: err => this.handleError(err),
+      });
   }
 
   changeDepot(saleId: SaleId, depotId: number): Observable<HttpResponse<SaleId>> {

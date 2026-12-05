@@ -335,6 +335,19 @@ public class ProduitResource {
                 .body(sansPrixAchat(produitService.searchProducts(search, magasinId, pageable), prixAchat));
     }
 
+    /**
+     * Les produits désignés par leur identifiant, sous la forme de la recherche ({@link #search}), sans prix
+     * d'achat. Pour un écran qui connaît déjà le produit (la fiche client qui re-délivre) : le retrouver par son
+     * libellé dépend de la recherche texte, et un libellé accentué ou ambigu peut ne pas le ramener.
+     */
+    @GetMapping("/produits/search-by-ids")
+    @NavAccessExempt("lecture du catalogue, nécessaire à la vente et aux commandes pour tous les rôles")
+    public ResponseEntity<List<ProduitSearch>> searchByIds(
+            @RequestParam(name = "ids") List<Integer> ids,
+            @RequestParam(required = false, name = "magasinId") Integer magasinId) {
+        return ResponseEntity.ok().body(sansPrixAchat(produitService.findSearchByIds(ids, magasinId), false));
+    }
+
     @GetMapping("/produits/activity")
     @NavAccessExempt("lecture du catalogue, nécessaire à la vente et aux commandes pour tous les rôles")
     public ResponseEntity<List<ProductActivityDTO>> getProduitActivity(

@@ -33,6 +33,7 @@ export type AppButtonSize = 'small' | 'normal' | 'large';
       [disabled]="disabled() || loading()"
       [attr.aria-label]="resolvedAriaLabel()"
       [attr.aria-busy]="loading() ? 'true' : null"
+      [attr.aria-keyshortcuts]="raccourci() || null"
       [attr.tabindex]="tabIndex()"
       (click)="clicked.emit($event)"
     >
@@ -44,6 +45,10 @@ export type AppButtonSize = 'small' | 'normal' | 'large';
 
       @if (!iconOnly() && label()) {
         <span class="app-btn-label">{{ label() }}</span>
+        @if (raccourci()) {
+          <!-- Annoncé par aria-keyshortcuts : la touche ne s'ajoute pas au nom du bouton -->
+          <kbd [class.app-btn-raccourci-coin]="raccourciEnCoin()" class="app-btn-raccourci" aria-hidden="true">{{ raccourci() }}</kbd>
+        }
       }
 
       @if (!loading() && icon() && iconPos() === 'right') {
@@ -54,6 +59,38 @@ export type AppButtonSize = 'small' | 'normal' | 'large';
   styles: `
     :host([hidden]) {
       display: none !important;
+    }
+
+    .app-btn-raccourci {
+      padding: 0 0.3em;
+      font-family: inherit;
+      font-size: 0.75em;
+      font-weight: 600;
+      line-height: 1.4;
+      color: inherit;
+      background-color: rgba(var(--bs-emphasis-color-rgb), 0.12);
+      border: 1px solid currentColor;
+      border-radius: var(--bs-border-radius-sm);
+      box-shadow: none;
+      opacity: 0.85;
+    }
+
+    /* En coin : hors du flux, la touche ne change ni la largeur ni la hauteur du bouton. */
+    .app-btn-raccourci-coin {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      padding: 0 0.25em;
+      font-size: 0.6rem;
+      line-height: 1.25;
+      border-width: 1px;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .app-btn-avec-coin {
+      position: relative;
+      padding-right: calc(var(--bs-btn-padding-x) + 1.1rem);
     }
 
     .app-btn-icon-only {
@@ -149,6 +186,20 @@ export class ButtonComponent {
   readonly loading = input<boolean>(false);
   readonly disabled = input<boolean>(false);
   readonly type = input<'button' | 'submit' | 'reset'>('button');
+  /**
+   * Touche du raccourci clavier qui déclenche le même geste (« F9 »). Affichée après le libellé — c'est
+   * ainsi que le caissier la découvre — et exposée par `aria-keyshortcuts`. Le bouton ne gère PAS la
+   * touche : l'écran qui l'affiche doit déjà l'écouter. Sans effet visible en `iconOnly` (la mettre
+   * alors dans l'infobulle).
+   */
+  readonly raccourci = input<string>('');
+
+  /**
+   * Touche en petit dans le coin haut droit plutôt qu'après le libellé : le bouton garde la taille de son
+   * libellé. Pour un groupe étroit, où les boutons doivent rester alignés (actions de la vente).
+   */
+  readonly raccourciEnCoin = input(false);
+
   /** Libellé d'accessibilité. Par défaut `label` est utilisé — indispensable en `iconOnly`. */
   readonly ariaLabel = input<string>('');
   /** Classes additionnelles posées sur le `<button>` (ex. `w-100`). */
@@ -165,6 +216,14 @@ export class ButtonComponent {
       classes.push('btn-link', 'text-decoration-none', 'app-btn-text', `text-${variant}`);
     } else {
       classes.push(this.outlined() ? `btn-outline-${variant}` : `btn-${variant}`);
+    }
+
+    if (this.raccourci() && !this.iconOnly()) {
+      // Libellé et touche sur une ligne : « En attente F10 » se coupait en deux dans le groupe d'actions.
+      classes.push('text-nowrap');
+      if (this.raccourciEnCoin()) {
+        classes.push('app-btn-avec-coin');
+      }
     }
 
     if (this.size() === 'small') {

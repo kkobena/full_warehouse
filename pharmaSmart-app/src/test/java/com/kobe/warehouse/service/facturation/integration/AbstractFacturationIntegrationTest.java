@@ -92,6 +92,7 @@ abstract class AbstractFacturationIntegrationTest {
         caisse = ouvrirUneCaisse();
 
         lenient().when(services.userService.getUser()).thenReturn(utilisateur);
+        lenient().when(services.userService.getUserOuSysteme()).thenReturn(utilisateur);
         lenient().when(services.storageService.getUser()).thenReturn(utilisateur);
         lenient()
                 .when(services.appConfigurationService.findParamResetInvoiceNumberEveryYear())

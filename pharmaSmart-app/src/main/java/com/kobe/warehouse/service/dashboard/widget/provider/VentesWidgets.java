@@ -187,12 +187,16 @@ public class VentesWidgets extends AbstractWidgets {
             Period period = WidgetPeriods.of(context);
             // La courbe de comparaison suit le choix de la barre de contexte, comme les indicateurs
             Reference reference = period.reference(LocalDateTime.now(), WidgetPeriods.comparaison(params));
-            DashboardCAEvolutionDTO evolution = dashboardCAService.getEvolutionData(
-                    period.evolutionGranularity(),
-                    period.start(),
-                    period.end(),
-                    reference.period().start(),
-                    reference.period().end());
+            // Une seule journée : heure par heure (en journalier, la courbe n'aurait qu'un point)
+            DashboardCAEvolutionDTO evolution = period.days() == 1
+                    ? dashboardCAService.getEvolutionHoraire(
+                            period.start(), reference.period().start(), reference.heureMax())
+                    : dashboardCAService.getEvolutionData(
+                            period.evolutionGranularity(),
+                            period.start(),
+                            period.end(),
+                            reference.period().start(),
+                            reference.period().end());
             return new WidgetData.Series(
                     evolution.labels(),
                     List.of(

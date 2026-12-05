@@ -364,8 +364,15 @@
     white-space: nowrap;
   }
 
+  // Graisse des cellules et des nombres : règle commune à tous les tableaux (global.scss)
   td {
     font-variant-numeric: tabular-nums;
+
+    // Un écart non nul ressort encore au-dessus des montants
+    &.ecart-manquant,
+    &.ecart-excedent {
+      font-weight: 700;
+    }
   }
 
   // Ligne qui ouvre un écran (fiche produit, différés du client…) : survol et focus visibles au clavier.
@@ -382,9 +389,20 @@
     }
   }
 
-  .ecart-signale {
-    color: var(--bs-danger);
+  .ecart-manquant,
+  .ecart-excedent {
     font-weight: 700;
+  }
+
+  // Les couleurs des évolutions du widget (`.is-favorable` / `.is-defavorable`) : un excédent se lit comme une
+  // évolution positive, un manquant comme une évolution défavorable. Les variantes « text-emphasis » de
+  // Bootstrap, presque noires, les confondaient.
+  .ecart-manquant {
+    color: var(--pharma-chrome-badge-danger);
+  }
+
+  .ecart-excedent {
+    color: var(--pharma-chrome-badge-success);
   }
 
   // Priorité : le libellé reste écrit dans la pastille, la couleur n'est pas seule à porter le sens (WCAG 1.4.1).

@@ -2,7 +2,7 @@ import { Signal, WritableSignal } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { Observable } from 'rxjs';
 import { ICustomer } from '../../../../shared/model';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SaleCustomerFacade } from '../../data-access/facades/sale-customer.facade';
 import { CustomerSearchService } from '../../data-access/services/customer-search.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 
@@ -28,7 +28,7 @@ export interface CustomerSearchHost {
  * Contexte partagé pour les opérations de gestion client
  */
 export interface CustomerHandlingContext {
-  facade: SalesFacade;
+  customerFacade: SaleCustomerFacade;
   /** Requis si searchFn n'est pas fourni */
   customerSearchService?: CustomerSearchService;
   notificationService: NotificationService;
@@ -44,7 +44,7 @@ export interface CustomerHandlingContext {
   // Composants modaux spécifiques au type de vente
   customerListComponent?: unknown;
   customerFormComponent?: unknown;
-  /** Fonction custom pour sélectionner le client (par défaut: facade.setCustomer) */
+  /** Fonction custom pour sélectionner le client (par défaut: customerFacade.setCustomer) */
   selectCustomerFn?: (customer: ICustomer) => void;
   /** Fonction custom de recherche (par défaut: customerSearchService.search) */
   searchFn?: (term: string, limit: number) => Observable<ICustomer[]>;
@@ -65,12 +65,12 @@ export interface CustomerHandlingContext {
  * ```typescript
  * // Dans le composant
  * private customerHandling = createCustomerHandling({
- *   facade: this.facade,
+ *   customerFacade: this.customerFacade,
  *   customerSearchService: this.customerSearchService,
  *   notificationService: this.notificationService,
  *   modalService: this.modalService,
  *   config: { saleType: 'CARNET', customerRequired: true },
- *   selectedCustomer: this.facade.selectedCustomer,
+ *   selectedCustomer: this.store.selectedCustomer,
  *   customers: this.customers,
  * });
  *
@@ -81,7 +81,7 @@ export interface CustomerHandlingContext {
  * ```
  */
 export function createCustomerHandling(context: CustomerHandlingContext) {
-  const { facade, notificationService, config, customers } = context;
+  const { customerFacade, notificationService, config, customers } = context;
 
   /**
    * Recherche des clients par terme de recherche
@@ -132,7 +132,7 @@ export function createCustomerHandling(context: CustomerHandlingContext) {
     if (context.selectCustomerFn) {
       context.selectCustomerFn(customer);
     } else {
-      facade.setCustomer(customer);
+      customerFacade.setCustomer(customer);
     }
     customers.set([]); // Clear search results
     context.onCustomerSelectedCallback?.(customer);
@@ -142,7 +142,7 @@ export function createCustomerHandling(context: CustomerHandlingContext) {
    * Retire le client de la vente
    */
   function removeCustomer(): void {
-    facade.removeCustomer();
+    customerFacade.removeCustomer();
     customers.set([]);
   }
 

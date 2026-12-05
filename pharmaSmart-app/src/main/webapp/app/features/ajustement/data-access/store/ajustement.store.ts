@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+import { Observable, Subject } from 'rxjs';
 import { IAjust } from '../../../../shared/model/ajust.model';
 import { IAjustement } from '../../../../shared/model/ajustement.model';
 import { IMotifAjustement } from '../../../../shared/model/motif-ajustement.model';
@@ -76,6 +77,15 @@ export const AjustementStore = signalStore(
   { providedIn: 'root' },
 
   withState(initialState),
+
+  // Bus d'événements : un Subject livre chaque événement, une fois, sans rejeu à l'abonnement.
+  // Lu par `toObservable`, le signal `lastEvent` passait par un `effect` : deux événements du même
+  // tick n'en livraient que le dernier, et tout nouvel abonné recevait le dernier événement passé.
+  // `lastEvent` reste un état, lisible ponctuellement ; on s'abonne à `events$`.
+  withProps(() => ({ _events: new Subject<AjustEvent>() })),
+  withProps(store => ({
+    events$: store._events.asObservable() as Observable<AjustEvent>,
+  })),
 
   withComputed(store => ({
     /** Stock actuel selon le type de stockage sélectionné */
@@ -157,8 +167,9 @@ export const AjustementStore = signalStore(
 
     // ── Event bus ─────────────────────────────────────────────────────────────
     emitEvent(type: AjustEventType, payload?: unknown): void {
-      const nextSeq = store._eventSeq() + 1;
-      patchState(store, { lastEvent: { type, payload, seq: nextSeq }, _eventSeq: nextSeq });
+      const event: AjustEvent = { type, payload, seq: store._eventSeq() + 1 };
+      patchState(store, { lastEvent: event, _eventSeq: event.seq });
+      store._events.next(event);
     },
 
     // ── Reset ─────────────────────────────────────────────────────────────────

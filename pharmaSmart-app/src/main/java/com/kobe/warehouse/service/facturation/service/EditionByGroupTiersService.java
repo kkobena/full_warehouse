@@ -120,7 +120,7 @@ public class EditionByGroupTiersService extends AbstractEditionFactureService {
                 .setId(this.factureIdGeneratorService.nextId())
                 .setCreated(dateCreation)
                 .setGenerationCode(generationCode)
-                .setUser(userService.getUser())
+                .setUser(userService.getUserOuSysteme())
                 .setUpdated(dateCreation)
                 .setDebutPeriode(editionSearchParams.startDate())
                 .setFinPeriode(editionSearchParams.endDate())

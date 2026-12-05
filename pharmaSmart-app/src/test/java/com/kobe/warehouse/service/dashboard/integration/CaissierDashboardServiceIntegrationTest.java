@@ -25,7 +25,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
- * Le tableau de bord du préparateur repose entièrement sur des requêtes natives : sept requêtes qui
+ * La caisse du préparateur se lit par {@code CashRegisterService}, le reste du tableau de bord par des
+ * requêtes natives : des requêtes qui
  * nomment leurs colonnes à la main, joignent des tables partitionnées et comparent des dates à
  * {@code CURRENT_DATE}. Rien de tout cela n'est vérifié à la compilation — c'est ici, contre un
  * vrai PostgreSQL migré par Flyway, qu'on l'éprouve.
@@ -82,12 +83,13 @@ class CaissierDashboardServiceIntegrationTest extends AbstractDashboardIntegrati
         }
 
         /**
-         * Une sortie de caisse n'est pas une recette. Elle est exclue par la liste des types de
-         * transaction retenus : sans cette exclusion, l'écran additionnerait ce qui est sorti.
+         * Une sortie de caisse ou un règlement fournisseur payé en espèces vident le tiroir : ils se
+         * retranchent, comme dans l'écart de la liste des caisses. L'écran les ignorait, et annonçait des
+         * espèces que le caissier n'avait plus.
          */
         @Test
-        @DisplayName("ignore les mouvements qui ne sont pas des recettes")
-        void ignoreLesSorties() {
+        @DisplayName("les sorties de caisse se retranchent des espèces, comme à l'écart")
+        void lesSortiesSeRetranchent() {
             CashRegister caisse = caisseOuverte(0L);
             encaissement(caisse, "CASH", TypeFinancialTransaction.CASH_SALE, 80_000);
             encaissement(caisse, "CASH", TypeFinancialTransaction.SORTIE_CAISSE, 25_000);
@@ -95,7 +97,7 @@ class CaissierDashboardServiceIntegrationTest extends AbstractDashboardIntegrati
             viderLeCache();
 
             assertThat(services.caissierDashboardService.getCaisseStatus().encaissementsEspeces())
-                    .isEqualTo(80_000L);
+                    .isEqualTo(15_000L);
         }
 
         @Test
@@ -149,10 +151,7 @@ class CaissierDashboardServiceIntegrationTest extends AbstractDashboardIntegrati
             assertThat(resultat.derniereFermeture()).isNull();
         }
 
-        /**
-         * Le cloisonnement se joue dans la jointure {@code app_user.login} : c'est elle, et non le
-         * code Java, qui empêche un préparateur de voir la caisse d'un collègue.
-         */
+        /** La caisse lue est celle de l'utilisateur connecté : un préparateur ne voit pas celle d'un collègue. */
         @Test
         @DisplayName("la caisse d'un autre utilisateur reste invisible")
         void caisseDUnAutreUtilisateurInvisible() {
@@ -177,7 +176,7 @@ class CaissierDashboardServiceIntegrationTest extends AbstractDashboardIntegrati
     class EncaissementsDeLaSession {
 
         @Test
-        @DisplayName("une ligne par mode utilisé, dans l'ordre d'affichage des modes de paiement")
+        @DisplayName("une ligne par mode utilisé, la plus grosse d'abord")
         void uneLigneParModeDansLOrdreDeTri() {
             CashRegister caisse = caisseOuverte(0L);
             encaissement(caisse, "CB", TypeFinancialTransaction.CASH_SALE, 70_000);
@@ -187,10 +186,9 @@ class CaissierDashboardServiceIntegrationTest extends AbstractDashboardIntegrati
 
             SessionEncaissementsDTO resultat = services.caissierDashboardService.getSessionEncaissements();
 
-            // ordre_tri : CASH (1), OM (2), CB (6)
             assertThat(resultat.lignes())
                     .extracting(EncaissementParModeDTO::code)
-                    .containsExactly("CASH", "OM", "CB");
+                    .containsExactly("CASH", "CB", "OM");
             assertThat(resultat.totalEncaisse()).isEqualTo(210_000L);
         }
 
@@ -237,10 +235,6 @@ class CaissierDashboardServiceIntegrationTest extends AbstractDashboardIntegrati
             assertThat(resultat.nombreTransactions()).isZero();
         }
 
-        /**
-         * Un règlement fournisseur porte le {@code dtype} {@code PaymentFournisseur} : il sort de la
-         * caisse au lieu d'y entrer, et la requête l'écarte explicitement.
-         */
         @Test
         @DisplayName("une caisse sans encaissement rend une session à zéro, pas une ligne fantôme")
         void caisseSansEncaissement() {

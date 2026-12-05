@@ -3,29 +3,29 @@
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker
-          [ngModel]="fromDate()"
           (ngModelChange)="fromDate.set($event)"
           [maxDate]="toDate()"
+          [ngModel]="fromDate()"
           [style]="{ 'max-width': '180px' }"
           id="dateDebut"
           label="Du"
         />
 
         <pharma-date-picker
-          [ngModel]="toDate()"
           (ngModelChange)="toDate.set($event)"
           [minDate]="fromDate()"
+          [ngModel]="toDate()"
           [style]="{ 'max-width': '180px' }"
           id="dateFin"
           label="Au"
         />
 
         <app-select
-          (selectionChange)="onSearch()"
-          [ngModel]="selectedUser()"
           (ngModelChange)="selectedUser.set($event)"
+          (selectionChange)="onSearch()"
           [clearable]="true"
           [items]="users()"
+          [ngModel]="selectedUser()"
           [style]="{ 'min-width': '200px' }"
           appendTo="body"
           bindLabel="abbrName"
@@ -34,11 +34,11 @@
 
         @if (superviseDAutresMagasins()) {
           <app-select
-            (selectionChange)="onSearch()"
-            [ngModel]="selectedMagasin()"
             (ngModelChange)="selectedMagasin.set($event)"
+            (selectionChange)="onSearch()"
             [clearable]="true"
             [items]="magasins()"
+            [ngModel]="selectedMagasin()"
             [style]="{ 'min-width': '200px' }"
             appendTo="body"
             bindLabel="name"
@@ -107,26 +107,26 @@
                 <td class="text-right amount-column">
                   <span class="pharma-price">{{ mvtCaisse.cashFund | number }}</span>
                 </td>
-                <td>
+                <td class="text-right">
                   <span class="pharma-total">{{ mvtCaisse.cashAmount | number }}</span>
                 </td>
-                <td>
+                <td class="text-right">
                   <span class="pharma-price">{{ mvtCaisse.estimateAmount | number }}</span>
                 </td>
-                <td>
+                <td class="text-right">
                   <span class="pharma-price">{{ mvtCaisse.mobileAmount | number }}</span>
                 </td>
-                <td>
+                <td class="text-right">
                   <span class="pharma-total">{{ mvtCaisse.ticketing?.totalAmount | number }}</span>
                 </td>
                 @if (mvtCaisse.gap > 0) {
-                  <td class="pharma-price">{{ mvtCaisse.gap | number }}</td>
+                  <td class="pharma-price text-right">{{ mvtCaisse.gap | number }}</td>
                 } @else if (mvtCaisse.gap === 0) {
-                  <td class="pharma-price">{{ mvtCaisse.gap | number }}</td>
+                  <td class="pharma-price text-right">{{ mvtCaisse.gap | number }}</td>
                 } @else {
-                  <td class="text-danger pharma-price">{{ mvtCaisse.gap | number }}</td>
+                  <td class="text-danger pharma-price text-right">{{ mvtCaisse.gap | number }}</td>
                 }
-                <td class="text-danger pharma-price">{{ mvtCaisse.canceledAmount | number }}</td>
+                <td class="text-danger pharma-price text-right">{{ mvtCaisse.canceledAmount | number }}</td>
                 <td class="text-center">
                   @if (mvtCaisse.statut === OPEN) {
                     <app-badge icon="pi pi-lock-open" label="Ouvert" severity="warn" />

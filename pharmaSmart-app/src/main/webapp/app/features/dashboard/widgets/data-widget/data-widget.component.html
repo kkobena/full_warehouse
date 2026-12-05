@@ -176,7 +176,7 @@
               [class.ligne-cliquable]="!!destination"
             >
               @for (col of t.columns; track col.field) {
-                <td [class.text-end]="isNumeric(col.type)" [class.ecart-signale]="estEcartSignale(row[col.field], col.type)">
+                <td [class.text-end]="isNumeric(col.type)" [class]="classeEcart(row[col.field], col.type)">
                   @if (col.type === 'priorite' && row[col.field]) {
                     <span [class]="classePriorite(row[col.field])">{{ row[col.field] }}</span>
                   } @else {

@@ -1371,3 +1371,30 @@ app-nav-tabs .pharma-nav-tabs {
   background: var(--pharma-nav-rainbow);
   pointer-events: none;
 }
+
+/* ==========================================================================
+Tableaux : graisse des cellules et nombres
+Le corps de l'application est en graisse 300 : dans un tableau dense, sur fond rayé, les lignes se lisaient mal.
+Les cellules passent en graisse normale, les nombres en 600 et en rouge quand ils sont négatifs. Les classes
+`cellule-nombre` / `cellule-negative` sont posées d'après le texte de la cellule
+(app/shared/ui/tableaux/nombres-dans-les-tableaux.ts).
+========================================================================== */
+td,
+.ag-cell {
+  font-weight: 400;
+}
+
+td.cellule-nombre,
+.ag-cell.cellule-nombre {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+// Spécificité renforcée : la couleur des cellules Bootstrap (`.table > :not(caption) > * > *`) et celle d'un
+// `<span>` de mise en forme à l'intérieur (`pharma-price`…) l'emporteraient sinon.
+td.cellule-nombre.cellule-negative,
+td.cellule-nombre.cellule-negative *,
+.ag-cell.cellule-nombre.cellule-negative,
+.ag-cell.cellule-nombre.cellule-negative * {
+  color: var(--pharma-chrome-badge-danger, var(--bs-danger));
+}

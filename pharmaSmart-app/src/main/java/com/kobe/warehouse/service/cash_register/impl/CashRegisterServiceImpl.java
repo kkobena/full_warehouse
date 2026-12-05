@@ -11,6 +11,7 @@ import com.kobe.warehouse.domain.enumeration.CashFundStatut;
 import com.kobe.warehouse.domain.enumeration.CashFundType;
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
 import com.kobe.warehouse.domain.enumeration.CategorieChiffreAffaire;
+import com.kobe.warehouse.domain.enumeration.PaymentGroup;
 import com.kobe.warehouse.domain.enumeration.SalesStatut;
 import com.kobe.warehouse.domain.enumeration.TypeFinancialTransaction;
 import com.kobe.warehouse.repository.CashRegisterRepository;
@@ -31,6 +32,7 @@ import com.kobe.warehouse.service.utils.DateUtil;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -38,7 +40,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -171,18 +175,67 @@ public class CashRegisterServiceImpl implements CashRegisterService {
 
     @Override
     public Optional<CashRegisterDTO> findOne(Integer id) {
-        return Optional.of(this.cashRegisterRepository.getReferenceById(id)).map(CashRegisterDTO::new);
+        return Optional.of(this.cashRegisterRepository.getReferenceById(id)).map(this::versDto);
     }
 
-    private void buildSaleItems(CashRegister cashRegister) {
+    /**
+     * La caisse de l'utilisateur connecté : celle qu'il a ouverte, sinon la dernière qu'il a fermée. C'est la
+     * même lecture que la liste des caisses ({@link #fetchCashRegisters}) : mêmes montants, même écart.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CashRegisterDTO> findCaisseCourante() {
+        Integer userId = userService.getUser().getId();
+        return this.cashRegisterRepository
+                .findAll(
+                        this.cashRegisterRepository
+                                .specialisation(userId)
+                                .and(this.cashRegisterRepository.specialisation(
+                                        Set.of(CashRegisterStatut.OPEN, CashRegisterStatut.PENDING))),
+                        PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "beginTime")))
+                .stream()
+                .findFirst()
+                .or(() -> this.cashRegisterRepository
+                        .findAll(
+                                this.cashRegisterRepository
+                                        .specialisation(userId)
+                                        .and(this.cashRegisterRepository.specialisation(
+                                                Set.of(CashRegisterStatut.CLOSED, CashRegisterStatut.VALIDATED))),
+                                PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "endTime")))
+                        .stream()
+                        .findFirst())
+                .map(this::versDto);
+    }
+
+    /**
+     * Une caisse fermée porte son détail, posé à la clôture. Une caisse ouverte n'en a pas encore : il est
+     * calculé à la volée, par les mêmes requêtes que la clôture, sans être enregistré. Sans cela, ses espèces se
+     * lisaient à 0 jusqu'à la fermeture.
+     */
+    private CashRegisterDTO versDto(CashRegister cashRegister) {
+        boolean ouverte = cashRegister.getStatut() == CashRegisterStatut.OPEN
+                || cashRegister.getStatut() == CashRegisterStatut.PENDING;
+        return ouverte
+                ? new CashRegisterDTO(cashRegister, calculerDetail(cashRegister))
+                : new CashRegisterDTO(cashRegister);
+    }
+
+    /** Le détail d'une caisse, par type de mouvement et mode de paiement, non rattaché à la caisse. */
+    private List<CashRegisterItem> calculerDetail(CashRegister cashRegister) {
+        List<CashRegisterItem> detail = new ArrayList<>();
+        buildSaleItems(cashRegister, detail);
+        buildTransactions(cashRegister, detail);
+        return detail;
+    }
+
+    private void buildSaleItems(CashRegister cashRegister, List<CashRegisterItem> detail) {
         List<CashRegisterVenteSpecialisation> salesData = this.cashRegisterRepository.findCashRegisterSalesDataById(
                 cashRegister.getId(), Set.of(CategorieChiffreAffaire.CA.name()), Set.of(SalesStatut.CLOSED.name()));
 
         salesData.stream()
                 .collect(Collectors.groupingBy(CashRegisterVenteSpecialisation::getTypeVente))
-                .forEach((typeFinancialTransaction, data) -> {
-                    buildCashRegisterItems(data, cashRegister, typeFinancialTransaction);
-                });
+                .forEach((typeFinancialTransaction, data) ->
+                        detail.addAll(regrouperParMode(data, typeFinancialTransaction)));
     }
 
     /**
@@ -196,7 +249,7 @@ public class CashRegisterServiceImpl implements CashRegisterService {
      * {@code REGLMENT_FOURNISSEUR} du {@code switch} ci-dessous était inatteignable. Réglé en
      * espèces, c'était une sortie de tiroir que le détail n'expliquait pas.
      */
-    private void buildTransactions(CashRegister cashRegister) {
+    private void buildTransactions(CashRegister cashRegister, List<CashRegisterItem> detail) {
         List<CashRegisterTransactionSpecialisation> mvtData = this.cashRegisterRepository.findCashRegisterMvtDataById(
                 cashRegister.getId(),
                 Set.of(CategorieChiffreAffaire.CA.name()),
@@ -213,40 +266,38 @@ public class CashRegisterServiceImpl implements CashRegisterService {
                         case FONDS_CAISSE -> TypeFinancialTransaction.FONDS_CAISSE;
                         case REGLMENT_FOURNISSEUR -> TypeFinancialTransaction.REGLMENT_FOURNISSEUR;
                     };
-                    buildCashRegisterItems(data, cashRegister, typeFinancialTransaction);
+                    detail.addAll(regrouperParMode(data, typeFinancialTransaction));
                 });
     }
 
-    private void buildCashRegisterItems(
-            List<? extends CashRegisterSpecialisation> data,
-            CashRegister cashRegister,
-            TypeFinancialTransaction typeFinancialTransaction) {
-        data.stream()
+    private List<CashRegisterItem> regrouperParMode(
+            List<? extends CashRegisterSpecialisation> data, TypeFinancialTransaction typeFinancialTransaction) {
+        return data.stream()
                 .collect(Collectors.groupingBy(CashRegisterSpecialisation::getPaymentModeCode))
-                .forEach((modePaymentCode, data1) -> {
-                    CashRegisterItem cashRegisterItem = new CashRegisterItem()
-                            .setTypeFinancialTransaction(typeFinancialTransaction)
-                            .setPaymentMode(fromCode(modePaymentCode))
-                            .setAmount(data1.stream()
-                                    .map(CashRegisterSpecialisation::getPaidAmount)
-                                    .reduce(new BigDecimal(0), BigDecimal::add)
-                                    .longValue());
-
-                    cashRegisterItem.setCashRegister(cashRegister);
-                    cashRegister.getCashRegisterItems().add(cashRegisterItem);
-                });
+                .entrySet()
+                .stream()
+                .map(parMode -> new CashRegisterItem()
+                        .setTypeFinancialTransaction(typeFinancialTransaction)
+                        .setPaymentMode(modePaiement(parMode.getValue().getFirst()))
+                        .setAmount(parMode.getValue().stream()
+                                .map(CashRegisterSpecialisation::getPaidAmount)
+                                .reduce(new BigDecimal(0), BigDecimal::add)
+                                .longValue()))
+                .toList();
     }
 
     @Override
     public void buildCashRegisterItems(CashRegister cashRegister) {
-        buildSaleItems(cashRegister);
-        buildTransactions(cashRegister);
+        calculerDetail(cashRegister).forEach(ligne -> {
+            ligne.setCashRegister(cashRegister);
+            cashRegister.getCashRegisterItems().add(ligne);
+        });
     }
 
     @Override
     public Page<CashRegisterDTO> fetchCashRegisters(
             FetchCashRegisterParams fetchCashRegisterParams, Pageable pageable) {
-        return loadCashRegisters(fetchCashRegisterParams, pageable).map(CashRegisterDTO::new);
+        return loadCashRegisters(fetchCashRegisterParams, pageable).map(this::versDto);
     }
 
     @Override
@@ -264,7 +315,7 @@ public class CashRegisterServiceImpl implements CashRegisterService {
 
         return this.cashRegisterRepository.findAll(cashRegisterSpecification).stream()
                 .sorted(Comparator.comparing(CashRegister::getCreated).reversed())
-                .map(CashRegisterDTO::new)
+                .map(this::versDto)
                 .collect(Collectors.toList());
     }
 
@@ -333,8 +384,14 @@ public class CashRegisterServiceImpl implements CashRegisterService {
         return this.cashRegisterRepository.findAll(cashRegisterSpecification, pageable);
     }
 
-    private PaymentMode fromCode(String code) {
-        return new PaymentMode().code(code);
+    /** Le mode tel que la requête le décrit : la clôture n'en garde que le code, la caisse ouverte en lit le groupe. */
+    private static PaymentMode modePaiement(CashRegisterSpecialisation ligne) {
+        PaymentMode mode = new PaymentMode().code(ligne.getPaymentModeCode());
+        mode.setLibelle(ligne.getPaymentModeLibelle());
+        if (ligne.getPaymentGroup() != null) {
+            mode.setGroup(PaymentGroup.valueOf(ligne.getPaymentGroup()));
+        }
+        return mode;
     }
 
     private CashRegister create(AppUser user) {

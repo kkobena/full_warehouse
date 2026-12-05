@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { saisirDate } from '../../src/actions';
+import { journeeVendue, saisirDate } from '../../src/actions';
 import { scenario } from '../../src/scenario';
 
 /**
@@ -17,16 +17,14 @@ scenario('VTE-18', async ({ etape, page }) => {
   const contenu = page.locator('#main-content');
   const lignes = page.locator('tbody tr').filter({ visible: true });
   // Une journée pleine du jeu de démonstration, close depuis longtemps : ses ventes ne
-  // bougeront plus, et le total non plus.
+  // bougeront plus, et le total non plus. « Pleine » : plus de quinze ventes, pour que la liste
+  // soit paginée — c'est la nuance que le scénario montre.
   //
-  // L'officine FERME LE LUNDI, et une semaine en arrière retombe sur le même jour de la
-  // semaine : un parcours lancé un lundi visait donc une journée sans la moindre vente, et le
-  // journal s'ouvrait vide — à juste titre. On recule d'un jour de plus dans ce cas.
-  const jour = new Date();
-  jour.setDate(jour.getDate() - 7);
-  if (jour.getDay() === 1) {
-    jour.setDate(jour.getDate() - 1);
-  }
+  // Viser J−7 tout court supposait une journée vendue : l'officine ferme le lundi, et le jeu de
+  // démonstration a d'autres journées sans vente. On remonte jusqu'à la première journée pleine.
+  const ilYaUneSemaine = new Date();
+  ilYaUneSemaine.setDate(ilYaUneSemaine.getDate() - 7);
+  const jour = await journeeVendue(page, ilYaUneSemaine, 16);
 
   await etape(1, async () => {
     await page.goto('/sales-home/gestion');

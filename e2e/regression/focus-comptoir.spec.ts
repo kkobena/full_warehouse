@@ -51,25 +51,46 @@ test('comptant : le focus suit la boucle clavier du comptoir', async ({ page }) 
  * → recherche client (aucun client choisi). Trois délais concurrents (100, 200, 250 ms) le
  * décidaient ; depuis le lot 10, c'est l'onglet (`focusInitial`).
  */
-test('ouverture des onglets : le focus va là où le caissier commence', async ({ page }) => {
-  test.setTimeout(90_000);
-  const rechercheAssure = page.getByPlaceholder(/Rechercher un client assur/i);
+/**
+ * Changement de type de vente depuis le menu : AVEC les animations, comme dans tout navigateur.
+ *
+ * La campagne coupe les animations (`reducedMotion: 'reduce'`, pour des captures nettes) — et ngbNav avec
+ * elles. Or c'est le fondu de ngbNav qui retarde la création de l'onglet : avec lui, le focus demandé au
+ * changement d'onglet passait avant que l'onglet existe, et restait sur le lien du menu. La régression
+ * (2026-12-05) était invisible ici tant que ce test tournait sans animation.
+ */
+test.describe('avec les animations', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-  await assurerPanierVide(page);
-  await page.goto('/sales-home');
-  await expect(page.locator('#produitbox')).toBeFocused();
+  for (const ecran of ['/sales-home', '/sales-home/prevente']) {
+    test(`ouverture des onglets (${ecran}) : le focus va là où le caissier commence`, async ({ page }) => {
+      test.setTimeout(90_000);
+      // Pendant le fondu, l'onglet sortant est encore dans la page : on vise le champ de l'onglet actif.
+      const rechercheAssure = page.locator('.tab-pane.active').getByPlaceholder(/Rechercher un client assur/i);
+      const rechercheProduit = page.locator('.tab-pane.active #produitbox');
 
-  await page.getByRole('tab', { name: /Assurance/ }).click();
-  await expect(rechercheAssure).toBeFocused();
+      await assurerPanierVide(page);
+      await page.goto(ecran);
+      await expect(rechercheProduit).toBeFocused();
 
-  await page.getByRole('tab', { name: /Carnet/ }).click();
-  await expect(rechercheAssure).toBeFocused();
+      await page.getByRole('tab', { name: /Assurance/ }).click();
+      await expect(rechercheAssure).toBeFocused();
 
-  await page.getByRole('tab', { name: /Comptant/ }).click();
-  await expect(page.locator('#produitbox')).toBeFocused();
+      await page.getByRole('tab', { name: /Carnet/ }).click();
+      await expect(rechercheAssure).toBeFocused();
 
-  await page.goto('/sales-home/devis');
-  await expect(page.getByPlaceholder('Rechercher un client...')).toBeFocused();
+      await page.getByRole('tab', { name: /Comptant/ }).click();
+      await expect(rechercheProduit).toBeFocused();
+    });
+  }
+
+  test('ouverture de la proforma : le focus va à la recherche client', async ({ page }) => {
+    await page.goto('/sales-home/devis');
+    await expect(page.getByPlaceholder('Rechercher un client...')).toBeFocused();
+
+    await page.getByRole('tab', { name: /Carnet/ }).click();
+    await expect(page.locator('.tab-pane.active').getByPlaceholder(/Rechercher un client assur/i)).toBeFocused();
+  });
 });
 
 /**

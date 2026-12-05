@@ -55,6 +55,16 @@ $pharma-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 .pharma-filter-search {
   flex: 1;
   min-width: 280px;
+  // La recherche (450 px au plus) et, dans la place restante, la ligne d'aide clavier.
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  // En ligne flex, la recherche se réduisait à son contenu : elle garde sa largeur (450 px au plus).
+  app-icon-field {
+    flex: 0 1 450px;
+    min-width: 0;
+  }
 
   .app-icon-field {
     width: 100%;
@@ -227,6 +237,19 @@ $pharma-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   font-size: 11px;
   color: #495057;
   padding: 0 5px;
+}
+
+// Ligne en cours de mise à jour (plan 3.5) : indicateur à la place du numéro, ligne estompée
+.ligne-en-cours-indicateur {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  color: var(--bs-primary);
+}
+
+.ligne-en-cours > td {
+  opacity: 0.6;
+  transition: opacity 0.15s ease-in;
 }
 
 // Code produit
@@ -958,5 +981,24 @@ td.text-right app-editable-cell {
   .pharma-footer-label,
   .pharma-footer-label span {
     color: var(--comptoir-accent-dark);
+  }
+}
+
+// Ligne d'aide clavier du panier (focus sur une ligne ou une cellule) : discrète, sur une ligne.
+.aide-clavier-panier {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  white-space: nowrap;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 }

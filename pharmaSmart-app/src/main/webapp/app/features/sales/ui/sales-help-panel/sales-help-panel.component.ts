@@ -123,7 +123,8 @@ export class SalesHelpPanelComponent {
           { touches: ['F6'], action: 'Effacer la sélection du produit' },
           ...(doc ? [] : [{ touches: ['F7'], action: 'Aller au règlement' }]),
           ...(depot ? [] : [{ touches: ['F8'], action: 'Appliquer une remise (si autorisée)' }]),
-          { touches: ['F9'], action: doc ? 'Enregistrer' : 'Finaliser (payer)' },
+          // En prévente, F9 déclenche « Passer en vente » (le bouton qui porte la touche), pas l'enregistrement.
+          { touches: ['F9'], action: this.document() && !this.proforma() ? 'Passer en vente' : doc ? 'Enregistrer' : 'Finaliser (payer)' },
           ...(doc ? [] : [{ touches: ['F10'], action: 'Mettre la vente en attente' }]),
         ],
       },
@@ -148,12 +149,12 @@ export class SalesHelpPanelComponent {
       {
         titre: 'Raccourcis Alt + lettre',
         icone: 'pi pi-compass',
-        note: 'Actifs même dans un champ de saisie.',
+        note: 'Actifs même dans un champ de saisie. Maintenez Alt : chaque lettre s’affiche sur ce qu’elle déclenche.',
         lignes: [
           { touches: ['Alt', 'P'], action: 'Produit' },
           { touches: ['Alt', 'Q'], action: 'Quantité' },
           ...(depot ? [] : [{ touches: ['Alt', 'C'], action: 'Client' }]),
-          ...(comptant ? [] : [{ touches: ['Alt', 'V'], action: 'Voir la fiche client' }]),
+          ...(depot ? [] : [{ touches: ['Alt', 'V'], action: 'Voir la fiche client' }]),
           ...(depot ? [] : [{ touches: ['Alt', 'O'], action: 'Ordonnances du client' }]),
           ...(comptant || doc ? [] : [{ touches: ['Alt', 'A'], action: 'Ajouter un ayant droit (assurance)' }]),
           { touches: ['Alt', 'F'], action: doc ? 'Enregistrer' : 'Finaliser' },

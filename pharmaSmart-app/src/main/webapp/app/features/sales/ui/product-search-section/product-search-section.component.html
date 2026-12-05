@@ -2,11 +2,12 @@
   <div class="search-section-header">
     <i class="pi pi-search"></i>
     <span>Recherche de produit</span>
+    <app-touche touche="F2" />
   </div>
 
   <div class="search-controls">
     <!-- Product Search Autocomplete -->
-    <div class="product-search-input">
+    <div appPastilleAlt="P" class="product-search-input">
       <app-product-search
         #produitbox
         [autofocus]="autofocus()"
@@ -22,7 +23,8 @@
 
     <!-- Quantity Input -->
     <div class="quantity-input-wrapper">
-      <div [class.pharma-quantity-input]="saleType() === 'COMPTANT'" class="quantite-saisie">
+      <div [class.pharma-quantity-input]="saleType() === 'COMPTANT'" appPastilleAlt="Q" class="quantite-saisie">
+        <app-touche [surBordure]="true" touche="F3" />
         <app-input-number
           #quantityBox
           (keydown.enter)="ajouterQuantite()"
@@ -41,6 +43,8 @@
           [disabled]="quantityIsDisabled()"
           ariaLabel="Ajouter au panier"
           icon="pi pi-check"
+          ngbTooltip="Ajouter au panier (F5)"
+          raccourci="F5"
           severity="primary"
         />
       </div>

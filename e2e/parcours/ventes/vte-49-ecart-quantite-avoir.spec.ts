@@ -1,5 +1,12 @@
 import { expect } from '@playwright/test';
-import { ajouterAuPanier, assurerCaisseOuverte, assurerPanierVide, chercherProduit, payerEnEspeces } from '../../src/actions';
+import {
+  ajouterAuPanier,
+  assurerCaisseOuverte,
+  assurerPanierVide,
+  assurerStockRayon,
+  chercherProduit,
+  payerEnEspeces,
+} from '../../src/actions';
 import { scenario } from '../../src/scenario';
 
 /**
@@ -22,6 +29,9 @@ scenario('VTE-49', async ({ etape, page }) => {
 
   await assurerCaisseOuverte(page);
   await assurerPanierVide(page);
+  // Le parcours vide le rayon à chaque passage (il sert tout ce qui reste) : les quatre boîtes sont remises
+  // avant, exactement, pour que l'écart montré soit toujours « 4/6 ».
+  await assurerStockRayon(page, produit, 4, true);
 
   await etape(1, async () => {
     await chercherProduit(page, produit);

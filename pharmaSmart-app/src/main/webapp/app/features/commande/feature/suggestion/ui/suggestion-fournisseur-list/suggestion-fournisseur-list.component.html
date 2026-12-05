@@ -30,13 +30,13 @@
 <!-- GRILLE FOURNISSEURS -->
 <div class="sfl-grid-wrap">
   <app-data-table
-    class="p-datatable-sm"
-    [value]="fournisseurs()"
+    (selectionChange)="onSelectionChange($any($event))"
     [loading]="loading()"
-    dataKey="suggestionId"
     [selectionMode]="'multiple'"
     [selection]="selectionMultiple()"
-    (selectionChange)="onSelectionChange($any($event))"
+    [value]="fournisseurs()"
+    class="p-datatable-sm"
+    dataKey="suggestionId"
   >
     <ng-template #header>
       <tr class="pharma-table-head">
@@ -54,14 +54,14 @@
     </ng-template>
 
     <ng-template #body let-f>
-      <tr [ngClass]="getRowClass(f)" (click)="onRowClick(f)">
+      <tr (click)="onRowClick(f)" [ngClass]="getRowClass(f)">
         <td (click)="$event.stopPropagation()">
           <app-row-checkbox [row]="f" />
         </td>
         <td>{{ f.updatedAt ? (f.updatedAt | date: 'dd/MM/yy HH:mm') : '—' }}</td>
         <td>
           @if (f.nbUrgents > 0) {
-            <i class="pi pi-bolt sfl-urgent-icon" [title]="f.nbUrgents + ' urgent(s)'"></i>
+            <i [title]="f.nbUrgents + ' urgent(s)'" class="pi pi-bolt sfl-urgent-icon"></i>
           }
           <span [title]="f.libelle">{{ f.libelle }}</span>
         </td>
@@ -74,24 +74,24 @@
           }
         </td>
         <td class="text-end">
-          <span class="pharma-total"> {{ f.montantEstime != null ? (f.montantEstime | devise) : '—' }}</span>
+          {{ f.montantEstime != null ? f.montantEstime : '—' }}
         </td>
         <td>
           @if (f.statut) {
-            <span class="pharma-badge pharma-badge-secondary" [ngStyle]="getStatutStyle(f.statut)">
+            <span [ngStyle]="getStatutStyle(f.statut)" class="pharma-badge pharma-badge-secondary">
               {{ getStatutLabel(f.statut) }}
             </span>
           }
         </td>
-        <td class="text-end" (click)="$event.stopPropagation()">
-          <app-suggestion-fournisseur-actions [fournisseur]="f" (menuAction)="onSuggestionMenuAction($event, f)" />
+        <td (click)="$event.stopPropagation()" class="text-end">
+          <app-suggestion-fournisseur-actions (menuAction)="onSuggestionMenuAction($event, f)" [fournisseur]="f" />
         </td>
       </tr>
     </ng-template>
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="8" class="pharma-empty-message">
+        <td class="pharma-empty-message" colspan="8">
           <div class="pharma-empty-content">
             <i class="pi pi-inbox"></i>
             <p>Aucun fournisseur</p>

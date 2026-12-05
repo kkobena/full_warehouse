@@ -100,7 +100,8 @@ class SaleDataServiceFetchTest {
                 thirdPartyLineRepository,
                 printerService,
                 salesRepository,
-                storageService);
+                storageService,
+                java.time.Duration.ofHours(4));
         when(entityManager.getCriteriaBuilder()).thenReturn(criteriaBuilder);
         when(criteriaBuilder.createQuery(Sales.class)).thenReturn(criteriaQuery);
         when(criteriaQuery.from(Sales.class)).thenReturn(root);
@@ -193,7 +194,7 @@ class SaleDataServiceFetchTest {
                 .thenReturn(List.of(thirdPartyLine));
 
         List<com.kobe.warehouse.service.dto.SaleDTO> result =
-                service.allPreventes(null, null, Set.of(SalesStatut.ACTIVE), null, null, false);
+                service.allPrevente(null, null, null, Set.of(SalesStatut.ACTIVE), null, null, false);
 
         ThirdPartySaleDTO dto = assertInstanceOf(ThirdPartySaleDTO.class, result.getFirst());
         assertEquals("BON-7", dto.getNumBon());

@@ -4,9 +4,11 @@
 # front Angular embarqué, sans licence ni partie Tauri (ni bureau, ni impression locale).
 #
 #   docker build -t pharma-smart:latest .
-#   docker compose -f docker/docker-compose.yml --profile app up -d   (base + application)
+#   docker build --target batch -t pharma-smart-batch:latest .   (pharmaSmart-batch)
+#   docker compose -f docker/docker-compose.yml --profile app up -d   (base + application + batch)
 #
-# Trois étapes : le front (Node), le jar (Maven, JDK 25), puis un JRE seul. Les caches npm et
+# Trois étapes : le front (Node), les jars (Maven, JDK 25), puis un JRE seul — une image pour
+# l'application (cible par défaut, la dernière), une pour le batch (cible « batch »). Les caches npm et
 # Maven sont des montages BuildKit : une reconstruction ne retélécharge pas les dépendances.
 
 # ─── 1. Front Angular ────────────────────────────────────────────────────────────────────────
@@ -37,13 +39,35 @@ COPY pharmaSmart-license-cli ./pharmaSmart-license-cli
 # Le front déjà construit : Maven l'embarque dans le jar sans relancer npm.
 COPY --from=front /build/pharmaSmart-app/target/classes/static ./pharmaSmart-app/target/classes/static
 
-# Formatage et tests sautés : l'image se construit à partir d'un code déjà vérifié.
+# Formatage et tests sautés : l'image se construit à partir d'un code déjà vérifié. Le batch se
+# compile dans le même passage : il partage pharmaSmart-domain avec l'application.
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -q -Pprod -pl pharmaSmart-app -am package \
+    mvn -B -q -Pprod -pl pharmaSmart-app,pharmaSmart-batch -am package \
         -DskipTests -Dskip.npm -Dskip.prettier=true -Dspotless.apply.skip=true -Dspotless.check.skip=true \
- && cp pharmaSmart-app/target/pharmaSmart-app-*.jar /build/app.jar
+ && cp pharmaSmart-app/target/pharmaSmart-app-*.jar /build/app.jar \
+ && cp pharmaSmart-batch/target/pharmaSmart-batch-*.jar /build/batch.jar
 
-# ─── 3. Exécution ────────────────────────────────────────────────────────────────────────────
+# ─── 3a. Batch (cible « batch ») ─────────────────────────────────────────────────────────────
+# Pipeline nocturne (SEMOIS, classification, purge des ventes en attente…) : 00:30 et au démarrage.
+# Pas de serveur web, donc pas de contrôle de santé HTTP. L'application doit tourner avec
+# PHARMASMART_BATCH_ENABLED=true pour ne pas jouer le même pipeline (voir docker-compose.yml).
+FROM eclipse-temurin:25-jre AS batch
+
+RUN groupadd --system pharma && useradd --system --gid pharma --create-home --home-dir /home/pharma pharma
+
+WORKDIR /opt/pharma-smart
+COPY --from=back --chown=pharma:pharma /build/batch.jar ./batch.jar
+
+ENV PHARMA_DB_URL=jdbc:postgresql://postgres:5432/pharma_smart \
+    PHARMA_DB_USER=pharma_smart \
+    PHARMA_DB_PASSWORD=2802_pharma_smart \
+    PHARMA_DB_SCHEMA=pharma_smart \
+    JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -Duser.timezone=UTC -Dfile.encoding=UTF-8"
+
+USER pharma
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /opt/pharma-smart/batch.jar"]
+
+# ─── 3b. Application (cible par défaut) ──────────────────────────────────────────────────────
 FROM eclipse-temurin:25-jre
 
 # Polices pour les PDF (Flying Saucer) et curl pour le contrôle de santé.

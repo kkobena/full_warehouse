@@ -170,8 +170,10 @@ export function formatCell(value: unknown, type: ColumnType): string {
     case 'number':
       return formatNumber(Number(value));
     case 'amount':
-    case 'ecart':
       return formatCurrency(Number(value));
+    case 'ecart':
+      // Le signe dit le sens de l'écart : « + » pour un excédent, le « − » d'un manquant vient du nombre
+      return (Number(value) > 0 ? '+' : '') + formatCurrency(Number(value));
     case 'percent':
       return `${formatDecimal(Number(value), 1)} %`;
     case 'date':

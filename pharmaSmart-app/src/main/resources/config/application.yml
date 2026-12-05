@@ -189,7 +189,7 @@ pharma-smart:
   # true  : pharmaSmart-batch gère SEMOIS/Classification/Snapshot/Vues/Avoirs
   #         et HeavyJobsOrchestrationService prend en charge Facturation/FNE/Tournant.
   batch:
-    enabled: false
+    enabled: true
 
   jobs:
     # Pipeline nocturne SEMOIS (séquentiel) :
@@ -200,6 +200,13 @@ pharma-smart:
     # Le même pipeline s'exécute aussi au démarrage de l'application (catch-up).
     # Format cron: secondes minutes heures jour mois jour-semaine
     nightly-pipeline-cron: '0 0 9 * * *'
+
+  ventes:
+    purge:
+      # Même valeur que dans pharmaSmart-batch (PurgeVentesEnAttenteJob) : la liste et le compteur des
+      # ventes en attente montrent celles de la veille actives depuis moins que ce délai ; au-delà, le
+      # batch les purge. Les deux doivent rester égaux, sinon une vente disparaît avant d'être purgeable.
+      delai-inactivite: PT4H
 
   semois:
     # Délai de gel des agrégations mensuelles (en jours)

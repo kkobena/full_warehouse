@@ -5,6 +5,7 @@ import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.lien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
+import com.kobe.warehouse.domain.AppUserNames;
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
 import com.kobe.warehouse.domain.enumeration.PaymentStatus;
 import com.kobe.warehouse.service.cash_register.CashRegisterService;
@@ -106,8 +107,10 @@ public class CaisseWidgets extends AbstractWidgets {
                             Column.text("etat", "État"),
                             new Column("ouverture", "Ouverture", "datetime"),
                             new Column("fermeture", "Fermeture", "datetime"),
+                            Column.amount("fond", "Fond"),
                             Column.amount("especes", "Espèces"),
                             Column.amount("attendu", "Attendu"),
+                            Column.amount("compte", "Compté"),
                             Column.ecart("ecart", "Écart")),
                     lignes.stream()
                             .map(c -> avecLien(
@@ -115,17 +118,27 @@ public class CaisseWidgets extends AbstractWidgets {
                                             "caissier",
                                             c.getUser() == null
                                                     ? null
-                                                    : c.getUser().getFullName(),
+                                                    : AppUserNames.shortName(
+                                                            c.getUser().getLastName(),
+                                                            c.getUser().getFirstName()),
                                             "etat",
                                             libelleEtat(c.getStatut()),
                                             "ouverture",
                                             c.getBeginTime(),
                                             "fermeture",
                                             estOuverte(c) ? null : c.getEndTime(),
+                                            "fond",
+                                            c.getCashFund(),
+                                            // Ouverte, la caisse porte ses espèces du moment (CashRegisterService)
                                             "especes",
                                             c.getCashAmount(),
+                                            // Écart = compté − attendu, lisible sur la ligne
                                             "attendu",
-                                            c.getEstimateAmount(),
+                                            c.getEspecesAttendues(),
+                                            "compte",
+                                            c.getTicketing() == null
+                                                    ? null
+                                                    : c.getTicketing().totalAmount(),
                                             "ecart",
                                             c.getGap()),
                                     lienMouvements(c, aujourdhui)))

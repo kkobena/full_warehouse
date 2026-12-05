@@ -130,6 +130,16 @@ public class VenteDepotResource {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Relit la vente dépôt en cours : l'écran la recharge quand le caissier renonce à forcer le stock
+     * après une correction de quantité dans la grille. Exposée ici plutôt que par {@code /api/sales},
+     * gardé par les droits de la vente comptoir.
+     */
+    @GetMapping("/{id}/{saleDate}")
+    public ResponseEntity<SaleDTO> getSale(@PathVariable("id") Long id, @PathVariable("saleDate") LocalDate saleDate) {
+        return ResponseEntity.ok(saleDataService.fetchPurchaseBy(id, saleDate));
+    }
+
     @GetMapping("/change-depot")
     @RequiresNavAccess(
             value = {"ventes.vente-depot", "depot.liste-depots", "depot"},

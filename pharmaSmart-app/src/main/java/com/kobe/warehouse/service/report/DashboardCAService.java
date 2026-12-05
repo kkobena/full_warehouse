@@ -4,6 +4,7 @@ import com.kobe.warehouse.service.dto.FinancesSummaryDTO;
 import com.kobe.warehouse.service.dto.dashboard.PerformanceVendeurDTO;
 import com.kobe.warehouse.service.dto.report.*;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -35,6 +36,14 @@ public interface DashboardCAService {
      */
     DashboardCAEvolutionDTO getEvolutionData(
             String period, LocalDate startDate, LocalDate endDate, LocalDate previousStart, LocalDate previousEnd);
+
+    /**
+     * CA d'une journée heure par heure, comparé à une autre journée (une période d'un jour ne donnerait
+     * qu'un point en granularité journalière). Les heures vont de la première vente des deux journées à
+     * la dernière ; avec {@code heureLimite} (journée en cours), elles s'arrêtent à cette heure, comme
+     * la comparaison des indicateurs. Non mis en cache : la journée en cours bouge à chaque vente.
+     */
+    DashboardCAEvolutionDTO getEvolutionHoraire(LocalDate jour, LocalDate jourReference, LocalTime heureLimite);
 
     /**
      * Get CA distribution by payment method for a date range

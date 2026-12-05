@@ -443,6 +443,55 @@ class SaleDataServiceIntegrationTest extends AbstractSaleIntegrationTest {
     }
 
     @Test
+    @DisplayName("Le badge compte exactement les ventes que la liste montre : pas la vente assurance sans client")
+    void compteurEgalALaListe() {
+        Produit produit = produitEnStock("BADGE", 1_000, 600, 0, 100);
+        venteEnCours(produit, 1);
+        venteEnCours(produit, 1);
+        // Comptant passée en assurance sans choisir de client, puis mise en attente en changeant de type :
+        // la liste ne la montre pas (le front lit l'assuré), le badge ne doit pas la compter.
+        ThirdPartySales sansClient = venteAssuranceEnCoursSansClient(produit);
+        viderLeCache();
+
+        int liste = services.saleDataService
+                .listerVentesEnAttente(null, null, null, Set.of(SalesStatut.ACTIVE), true)
+                .size();
+        assertEquals(2, liste);
+        assertEquals(liste, services.saleDataService.countPendingSales(null));
+        assertEquals(
+                liste,
+                services.saleDataService
+                        .listerVentesEnAttente(null, null, caissier.getId(), Set.of(SalesStatut.ACTIVE), true)
+                        .size());
+        assertEquals(liste, services.saleDataService.countPendingSales(caissier.getId()));
+    }
+
+    @Test
+    @DisplayName("Une vente en attente de la veille reste visible tant qu'elle n'est pas purgeable")
+    void venteDeLaVeilleEncoreActive() {
+        Produit produit = produitEnStock("VEILLE", 1_000, 600, 0, 100);
+        venteEnCours(produit, 1);
+        // Commencée la veille, reprise il y a une heure : la vente de 23 h encore en main après minuit.
+        CashSale reprise = venteEnCoursDuJour(produit, HIER, LocalDateTime.now().minusHours(1));
+        // Commencée la veille, abandonnée depuis plus que le délai (4 h) : la purge la prendra.
+        CashSale abandonnee =
+                venteEnCoursDuJour(produit, HIER, LocalDateTime.now().minusHours(5));
+        viderLeCache();
+
+        assertEquals(2, services.saleDataService.countPendingSales(null));
+        List<String> visibles =
+                services
+                        .saleDataService
+                        .listerVentesEnAttente(null, null, null, Set.of(SalesStatut.ACTIVE), true)
+                        .stream()
+                        .map(com.kobe.warehouse.service.dto.SaleDTO::getNumberTransaction)
+                        .toList();
+        assertEquals(2, visibles.size());
+        assertTrue(visibles.contains(reprise.getNumberTransaction()));
+        assertFalse(visibles.contains(abandonnee.getNumberTransaction()));
+    }
+
+    @Test
     @DisplayName("Les ventes dépôt ont leur propre liste, filtrée par dépôt")
     void listeDesVentesDepot() {
         Produit produit = produitEnStock("DEPOT DATA", 1_000, 600, 0, 100);
@@ -512,6 +561,23 @@ class SaleDataServiceIntegrationTest extends AbstractSaleIntegrationTest {
     private CashSale venteEnCours(Produit produit, int quantite) {
         CashSale vente = new CashSale();
         remplir(vente, produit, quantite, AUJOURD_HUI, SalesStatut.ACTIVE, CategorieChiffreAffaire.CA);
+        return vente;
+    }
+
+    private ThirdPartySales venteAssuranceEnCoursSansClient(Produit produit) {
+        ThirdPartySales vente = new ThirdPartySales();
+        remplir(vente, produit, 1, AUJOURD_HUI, SalesStatut.ACTIVE, CategorieChiffreAffaire.CA);
+        vente.setNatureVente(NatureVente.ASSURANCE);
+        em.flush();
+        return vente;
+    }
+
+    private CashSale venteEnCoursDuJour(Produit produit, LocalDate date, LocalDateTime derniereActivite) {
+        CashSale vente = new CashSale();
+        remplir(vente, produit, 1, date, SalesStatut.ACTIVE, CategorieChiffreAffaire.CA);
+        vente.setCreatedAt(derniereActivite);
+        vente.setUpdatedAt(derniereActivite);
+        em.flush();
         return vente;
     }
 

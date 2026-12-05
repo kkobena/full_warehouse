@@ -87,6 +87,8 @@ function buildCartesian(viz: VizType, data: SeriesData, t: Theme): ChartConfig {
           pointRadius: 3,
           pointHoverRadius: 5,
           tension: 0.25,
+          // Monotone : le lissage ne dépasse jamais les points (une heure creuse entre deux pics passait sous 0)
+          cubicInterpolationMode: 'monotone',
         }
       : {
           label,

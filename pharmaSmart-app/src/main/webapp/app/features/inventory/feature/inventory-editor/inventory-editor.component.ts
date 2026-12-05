@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '../../../../shared/services/notification.service';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, interval } from 'rxjs';
 import { InventoryApiService } from '../../data-access/services/inventory-api.service';
 import { InventoryEditorFacade } from '../../data-access/facades/inventory-editor.facade';
@@ -102,7 +102,6 @@ export class InventoryEditorComponent implements OnInit {
   private readonly configService = inject(ConfigurationService);
   private readonly inventoryApi = inject(InventoryApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private lastEvent$ = toObservable(this.store.lastEvent).pipe(filter((e): e is InventoryEvent => e !== null));
 
   constructor() {
     effect(() => {
@@ -441,7 +440,7 @@ export class InventoryEditorComponent implements OnInit {
   }
 
   private subscribeToEvents(): void {
-    this.lastEvent$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event: InventoryEvent) => {
+    this.store.events$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event: InventoryEvent) => {
       switch (event.type) {
         case 'LINE_SAVED':
           break;

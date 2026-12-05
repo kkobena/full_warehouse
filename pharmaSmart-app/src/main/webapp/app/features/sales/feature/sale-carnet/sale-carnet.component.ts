@@ -33,7 +33,11 @@ import { PaymentCompleteEvent, PaymentModeComponent } from '../../ui/payment-mod
 import { CashRegisterFormComponent } from '../../../../entities/cash-register/user-cash-register/cash-register-form/cash-register-form.component';
 import { CustomerCarnetComponent } from '../../../../entities/customer/carnet/customer-carnet.component';
 import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleLifecycleFacade } from '../../data-access/facades/sale-lifecycle.facade';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
+import { SaleCustomerFacade } from '../../data-access/facades/sale-customer.facade';
+import { SalePaymentFacade } from '../../data-access/facades/sale-payment.facade';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
@@ -90,6 +94,8 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   // Services
 
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
+  /** Le panier : F8 / Alt+R y ouvrent la remise. */
+  private readonly listeProduits = viewChild(ProductListComponent);
   readonly quantityComponent = computed(() => {
     const section = this.productSearchComponent();
     if (!section) {
@@ -137,13 +143,18 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   });
   private readonly confirmDialog = inject(NgbConfirmDialogService);
   // Services
-  protected facade = inject(SalesFacade);
-  readonly currentSale = this.facade.currentSale;
-  readonly salesLines = this.facade.salesLines;
-  readonly selectedCustomer = this.facade.selectedCustomer;
-  readonly selectedProduct = this.facade.selectedProduct;
-  readonly isSaving = this.facade.isSaving;
-  readonly isAvoir = this.facade.isAvoir;
+  protected readonly store = inject(SalesStore);
+  private readonly lifecycleFacade = inject(SaleLifecycleFacade);
+  private readonly productFacade = inject(SaleProductFacade);
+  private readonly customerFacade = inject(SaleCustomerFacade);
+  private readonly paymentFacade = inject(SalePaymentFacade);
+  readonly currentSale = this.store.currentSale;
+  readonly salesLines = this.store.salesLines;
+  readonly selectedCustomer = this.store.selectedCustomer;
+  readonly selectedProduct = this.store.selectedProduct;
+  readonly isSaving = this.store.isSaving;
+  protected readonly lignesEnCours = this.store.lignesEnCours;
+  readonly isAvoir = this.store.isAvoir;
   private authorizationService = inject(AuthorizationService);
   private notificationService = inject(NotificationService);
   private readonly ficheClient = inject(FicheClientPanelService);
@@ -164,7 +175,8 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   private readonly caisseOuverteIci = signal(false);
   // ===== Product Handling Mixin =====
   private productHandling = createProductHandling({
-    facade: this.facade,
+    store: this.store,
+    productFacade: this.productFacade,
     customerDisplay: this.customerDisplay,
     notificationService: this.notificationService,
     host: this,
@@ -173,20 +185,22 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
       customerRequiredMessage: "Veuillez sélectionner un client avant d'ajouter des produits",
       saleType: 'CARNET',
     },
-    selectedProduct: this.facade.selectedProduct,
-    currentSale: this.facade.currentSale,
+    selectedProduct: this.store.selectedProduct,
+    currentSale: this.store.currentSale,
     hasCustomer: this.hasCustomer,
-    createSale: (line: ISalesLine) => this.facade.createCarnetSale(line),
-    addProduct: (line: ISalesLine) => this.facade.onAddProduitCarnet(line),
+    createSale: (line: ISalesLine) => this.lifecycleFacade.createCarnetSale(line),
+    addProduct: (line: ISalesLine) => this.productFacade.onAddProduitCarnet(line),
   });
   // ===== Force Stock Handling Mixin =====
   private forceStockHandling = createForceStockHandling({
-    facade: this.facade,
+    store: this.store,
+    lifecycleFacade: this.lifecycleFacade,
+    productFacade: this.productFacade,
     authorizationService: this.authorizationService,
     config: { saleType: 'CARNET' },
-    currentSale: this.facade.currentSale,
-    loading: this.facade.loading,
-    lastError: this.facade.lastError,
+    currentSale: this.store.currentSale,
+    loading: this.store.loading,
+    lastError: this.store.error,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     forceStockContext: this.forceStockContext,
     getConfirmDialog: () => this.confirmDialog,
@@ -194,24 +208,25 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     // Équivalent choisi en cas de rupture : ajouté par le circuit ordinaire, avec la quantité demandée.
     ajouterSubstitut: (produit, quantite) => this.productHandling.addProductToSale(produit, quantite),
     operations: {
-      createSale: (line: ISalesLine) => this.facade.createCarnetSale(line),
-      addProduct: (line: ISalesLine) => this.facade.onAddProduitCarnet(line),
+      createSale: (line: ISalesLine) => this.lifecycleFacade.createCarnetSale(line),
+      addProduct: (line: ISalesLine) => this.productFacade.onAddProduitCarnet(line),
     },
   });
   // ===== Deconditionnement Handling Mixin =====
   private deconditionnementHandling = createDeconditionnementHandling({
-    facade: this.facade,
+    store: this.store,
+    productFacade: this.productFacade,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     getConfirmDialog: () => this.confirmDialog,
     resetProductSelection: () => this.productHandling.resetProductSelection(),
     operations: {
-      createSale: (line: ISalesLine) => this.facade.createCarnetSale(line),
-      addProduct: (line: ISalesLine) => this.facade.onAddProduitCarnet(line),
+      createSale: (line: ISalesLine) => this.lifecycleFacade.createCarnetSale(line),
+      addProduct: (line: ISalesLine) => this.productFacade.onAddProduitCarnet(line),
     },
   });
   // ===== Customer Handling Mixin =====
   private customerHandling = createCustomerHandling({
-    facade: this.facade,
+    customerFacade: this.customerFacade,
     customerSearchService: this.customerSearchService,
     notificationService: this.notificationService,
     modalService: this.modalService,
@@ -220,14 +235,14 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
       customerRequired: true,
       customerRequiredMessage: 'Un client avec compte crédit est obligatoire pour une vente CARNET',
     },
-    selectedCustomer: this.facade.selectedCustomer,
+    selectedCustomer: this.store.selectedCustomer,
     customers: this.customers,
     customerListComponent: AssuredCustomerListModalComponent,
     customerFormComponent: CustomerCarnetComponent,
     onCustomerSelectedCallback: customer => {
       // Mettre à jour les tiers payants via la facade
       if (customer.tiersPayants && customer.tiersPayants.length > 0) {
-        this.facade.updateSaleTiersPayants(customer.tiersPayants);
+        this.customerFacade.updateSaleTiersPayants(customer.tiersPayants);
       }
 
       // Initialiser les tiers payants dans le composant UI
@@ -239,7 +254,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   });
   // ===== Payment Handling Mixin =====
   private paymentHandling = createPaymentHandling({
-    facade: this.facade,
+    paymentFacade: this.paymentFacade,
     notificationService: this.notificationService,
     customerDisplay: this.customerDisplay,
     config: {
@@ -247,7 +262,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
       toleranceThreshold: 5, // Seuil de 5 FCFA pour CARNET
       allowDiffere: true, // Vente différée autorisée pour CARNET
     },
-    currentSale: this.facade.currentSale,
+    currentSale: this.store.currentSale,
     canSave: this.canSave,
     isCashRegisterOpen: this.isCashRegisterOpenSignal,
     getPaymentModeComponent: () => {
@@ -298,13 +313,14 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
       openCustomerRecord: () => this.ouvrirFicheClient(),
       openOrdonnances: () => this.ouvrirOrdonnances(),
       focusPayment: () => this.paymentModeComponent()?.focusFirstMode(),
+      applyDiscount: () => this.listeProduits()?.ouvrirRemise(),
       saveAsPresale: () => this.onSaveAsPresale(true),
       savePresale: () => this.onSaveAsPresale(false),
     },
   );
   // ===== Sale Lifecycle Mixin =====
   private lifecycle = createSaleLifecycle({
-    facade: this.facade,
+    store: this.store,
     destroyRef: this.destroyRef,
     productHandling: this.productHandling,
     resetForNewSale: () => this.resetForNewSale(),
@@ -341,13 +357,13 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   ngOnInit(): void {
     // Initialiser une vente CARNET (ou DEVIS CARNET)
     if (this.isDevis()) {
-      this.facade.initializeDevisCarnetSale();
+      this.lifecycleFacade.initializeDevisCarnetSale();
     } else {
-      this.facade.initializeCarnetSale();
+      this.lifecycleFacade.initializeCarnetSale();
     }
 
     // Initialize typePrescription with default value
-    this.facade.setTypePrescription('PRESCRIPTION');
+    this.store.setTypePrescription('PRESCRIPTION');
 
     // Initialize customer display
     this.customerDisplay.initialize('PHARMA SMART');
@@ -421,7 +437,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
    */
   private setupSavingStateEffect(): void {
     effect(() => {
-      const active = this.facade.loading() || this.isSaving();
+      const active = this.store.loading() || this.isSaving();
       active ? this.spinner.show('sale-spinner') : this.spinner.hide('sale-spinner');
     });
   }
@@ -465,7 +481,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   }
 
   onTiersPayantsChanged(tiersPayants: IClientTiersPayant[]): void {
-    this.facade.updateSaleTiersPayants(tiersPayants);
+    this.customerFacade.updateSaleTiersPayants(tiersPayants);
   }
 
   // ===== Product Management =====
@@ -476,13 +492,13 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
    */
   /** Fiche client en panneau, sans quitter la vente ; « Re-délivrer » y présélectionne le produit. */
   protected ouvrirOrdonnances(): void {
-    if (!this.ordonnancePanel.ouvrir(this.facade.selectedCustomer()?.id)) {
+    if (!this.ordonnancePanel.ouvrir(this.store.selectedCustomer()?.id)) {
       this.notificationService.warning('Aucun client sélectionné');
     }
   }
 
   protected ouvrirFicheClient(): void {
-    if (!this.ficheClient.ouvrir(this.facade.selectedCustomer()?.id)) {
+    if (!this.ficheClient.ouvrir(this.store.selectedCustomer()?.id)) {
       this.notificationService.warning('Aucun client sélectionné');
     }
   }
@@ -511,14 +527,14 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
 
   onLineQuantityChanged(data: { line: ISalesLine; newQty: number }): void {
     if (data.line.id) {
-      this.facade.updateLineQuantitySold(data.line.id, data.newQty);
+      this.productFacade.updateLineQuantitySold(data.line.id, data.newQty);
     }
     // Focus géré via souscription à lineUpdatedSuccess$
   }
 
   onLineQuantityRequestedChanged(data: { line: ISalesLine; newQty: number }): void {
     if (data.line.id) {
-      this.facade.updateLineQuantityRequested(data.line.id, data.newQty);
+      this.productFacade.updateLineQuantityRequested(data.line.id, data.newQty);
     }
     // Focus géré via souscription à lineUpdatedSuccess$
   }
@@ -529,7 +545,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
 
   onLineRemoved(line: ISalesLine): void {
     if (line.saleLineId) {
-      this.facade.removeLine(line.saleLineId);
+      this.productFacade.removeLine(line.saleLineId);
     }
     // Focus géré via souscription à lineRemovedSuccess$
   }
@@ -542,14 +558,14 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     const saleId = this.currentSale()?.id;
     const saleType = this.selectedSaleType();
     if (this.authorizationService.canDeleteProduct()) {
-      this.facade.removeLine(event.line.saleLineId);
+      this.productFacade.removeLine(event.line.saleLineId);
     } else {
       this.authorizationService
         .requestDeleteProductAuthorization(saleId, saleType)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(authorized => {
           if (authorized && event.line.saleLineId) {
-            this.facade.removeLine(event.line.saleLineId);
+            this.productFacade.removeLine(event.line.saleLineId);
           }
         });
     }
@@ -586,7 +602,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
       return;
     }
 
-    this.facade.putOnStandby();
+    this.paymentFacade.putOnStandby();
   }
 
   onSaveAsPresale(transform = true): void {
@@ -607,7 +623,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     // Rebuilder les tiers payants avec les numBon des inputs
     this.rebuildTiersPayantsFromInputs();
 
-    this.facade
+    this.paymentFacade
       .finalizePresale(sale, transform)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -637,7 +653,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     // Rebuilder les tiers payants avec les numBon des inputs
     this.rebuildTiersPayantsFromInputs();
 
-    this.facade
+    this.paymentFacade
       .saveDevisCarnet(sale)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -653,7 +669,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     // Confirm before canceling
     if (this.salesLines().length > 0) {
       this.confirmDialog.onConfirm(
-        () => this.facade.cancelSale(),
+        () => this.lifecycleFacade.cancelSale(),
         'Annulation de la vente',
         'Êtes-vous sûr de vouloir annuler cette vente ?',
       );
@@ -690,14 +706,14 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     }
 
     if (this.authorizationService.canApplyDiscount()) {
-      this.facade.updateRemise(remise);
+      this.productFacade.updateRemise(remise);
     } else {
       this.authorizationService
         .requestDiscountAuthorization(currentSale.id, this.selectedSaleType())
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(authorized => {
           if (authorized) {
-            this.facade.updateRemise(remise);
+            this.productFacade.updateRemise(remise);
           }
         });
     }
@@ -711,7 +727,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
 
     const doRemove = () => {
       this.confirmDialog.onConfirm(
-        () => this.facade.updateRemise(undefined),
+        () => this.productFacade.updateRemise(undefined),
         'Supprimer la remise',
         'Voulez-vous vraiment supprimer la remise appliquée ?',
         undefined,
@@ -742,7 +758,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   private rebuildTiersPayantsFromInputs(): void {
     const tiersPayantsFromInputs = this.insuranceDataBar()?.buildIClientTiersPayantFromInputs() || [];
     if (tiersPayantsFromInputs.length > 0) {
-      this.facade.updateSaleTiersPayants(tiersPayantsFromInputs);
+      this.customerFacade.updateSaleTiersPayants(tiersPayantsFromInputs);
     }
   }
 
@@ -761,7 +777,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
   }
 
   private handleDiffereConfirmed(): void {
-    const currentSale = this.facade.currentSale();
+    const currentSale = this.store.currentSale();
     if (!currentSale) {
       return;
     }
@@ -782,7 +798,7 @@ export class SaleCarnetComponent implements OnInit, SaleTabHost {
     this.selectedLineId.set(null);
     this.customers.set([]);
     this.isDiffere.set(false);
-    this.facade.resetCurrentSale();
+    this.store.resetCurrentSale();
     this.switchToComptant.emit();
   }
 

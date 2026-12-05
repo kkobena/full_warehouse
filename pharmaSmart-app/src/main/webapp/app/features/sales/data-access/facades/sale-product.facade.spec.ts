@@ -206,6 +206,25 @@ describe('SaleProductFacade', () => {
       );
     });
 
+    it('signale la ligne en cours jusqu’à la réponse, succès comme échec (plan 3.5)', () => {
+      facade.updateLineQuantityRequested(1, 5);
+      expect(store.lignesEnCours()).toEqual([1]);
+      attendre('PUT', 'api/sales/set-item/quantity-requested').flush(venteRelue);
+      expect(store.lignesEnCours()).toEqual([]);
+
+      facade.updateLineQuantitySold(1, 1);
+      expect(store.lignesEnCours()).toEqual([1]);
+      attendre('PUT', 'api/sales/update-item/quantity-sold').flush(...erreur({ message: 'refus' }));
+      expect(store.lignesEnCours()).toEqual([]);
+    });
+
+    it('signale par son id la ligne supprimée, désignée par son identifiant composite', () => {
+      facade.removeLine({ id: 1, saleDate: saleId.saleDate });
+      expect(store.lignesEnCours()).toEqual([1]);
+      httpMock.expectOne(r => r.method === 'DELETE').flush(venteAffichee);
+      expect(store.lignesEnCours()).toEqual([]);
+    });
+
     it("n'appelle rien pour une ligne inconnue", () => {
       facade.updateLineQuantityRequested(99, 5);
       facade.updateLineQuantitySold(99, 5);

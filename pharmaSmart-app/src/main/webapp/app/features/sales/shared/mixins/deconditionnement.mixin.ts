@@ -2,7 +2,8 @@ import { effect, inject, Signal } from '@angular/core';
 import { ISalesLine } from '../../../../shared/model';
 import { IProduit } from '../../../../shared/model';
 import { IDecondition } from '../../../../shared/model/decondition.model';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
 import { DeconditionService } from '../../../../entities/decondition/decondition.service';
 import { ProduitService } from '../../../../entities/produit/produit.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -20,7 +21,8 @@ export interface DeconditionnementSaleOperations {
  * Contexte partagé pour les opérations de déconditionnement
  */
 export interface DeconditionnementHandlingContext {
-  facade: SalesFacade;
+  store: InstanceType<typeof SalesStore>;
+  productFacade: SaleProductFacade;
   /** Signal indiquant qu'un forçage de stock est en attente - évite les conflits entre les deux effets */
   waitingForForceStockSuccess: Signal<boolean>;
   /** Fonction retournant le composant de dialogue de confirmation actif */
@@ -52,13 +54,13 @@ export interface DeconditionnementHandlingContext {
  * @example
  * ```typescript
  * private deconditionnementHandling = createDeconditionnementHandling({
- *   facade: this.facade,
+ *   store: this.store, productFacade: this.productFacade,
  *   waitingForForceStockSuccess: this.waitingForForceStockSuccess,
  *   getConfirmDialog: () => this.confirmDialog(),
  *   resetProductSelection: () => this.productHandling.resetProductSelection(),
  *   operations: {
- *     createSale: (line) => this.facade.createComptantSale(line),
- *     addProduct: (line) => this.facade.onAddProduit(line),
+ *     createSale: (line) => this.lifecycleFacade.createComptantSale(line),
+ *     addProduct: (line) => this.productFacade.onAddProduit(line),
  *   },
  * });
  *
@@ -73,7 +75,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
   const produitService = inject(ProduitService);
   const notificationService = inject(NotificationService);
 
-  const { facade, waitingForForceStockSuccess, getConfirmDialog, resetProductSelection, operations } = context;
+  const { store, productFacade, waitingForForceStockSuccess, getConfirmDialog, resetProductSelection, operations } = context;
 
   /**
    * Verrou de réentrance : empêche l'effet de se redéclencher pendant qu'un flux
@@ -114,7 +116,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
     const lineProductId = attemptedLine?.produit?.id ?? attemptedLine?.produitId;
     if (!lineProductId) {
       releaseHandling();
-      facade.clearError();
+      store.clearError();
       notificationService.error('Stock insuffisant - déconditionnement impossible (identifiant produit introuvable)');
       resetProductSelection();
       return;
@@ -124,7 +126,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
       const detailProduit = res.body;
       if (!detailProduit?.produitId) {
         releaseHandling();
-        facade.clearError();
+        store.clearError();
         notificationService.error('Stock insuffisant - ce produit ne peut pas être déconditionné');
         resetProductSelection();
         return;
@@ -144,7 +146,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
         confirmDeconditionnement(line, chProduit);
       } else {
         releaseHandling();
-        facade.clearError();
+        store.clearError();
         notificationService.error('Stock insuffisant - le conditionnement ne contient plus de stock');
         resetProductSelection();
       }
@@ -171,7 +173,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
     const qtyDetail = chProduit.itemQty;
     if (!qtyDetail) {
       releaseHandling();
-      facade.clearError();
+      store.clearError();
       notificationService.error('Données de conditionnement incorrectes (itemQty manquant)');
       resetProductSelection();
       return;
@@ -188,12 +190,12 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
     deconditionService.create(decondition).subscribe({
       next() {
         releaseHandling();
-        facade.clearError();
+        store.clearError();
         retryOperation(line);
       },
       error() {
         releaseHandling();
-        facade.clearError();
+        store.clearError();
         notificationService.error('Erreur lors du déconditionnement');
         resetProductSelection();
       },
@@ -206,9 +208,9 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
   function retryOperation(line: ISalesLine): void {
     if (line.id) {
       // Ligne existante : mettre à jour la quantité demandée
-      facade.updateItemQtyRequested(line);
+      productFacade.updateItemQtyRequested(line);
     } else {
-      const currentSale = facade.currentSale();
+      const currentSale = store.currentSale();
       if (!currentSale?.saleId) {
         operations.createSale(line);
       } else {
@@ -222,7 +224,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
    */
   function onCancelDeconditionnement(): void {
     releaseHandling();
-    facade.clearError();
+    store.clearError();
     resetProductSelection();
   }
 
@@ -234,7 +236,7 @@ export function createDeconditionnementHandling(context: DeconditionnementHandli
    */
   function setupDeconditionnementEffect(): void {
     effect(() => {
-      const errorDetails = facade.errorDetails();
+      const errorDetails = store.errorDetails();
       const waiting = waitingForForceStockSuccess();
 
       // Sortie rapide : pas d'erreur pertinente ou force-stock prioritaire

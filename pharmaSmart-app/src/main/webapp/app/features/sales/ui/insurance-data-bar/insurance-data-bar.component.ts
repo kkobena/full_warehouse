@@ -1,3 +1,4 @@
+import { PastilleAltDirective } from '../pastilles-alt/pastille-alt.directive';
 import {
   Component,
   computed,
@@ -28,7 +29,16 @@ import { PlanificateurFocus } from '../../data-access/services/planificateur-foc
 
 @Component({
   selector: 'app-insurance-data-bar',
-  imports: [OrdonnanceBoutonComponent, FormsModule, ButtonComponent, IconFieldComponent, KeyFilterDirective, NgbTooltip, DatePipe],
+  imports: [
+    PastilleAltDirective,
+    OrdonnanceBoutonComponent,
+    FormsModule,
+    ButtonComponent,
+    IconFieldComponent,
+    KeyFilterDirective,
+    NgbTooltip,
+    DatePipe,
+  ],
   templateUrl: './insurance-data-bar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./insurance-data-bar.component.scss'],

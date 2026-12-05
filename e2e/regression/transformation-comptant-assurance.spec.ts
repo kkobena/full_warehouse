@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ajouterAuPanier, assurerCaisseOuverte, assurerPanierVide, chercherProduit } from '../src/actions';
+import { ajouterAuPanier, assurerCaisseOuverte, assurerPanierVide, assurerStockRayon, chercherProduit } from '../src/actions';
 
 /**
  * Régression de docs/PLAN-BUG-VENTES-ASSURANCE-SANS-CLIENT.md §6.
@@ -12,6 +12,9 @@ import { ajouterAuPanier, assurerCaisseOuverte, assurerPanierVide, chercherProdu
  */
 test("comptant → assurance : la vente se relit, l'assuré se choisit, un second produit s'ajoute", async ({ page }) => {
   test.setTimeout(150_000);
+  // Les parcours de vente consomment ces deux produits d'une campagne à l'autre
+  await assurerStockRayon(page, 'DOLIPRANE 500 mg', 5);
+  await assurerStockRayon(page, 'EFFERALGAN 500 mg', 5);
   await assurerCaisseOuverte(page);
   await assurerPanierVide(page);
   await page.goto('/sales-home');
@@ -40,8 +43,8 @@ test("comptant → assurance : la vente se relit, l'assuré se choisit, un secon
   await expect(modale).toBeHidden();
   await expect(page.locator('#main-content')).toContainText(/total assurance\s*[1-9]/i);
 
-  // Un second produit s'ajoute à la vente assurance.
-  await chercherProduit(page, 'DOLIPRANE 250');
+  // Un second produit s'ajoute à la vente assurance (le jeu de démonstration n'a pas de DOLIPRANE 250).
+  await chercherProduit(page, 'EFFERALGAN 500 mg');
   await ajouterAuPanier(page, '1');
   await expect(lignes).toHaveCount(2);
 
@@ -54,6 +57,7 @@ test("comptant → assurance : la vente se relit, l'assuré se choisit, un secon
  */
 test("comptant → assurance : si la relecture échoue, l'écran garde le nouvel identifiant", async ({ page }) => {
   test.setTimeout(150_000);
+  await assurerStockRayon(page, 'DOLIPRANE 500 mg', 5);
   await assurerCaisseOuverte(page);
   await assurerPanierVide(page);
   await page.goto('/sales-home');

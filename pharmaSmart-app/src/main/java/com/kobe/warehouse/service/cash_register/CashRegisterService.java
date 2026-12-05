@@ -33,6 +33,9 @@ public interface CashRegisterService {
 
     Optional<CashRegisterDTO> findOne(Integer id);
 
+    /** La caisse de l'utilisateur connecté : ouverte, sinon la dernière fermée. */
+    Optional<CashRegisterDTO> findCaisseCourante();
+
     void buildCashRegisterItems(CashRegister cashRegister);
 
     Page<CashRegisterDTO> fetchCashRegisters(FetchCashRegisterParams fetchCashRegisterParams, Pageable pageable);

@@ -245,9 +245,34 @@ class DashboardCAServiceImplTest {
             DashboardCAEvolutionDTO evolution = service.getEvolutionData("daily", DEBUT, FIN);
 
             assertThat(evolution.period()).isEqualTo("daily");
-            assertThat(evolution.labels()).containsExactly("2026-03-01", "2026-03-02");
-            assertThat(evolution.caValues()).containsExactly(100_000L, 150_000L);
-            assertThat(evolution.transactionCounts()).containsExactly(3, 4);
+            assertThat(evolution.labels())
+                    .hasSize(31)
+                    .startsWith("1 mars", "2 mars")
+                    .endsWith("31 mars");
+            assertThat(evolution.caValues()).startsWith(100_000L, 150_000L, 0L);
+            assertThat(evolution.transactionCounts()).startsWith(3, 4, 0);
+        }
+
+        /**
+         * Le défaut que ce test fixe : la vue rend les journées de la plus récente à la plus ancienne et ne
+         * contient que les journées vendues. La courbe remontait le temps et sautait les jours de fermeture ;
+         * sur une semaine dont seul le jour courant était vendu, elle se réduisait à un point.
+         */
+        @Test
+        @DisplayName("au jour le jour, l'axe couvre toute la période dans l'ordre, un jour sans vente à 0")
+        void axeCompletEtOrdonne() {
+            LocalDate lundi = LocalDate.of(2026, 11, 30);
+            LocalDate samedi = LocalDate.of(2026, 12, 5);
+            when(repository.findDailySummary(lundi, samedi))
+                    .thenReturn(List.<Object[]>of(jour(samedi, 5, 200_000L), jour(lundi.plusDays(1), 2, 50_000L)));
+
+            DashboardCAEvolutionDTO evolution =
+                    service.getEvolutionData("daily", lundi, samedi, lundi.minusWeeks(1), samedi.minusWeeks(1));
+
+            assertThat(evolution.labels())
+                    .containsExactly(
+                            "lun. 30 nov.", "mar. 1 déc.", "mer. 2 déc.", "jeu. 3 déc.", "ven. 4 déc.", "sam. 5 déc.");
+            assertThat(evolution.caValues()).containsExactly(0L, 50_000L, 0L, 0L, 0L, 200_000L);
         }
 
         @Test
@@ -260,7 +285,7 @@ class DashboardCAServiceImplTest {
 
             DashboardCAEvolutionDTO evolution = service.getEvolutionData("monthly", DEBUT, FIN);
 
-            assertThat(evolution.labels()).containsExactly("2026-03", "2026-04");
+            assertThat(evolution.labels()).containsExactly("mars", "avr.");
             assertThat(evolution.caValues()).containsExactly(250_000L, 200_000L);
             assertThat(evolution.transactionCounts()).containsExactly(7, 5);
         }
@@ -277,8 +302,16 @@ class DashboardCAServiceImplTest {
             DashboardCAEvolutionDTO evolution = service.getEvolutionData("weekly", DEBUT, FIN);
 
             assertThat(evolution.period()).isEqualTo("weekly");
-            assertThat(evolution.labels()).containsExactly("2026-W11", "2026-W12");
-            assertThat(evolution.caValues()).containsExactly(250_000L, 200_000L);
+            // Toutes les semaines de mars, la première commençant le lundi 23 février
+            assertThat(evolution.labels())
+                    .containsExactly(
+                            "sem. du 23 févr.",
+                            "sem. du 2 mars",
+                            "sem. du 9 mars",
+                            "sem. du 16 mars",
+                            "sem. du 23 mars",
+                            "sem. du 30 mars");
+            assertThat(evolution.caValues()).containsExactly(0L, 0L, 250_000L, 200_000L, 0L, 0L);
         }
 
         /**
@@ -297,8 +330,8 @@ class DashboardCAServiceImplTest {
 
             DashboardCAEvolutionDTO evolution = service.getEvolutionData("weekly", DEBUT, FIN);
 
-            assertThat(evolution.labels()).containsExactly("2026-W53", "2027-W01");
-            assertThat(evolution.caValues()).containsExactly(130_000L, 90_000L);
+            assertThat(evolution.labels()).endsWith("sem. du 28 déc. 2026", "sem. du 4 janv. 2027");
+            assertThat(evolution.caValues()).endsWith(130_000L, 90_000L);
         }
 
         @Test
@@ -310,7 +343,7 @@ class DashboardCAServiceImplTest {
                     jour(LocalDate.of(2026, 2, 20), 1, 1L));
 
             assertThat(service.getEvolutionData("monthly", DEBUT, FIN).labels())
-                    .containsExactly("2026-01", "2026-02", "2026-04");
+                    .containsExactly("janv.", "févr.", "mars", "avr.");
         }
 
         @Test
@@ -334,11 +367,70 @@ class DashboardCAServiceImplTest {
 
             DashboardCAEvolutionDTO evolution = service.getEvolutionData("daily", DEBUT, FIN, debutN1, finN1);
 
-            assertThat(evolution.caPreviousValues()).containsExactly(0L, 90_000L);
+            assertThat(evolution.caPreviousValues()).hasSize(31).startsWith(0L, 90_000L, 0L);
         }
 
         private void donneJournees(Object[]... journees) {
             when(repository.findDailySummary(DEBUT, FIN)).thenReturn(List.of(journees));
+        }
+    }
+
+    // ===== courbe d'une journée, heure par heure =====
+
+    @Nested
+    @DisplayName("Courbe d'une journée")
+    class CourbeHoraire {
+
+        private static final LocalDate JOUR = LocalDate.of(2026, 12, 5);
+        private static final LocalDate JOUR_REFERENCE = LocalDate.of(2026, 11, 28);
+
+        @Test
+        @DisplayName(
+                "une journée passée : de la première à la dernière heure de vente des deux journées, heures creuses à 0")
+        void journeePassee() {
+            donneHeures(JOUR, heure(9, 20_000L, 2), heure(11, 35_000L, 3));
+            donneHeures(JOUR_REFERENCE, heure(8, 10_000L, 1), heure(10, 15_000L, 1));
+
+            DashboardCAEvolutionDTO evolution = service.getEvolutionHoraire(JOUR, JOUR_REFERENCE, null);
+
+            assertThat(evolution.period()).isEqualTo("hourly");
+            assertThat(evolution.labels()).containsExactly("8 h", "9 h", "10 h", "11 h");
+            assertThat(evolution.caValues()).containsExactly(0L, 20_000L, 0L, 35_000L);
+            assertThat(evolution.caPreviousValues()).containsExactly(10_000L, 0L, 15_000L, 0L);
+            assertThat(evolution.transactionCounts()).containsExactly(0, 2, 0, 3);
+        }
+
+        @Test
+        @DisplayName(
+                "la journée en cours s'arrête à l'heure courante : la référence de l'après-midi n'est pas encore comparable")
+        void journeeEnCours() {
+            donneHeures(JOUR, heure(9, 20_000L, 2));
+            donneHeures(JOUR_REFERENCE, heure(9, 12_000L, 1), heure(16, 50_000L, 4));
+
+            DashboardCAEvolutionDTO evolution =
+                    service.getEvolutionHoraire(JOUR, JOUR_REFERENCE, java.time.LocalTime.of(10, 30));
+
+            assertThat(evolution.labels()).containsExactly("9 h", "10 h");
+            assertThat(evolution.caValues()).containsExactly(20_000L, 0L);
+            assertThat(evolution.caPreviousValues()).containsExactly(12_000L, 0L);
+        }
+
+        @Test
+        @DisplayName("sans aucune vente, la courbe est vide")
+        void sansVente() {
+            donneHeures(JOUR);
+            donneHeures(JOUR_REFERENCE);
+
+            assertThat(service.getEvolutionHoraire(JOUR, JOUR_REFERENCE, null).labels())
+                    .isEmpty();
+        }
+
+        private Object[] heure(int heure, long caNet, long transactions) {
+            return new Object[] {heure, caNet, transactions};
+        }
+
+        private void donneHeures(LocalDate jour, Object[]... heures) {
+            when(repository.findCaParHeure(jour)).thenReturn(List.of(heures));
         }
     }
 

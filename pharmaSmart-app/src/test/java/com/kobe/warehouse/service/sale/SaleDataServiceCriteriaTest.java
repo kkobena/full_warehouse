@@ -88,7 +88,8 @@ class SaleDataServiceCriteriaTest {
                 thirdPartyLineRepository,
                 printerService,
                 salesRepository,
-                storageService);
+                storageService,
+                java.time.Duration.ofHours(4));
     }
 
     @Test

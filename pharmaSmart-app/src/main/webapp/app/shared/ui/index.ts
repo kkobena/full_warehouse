@@ -50,4 +50,5 @@ export * from './skeleton/skeleton.component';
 export * from './split-button/split-button.component';
 export * from './switch/switch.component';
 export * from './toast-host/toast-host.component';
+export * from './touche/touche.component';
 export * from './surface.types';

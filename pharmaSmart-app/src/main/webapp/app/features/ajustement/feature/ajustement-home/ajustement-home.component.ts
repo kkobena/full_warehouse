@@ -1,15 +1,13 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { filter } from 'rxjs';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { NotificationService } from '../../../../shared/services/notification.service';
 
 import { NgbDateStruct, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { AjustementFacade } from '../../data-access/facades/ajustement.facade';
-import { AjustEvent } from '../../models';
 import { IAjust } from '../../../../shared/model/ajust.model';
 import { IAjustement } from '../../../../shared/model/ajustement.model';
 import { IUser, User } from '../../../../core/user/user.model';
@@ -80,7 +78,6 @@ export class AjustementHomeComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
-  private lastEvent$ = toObservable(this.facade.lastEvent).pipe(filter((e): e is AjustEvent => e !== null));
 
   constructor() {
     effect(() => {
@@ -94,11 +91,6 @@ export class AjustementHomeComponent implements OnInit {
   ngOnInit(): void {
     this.loadUsers();
     this.load();
-    this.lastEvent$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
-      if (event.type === 'HISTORY_LOADED') {
-        // no-op, table updates via signal
-      }
-    });
   }
 
   protected onSearch(): void {

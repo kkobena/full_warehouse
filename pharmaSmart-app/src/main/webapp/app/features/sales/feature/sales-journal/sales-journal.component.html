@@ -244,7 +244,7 @@
                     <i aria-hidden="true" class="pi pi-ellipsis-v"></i>
                   </button>
                   <div ngbDropdownMenu>
-                    @for (item of buildMenuItems(sale); track $index) {
+                    @for (item of menus().get(sale); track item) {
                       @if (item.separator) {
                         <div class="dropdown-divider"></div>
                       } @else {

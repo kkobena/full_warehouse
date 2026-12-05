@@ -465,7 +465,8 @@
     color: var(--comptoir-accent-dark);
 
     h3,
-    i {
+    i,
+    app-touche {
       color: var(--comptoir-accent-dark);
     }
   }

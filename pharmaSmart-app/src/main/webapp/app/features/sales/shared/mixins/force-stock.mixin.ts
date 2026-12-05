@@ -3,7 +3,9 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ISalesLine, ISales, MotifForcageStock, ProduitSearch } from '../../../../shared/model';
 import { ChoixStockInsuffisant, ForceStockChoiceModalComponent } from '../../ui';
 import { SubstitutionComptoirService } from '../../data-access/services/substitution-comptoir.service';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleLifecycleFacade } from '../../data-access/facades/sale-lifecycle.facade';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 
 /**
@@ -48,7 +50,9 @@ export interface ForceStockSaleOperations {
  * Contexte partagé pour les opérations de forçage de stock
  */
 export interface ForceStockHandlingContext {
-  facade: SalesFacade;
+  store: InstanceType<typeof SalesStore>;
+  lifecycleFacade: SaleLifecycleFacade;
+  productFacade: SaleProductFacade;
   authorizationService: AuthorizationService;
   config: ForceStockConfig;
   // Signals
@@ -87,20 +91,20 @@ export interface ForceStockHandlingContext {
  * ```typescript
  * // Dans le composant
  * private forceStockHandling = createForceStockHandling({
- *   facade: this.facade,
+ *   store: this.store, lifecycleFacade: this.lifecycleFacade, productFacade: this.productFacade,
  *   authorizationService: this.authorizationService,
  *   spinner: this.spinner,
  *   config: { saleType: 'COMPTANT' },
- *   currentSale: this.facade.currentSale,
- *   loading: this.facade.loading,
- *   lastError: this.facade.lastError,
+ *   currentSale: this.store.currentSale,
+ *   loading: this.store.loading,
+ *   lastError: this.store.error,
  *   waitingForForceStockSuccess: this.waitingForForceStockSuccess,
  *   forceStockContext: this.forceStockContext,
  *   getConfirmDialog: () => this.confirmDialog(),
  *   resetProductSelection: () => this.resetProductSelection(),
  *   operations: {
- *     createSale: (line) => this.facade.createComptantSale(line),
- *     addProduct: (line) => this.facade.onAddProduit(line),
+ *     createSale: (line) => this.lifecycleFacade.createComptantSale(line),
+ *     addProduct: (line) => this.productFacade.onAddProduit(line),
  *   },
  * });
  *
@@ -111,7 +115,17 @@ export interface ForceStockHandlingContext {
  * ```
  */
 export function createForceStockHandling(context: ForceStockHandlingContext) {
-  const { facade, authorizationService, currentSale, loading, lastError, waitingForForceStockSuccess, forceStockContext } = context;
+  const {
+    store,
+    lifecycleFacade,
+    productFacade,
+    authorizationService,
+    currentSale,
+    loading,
+    lastError,
+    waitingForForceStockSuccess,
+    forceStockContext,
+  } = context;
   const modalService = context.modalService ?? inject(NgbModal);
   const zone = context.zone ?? inject(NgZone);
   const substitution = context.substitution ?? inject(SubstitutionComptoirService);
@@ -151,7 +165,7 @@ export function createForceStockHandling(context: ForceStockHandlingContext) {
    */
   function onSubstituer(errorDetails: StockErrorDetails): void {
     const ligne = errorDetails.attemptedLine;
-    facade.clearError();
+    store.clearError();
     forceStockContext.set(null);
     if (!ligne?.produitId || !context.ajouterSubstitut) {
       context.resetProductSelection();
@@ -187,9 +201,9 @@ export function createForceStockHandling(context: ForceStockHandlingContext) {
     waitingForForceStockSuccess.set(true);
 
     if (detectedContext === 'editCell') {
-      facade.updateItemQtyRequestedWithSet(errorDetails.attemptedLine);
+      productFacade.updateItemQtyRequestedWithSet(errorDetails.attemptedLine);
     } else if (errorDetails.attemptedLine.id) {
-      facade.updateItemQtyRequested(errorDetails.attemptedLine);
+      productFacade.updateItemQtyRequested(errorDetails.attemptedLine);
     } else {
       const sale = currentSale();
       if (!sale?.saleId) {
@@ -205,16 +219,16 @@ export function createForceStockHandling(context: ForceStockHandlingContext) {
    * Note: Le reset du produit sélectionné est géré via souscription à saleReloadedSuccess$ dans le composant
    */
   function onForceStockCancelled(): void {
-    facade.clearError();
+    store.clearError();
     const ctx = forceStockContext();
     forceStockContext.set(null);
 
     if (ctx === 'editCell') {
       const sale = currentSale();
       if (sale?.saleId) {
-        facade.loadSaleForEdit(sale.saleId);
+        lifecycleFacade.loadSaleForEdit(sale.saleId);
       }
-      // Reset géré via souscription à facade.saleReloadedSuccess$ dans le composant
+      // Reset géré via souscription à store.saleReloadedSuccess$ dans le composant
     } else {
       context.resetProductSelection();
     }
@@ -251,7 +265,7 @@ export function createForceStockHandling(context: ForceStockHandlingContext) {
   function setupErrorHandlingEffect(): void {
     effect(() => {
       const errorMsg = lastError();
-      const errorDetails = facade.errorDetails();
+      const errorDetails = store.errorDetails();
       const waiting = waitingForForceStockSuccess();
 
       // Si on attend le résultat du forçage, ignorer pour éviter de montrer le dialog en double
@@ -283,11 +297,11 @@ export function createForceStockHandling(context: ForceStockHandlingContext) {
       if (!waiting) return;
 
       // Succès: loading passe de true à false ET pas d'erreur
-      if (prevLoading && !isLoading && !facade.errorDetails()) {
+      if (prevLoading && !isLoading && !store.errorDetails()) {
         waitingForForceStockSuccess.set(false);
-        facade.clearError();
+        store.clearError();
         forceStockContext.set(null);
-        // Reset géré via souscription à facade.productAddedSuccess$ ou facade.lineUpdatedSuccess$ dans le composant
+        // Reset géré via souscription à store.productAddedSuccess$ ou store.lineUpdatedSuccess$ dans le composant
       }
     });
   }

@@ -10,6 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class DashboardCARepository {
 
+    private static final String CA_PAR_HEURE_SQL = "SELECT CAST(EXTRACT(HOUR FROM s.created_at) AS integer) AS heure,"
+            + "  SUM(s.sales_amount - s.discount_amount) AS ca_net, COUNT(*) AS nb_transactions"
+            + " FROM sales s"
+            + " WHERE s.sale_date = :jour AND s.statut = 'CLOSED' AND s.canceled = false AND s.ca = 'CA'"
+            + " GROUP BY 1 ORDER BY 1";
+
     private static final String DAILY_SUMMARY_SQL = "SELECT sale_date, nb_transactions, ca_total, ca_net,"
             + "  panier_moyen, cout_total, marge_brute, taux_marge_pct, nb_clients,"
             + "  montant_encaisse, montant_credit"
@@ -195,6 +201,20 @@ public class DashboardCARepository {
 
     public DashboardCARepository(EntityManager entityManager) {
         this.entityManager = entityManager;
+    }
+
+    /**
+     * CA net et nombre de ventes d'une journée, par heure de création de la vente : la même assiette
+     * que {@code mv_dashboard_ca_daily} (ventes clôturées, non annulées, au CA), lue directement dans
+     * {@code sales} — la vue n'a pas l'heure. L'heure est celle de {@code created_at}, comme la borne
+     * horaire de {@code sales_summary_json} (V2.1.84).
+     */
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findCaParHeure(LocalDate jour) {
+        return entityManager
+                .createNativeQuery(CA_PAR_HEURE_SQL)
+                .setParameter("jour", jour)
+                .getResultList();
     }
 
     @SuppressWarnings("unchecked")

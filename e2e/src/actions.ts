@@ -592,6 +592,105 @@ export async function lireStockProduit(page: Page, libelle: string): Promise<num
   return Number(chiffres);
 }
 
+/**
+ * Ramène le stock RAYON d'un produit à `quantite` au moins, par un ajustement d'entrée passé comme l'écran
+ * d'ajustement le passe (création puis validation, motif pris dans la liste) : le serveur tient ainsi les lots
+ * et les mouvements, au lieu d'une écriture directe dans la base.
+ *
+ * <p>Les parcours de vente consomment le stock du jeu de démonstration d'une campagne à l'autre : sans ce
+ * réassort, VTE-02 tombait sur la fenêtre « Stock en réserve » et VTE-49 sur un rayon vide (« 0/6 »).
+ *
+ * <p>Par défaut, ne descend jamais le stock : un rayon déjà assez fourni n'est pas touché. Avec `exactement`, le
+ * rayon est ramené à `quantite` dans les deux sens — pour un parcours qui montre un manque précis (« 4/6 »).
+ * Rend le stock rayon atteint.
+ */
+export async function assurerStockRayon(page: Page, libelle: string, quantite: number, exactement = false): Promise<number> {
+  if (!page.url().startsWith('http')) {
+    await page.goto('/');
+  }
+  const resultat = await page.evaluate(
+    async ({ libelle, quantite, exactement }) => {
+      const jeton = localStorage.getItem('pharma_smart_access_token');
+      const entetes = { Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json' };
+      const lireProduit = async (): Promise<{ id: number; totalQuantity: number } | undefined> => {
+        const reponse = await fetch(`/api/produits/search?search=${encodeURIComponent(libelle)}&size=20&prixAchat=false`, {
+          headers: entetes,
+        });
+        const produits: { id: number; libelle: string; totalQuantity: number }[] = await reponse.json();
+        return produits.find(p => p.libelle.startsWith(libelle));
+      };
+      const produit = await lireProduit();
+      if (!produit) {
+        return { erreur: `produit introuvable : ${libelle}` };
+      }
+      const manque = quantite - (produit.totalQuantity ?? 0);
+      if (manque === 0 || (manque < 0 && !exactement)) {
+        return { stock: produit.totalQuantity };
+      }
+      const motifs: { id: number }[] = await (await fetch('/api/motif-ajsutements?size=50', { headers: entetes })).json();
+      if (!motifs.length) {
+        return { erreur: "aucun motif d'ajustement" };
+      }
+      const creation = await fetch('/api/ajustements', {
+        method: 'POST',
+        headers: entetes,
+        body: JSON.stringify({ ajustements: [{ produitId: produit.id, qtyMvt: manque, motifAjustementId: motifs[0].id }] }),
+      });
+      if (!creation.ok) {
+        return { erreur: `création de l'ajustement : HTTP ${creation.status} ${await creation.text()}` };
+      }
+      const ajustement = await creation.json();
+      const validation = await fetch('/api/ajustements/save', {
+        method: 'POST',
+        headers: entetes,
+        body: JSON.stringify({ ...ajustement, commentaire: 'Réassort de parcours e2e' }),
+      });
+      if (!validation.ok) {
+        return { erreur: `validation de l'ajustement : HTTP ${validation.status} ${await validation.text()}` };
+      }
+      return { stock: (await lireProduit())?.totalQuantity ?? 0 };
+    },
+    { libelle, quantite, exactement },
+  );
+  expect(resultat.erreur, `réassort de ${libelle}`).toBeUndefined();
+  if (exactement) {
+    expect(resultat.stock, `stock rayon de ${libelle} après ajustement`).toBe(quantite);
+  } else {
+    expect(resultat.stock, `stock rayon de ${libelle} après réassort`).toBeGreaterThanOrEqual(quantite);
+  }
+  return resultat.stock!;
+}
+
+/**
+ * Première journée vendue en remontant à partir de `depuis` (comprise), avec au moins `minimum` ventes au CA,
+ * dans la limite de `jours` jours. Lue par l'indicateur de CA de l'accueil, qui compte les ventes elles-mêmes.
+ *
+ * <p>Viser « il y a sept jours » supposait une journée vendue : le jeu de démonstration a des trous (fermeture
+ * du lundi, mais aussi des journées sans vente), et le journal s'ouvrait alors vide, à juste titre.
+ */
+export async function journeeVendue(page: Page, depuis: Date, minimum = 1, jours = 30): Promise<Date> {
+  if (!page.url().startsWith('http')) {
+    await page.goto('/');
+  }
+  const iso = (d: Date): string =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  for (let i = 0; i < jours; i++) {
+    const jour = new Date(depuis.getFullYear(), depuis.getMonth(), depuis.getDate() - i);
+    const ventes = await page.evaluate(async date => {
+      const jeton = localStorage.getItem('pharma_smart_access_token');
+      const reponse = await fetch(`/api/dashboard/ca?fromDate=${date}&toDate=${date}&categorieChiffreAffaire=CA`, {
+        headers: { Authorization: `Bearer ${jeton}` },
+      });
+      const corps: { close?: { saleCount?: number } } = await reponse.json();
+      return corps.close?.saleCount ?? 0;
+    }, iso(jour));
+    if (ventes >= minimum) {
+      return jour;
+    }
+  }
+  throw new Error(`aucune journée avec ${minimum} ventes dans les ${jours} jours précédant le ${iso(depuis)}`);
+}
+
 export async function chercherProduit(page: Page, libelle: string, choix = libelle): Promise<void> {
   const champ = page.locator('#produitbox');
   // Le critère est l'OUVERTURE de la liste, pas le focus. L'écran de vente donne lui-même le

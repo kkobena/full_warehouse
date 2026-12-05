@@ -3,7 +3,7 @@
   <!-- Recherche client : visible tant qu'il n'y a pas de client ou de produit au panier ; ensuite, à la demande
        (bouton « Changer d'assuré ») pour libérer la hauteur de l'écran -->
   @if (showSearch()) {
-    <div class="search-section">
+    <div appPastilleAlt="C" class="search-section">
       <app-icon-field icon="pi pi-search" [overlay]="true" class="search-input-wrapper">
         <input
           #searchInput
@@ -46,6 +46,7 @@
               }
               <app-button
                 [outlined]="true"
+                appPastilleAlt="V"
                 (clicked)="voirFiche()"
                 ariaLabel="Voir la fiche client"
                 ngbTooltip="Voir la fiche client (Alt+V)"
@@ -55,10 +56,11 @@
                 [rounded]="true"
                 placement="top"
               />
-              <app-ordonnance-bouton [customerId]="customer()?.id" />
+              <app-ordonnance-bouton [customerId]="customer()?.id" appPastilleAlt="O" />
               @if (saleType() === 'ASSURANCE' && !aUnAyantDroit()) {
                 <app-button
                   [outlined]="true"
+                  appPastilleAlt="A"
                   (clicked)="loadAyantDoitsClick()"
                   ariaLabel="Ajouter un ayant droit"
                   ngbTooltip="Ajouter un ayant droit (Alt+A)"
@@ -120,6 +122,7 @@
                 />
                 <app-button
                   [outlined]="true"
+                  appPastilleAlt="A"
                   (clicked)="loadAyantDoitsClick()"
                   ariaLabel="Choisir un autre ayant droit"
                   icon="pi pi-users"

@@ -1,7 +1,6 @@
 import { Provider } from '@angular/core';
 import { SalesStore } from './store/sales.store';
 import { VenteDepotStore } from './store/vente-depot.store';
-import { SalesFacade } from './facades/sales.facade';
 import { SaleLifecycleFacade } from './facades/sale-lifecycle.facade';
 import { SaleProductFacade } from './facades/sale-product.facade';
 import { SaleCustomerFacade } from './facades/sale-customer.facade';
@@ -19,7 +18,7 @@ import { PackComptoirService } from './services/pack-comptoir.service';
  * dépend de l'injecteur racine : lui passer `injector` à `open` si elle en a besoin.
  */
 export function provideSalesState(): Provider[] {
-  return [SalesStore, SaleLifecycleFacade, SaleProductFacade, SaleCustomerFacade, SalePaymentFacade, SalesFacade, PackComptoirService];
+  return [SalesStore, SaleLifecycleFacade, SaleProductFacade, SaleCustomerFacade, SalePaymentFacade, PackComptoirService];
 }
 
 /** Même principe pour l'écran de vente dépôt. */

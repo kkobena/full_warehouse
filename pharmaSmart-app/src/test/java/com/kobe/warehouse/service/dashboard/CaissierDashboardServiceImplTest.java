@@ -3,21 +3,24 @@ package com.kobe.warehouse.service.dashboard;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.kobe.warehouse.domain.AppUser;
+import com.kobe.warehouse.domain.CashFund;
+import com.kobe.warehouse.domain.CashRegister;
+import com.kobe.warehouse.domain.CashRegisterItem;
+import com.kobe.warehouse.domain.PaymentMode;
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
 import com.kobe.warehouse.domain.enumeration.PaymentGroup;
-import com.kobe.warehouse.repository.CashRegisterItemRepository;
-import com.kobe.warehouse.repository.CashRegisterRepository;
+import com.kobe.warehouse.domain.enumeration.TypeFinancialTransaction;
 import com.kobe.warehouse.repository.CommandeRepository;
 import com.kobe.warehouse.repository.SalesRepository;
+import com.kobe.warehouse.service.cash_register.CashRegisterService;
+import com.kobe.warehouse.service.cash_register.dto.CashRegisterDTO;
 import com.kobe.warehouse.service.dashboard.impl.CaissierDashboardServiceImpl;
 import com.kobe.warehouse.service.dto.dashboard.CaisseStatusDTO;
 import com.kobe.warehouse.service.dto.dashboard.CaissierDashboardDTO;
@@ -31,6 +34,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,10 +71,7 @@ class CaissierDashboardServiceImplTest {
     private static final Integer CAISSE_ID = 42;
 
     @Mock
-    private CashRegisterRepository cashRegisterRepository;
-
-    @Mock
-    private CashRegisterItemRepository cashRegisterItemRepository;
+    private CashRegisterService cashRegisterService;
 
     @Mock
     private SalesRepository salesRepository;
@@ -82,8 +83,7 @@ class CaissierDashboardServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new CaissierDashboardServiceImpl(
-                cashRegisterRepository, cashRegisterItemRepository, salesRepository, commandeRepository);
+        service = new CaissierDashboardServiceImpl(cashRegisterService, salesRepository, commandeRepository);
         connecte(LOGIN);
     }
 
@@ -101,6 +101,39 @@ class CaissierDashboardServiceImplTest {
         SecurityContextHolder.clearContext();
     }
 
+    /** La caisse telle que CashRegisterService la rend : un DTO construit depuis l'entité et son détail. */
+    private static CashRegisterDTO caisse(
+            long fond,
+            LocalDateTime ouverture,
+            CashRegisterStatut statut,
+            LocalDateTime fermeture,
+            CashRegisterItem... detail) {
+        CashRegister entite = new CashRegister();
+        entite.setId(CAISSE_ID);
+        AppUser caissier = new AppUser();
+        caissier.setActivated(true);
+        entite.setUser(caissier);
+        entite.setCashFund(new CashFund().setAmount((int) fond));
+        entite.setBeginTime(ouverture);
+        entite.setEndTime(fermeture);
+        entite.setStatut(statut);
+        return new CashRegisterDTO(entite, List.of(detail));
+    }
+
+    private static CashRegisterItem ligne(
+            String code, PaymentGroup groupe, TypeFinancialTransaction type, long montant) {
+        PaymentMode mode = new PaymentMode().code(code).group(groupe);
+        mode.setLibelle(code);
+        return new CashRegisterItem()
+                .setTypeFinancialTransaction(type)
+                .setAmount(montant)
+                .setPaymentMode(mode);
+    }
+
+    private void caisseCourante(CashRegisterDTO caisse) {
+        when(cashRegisterService.findCaisseCourante()).thenReturn(Optional.of(caisse));
+    }
+
     // ===== état de la caisse =====
 
     @Nested
@@ -108,13 +141,15 @@ class CaissierDashboardServiceImplTest {
     class EtatDeLaCaisse {
 
         @Test
-        @DisplayName("caisse ouverte : les espèces théoriques sont le fonds plus les encaissements")
-        void caisseOuverteAdditionneFondsEtEncaissements() {
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN))
-                    .thenReturn(List.<Object[]>of(
-                            ligneCaisse(50_000L, LocalDateTime.of(2026, 9, 18, 8, 5), CashRegisterStatut.OPEN, null)));
-            when(cashRegisterItemRepository.sumEncaissementsEspeces(eq(CAISSE_ID), anySet(), anySet()))
-                    .thenReturn(275_000L);
+        @DisplayName("caisse ouverte : les espèces théoriques sont le fonds plus les espèces de la session")
+        void caisseOuverteAdditionneFondsEtEspeces() {
+            caisseCourante(caisse(
+                    50_000L,
+                    LocalDateTime.of(2026, 9, 18, 8, 5),
+                    CashRegisterStatut.OPEN,
+                    null,
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 275_000),
+                    ligne("CB", PaymentGroup.CB, TypeFinancialTransaction.CASH_SALE, 40_000)));
 
             CaisseStatusDTO resultat = service.getCaisseStatus();
 
@@ -125,6 +160,21 @@ class CaissierDashboardServiceImplTest {
             assertThat(resultat.heureOuverture()).isEqualTo("08:05");
         }
 
+        /** La règle de l'écart : une sortie de caisse vide le tiroir, elle se retranche des espèces. */
+        @Test
+        @DisplayName("une sortie de caisse se retranche des espèces théoriques")
+        void uneSortieSeRetranche() {
+            caisseCourante(caisse(
+                    50_000L,
+                    LocalDateTime.of(2026, 9, 18, 8, 0),
+                    CashRegisterStatut.OPEN,
+                    null,
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 100_000),
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.SORTIE_CAISSE, 15_000)));
+
+            assertThat(service.getCaisseStatus().especesTheoriques()).isEqualTo(135_000L);
+        }
+
         /**
          * Une caisse encore ouverte n'a pas d'heure de fermeture à montrer : afficher celle de la
          * veille laisserait croire la session close.
@@ -132,14 +182,11 @@ class CaissierDashboardServiceImplTest {
         @Test
         @DisplayName("caisse ouverte : aucune heure de fermeture n'est exposée")
         void caisseOuverteNExposePasDeFermeture() {
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN))
-                    .thenReturn(List.<Object[]>of(ligneCaisse(
-                            0L,
-                            LocalDateTime.now(),
-                            CashRegisterStatut.OPEN,
-                            LocalDateTime.now().minusDays(1))));
-            when(cashRegisterItemRepository.sumEncaissementsEspeces(anyInt(), anySet(), anySet()))
-                    .thenReturn(0L);
+            caisseCourante(caisse(
+                    0L,
+                    LocalDateTime.now(),
+                    CashRegisterStatut.OPEN,
+                    LocalDateTime.now().minusDays(1)));
 
             assertThat(service.getCaisseStatus().derniereFermeture()).isNull();
         }
@@ -147,11 +194,7 @@ class CaissierDashboardServiceImplTest {
         @Test
         @DisplayName("statut PENDING compte comme ouverte — la session n'est pas encore validée")
         void statutPendingResteOuverte() {
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN))
-                    .thenReturn(List.<Object[]>of(ligneCaisse(
-                            10_000L, LocalDateTime.of(2026, 9, 18, 9, 0), CashRegisterStatut.PENDING, null)));
-            when(cashRegisterItemRepository.sumEncaissementsEspeces(anyInt(), anySet(), anySet()))
-                    .thenReturn(0L);
+            caisseCourante(caisse(10_000L, LocalDateTime.of(2026, 9, 18, 9, 0), CashRegisterStatut.PENDING, null));
 
             assertThat(service.getCaisseStatus().etat()).isEqualTo("OUVERTE");
         }
@@ -159,12 +202,13 @@ class CaissierDashboardServiceImplTest {
         @Test
         @DisplayName("caisse fermée dans la journée : l'heure de fermeture est exposée")
         void caisseFermeeExposeLHeureDeFermeture() {
-            LocalDateTime fermeture = LocalDateTime.of(2026, 9, 18, 19, 30);
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN))
-                    .thenReturn(List.<Object[]>of(ligneCaisse(
-                            50_000L, LocalDateTime.of(2026, 9, 18, 8, 0), CashRegisterStatut.CLOSED, fermeture)));
-            when(cashRegisterItemRepository.sumEncaissementsEspeces(anyInt(), anySet(), anySet()))
-                    .thenReturn(100_000L);
+            LocalDateTime fermeture = LocalDate.now().atTime(19, 30);
+            caisseCourante(caisse(
+                    50_000L,
+                    LocalDate.now().atTime(8, 0),
+                    CashRegisterStatut.CLOSED,
+                    fermeture,
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 100_000)));
 
             CaisseStatusDTO resultat = service.getCaisseStatus();
 
@@ -174,15 +218,19 @@ class CaissierDashboardServiceImplTest {
         }
 
         /**
-         * Aucune ligne veut dire « aucune caisse ouverte aujourd'hui » : les montants retombent à
-         * zéro, et la seule information utile devient la date de la dernière fermeture.
+         * La dernière caisse a été fermée un autre jour : les montants retombent à zéro, et la seule
+         * information utile devient la date de cette fermeture.
          */
         @Test
         @DisplayName("aucune caisse aujourd'hui : montants à zéro et dernière fermeture connue")
         void aucuneCaisseAujourdhuiRemonteLaDerniereFermeture() {
-            LocalDateTime derniere = LocalDateTime.of(2026, 9, 17, 19, 0);
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN)).thenReturn(List.of());
-            when(cashRegisterRepository.findLastClosedTimeByUserLogin(LOGIN)).thenReturn(List.of(derniere));
+            LocalDateTime derniere = LocalDate.now().minusDays(1).atTime(19, 0);
+            caisseCourante(caisse(
+                    50_000L,
+                    derniere.minusHours(11),
+                    CashRegisterStatut.VALIDATED,
+                    derniere,
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 100_000)));
 
             CaisseStatusDTO resultat = service.getCaisseStatus();
 
@@ -192,39 +240,18 @@ class CaissierDashboardServiceImplTest {
             assertThat(resultat.especesTheoriques()).isZero();
             assertThat(resultat.heureOuverture()).isNull();
             assertThat(resultat.derniereFermeture()).isEqualTo(derniere);
-            verifyNoInteractions(cashRegisterItemRepository);
         }
 
         @Test
-        @DisplayName("jamais de caisse fermée : la date reste nulle sans lever d'erreur")
-        void jamaisDeCaisseFermee() {
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN)).thenReturn(List.of());
-            when(cashRegisterRepository.findLastClosedTimeByUserLogin(LOGIN)).thenReturn(List.of());
+        @DisplayName("jamais de caisse : la date reste nulle sans lever d'erreur")
+        void jamaisDeCaisse() {
+            when(cashRegisterService.findCaisseCourante()).thenReturn(Optional.empty());
 
             assertThat(service.getCaisseStatus().derniereFermeture()).isNull();
         }
 
-        /**
-         * {@code COALESCE} protège la requête, mais pas un jeu de résultats vide : la somme peut
-         * revenir nulle et l'addition qui suit lèverait une {@code NullPointerException}.
-         */
         @Test
-        @DisplayName("une somme d'espèces nulle est traitée comme zéro")
-        void sommeNulleTraiteeCommeZero() {
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN))
-                    .thenReturn(List.<Object[]>of(
-                            ligneCaisse(50_000L, LocalDateTime.of(2026, 9, 18, 8, 0), CashRegisterStatut.OPEN, null)));
-            when(cashRegisterItemRepository.sumEncaissementsEspeces(anyInt(), anySet(), anySet()))
-                    .thenReturn(null);
-
-            CaisseStatusDTO resultat = service.getCaisseStatus();
-
-            assertThat(resultat.encaissementsEspeces()).isZero();
-            assertThat(resultat.especesTheoriques()).isEqualTo(50_000L);
-        }
-
-        @Test
-        @DisplayName("sans utilisateur connecté, rien n'est lu en base")
+        @DisplayName("sans utilisateur connecté, aucune caisse n'est lue")
         void sansLoginAucuneLecture() {
             deconnecte();
 
@@ -232,12 +259,7 @@ class CaissierDashboardServiceImplTest {
 
             assertThat(resultat.etat()).isEqualTo("FERMEE");
             assertThat(resultat.especesTheoriques()).isZero();
-            verifyNoInteractions(cashRegisterRepository, cashRegisterItemRepository);
-        }
-
-        private Object[] ligneCaisse(
-                Long fonds, LocalDateTime ouverture, CashRegisterStatut statut, LocalDateTime fermeture) {
-            return new Object[] {CAISSE_ID, fonds, ouverture, statut.name(), fermeture};
+            verifyNoInteractions(cashRegisterService);
         }
     }
 
@@ -247,11 +269,8 @@ class CaissierDashboardServiceImplTest {
     @DisplayName("Encaissements de la session")
     class EncaissementsDeLaSession {
 
-        @BeforeEach
-        void caisseOuverte() {
-            lenient()
-                    .when(cashRegisterRepository.findCurrentIdByUserLogin(LOGIN))
-                    .thenReturn(List.of(CAISSE_ID));
+        private void sessionOuverte(CashRegisterItem... detail) {
+            caisseCourante(caisse(0L, LocalDateTime.now(), CashRegisterStatut.OPEN, null, detail));
         }
 
         /**
@@ -262,12 +281,11 @@ class CaissierDashboardServiceImplTest {
         @Test
         @DisplayName("sépare ce qui est encaissé de ce qui reste à recouvrer, selon le groupe de paiement")
         void separeEncaisseEtARecouvrer() {
-            when(cashRegisterItemRepository.findEncaissementsParMode(eq(CAISSE_ID), anySet()))
-                    .thenReturn(List.of(
-                            mode("CASH", "ESPECE", PaymentGroup.CASH, 300_000L),
-                            mode("OM", "ORANGE", PaymentGroup.MOBILE, 50_000L),
-                            mode("CB", "CARTE BANCAIRE", PaymentGroup.CB, 25_000L),
-                            mode("CREDIT", "CREDIT", PaymentGroup.CREDIT, 40_000L)));
+            sessionOuverte(
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 300_000),
+                    ligne("OM", PaymentGroup.MOBILE, TypeFinancialTransaction.CASH_SALE, 50_000),
+                    ligne("CB", PaymentGroup.CB, TypeFinancialTransaction.CASH_SALE, 25_000),
+                    ligne("CREDIT", PaymentGroup.CREDIT, TypeFinancialTransaction.CREDIT_SALE, 40_000));
             when(salesRepository.findSalesEncaissementsForCaisse(CAISSE_ID)).thenReturn(List.of());
 
             SessionEncaissementsDTO resultat = service.getSessionEncaissements();
@@ -277,12 +295,12 @@ class CaissierDashboardServiceImplTest {
         }
 
         @Test
-        @DisplayName("une ligne par mode utilisé, dans l'ordre rendu par la requête")
+        @DisplayName("une ligne par mode, ses mouvements additionnés dans leur sens, la plus grosse d'abord")
         void uneLigneParMode() {
-            when(cashRegisterItemRepository.findEncaissementsParMode(eq(CAISSE_ID), anySet()))
-                    .thenReturn(List.of(
-                            mode("CASH", "ESPECE", PaymentGroup.CASH, 300_000L),
-                            mode("WAVE", "WAVE", PaymentGroup.MOBILE, 15_000L)));
+            sessionOuverte(
+                    ligne("WAVE", PaymentGroup.MOBILE, TypeFinancialTransaction.CASH_SALE, 15_000),
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 300_000),
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.SORTIE_CAISSE, 20_000));
             when(salesRepository.findSalesEncaissementsForCaisse(CAISSE_ID)).thenReturn(List.of());
 
             SessionEncaissementsDTO resultat = service.getSessionEncaissements();
@@ -292,7 +310,7 @@ class CaissierDashboardServiceImplTest {
                             EncaissementParModeDTO::code,
                             EncaissementParModeDTO::libelle,
                             EncaissementParModeDTO::montant)
-                    .containsExactly(tuple("CASH", "ESPECE", 300_000L), tuple("WAVE", "WAVE", 15_000L));
+                    .containsExactly(tuple("CASH", "CASH", 280_000L), tuple("WAVE", "WAVE", 15_000L));
         }
 
         /**
@@ -302,10 +320,9 @@ class CaissierDashboardServiceImplTest {
         @Test
         @DisplayName("carnet et différé s'ajoutent au reste à recouvrer")
         void carnetEtDiffereGonflentLeARecouvrer() {
-            when(cashRegisterItemRepository.findEncaissementsParMode(eq(CAISSE_ID), anySet()))
-                    .thenReturn(List.of(
-                            mode("CASH", "ESPECE", PaymentGroup.CASH, 100_000L),
-                            mode("CREDIT", "CREDIT", PaymentGroup.CREDIT, 10_000L)));
+            sessionOuverte(
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 100_000),
+                    ligne("CREDIT", PaymentGroup.CREDIT, TypeFinancialTransaction.CREDIT_SALE, 10_000));
             when(salesRepository.findSalesEncaissementsForCaisse(CAISSE_ID))
                     .thenReturn(List.<Object[]>of(new Object[] {30_000L, 20_000L, 17}));
 
@@ -320,11 +337,9 @@ class CaissierDashboardServiceImplTest {
 
         /** Postgres rend les {@code SUM} en {@code numeric} : la conversion doit l'accepter. */
         @Test
-        @DisplayName("accepte les sommes rendues en BigDecimal par Postgres")
+        @DisplayName("accepte les sommes de ventes rendues en BigDecimal par Postgres")
         void accepteLesBigDecimal() {
-            when(cashRegisterItemRepository.findEncaissementsParMode(eq(CAISSE_ID), anySet()))
-                    .thenReturn(List.<Object[]>of(
-                            new Object[] {"CASH", "ESPECE", PaymentGroup.CASH.name(), BigDecimal.valueOf(123_456L)}));
+            sessionOuverte(ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 123_456));
             when(salesRepository.findSalesEncaissementsForCaisse(CAISSE_ID)).thenReturn(List.<Object[]>of(new Object[] {
                 BigDecimal.valueOf(1_000L), BigDecimal.valueOf(2_000L), BigDecimal.valueOf(3L)
             }));
@@ -338,9 +353,9 @@ class CaissierDashboardServiceImplTest {
         }
 
         @Test
-        @DisplayName("sans caisse ouverte, aucun encaissement n'est cherché")
+        @DisplayName("sans caisse, aucun encaissement n'est cherché")
         void sansCaisseAucuneLecture() {
-            when(cashRegisterRepository.findCurrentIdByUserLogin(LOGIN)).thenReturn(List.of());
+            when(cashRegisterService.findCaisseCourante()).thenReturn(Optional.empty());
 
             SessionEncaissementsDTO resultat = service.getSessionEncaissements();
 
@@ -348,21 +363,29 @@ class CaissierDashboardServiceImplTest {
             assertThat(resultat.totalEncaisse()).isZero();
             assertThat(resultat.totalARecouvrer()).isZero();
             assertThat(resultat.nombreTransactions()).isZero();
-            verifyNoInteractions(cashRegisterItemRepository);
             verify(salesRepository, never()).findSalesEncaissementsForCaisse(any());
         }
 
         @Test
-        @DisplayName("sans utilisateur connecté, rien n'est lu en base")
+        @DisplayName("une caisse fermée un autre jour n'a plus de session")
+        void caisseDUnAutreJour() {
+            caisseCourante(caisse(
+                    0L,
+                    LocalDate.now().minusDays(1).atTime(8, 0),
+                    CashRegisterStatut.CLOSED,
+                    LocalDate.now().minusDays(1).atTime(19, 0)));
+
+            assertThat(service.getSessionEncaissements().lignes()).isEmpty();
+            verify(salesRepository, never()).findSalesEncaissementsForCaisse(any());
+        }
+
+        @Test
+        @DisplayName("sans utilisateur connecté, rien n'est lu")
         void sansLoginAucuneLecture() {
             deconnecte();
 
             assertThat(service.getSessionEncaissements().lignes()).isEmpty();
-            verifyNoInteractions(cashRegisterRepository, cashRegisterItemRepository, salesRepository);
-        }
-
-        private Object[] mode(String code, String libelle, PaymentGroup groupe, long montant) {
-            return new Object[] {code, libelle, groupe.name(), montant};
+            verifyNoInteractions(cashRegisterService, salesRepository);
         }
     }
 
@@ -605,14 +628,12 @@ class CaissierDashboardServiceImplTest {
         @Test
         @DisplayName("un seul appel rend les cinq blocs de l'écran")
         void rendLesCinqBlocs() {
-            when(cashRegisterRepository.findCurrentByUserLogin(LOGIN))
-                    .thenReturn(List.<Object[]>of(
-                            new Object[] {CAISSE_ID, 50_000L, LocalDateTime.of(2026, 9, 18, 8, 0), "OPEN", null}));
-            when(cashRegisterItemRepository.sumEncaissementsEspeces(anyInt(), anySet(), anySet()))
-                    .thenReturn(10_000L);
-            when(cashRegisterRepository.findCurrentIdByUserLogin(LOGIN)).thenReturn(List.of(CAISSE_ID));
-            when(cashRegisterItemRepository.findEncaissementsParMode(eq(CAISSE_ID), anySet()))
-                    .thenReturn(List.<Object[]>of(new Object[] {"CASH", "ESPECE", PaymentGroup.CASH.name(), 10_000L}));
+            caisseCourante(caisse(
+                    50_000L,
+                    LocalDateTime.of(2026, 9, 18, 8, 0),
+                    CashRegisterStatut.OPEN,
+                    null,
+                    ligne("CASH", PaymentGroup.CASH, TypeFinancialTransaction.CASH_SALE, 10_000)));
             when(salesRepository.findSalesEncaissementsForCaisse(CAISSE_ID))
                     .thenReturn(List.<Object[]>of(new Object[] {0L, 0L, 1}));
             when(salesRepository.findDifferesARelancer())

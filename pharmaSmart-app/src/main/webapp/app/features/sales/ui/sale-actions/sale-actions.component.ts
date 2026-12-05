@@ -1,3 +1,4 @@
+import { PastilleAltDirective } from '../pastilles-alt/pastille-alt.directive';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
@@ -17,7 +18,7 @@ import { ButtonComponent } from '../../../../shared/ui';
   selector: 'app-sale-actions',
   templateUrl: './sale-actions.component.html',
   styleUrl: './sale-actions.component.scss',
-  imports: [CommonModule, ButtonComponent, NgbTooltip],
+  imports: [PastilleAltDirective, CommonModule, ButtonComponent, NgbTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SaleActionsComponent {

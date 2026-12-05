@@ -10,7 +10,7 @@ import { IUser } from '../../../../core/user/user.model';
 /**
  * Types d'événements métier émis par la facade vente dépôt.
  */
-export type VenteDepotEventType = 'PRODUCT_ADDED' | 'LINE_UPDATED' | 'LINE_REMOVED' | 'REMISE_UPDATED' | 'SALE_FINALIZED';
+export type VenteDepotEventType = 'PRODUCT_ADDED' | 'LINE_UPDATED' | 'LINE_REMOVED' | 'REMISE_UPDATED' | 'SALE_FINALIZED' | 'SALE_RELOADED';
 
 export interface VenteDepotEvent {
   type: VenteDepotEventType;

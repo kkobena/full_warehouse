@@ -12,7 +12,9 @@ import {
   SelectComponent,
 } from '../../../../shared/ui';
 import { ISales, SalesStatut } from '../../../../shared/model';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleLifecycleFacade } from '../../data-access/facades/sale-lifecycle.facade';
+import { SalePaymentFacade } from '../../data-access/facades/sale-payment.facade';
 import { UserVendeurService } from '../../data-access/services/user-vendeur.service';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { libelleNatureVente } from 'app/shared/constants/type-vente.constants';
@@ -56,7 +58,9 @@ import { libelleNatureVente } from 'app/shared/constants/type-vente.constants';
 })
 export class PendingSalesListComponent implements OnInit {
   // ===== Services =====
-  readonly facade = inject(SalesFacade);
+  private readonly store = inject(SalesStore);
+  private readonly lifecycleFacade = inject(SaleLifecycleFacade);
+  private readonly paymentFacade = inject(SalePaymentFacade);
   readonly userVendeurService = inject(UserVendeurService);
 
   // ===== Outputs =====
@@ -64,9 +68,9 @@ export class PendingSalesListComponent implements OnInit {
   readonly closed = output();
 
   // ===== State from Facade =====
-  readonly pendingSales = this.facade.pendingSales;
-  readonly loading = this.facade.pendingSalesLoading;
-  readonly seller = this.facade.seller;
+  readonly pendingSales = this.store.pendingSales;
+  readonly loading = this.store.pendingSalesLoading;
+  readonly seller = this.store.seller;
 
   // ===== Local State Signals =====
   readonly selectedSale = signal<ISales | null>(null);
@@ -88,12 +92,12 @@ export class PendingSalesListComponent implements OnInit {
   // ===== Lifecycle =====
 
   ngOnInit(): void {
-    const caissier = this.facade.cashier();
+    const caissier = this.store.cashier();
     if (caissier) {
       this.sellerFilter.set(caissier.id);
     }
 
-    this.facade.loadPendingSales(this.buildParameters());
+    this.paymentFacade.loadPendingSales(this.buildParameters());
   }
 
   // ===== Actions =====
@@ -117,14 +121,14 @@ export class PendingSalesListComponent implements OnInit {
       return;
     }
 
-    this.facade.resumePendingSale(sale.saleId);
+    this.lifecycleFacade.resumePendingSale(sale.saleId);
 
     this.saleResumed.emit(sale);
     this.closed.emit();
   }
 
   onRefresh(): void {
-    this.facade.loadPendingSales(this.buildParameters());
+    this.paymentFacade.loadPendingSales(this.buildParameters());
   }
 
   // ===== Helpers =====

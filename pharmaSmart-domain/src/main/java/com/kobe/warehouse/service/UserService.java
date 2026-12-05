@@ -380,6 +380,18 @@ public class UserService {
                 .orElse(null);
     }
 
+    /**
+     * L'utilisateur connecté, ou le compte {@code system} hors requête (tâche planifiée) : ce qui est
+     * créé sans personne au poste — une facture de planification automatique — a ainsi un auteur.
+     */
+    @Transactional(readOnly = true)
+    public AppUser getUserOuSysteme() {
+        return SecurityUtils.getCurrentUserLogin()
+                .flatMap(userRepository::findOneByLogin)
+                .or(() -> userRepository.findOneByLogin(Constants.SYSTEM))
+                .orElseThrow(() -> new IllegalStateException("Compte « " + Constants.SYSTEM + " » introuvable"));
+    }
+
     @Transactional(readOnly = true)
     public Optional<AdminUserDTO> getUserConnectedWithAuthorities() {
         return SecurityUtils.getCurrentUserLogin()

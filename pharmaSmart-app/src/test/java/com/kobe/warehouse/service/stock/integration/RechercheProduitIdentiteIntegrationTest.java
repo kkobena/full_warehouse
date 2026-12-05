@@ -183,6 +183,58 @@ class RechercheProduitIdentiteIntegrationTest extends AbstractStockIntegrationTe
         assertEquals("Gélules " + libelle, resultat.get(0).get("forme").asText());
     }
 
+    @Test
+    @DisplayName("Le libellé se compare sans accents : « …, comprimé » se trouve avec ou sans accent (V2.1.92)")
+    void libelleAccentue() throws Exception {
+        String racine = unique("ACCPROD");
+        Produit produit = produit(racine + " 100 mg, comprimé pour solution buvable");
+        stock(produit, rayon, 5); // la recherche par stockage ne retient que les produits stockés là
+        em.flush();
+
+        for (String recherche : List.of(
+                racine + " 100 mg, comprimé pour solution buvable",
+                racine + " 100 mg, comprime pour solution",
+                racine.toLowerCase() + " 100 MG, COMPRIMÉ")) {
+            JsonNode resultat = chercher(recherche);
+            assertFalse(resultat == null || resultat.isNull() || resultat.isEmpty(), "comptoir : " + recherche);
+            assertEquals(produit.getId().intValue(), resultat.get(0).get("id").asInt(), recherche);
+
+            Object json = em.createNativeQuery("SELECT CAST(search_produits_by_storage_json(:q, :storage, 5) AS text)")
+                    .setParameter("q", recherche)
+                    .setParameter("storage", STORAGE_RAYON_ID)
+                    .getSingleResult();
+            assertTrue(json != null && JSON.readTree(json.toString()).size() > 0, "par stockage : " + recherche);
+        }
+    }
+
+    @Test
+    @DisplayName("Un libellé qui commence par une lettre accentuée se trouve par son nom")
+    void libelleQuiCommenceParUnAccent() throws Exception {
+        String suffixe = unique("");
+        Produit produit = produit("ÉOSINE AQUEUSE" + suffixe);
+        em.flush();
+
+        assertEquals(
+                produit.getId().intValue(),
+                chercher("eosine aqueuse" + suffixe).get(0).get("id").asInt());
+        assertEquals(
+                produit.getId().intValue(),
+                chercher("ÉOSINE AQUEUSE" + suffixe).get(0).get("id").asInt());
+    }
+
+    @Test
+    @DisplayName("La comparaison sans accents garde son index préfixe")
+    void indexDuLibelleSansAccent() {
+        em.createNativeQuery("SET LOCAL enable_seqscan = off").executeUpdate();
+        @SuppressWarnings("unchecked")
+        List<Object> plan = em.createNativeQuery(
+                        "EXPLAIN SELECT id FROM produit WHERE libelle_sans_accent(libelle) LIKE 'doliprane' || '%'")
+                .getResultList();
+        assertTrue(
+                plan.stream().map(String::valueOf).anyMatch(l -> l.contains("produit_libelle_sans_accent_prefixe_idx")),
+                String.valueOf(plan));
+    }
+
     private JsonNode chercher(String libelle) throws Exception {
         Object json = em.createNativeQuery("SELECT CAST(search_produits_json(:q, :magasin, 5) AS text)")
                 .setParameter("q", libelle)

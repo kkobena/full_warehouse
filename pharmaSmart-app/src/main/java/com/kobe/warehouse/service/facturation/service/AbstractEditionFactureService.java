@@ -201,7 +201,7 @@ public abstract class AbstractEditionFactureService implements EditionService {
                 .setDebutPeriode(editionSearchParams.startDate())
                 .setFinPeriode(editionSearchParams.endDate())
                 .setFactureProvisoire(editionSearchParams.factureProvisoire())
-                .setUser(this.userService.getUser())
+                .setUser(this.userService.getUserOuSysteme())
                 .setGroupeFactureTiersPayant(null)
                 .setTiersPayant(tiersPayant)
                 .setNumFacture(getFactureNumber(year, lastFactureNumero));
@@ -322,7 +322,7 @@ public abstract class AbstractEditionFactureService implements EditionService {
                 .setFactureProvisoire(params.factureProvisoire())
                 .setOrigineGeneration(
                         Objects.requireNonNullElse(params.origineGeneration(), OrigineGeneration.MANUELLE))
-                .setUser(this.userService.getUser())
+                .setUser(this.userService.getUserOuSysteme())
                 .setNumFacture(getFactureNumber(year, numero));
 
         if (factureGroup != null) {

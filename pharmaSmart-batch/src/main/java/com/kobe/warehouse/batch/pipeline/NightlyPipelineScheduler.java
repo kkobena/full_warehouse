@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
  * <ol>
  *   <li><strong>Démarrage</strong> ({@code ApplicationReadyEvent}) : rattrapage au démarrage
  *       du service. Spring Batch ignore silencieusement si le job du jour est déjà
- *       {@code COMPLETED} ; il redémarre depuis l'étape en erreur si le job est {@code FAILED}.</li>
+ *       {@code COMPLETED} ; il redémarre depuis l'étape en erreur si le job est {@code FAILED}.
+ *       Cela suppose le dépôt de jobs JDBC ({@code spring-boot-starter-batch-jdbc}, tables
+ *       {@code BATCH_*} créées par Flyway) et la date comme seul paramètre identifiant.</li>
  *   <li><strong>Cron</strong> : exécution planifiée chaque nuit.
  *       Configurer {@code pharma-smart.batch.cron-schedule} :
  *       <ul>
@@ -64,7 +66,9 @@ public class NightlyPipelineScheduler {
         try {
             JobParameters params = new JobParametersBuilder()
                     .addString("date", LocalDate.now().toString())
-                    .addString("trigger", trigger)
+                    // Seule la date identifie le job : le passage de 00:30 et un redémarrage le même
+                    // jour sont la même instance, ignorée si elle est déjà terminée.
+                    .addString("trigger", trigger, false)
                     .toJobParameters();
             asyncJobOperator.start(nightlyPipelineJob, params);
             LOG.info("[PIPELINE-{}] Job lancé avec date={}", trigger, LocalDate.now());

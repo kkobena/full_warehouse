@@ -1,28 +1,50 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { ouvrirOnglet, saisirDate } from '../../src/actions';
+import { lire, rejouerJeuDemo } from '../../src/base-de-donnees';
 
 /**
  * Le journal des remises lit des ventes passées : celles que `scripts/demo-data/19b_promotions.sql`
- * a promues sur les quatre semaines qui précèdent le chargement, sous la promotion
+ * a promues sur les quatre semaines qui précèdent son passage, sous la promotion
  * « Opération soins −10 % », terminée la veille. L'écran s'ouvre sur le mois en cours, qui peut
  * n'en contenir aucune un début de mois : les parcours posent donc la période de la promotion.
  *
- * Parcours en LECTURE : ils ne vendent rien et ne modifient aucune remise.
+ * Parcours en LECTURE de l'écran ; la préparation, elle, peut rejouer 19b (voir
+ * {@link assurerPromotionDemo}), qui n'attribue à la promotion que des remises déjà accordées.
  */
 export const PROMOTION_DEMO = 'Opération soins −10 %';
+const CODE_PROMOTION_DEMO = 'DEMO-SOINS';
 
-/** Le jour, `decalage` jours avant aujourd'hui. */
-function ilYA(decalage: number): Date {
-  const jour = new Date();
-  jour.setDate(jour.getDate() - decalage);
-  return jour;
+/**
+ * La promotion de démonstration, avec des lignes promues. Absente (base chargée sans 19b) ou vidée de
+ * ses lignes, elle est reposée en rejouant `19b_promotions.sql`, prévu pour être rejoué : il retire la
+ * promotion et rend ses lignes à la grille avant de la reposer, sans changer aucun montant.
+ *
+ * Supposer « les quatre dernières semaines » rendait aussi ces parcours périssables : un mois après le
+ * chargement, la période visée ne contenait plus aucune ligne promue. Ils lisent désormais ses dates.
+ */
+function assurerPromotionDemo(): { du: Date; au: Date } {
+  const lignesPromues = (): number =>
+    Number(lire(`SELECT count(*) FROM sales_line sl JOIN promotion p ON p.id = sl.promotion_id WHERE p.code = '${CODE_PROMOTION_DEMO}'`));
+  if (lignesPromues() === 0) {
+    rejouerJeuDemo('19b_promotions.sql');
+  }
+  const [du, au] = lire(`SELECT date_debut || ' ' || date_fin FROM promotion WHERE code = '${CODE_PROMOTION_DEMO}'`).split(' ');
+  if (!du || !au) {
+    throw new Error(`promotion ${CODE_PROMOTION_DEMO} absente après 19b_promotions.sql`);
+  }
+  const jour = (iso: string): Date => {
+    const [a, m, j] = iso.split('-').map(Number);
+    return new Date(a, m - 1, j);
+  };
+  return { du: jour(du), au: jour(au) };
 }
 
-/** Les quatre semaines de la promotion de démonstration, dans la barre de filtres `prefixe`. */
+/** La période de la promotion de démonstration, dans la barre de filtres `prefixe`. */
 export async function choisirLaPeriodeDeLaPromotion(page: Page, prefixe: string): Promise<void> {
+  const { du, au } = assurerPromotionDemo();
   // Le début d'abord : la fin ne peut précéder le début, et le début ne peut suivre la fin.
-  await saisirDate(page, `${prefixe}-du`, ilYA(28));
-  await saisirDate(page, `${prefixe}-au`, ilYA(1));
+  await saisirDate(page, `${prefixe}-du`, du);
+  await saisirDate(page, `${prefixe}-au`, au);
 }
 
 /** « Afficher » : relance la lecture. Les filtres s'appliquent déjà d'eux-mêmes ; le clic garantit une page fraîche. */

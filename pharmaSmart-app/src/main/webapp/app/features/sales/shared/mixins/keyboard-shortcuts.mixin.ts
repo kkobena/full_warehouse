@@ -1,7 +1,8 @@
-import { inject } from '@angular/core';
+import { DestroyRef, inject } from '@angular/core';
 import { KeyboardShortcut } from '../../services/keyboard-shortcuts.service';
 import { TauriKeyboardService } from '../../services/tauri-keyboard.service';
 import { SalesHelpService } from '../../data-access/services/sales-help.service';
+import { PastillesAltService } from '../../data-access/services/pastilles-alt.service';
 
 // ============================================
 // Types
@@ -114,6 +115,15 @@ export function createKeyboardShortcuts(config: KeyboardShortcutsConfig, callbac
 
   // Build the shortcut definitions
   const shortcuts = buildShortcuts(config, callbacks, tauriService, aide);
+
+  // Pastilles Alt : l'écran déclare les touches Alt + lettre qu'il écoute vraiment (sans Ctrl ni Maj).
+  const pastilles = inject(PastillesAltService);
+  const proprietaire = {};
+  pastilles.declarer(
+    proprietaire,
+    shortcuts.filter(s => s.alt && !s.ctrl && !s.shift && !s.meta).map(s => s.key),
+  );
+  inject(DestroyRef).onDestroy(() => pastilles.retirerDeclaration(proprietaire));
 
   return {
     handleKeyboardEvent(event: KeyboardEvent): void {

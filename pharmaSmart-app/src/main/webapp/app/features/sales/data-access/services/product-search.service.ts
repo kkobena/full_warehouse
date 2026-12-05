@@ -31,4 +31,15 @@ export class ProductSearchService {
       }),
     );
   }
+
+  /** Un produit déjà connu par son identifiant, avec son prix et son stock du jour ; `null` s'il n'est plus vendable. */
+  trouverParIdentifiant(id: number): Observable<ProduitSearch | null> {
+    return this.produitService.rechercherParIdentifiants([id]).pipe(
+      map(response => response.body?.find(p => p.id === id) ?? null),
+      catchError(error => {
+        console.error('Error loading product:', error);
+        return of(null);
+      }),
+    );
+  }
 }

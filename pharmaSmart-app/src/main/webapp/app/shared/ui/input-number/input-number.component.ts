@@ -95,12 +95,19 @@ import { ControlValueAccessorBase } from '../forms/control-value-accessor.base';
       display: block;
     }
 
+    /*
+     * Bordure du groupe (− champ +) un ton plus soutenu que celle des champs : sur fond clair, la bordure
+     * Bootstrap ne délimitait presque plus les boutons, surtout désactivés.
+     */
     .app-input-number-group {
+      --app-input-number-border: color-mix(in srgb, var(--bs-border-color) 55%, var(--bs-secondary-color));
+
       display: flex;
       align-items: stretch;
     }
 
     .app-input-number-group .form-control {
+      border-color: var(--app-input-number-border);
       border-radius: 0;
       border-left: none;
       border-right: none;
@@ -119,7 +126,7 @@ import { ControlValueAccessorBase } from '../forms/control-value-accessor.base';
       justify-content: center;
       min-width: 2.25rem;
       padding-inline: 0.5rem;
-      border: 1px solid var(--bs-border-color);
+      border: 1px solid var(--app-input-number-border);
       background-color: var(--bs-tertiary-bg, #f1f3f5);
       color: var(--bs-secondary-color, #6c757d);
       transition:
@@ -151,9 +158,13 @@ import { ControlValueAccessorBase } from '../forms/control-value-accessor.base';
         outline-offset: -1px;
       }
 
+      // Désactivé : seule l'icône s'efface ; la bordure reste visible, le champ garde sa forme.
       &:disabled {
-        opacity: 0.5;
         cursor: not-allowed;
+
+        i {
+          opacity: 0.4;
+        }
       }
 
       i {

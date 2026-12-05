@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { ajouterAuPanier, assurerPanierVide, chercherProduit } from '../../src/actions';
+import { executer } from '../../src/base-de-donnees';
 import { scenario } from '../../src/scenario';
 
 /**
@@ -22,6 +23,11 @@ scenario('VTE-53', async ({ etape, page }) => {
   const numeroBon = 'BON' + Date.now().toString().slice(-9);
   const modale = page.locator('.modal-content');
   const lignes = page.locator('tbody tr').filter({ visible: true });
+
+  // L'assuré ne doit PAS être plafonné : sa part CNAM se lit entière. Ses ventes d'une campagne à
+  // l'autre font monter sa consommation, jusqu'à « plafonné à 0 ». On la repart de zéro, comme
+  // 13b_plafonds.sql au chargement.
+  executer(`UPDATE client_tiers_payant SET conso_mensuelle = 0 WHERE num = '${matricule}'`);
 
   await etape(1, async () => {
     await assurerPanierVide(page);

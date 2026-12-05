@@ -15,6 +15,9 @@ import com.kobe.warehouse.domain.enumeration.TypeVente;
 import com.kobe.warehouse.service.financiel_transaction.dto.SaleInfo;
 import com.kobe.warehouse.service.reglement.differe.dto.ClientDiffere;
 import jakarta.persistence.QueryHint;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -51,6 +54,23 @@ public interface SalesRepository
     List<Sales> findByNumberTransaction(@Param("ref") String ref);
 
     List<Sales> findSalesByIdIn(Set<Long> ids);
+
+    /**
+     * Ventes en attente (en cours, mises en attente, préventes) d'un jour passé, sans activité depuis
+     * {@code inactivesAvant} : celles que la purge quotidienne retire. Le délai d'inactivité épargne la
+     * vente commencée avant minuit et toujours en main après.
+     */
+    @Query("select s from Sales s where s.statut in :statuts and s.saleDate < :jour"
+            + " and coalesce(s.updatedAt, s.createdAt) < :inactivesAvant")
+    List<Sales> findVentesEnAttenteAPurger(
+            @Param("statuts") Collection<SalesStatut> statuts,
+            @Param("jour") LocalDate jour,
+            @Param("inactivesAvant") LocalDateTime inactivesAvant);
+
+    /** Devis (proformas) datés au plus tard de {@code dateLimite} : ceux qui ont atteint leur durée de conservation. */
+    @Query("select s from Sales s where s.statut = com.kobe.warehouse.domain.enumeration.SalesStatut.DEVIS"
+            + " and s.saleDate <= :dateLimite")
+    List<Sales> findDevisAPurger(@Param("dateLimite") LocalDate dateLimite);
 
     @Query(
             "SELECT o.numberTransaction AS reference,c.firstName AS customerFirstName,c.lastName AS customerLastName   FROM Sales o LEFT JOIN o.customer c  WHERE o.id =:id AND o.saleDate =:saleDate")
@@ -232,6 +252,26 @@ public interface SalesRepository
 
     default Specification<Sales> between(LocalDate fromDate, LocalDate toDate) {
         return (root, query, cb) -> cb.between(root.get(Sales_.saleDate), fromDate, toDate);
+    }
+
+    /**
+     * Ventes en attente visibles (liste et compteur) : celles du jour, et celles de la veille dont la
+     * dernière activité date d'après {@code activesDepuis} — la vente commencée à 23 h et reprise après
+     * minuit. Complément exact de {@link #findVentesEnAttenteAPurger} : une vente en attente est visible
+     * tant qu'elle n'est pas purgeable.
+     */
+    static Predicate predicatEnAttenteVisible(
+            Root<Sales> root, CriteriaBuilder cb, LocalDate jour, LocalDateTime activesDepuis) {
+        return cb.and(
+                cb.between(root.get(Sales_.saleDate), jour.minusDays(1), jour),
+                cb.or(
+                        cb.equal(root.get(Sales_.saleDate), jour),
+                        cb.greaterThanOrEqualTo(
+                                cb.coalesce(root.get(Sales_.updatedAt), root.get(Sales_.createdAt)), activesDepuis)));
+    }
+
+    default Specification<Sales> enAttenteVisible(LocalDate jour, LocalDateTime activesDepuis) {
+        return (root, query, cb) -> predicatEnAttenteVisible(root, cb, jour, activesDepuis);
     }
 
     default Specification<Sales> toDay() {

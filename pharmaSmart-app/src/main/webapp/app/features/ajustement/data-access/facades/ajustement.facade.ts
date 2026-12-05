@@ -39,6 +39,8 @@ export class AjustementFacade {
   readonly isSaving = this.store.isSaving;
   readonly error = this.store.error;
   readonly lastEvent = this.store.lastEvent;
+  /** Chaque événement, une fois, sans rejeu : s'y abonner plutôt qu'à `lastEvent`. */
+  readonly events$ = this.store.events$;
 
   // Computed
   readonly stockActuel = this.store.stockActuel;

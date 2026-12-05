@@ -124,6 +124,10 @@ describe('widget-data', () => {
     expect(formatCell(12500, 'amount')).toBe(new Intl.NumberFormat('fr-FR').format(12500));
     expect(formatCell(12.34, 'percent')).toBe(`${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(12.3)} %`);
     expect(formatCell(null, 'number')).toBe('');
+    // Un écart porte son sens : « + » pour un excédent, « − » pour un manquant, rien pour zéro
+    expect(formatCell(2000, 'ecart')).toBe('+' + new Intl.NumberFormat('fr-FR').format(2000));
+    expect(formatCell(-6300, 'ecart')).toBe(new Intl.NumberFormat('fr-FR').format(-6300));
+    expect(formatCell(0, 'ecart')).toBe('0');
   });
 });
 

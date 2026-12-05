@@ -29,7 +29,9 @@ describe('createForceStockHandling — choix du motif de forçage', () => {
   function mixin(supplement: Partial<ForceStockHandlingContext> = {}) {
     return TestBed.runInInjectionContext(() =>
       createForceStockHandling({
-        facade: facade as never,
+        store: facade as never,
+        lifecycleFacade: facade as never,
+        productFacade: facade as never,
         authorizationService: authorizationService as never,
         config: { saleType: 'COMPTANT' },
         currentSale,

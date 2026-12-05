@@ -26,6 +26,7 @@ import { CustomMissingTranslationHandler } from './config/translation.config';
 import { translationInitializer } from './shared/language/translation.initializer';
 
 import { deviseInitializer } from 'app/shared/utils/devise.initializer';
+import { suivreLesNombresDesTableaux } from 'app/shared/ui/tableaux/nombres-dans-les-tableaux';
 // --- Navigation error handler ---
 // Retourner une RedirectCommand laisse le routeur conduire la redirection lui-même, au lieu de
 // lancer une seconde navigation pendant que la première échoue.
@@ -78,6 +79,12 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(translationInitializer),
 
     provideAppInitializer(deviseInitializer),
+    // Les nombres de tous les tableaux : graisse 600, rouge quand ils sont négatifs
+    provideAppInitializer(() => {
+      if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+        suivreLesNombresDesTableaux();
+      }
+    }),
     provideAppInitializer(() => {
       const tauriDeviceService = inject(TauriDeviceDetectionService);
       if (tauriDeviceService.isTauriAvailable()) {

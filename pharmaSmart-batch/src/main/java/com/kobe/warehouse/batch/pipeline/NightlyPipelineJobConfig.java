@@ -2,6 +2,7 @@ package com.kobe.warehouse.batch.pipeline;
 
 import com.kobe.warehouse.service.scheduler.AvoirExpirationJob;
 import com.kobe.warehouse.service.scheduler.MaterializedViewRefreshService;
+import com.kobe.warehouse.service.scheduler.PurgeVentesEnAttenteJob;
 import com.kobe.warehouse.service.scheduler.SemoisBatchJobService;
 import com.kobe.warehouse.service.scheduler.StockSnapshotSchedulerService;
 import com.kobe.warehouse.service.scheduler.VentesAgregeesService;
@@ -49,7 +50,8 @@ public class NightlyPipelineJobConfig {
             Step creerSuggestionsStep,
             Step nettoyerSuggestionsStep,
             Step rapprocherReferentielStep,
-            Step avoirExpirationStep) {
+            Step avoirExpirationStep,
+            Step purgeVentesEnAttenteStep) {
         return new JobBuilder("nightlyPipelineJob", jobRepository)
                 .start(stockSnapshotStep)
                 .next(reintegrateExclusionsStep)
@@ -61,6 +63,7 @@ public class NightlyPipelineJobConfig {
                 .next(nettoyerSuggestionsStep)
                 .next(rapprocherReferentielStep)
                 .next(avoirExpirationStep)
+                .next(purgeVentesEnAttenteStep)
                 .build();
     }
 
@@ -149,6 +152,23 @@ public class NightlyPipelineJobConfig {
                 .tasklet(
                         (c, ctx) -> {
                             service.expireAvoirsEchus();
+                            return RepeatStatus.FINISHED;
+                        },
+                        txManager)
+                .build();
+    }
+
+    /**
+     * Ventes en attente d'un jour passé et devis de plus de 3 mois. Le job ouvre une transaction par
+     * vente (REQUIRES_NEW) : un échec est compté et journalisé, il n'annule pas l'étape.
+     */
+    @Bean
+    public Step purgeVentesEnAttenteStep(
+            JobRepository jobRepository, PlatformTransactionManager txManager, PurgeVentesEnAttenteJob service) {
+        return new StepBuilder("purgeVentesEnAttenteStep", jobRepository)
+                .tasklet(
+                        (c, ctx) -> {
+                            service.purgerVentesEnAttente();
                             return RepeatStatus.FINISHED;
                         },
                         txManager)

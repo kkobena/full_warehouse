@@ -16,10 +16,10 @@ import com.kobe.warehouse.service.dto.report.TopRemiseProduitDTO;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -138,83 +138,151 @@ public class DashboardCAServiceImpl implements DashboardCAService {
     public DashboardCAEvolutionDTO getEvolutionData(
             String period, LocalDate startDate, LocalDate endDate, LocalDate previousStart, LocalDate previousEnd) {
         List<DailyCADTO> dailyData = getDailySummary(startDate, endDate);
-        // Décalage entre un jour de la période et son jour correspondant dans la période de comparaison
-        long decalage = ChronoUnit.DAYS.between(previousStart, startDate);
-
         List<DailyCADTO> prevDailyData = getDailySummary(previousStart, previousEnd);
+        Granularite granularite = switch (period) {
+            case "monthly" -> Granularite.MOIS;
+            case "weekly" -> Granularite.SEMAINE;
+            case null, default -> Granularite.JOUR;
+        };
 
-        if ("monthly".equals(period)) {
-            var byMonth = dailyData.stream()
-                    .collect(Collectors.groupingBy(d -> d.saleDate().getYear() + "-"
-                            + String.format("%02d", d.saleDate().getMonthValue())));
-            var prevByMonth = prevDailyData.stream()
-                    .collect(Collectors.groupingBy(d -> d.saleDate().getYear() + "-"
-                            + String.format("%02d", d.saleDate().getMonthValue())));
-            List<String> labels = new ArrayList<>(byMonth.keySet());
-            List<String> prevLabels = new ArrayList<>(prevByMonth.keySet());
-            Collections.sort(labels);
-            Collections.sort(prevLabels);
-            return new DashboardCAEvolutionDTO(
-                    labels,
-                    labels.stream()
-                            .map(m -> byMonth.get(m).stream()
-                                    .mapToLong(DailyCADTO::caNet)
-                                    .sum())
-                            .toList(),
-                    positionalValues(labels.size(), prevLabels, prevByMonth),
-                    labels.stream()
-                            .map(m -> byMonth.get(m).stream()
-                                    .mapToInt(DailyCADTO::nbTransactions)
-                                    .sum())
-                            .toList(),
-                    "monthly");
-        } else if ("weekly".equals(period)) {
-            var byWeek = dailyData.stream().collect(Collectors.groupingBy(d -> weekLabel(d.saleDate())));
-            var prevByWeek = prevDailyData.stream().collect(Collectors.groupingBy(d -> weekLabel(d.saleDate())));
-            List<String> labels = new ArrayList<>(byWeek.keySet());
-            List<String> prevLabels = new ArrayList<>(prevByWeek.keySet());
-            Collections.sort(labels);
-            Collections.sort(prevLabels);
-            return new DashboardCAEvolutionDTO(
-                    labels,
-                    labels.stream()
-                            .map(w -> byWeek.get(w).stream()
-                                    .mapToLong(DailyCADTO::caNet)
-                                    .sum())
-                            .toList(),
-                    positionalValues(labels.size(), prevLabels, prevByWeek),
-                    labels.stream()
-                            .map(w -> byWeek.get(w).stream()
-                                    .mapToInt(DailyCADTO::nbTransactions)
-                                    .sum())
-                            .toList(),
-                    "weekly");
-        } else {
+        // L'axe couvre toute la période, dans l'ordre : un jour (ou une semaine, un mois) sans vente y figure à 0
+        // au lieu de disparaître — la vue ne contient que les journées vendues, et elle les rend du plus récent
+        // au plus ancien : la courbe remontait le temps et sautait les jours de fermeture.
+        Map<LocalDate, List<DailyCADTO>> courant = regrouper(dailyData, granularite);
+        List<LocalDate> axe = axe(granularite, startDate, endDate, courant.keySet());
+        List<Long> caPrecedent;
+        if (granularite == Granularite.JOUR) {
+            // Jour pour jour : la période de comparaison peut être décalée d'un an, ou d'une semaine
+            long decalage = ChronoUnit.DAYS.between(previousStart, startDate);
             Map<LocalDate, Long> prevByDate =
                     prevDailyData.stream().collect(Collectors.toMap(DailyCADTO::saleDate, DailyCADTO::caNet));
-            return new DashboardCAEvolutionDTO(
-                    dailyData.stream().map(d -> d.saleDate().toString()).toList(),
-                    dailyData.stream().map(DailyCADTO::caNet).toList(),
-                    dailyData.stream()
-                            .map(d -> prevByDate.getOrDefault(d.saleDate().minusDays(decalage), 0L))
-                            .toList(),
-                    dailyData.stream().map(DailyCADTO::nbTransactions).toList(),
-                    "daily");
+            caPrecedent = axe.stream()
+                    .map(d -> prevByDate.getOrDefault(d.minusDays(decalage), 0L))
+                    .toList();
+        } else {
+            // Semaines et mois ne se correspondent pas d'une période à l'autre : alignés par rang
+            Map<LocalDate, List<DailyCADTO>> precedent = regrouper(prevDailyData, granularite);
+            List<LocalDate> axePrecedent = axe(granularite, previousStart, previousEnd, precedent.keySet());
+            caPrecedent = new ArrayList<>(axe.size());
+            for (int i = 0; i < axe.size(); i++) {
+                caPrecedent.add(i < axePrecedent.size() ? sommeCa(precedent.get(axePrecedent.get(i))) : 0L);
+            }
+        }
+        boolean plusieursAnnees = axe.getFirst().getYear() != axe.getLast().getYear();
+        long jours = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return new DashboardCAEvolutionDTO(
+                axe.stream()
+                        .map(d -> libelle(granularite, d, jours, plusieursAnnees))
+                        .toList(),
+                axe.stream().map(d -> sommeCa(courant.get(d))).toList(),
+                caPrecedent,
+                axe.stream()
+                        .map(d -> courant.getOrDefault(d, List.of()).stream()
+                                .mapToInt(DailyCADTO::nbTransactions)
+                                .sum())
+                        .toList(),
+                granularite.code);
+    }
+
+    private enum Granularite {
+        JOUR("daily"),
+        SEMAINE("weekly"),
+        MOIS("monthly");
+
+        private final String code;
+
+        Granularite(String code) {
+            this.code = code;
+        }
+
+        /**
+         * Premier jour du groupe d'une date : elle-même, le lundi de sa semaine ISO, le 1er du mois. Une semaine
+         * à cheval sur deux années reste une seule semaine (le 1er janvier 2027, un vendredi, est dans celle du
+         * lundi 28 décembre 2026).
+         */
+        LocalDate debut(LocalDate date) {
+            return switch (this) {
+                case JOUR -> date;
+                case SEMAINE -> date.with(java.time.DayOfWeek.MONDAY);
+                case MOIS -> date.withDayOfMonth(1);
+            };
+        }
+
+        LocalDate suivant(LocalDate debut) {
+            return switch (this) {
+                case JOUR -> debut.plusDays(1);
+                case SEMAINE -> debut.plusWeeks(1);
+                case MOIS -> debut.plusMonths(1);
+            };
         }
     }
 
-    /** Valeurs de la période précédente alignées par position (padding 0 si moins de points). */
-    private static List<Long> positionalValues(
-            int size, List<String> prevLabels, Map<String, List<DailyCADTO>> prevMap) {
-        List<Long> result = new ArrayList<>(size);
-        for (int i = 0; i < size; i++) {
-            List<DailyCADTO> group = i < prevLabels.size() ? prevMap.get(prevLabels.get(i)) : null;
-            result.add(
-                    group == null
-                            ? 0L
-                            : group.stream().mapToLong(DailyCADTO::caNet).sum());
+    private static Map<LocalDate, List<DailyCADTO>> regrouper(List<DailyCADTO> journees, Granularite granularite) {
+        return journees.stream().collect(Collectors.groupingBy(d -> granularite.debut(d.saleDate())));
+    }
+
+    /** Tous les groupes de la période, plus ceux des données qui en sortiraient, dans l'ordre chronologique. */
+    private static List<LocalDate> axe(
+            Granularite granularite, LocalDate debut, LocalDate fin, java.util.Set<LocalDate> presents) {
+        java.util.TreeSet<LocalDate> axe = new java.util.TreeSet<>(presents);
+        for (LocalDate d = granularite.debut(debut); !d.isAfter(fin); d = granularite.suivant(d)) {
+            axe.add(d);
         }
-        return result;
+        return new ArrayList<>(axe);
+    }
+
+    private static long sommeCa(List<DailyCADTO> journees) {
+        return journees == null
+                ? 0L
+                : journees.stream().mapToLong(DailyCADTO::caNet).sum();
+    }
+
+    private static final Locale FR = Locale.FRENCH;
+
+    /**
+     * Libellé d'un point : « sam. 5 déc. » sur une semaine, « 5 déc. » au-delà ; « sem. du 28 sept. » ;
+     * « déc. », l'année ajoutée quand la période en couvre plusieurs (« déc. 2025 »).
+     */
+    private static String libelle(Granularite granularite, LocalDate debut, long jours, boolean plusieursAnnees) {
+        String annee = plusieursAnnees ? " yyyy" : "";
+        return switch (granularite) {
+            case JOUR -> debut.format(DateTimeFormatter.ofPattern((jours <= 7 ? "EEE d MMM" : "d MMM") + annee, FR));
+            case SEMAINE -> "sem. du " + debut.format(DateTimeFormatter.ofPattern("d MMM" + annee, FR));
+            case MOIS -> debut.format(DateTimeFormatter.ofPattern("MMM" + annee, FR));
+        };
+    }
+
+    @Override
+    public DashboardCAEvolutionDTO getEvolutionHoraire(LocalDate jour, LocalDate jourReference, LocalTime heureLimite) {
+        Map<Integer, Object[]> courant = parHeure(dashboardCARepository.findCaParHeure(jour));
+        Map<Integer, Object[]> reference = parHeure(dashboardCARepository.findCaParHeure(jourReference));
+        List<Integer> heures = new ArrayList<>(courant.keySet());
+        heures.addAll(reference.keySet());
+        if (heureLimite != null) {
+            heures.removeIf(h -> h > heureLimite.getHour());
+        }
+        if (heures.isEmpty()) {
+            return new DashboardCAEvolutionDTO(List.of(), List.of(), List.of(), List.of(), "hourly");
+        }
+        int premiere = Collections.min(heures);
+        int derniere = heureLimite != null ? heureLimite.getHour() : Collections.max(heures);
+        List<String> labels = new ArrayList<>();
+        List<Long> ca = new ArrayList<>();
+        List<Long> caReference = new ArrayList<>();
+        List<Integer> transactions = new ArrayList<>();
+        for (int h = premiere; h <= derniere; h++) {
+            labels.add(h + " h");
+            ca.add(courant.containsKey(h) ? toL(courant.get(h)[1]) : 0L);
+            caReference.add(reference.containsKey(h) ? toL(reference.get(h)[1]) : 0L);
+            transactions.add(courant.containsKey(h) ? toI(courant.get(h)[2]) : 0);
+        }
+        return new DashboardCAEvolutionDTO(labels, ca, caReference, transactions, "hourly");
+    }
+
+    private static Map<Integer, Object[]> parHeure(List<Object[]> lignes) {
+        Map<Integer, Object[]> parHeure = new HashMap<>();
+        lignes.forEach(ligne -> parHeure.put(((Number) ligne[0]).intValue(), ligne));
+        return parHeure;
     }
 
     @Override
@@ -399,18 +467,5 @@ public class DashboardCAServiceImpl implements DashboardCAService {
 
     private static BigDecimal toBD(Object o) {
         return o instanceof BigDecimal bd ? bd : BigDecimal.ZERO;
-    }
-
-    /**
-     * Libelle de semaine ISO, annee de la semaine comprise.
-     *
-     * <p>Une semaine a cheval sur deux annees appartient a l'une ou a l'autre, jamais aux deux :
-     * le 1er janvier 2027 est un vendredi, donc dans la semaine 53 de 2026. Numeroter sur l'annee
-     * civile produisait une semaine « 2027-W00 », qui n'existe pas, et coupait en deux une semaine
-     * dont les sept jours doivent etre comptes ensemble.
-     */
-    private String weekLabel(LocalDate date) {
-        return date.get(IsoFields.WEEK_BASED_YEAR) + "-W"
-                + String.format("%02d", date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
     }
 }

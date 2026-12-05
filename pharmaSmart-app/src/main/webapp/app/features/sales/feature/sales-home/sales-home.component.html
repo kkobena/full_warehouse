@@ -15,6 +15,9 @@
   </app-offcanvas>
 }
 
+<!-- Lettres des raccourcis Alt, tant qu'Alt est maintenu -->
+<app-pastilles-alt />
+
 <app-offcanvas [(visible)]="aideOuverte" position="left" width="480px">
   <div appOffcanvasHeader class="drawer-header-content">
     <i aria-hidden="true" class="pi pi-question-circle text-xl"></i>
@@ -114,10 +117,10 @@
           @for (d of destinations(); track d.id) {
             <app-button
               (clicked)="allerVers(d.url)"
-              [disabled]="salesFacade.currentSale() !== null"
+              [disabled]="store.currentSale() !== null"
               [icon]="d.icone"
               [label]="d.libelle"
-              [ngbTooltip]="salesFacade.currentSale() !== null ? 'Terminez ou mettez en attente la vente en cours' : d.libelle"
+              [ngbTooltip]="store.currentSale() !== null ? 'Terminez ou mettez en attente la vente en cours' : d.libelle"
               [outlined]="true"
               container="body"
               severity="primary"
@@ -128,11 +131,11 @@
       }
 
       <!-- Customer panel (seulement pour COMPTANT avec vente en cours) -->
-      @let showCustomerPanel = active() === 'comptant' && salesFacade.currentSale() && !isDevisMode();
+      @let showCustomerPanel = active() === 'comptant' && store.currentSale() && !isDevisMode();
 
       @if (showCustomerPanel) {
         <div class="header-customer-wrapper">
-          <app-customer-overlay-panel></app-customer-overlay-panel>
+          <app-customer-overlay-panel appPastilleAlt="C"></app-customer-overlay-panel>
         </div>
       }
 
@@ -170,15 +173,17 @@
       @if (!isPresaleMode() && !isDevisMode()) {
         <button
           (click)="openPendingSales()"
-          [disabled]="salesFacade.currentSale() !== null"
+          [disabled]="store.currentSale() !== null"
+          aria-keyshortcuts="F11"
           aria-label="Voir les ventes en attente"
           class="btn btn-sm btn-outline-primary app-btn-normal d-inline-flex align-items-center justify-content-center gap-2 pending-sales-btn"
-          ngbTooltip="Voir les ventes en attente"
+          ngbTooltip="Voir les ventes en attente (F11)"
           placement="left"
           type="button"
         >
           <i aria-hidden="true" class="app-btn-icon pi pi-clock"></i>
           <span class="app-btn-label">En attente</span>
+          <kbd aria-hidden="true" class="pending-sales-raccourci">F11</kbd>
           @if (countPendingSales() !== '0') {
             <span class="badge text-bg-danger">{{ countPendingSales() }}</span>
           }
@@ -237,6 +242,7 @@
           <div
             #nav="ngbNav"
             (navChange)="onNavChange($event)"
+            (shown)="onOngletAffiche()"
             [(activeId)]="active"
             [class.flex-column]="!navHorizontale()"
             [orientation]="navHorizontale() ? 'horizontal' : 'vertical'"
@@ -246,7 +252,7 @@
           >
             <!-- Tab COMPTANT -->
             <ng-container ngbNavItem="comptant">
-              <a class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
+              <a appPastilleAlt="1" class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
                 <i aria-hidden="true" class="pi pi-wallet sale-tab-icon"></i>
                 <span class="sale-tab-content">
                   <span class="sale-tab-label">Comptant</span>
@@ -280,7 +286,7 @@
             <!-- Tab ASSURANCE - Masqué en mode devis ou sans le privilège pr-sale-assurance -->
             @if (!isDevisMode() && canSaleAssurance()) {
               <ng-container ngbNavItem="assurance">
-                <a class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
+                <a appPastilleAlt="2" class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
                   <i aria-hidden="true" class="pi pi-shield sale-tab-icon"></i>
                   <span class="sale-tab-content">
                     <span class="sale-tab-label">Assurance</span>
@@ -306,7 +312,7 @@
             <!-- Tab CARNET - Masqué sans le privilège pr-sale-carnet -->
             @if (canSaleCarnet()) {
               <ng-container ngbNavItem="carnet">
-                <a class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
+                <a appPastilleAlt="3" class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
                   <i aria-hidden="true" class="pi pi-book sale-tab-icon"></i>
                   <span class="sale-tab-content">
                     <span class="sale-tab-label">Carnet</span>
@@ -342,6 +348,7 @@
             icon="pi pi-question-circle"
             label="Aide et raccourcis"
             placement="right"
+            raccourci="F1"
             severity="primary"
             size="small"
           />

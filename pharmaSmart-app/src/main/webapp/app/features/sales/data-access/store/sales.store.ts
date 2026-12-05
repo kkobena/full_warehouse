@@ -1,6 +1,6 @@
 import { computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
-import { Observable, Subject } from 'rxjs';
+import { filter, map, Observable, Subject } from 'rxjs';
 import { ISales, SaleId } from '../../../../shared/model/sales.model';
 import { ICustomer, IClientTiersPayant } from '../../../../shared/model';
 import { ISalesLine } from '../../../../shared/model';
@@ -89,6 +89,8 @@ interface SalesState {
     reserveInfo?: { rayonStock: number; reserveStock: number; totalAvailable: number };
   } | null;
   loading: boolean;
+  /** Lignes dont une modification (quantité, prix, remboursement, suppression) attend la réponse du serveur. */
+  lignesEnCours: number[];
   pendingSalesLoading: boolean;
 
   // Event bus — replaces 12 Subjects with a single signal
@@ -148,6 +150,7 @@ const initialState: SalesState = {
   error: null,
   errorDetails: null,
   loading: false,
+  lignesEnCours: [],
   pendingSalesLoading: false,
 
   // Event bus
@@ -187,6 +190,31 @@ export const SalesStore = signalStore(
     /** Chaque événement, dans l'ordre, une seule fois, sans rejeu à l'abonnement. */
     events$: store._events.asObservable() as Observable<SaleEvent>,
   })),
+  // Un flux par type d'événement (repris de l'ancienne `SalesFacade`, supprimée au point 1.4).
+  withProps(store => {
+    const evenement = (type: SaleEventType): Observable<void> =>
+      store.events$.pipe(
+        filter(e => e.type === type),
+        map((): void => undefined),
+      );
+    return {
+      productAddedSuccess$: evenement('PRODUCT_ADDED'),
+      standbySuccess$: evenement('STANDBY_SUCCESS'),
+      lineUpdatedSuccess$: evenement('LINE_UPDATED'),
+      lineRemovedSuccess$: evenement('LINE_REMOVED'),
+      saleReloadedSuccess$: evenement('SALE_RELOADED'),
+      saleReloadedToEditSuccess$: evenement('SALE_RELOADED_TO_EDIT'),
+      customerRemovedSuccess$: evenement('CUSTOMER_REMOVED'),
+      cancelSaleSuccess$: evenement('CANCEL_SALE'),
+      customerSetSuccess$: evenement('CUSTOMER_SET'),
+      remiseUpdatedSuccess$: evenement('REMISE_UPDATED'),
+      resumePendingSaleSuccess$: evenement('RESUME_PENDING_SALE'),
+      tiersPayantAddedSuccess$: store.events$.pipe(
+        filter(e => e.type === 'TIERS_PAYANT_ADDED'),
+        map(e => e.payload as IClientTiersPayant),
+      ),
+    };
+  }),
 
   // Computed selectors
   withComputed(store => ({
@@ -387,6 +415,16 @@ export const SalesStore = signalStore(
      */
     setLoading(loading: boolean): void {
       patchState(store, { loading });
+    },
+
+    /** Signale une ligne en cours de mise à jour (plan 3.5 : retour d'état par ligne). */
+    marquerLigneEnCours(ligneId: number): void {
+      patchState(store, { lignesEnCours: [...store.lignesEnCours().filter(id => id !== ligneId), ligneId] });
+    },
+
+    /** La réponse du serveur est arrivée (succès ou échec) : la ligne n'est plus en cours. */
+    libererLigne(ligneId: number): void {
+      patchState(store, { lignesEnCours: store.lignesEnCours().filter(id => id !== ligneId) });
     },
 
     /**

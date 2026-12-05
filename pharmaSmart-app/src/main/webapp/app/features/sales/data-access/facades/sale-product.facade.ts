@@ -15,6 +15,8 @@ interface ExecuteAndReloadOptions {
   errorMessage: string;
   successEvent?: 'LINE_UPDATED' | 'LINE_REMOVED' | 'REMISE_UPDATED';
   clearErrorOnSuccess?: boolean;
+  /** Ligne visée : signalée « en cours » dans le panier jusqu'à la réponse. */
+  ligneId?: number;
 }
 
 /**
@@ -115,6 +117,9 @@ export class SaleProductFacade {
       {
         errorMessage: 'Erreur lors de la suppression de la ligne',
         successEvent: 'LINE_REMOVED',
+        // L'écran passe l'identifiant composite de la ligne ({ id, saleDate }) : le panier repère la
+        // ligne par son id.
+        ligneId: typeof saleLineId === 'object' ? saleLineId?.id : saleLineId,
       },
     );
   }
@@ -143,6 +148,7 @@ export class SaleProductFacade {
     this.executeAndReloadSale(this.apiService.updateItemQtySold(updatedLine, currentSale.saleId), {
       errorMessage: 'Erreur lors de la mise à jour de la quantité',
       successEvent: 'LINE_UPDATED',
+      ligneId: lineId,
     });
   }
 
@@ -164,6 +170,7 @@ export class SaleProductFacade {
     };
 
     this.store.setLoading(true);
+    this.store.marquerLigneEnCours(lineId);
 
     const saleType = this.store.saleType();
     const apiCall =
@@ -198,7 +205,10 @@ export class SaleProductFacade {
           });
           return EMPTY;
         }),
-        finalize(() => this.store.setLoading(false)),
+        finalize(() => {
+          this.store.setLoading(false);
+          this.store.libererLigne(lineId);
+        }),
       )
       .subscribe(sale => {
         this.store.setCurrentSale(sale);
@@ -226,6 +236,7 @@ export class SaleProductFacade {
 
     this.executeAndReloadSale(this.apiService.updateItemPrice(updatedLine, currentSale.saleId), {
       errorMessage: 'Erreur lors de la mise à jour du prix',
+      ligneId: lineId,
     });
   }
 
@@ -253,7 +264,7 @@ export class SaleProductFacade {
         },
         currentSale.saleId,
       ),
-      { errorMessage: 'Erreur lors de la mise à jour du remboursement de la ligne' },
+      { errorMessage: 'Erreur lors de la mise à jour du remboursement de la ligne', ligneId: lineId },
     );
   }
 
@@ -398,6 +409,10 @@ export class SaleProductFacade {
   /** Exécute une opération qui renvoie la vente recalculée, puis la pose dans le store. */
   private executeAndReloadSale(apiCall$: Observable<ISales>, options: ExecuteAndReloadOptions): void {
     this.store.setLoading(true);
+    const ligneId = options.ligneId;
+    if (ligneId != null) {
+      this.store.marquerLigneEnCours(ligneId);
+    }
 
     apiCall$
       .pipe(
@@ -407,7 +422,12 @@ export class SaleProductFacade {
           this.store.setError(options.errorMessage);
           return EMPTY;
         }),
-        finalize(() => this.store.setLoading(false)),
+        finalize(() => {
+          this.store.setLoading(false);
+          if (ligneId != null) {
+            this.store.libererLigne(ligneId);
+          }
+        }),
       )
       .subscribe(sale => {
         this.store.setCurrentSale(sale);

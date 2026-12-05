@@ -12,6 +12,7 @@
 import { expect, test as setup } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { assurerStockRayon } from '../src/actions';
 import { FICHIER_SESSION, IDENTIFIANTS } from '../src/config';
 
 setup("ouvrir une session et l'enregistrer", async ({ page }) => {
@@ -38,4 +39,23 @@ setup("ouvrir une session et l'enregistrer", async ({ page }) => {
 
   mkdirSync(dirname(FICHIER_SESSION), { recursive: true });
   await page.context().storageState({ path: FICHIER_SESSION });
+
+  // Les produits que les parcours vendent le plus (DOLIPRANE 500 mg y figure 36 fois) : le stock de
+  // démonstration, une dizaine de boîtes, ne tenait pas une campagne. Épuisé en cours de route, il faisait
+  // échouer d'un coup une dizaine de parcours qui ne testent pas le stock (ajout au panier refusé). Le
+  // réassort passe par un ajustement de l'application et ne baisse jamais un stock déjà suffisant.
+  for (const [produit, quantite] of REASSORT_DE_CAMPAGNE) {
+    await assurerStockRayon(page, produit, quantite);
+  }
 });
+
+const REASSORT_DE_CAMPAGNE: [string, number][] = [
+  ['DOLIPRANE 500 mg', 100],
+  ['PARACETAMOL TEVA 500 mg', 50],
+  ['ARNICA MONTANA 20DH WELEDA', 50],
+  ['ADVIL 200 mg', 30],
+  ['AMOXICILLINE TEVA 1 g', 20],
+  ['ATORVASTATINE VIATRIS SANTE 80 mg', 20],
+  ['ARNICA MONTANA TEINTURE MERE BOIRON', 20],
+  ['FORMICA RUFA COMPOSE BOIRON', 20],
+];

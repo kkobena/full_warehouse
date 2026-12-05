@@ -3,9 +3,11 @@ package com.kobe.warehouse.service.cash_register;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kobe.warehouse.domain.AppUser;
+import com.kobe.warehouse.domain.CashFund;
 import com.kobe.warehouse.domain.CashRegister;
 import com.kobe.warehouse.domain.CashRegisterItem;
 import com.kobe.warehouse.domain.PaymentMode;
+import com.kobe.warehouse.domain.Ticketing;
 import com.kobe.warehouse.domain.enumeration.PaymentGroup;
 import com.kobe.warehouse.domain.enumeration.TypeFinancialTransaction;
 import com.kobe.warehouse.service.cash_register.dto.CashRegisterDTO;
@@ -65,6 +67,39 @@ class CashRegisterEstimationTest {
                 ligne(TypeFinancialTransaction.REGLEMENT_DIFFERE, 5_000L)));
 
         assertThat(caisse.getEstimateAmount()).isEqualTo(125_000L);
+    }
+
+    /**
+     * Cas relevé sur la base de démonstration : le tiroir compté (157 635) est exactement le fond (50 000)
+     * plus les espèces (107 635). L'écart annoncé était de 43 127 — le règlement par carte de 6 873 retranché
+     * à tort, le fond oublié.
+     */
+    @Test
+    @DisplayName("l'écart oppose le billetage au fond plus les seules espèces : une vente par carte n'y entre pas")
+    void ecartSurLesSeulesEspeces() {
+        CashRegister entite = caisseAvec(
+                ligne(TypeFinancialTransaction.CASH_SALE, 107_635),
+                new CashRegisterItem()
+                        .setTypeFinancialTransaction(TypeFinancialTransaction.CASH_SALE)
+                        .setAmount(6_873L)
+                        .setPaymentMode(new PaymentMode().code("CB").group(PaymentGroup.CB)));
+        entite.setCashFund(new CashFund().setAmount(50_000));
+        entite.setTicketing(new Ticketing().setTotalAmount(157_635));
+
+        CashRegisterDTO caisse = new CashRegisterDTO(entite);
+
+        assertThat(caisse.getEspecesAttendues()).isEqualTo(157_635L);
+        assertThat(caisse.getGap()).isZero();
+    }
+
+    @Test
+    @DisplayName("une caisse fermée sans mouvement, comptée au montant de son fond, est juste")
+    void caisseSansMouvementJuste() {
+        CashRegister entite = caisseAvec();
+        entite.setCashFund(new CashFund().setAmount(50_000));
+        entite.setTicketing(new Ticketing().setTotalAmount(50_000));
+
+        assertThat(new CashRegisterDTO(entite).getGap()).isZero();
     }
 
     private static CashRegister caisseAvec(CashRegisterItem... lignes) {

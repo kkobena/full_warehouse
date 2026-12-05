@@ -52,6 +52,7 @@ import com.kobe.warehouse.service.dto.ThirdPartySaleLineDTO;
 import com.kobe.warehouse.service.dto.TiersPayantDto;
 import com.kobe.warehouse.service.dto.UserDTO;
 import com.kobe.warehouse.service.report.SaleInvoiceReportService;
+import com.kobe.warehouse.service.scheduler.PurgeVentesEnAttenteJob;
 import com.kobe.warehouse.service.stock.dto.StockDepotExportDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
@@ -66,6 +67,7 @@ import jakarta.persistence.criteria.SetJoin;
 import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -80,6 +82,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.tuple.Pair;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -106,6 +109,7 @@ public class SaleDataService {
     private final ReceiptPrinterService receiptPrinterService;
     private final SalesRepository salesRepository;
     private final StorageService storageService;
+    private final Duration delaiInactivite;
 
     public SaleDataService(
             EntityManager em,
@@ -114,7 +118,8 @@ public class SaleDataService {
             ThirdPartySaleLineRepository thirdPartySaleLineRepository,
             ReceiptPrinterService receiptPrinterService,
             SalesRepository salesRepository,
-            StorageService storageService) {
+            StorageService storageService,
+            @Value(PurgeVentesEnAttenteJob.DELAI_INACTIVITE) Duration delaiInactivite) {
 
         this.em = em;
 
@@ -126,6 +131,7 @@ public class SaleDataService {
         this.receiptPrinterService = receiptPrinterService;
         this.salesRepository = salesRepository;
         this.storageService = storageService;
+        this.delaiInactivite = delaiInactivite;
     }
 
     private static SaleDTO mapRowToSaleDTO(Object[] row) {
@@ -318,6 +324,12 @@ public class SaleDataService {
         return storageService.getUser();
     }
 
+    /** Filtre de date d'une liste de préventes ou de devis. */
+    @FunctionalInterface
+    private interface FiltreDate {
+        Predicate appliquer(Root<Sales> root, CriteriaBuilder cb);
+    }
+
     public List<SaleDTO> allPrevente(
             String query,
             String type,
@@ -326,62 +338,87 @@ public class SaleDataService {
             LocalDate fromDate,
             LocalDate toDate,
             boolean excludeDepot) {
+        return listerPreventes(
+                query,
+                type,
+                userId,
+                statuts,
+                (root, cb) -> cb.between(root.get(Sales_.saleDate), fromDate, toDate),
+                excludeDepot);
+    }
+
+    /**
+     * Ventes en attente (en cours, mises en attente, préventes) : celles du jour, et celles de la veille
+     * encore actives — la vente commencée à 23 h et reprise après minuit. Une vente en attente reste
+     * visible tant que la purge du batch ({@code PurgeVentesEnAttenteJob}) ne peut pas la supprimer.
+     */
+    public List<SaleDTO> listerVentesEnAttente(
+            String query, String type, Integer userId, Set<SalesStatut> statuts, boolean excludeDepot) {
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDate jour = maintenant.toLocalDate();
+        LocalDateTime activesDepuis = maintenant.minus(delaiInactivite);
+        return listerPreventes(
+                query,
+                type,
+                userId,
+                statuts,
+                (root, cb) -> SalesRepository.predicatEnAttenteVisible(root, cb, jour, activesDepuis),
+                excludeDepot);
+    }
+
+    private List<SaleDTO> listerPreventes(
+            String query,
+            String type,
+            Integer userId,
+            Set<SalesStatut> statuts,
+            FiltreDate filtreDate,
+            boolean excludeDepot) {
         if (!StringUtils.hasLength(type) || type.equals(EntityConstant.TOUT)) {
-            return allPreventes(query, userId, statuts, fromDate, toDate, excludeDepot);
+            return allPreventes(query, userId, statuts, filtreDate, excludeDepot);
         }
         if (type.equals(EntityConstant.VNO)) {
-            return allPreventeVNO(query, userId, statuts, fromDate, toDate);
+            return allPreventeVNO(query, userId, statuts, filtreDate);
         } else {
-            return allPreventeVO(query, userId, statuts, fromDate, toDate, excludeDepot);
+            return allPreventeVO(query, userId, statuts, filtreDate, excludeDepot);
         }
     }
 
-    public List<SaleDTO> allPreventeVNO(
-            String query, Integer userId, Set<SalesStatut> statuts, LocalDate fromDate, LocalDate toDate) {
+    private List<SaleDTO> allPreventeVNO(
+            String query, Integer userId, Set<SalesStatut> statuts, FiltreDate filtreDate) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Sales> cq = cb.createQuery(Sales.class);
         Root<Sales> root = cq.from(Sales.class);
         Root<CashSale> cashSaleRoot = cb.treat(root, CashSale.class);
         cq.select(cashSaleRoot).distinct(true).orderBy(cb.desc(root.get(CashSale_.updatedAt)));
         List<Predicate> predicates = new ArrayList<>();
-        predicatesPrevente(query, predicates, cb, root, userId, statuts, fromDate, toDate, true);
+        predicatesPrevente(query, predicates, cb, root, userId, statuts, filtreDate, true);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Sales> q = em.createQuery(cq);
         return q.getResultList().stream().map(this::buildSaleDTO).toList();
     }
 
-    public List<SaleDTO> allPreventes(
-            String query,
-            Integer userId,
-            Set<SalesStatut> statuts,
-            LocalDate fromDate,
-            LocalDate toDate,
-            boolean excludeDepot) {
+    private List<SaleDTO> allPreventes(
+            String query, Integer userId, Set<SalesStatut> statuts, FiltreDate filtreDate, boolean excludeDepot) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Sales> cq = cb.createQuery(Sales.class);
         Root<Sales> root = cq.from(Sales.class);
         cq.select(root).distinct(true).orderBy(cb.desc(root.get(Sales_.updatedAt)));
         List<Predicate> predicates = new ArrayList<>();
-        predicatesPrevente(query, predicates, cb, root, userId, statuts, fromDate, toDate, excludeDepot);
+        predicatesPrevente(query, predicates, cb, root, userId, statuts, filtreDate, excludeDepot);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Sales> q = em.createQuery(cq);
         return q.getResultList().stream().map(this::buildSaleDTO).toList();
     }
 
-    public List<SaleDTO> allPreventeVO(
-            String query,
-            Integer userId,
-            Set<SalesStatut> statuts,
-            LocalDate fromDate,
-            LocalDate toDate,
-            boolean excludeDepot) {
+    private List<SaleDTO> allPreventeVO(
+            String query, Integer userId, Set<SalesStatut> statuts, FiltreDate filtreDate, boolean excludeDepot) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Sales> cq = cb.createQuery(Sales.class);
         Root<Sales> root = cq.from(Sales.class);
         Root<ThirdPartySales> thirdPartySalesRoot = cb.treat(root, ThirdPartySales.class);
         cq.select(thirdPartySalesRoot).distinct(true).orderBy(cb.desc(root.get(ThirdPartySales_.updatedAt)));
         List<Predicate> predicates = new ArrayList<>();
-        predicatesPrevente(query, predicates, cb, root, userId, statuts, fromDate, toDate, excludeDepot);
+        predicatesPrevente(query, predicates, cb, root, userId, statuts, filtreDate, excludeDepot);
         cq.where(cb.and(predicates.toArray(new Predicate[0])));
         TypedQuery<Sales> q = em.createQuery(cq);
         return q.getResultList().stream().map(this::buildSaleDTO).toList();
@@ -394,8 +431,7 @@ public class SaleDataService {
             Root<Sales> root,
             Integer userId,
             Set<SalesStatut> statuts,
-            LocalDate fromDate,
-            LocalDate toDate,
+            FiltreDate filtreDate,
             boolean excludeDepot) {
         Join<Sales, AppUser> userJoin = root.join(Sales_.user);
         Join<AppUser, Magasin> magasinJoin = userJoin.join(AppUser_.magasin);
@@ -418,7 +454,7 @@ public class SaleDataService {
         }
 
         predicates.add(root.get(Sales_.statut).in(statuts));
-        predicates.add(cb.between(root.get(Sales_.saleDate), fromDate, toDate));
+        predicates.add(filtreDate.appliquer(root, cb));
         if (excludeDepot) {
             predicates.add(cb.notEqual(root.type(), VenteDepot.class));
         }
@@ -1043,13 +1079,33 @@ public class SaleDataService {
         return q.getResultList();
     }
 
-    public long countPendingSales(Integer cashRegisterId) {
-        Specification<Sales> specification =
-                salesRepository.isActif().and(salesRepository.toDay()).and(salesRepository.notDepot());
-        if (cashRegisterId != null) {
-            specification = specification.and(salesRepository.hasCaissier(storageService.getUser()));
-        }
-        return salesRepository.count(specification);
+    /**
+     * Le badge des ventes en attente : exactement les ventes que la liste ({@link #listerVentesEnAttente})
+     * montre pour les mêmes paramètres — mêmes critères ({@code predicatesPrevente}), même fenêtre. Le
+     * compteur avait ses propres filtres (caissier au lieu du vendeur, ni magasin ni exclusion des ventes
+     * assurance sans client) et affichait des ventes que la liste ne montrait pas (« 5 » pour 3 lignes).
+     *
+     * @param userId le vendeur, comme le filtre de la liste (le front y passe le caissier connecté)
+     */
+    public long countPendingSales(Integer userId) {
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDate jour = maintenant.toLocalDate();
+        LocalDateTime activesDepuis = maintenant.minus(delaiInactivite);
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+        Root<Sales> root = cq.from(Sales.class);
+        List<Predicate> predicates = new ArrayList<>();
+        predicatesPrevente(
+                null,
+                predicates,
+                cb,
+                root,
+                userId,
+                EnumSet.of(SalesStatut.ACTIVE),
+                (r, c) -> SalesRepository.predicatEnAttenteVisible(r, c, jour, activesDepuis),
+                true);
+        cq.select(cb.count(root)).where(cb.and(predicates.toArray(new Predicate[0])));
+        return em.createQuery(cq).getSingleResult();
     }
 
     private record SaleDTOBuilder(SaleDTO dto) {

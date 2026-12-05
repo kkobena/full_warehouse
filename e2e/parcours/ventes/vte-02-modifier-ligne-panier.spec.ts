@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { ajouterAuPanier, assurerPanierVide } from '../../src/actions';
+import { ajouterAuPanier, assurerPanierVide, assurerStockRayon } from '../../src/actions';
 import { scenario } from '../../src/scenario';
 
 /**
@@ -16,6 +16,8 @@ scenario('VTE-02', async ({ etape, page }) => {
   const ligne = page.locator('tbody tr').filter({ visible: true }).first();
 
   // Mise en place hors étapes : le scénario commence panier servi, ce que VTE-01 couvre déjà.
+  // Les autres parcours vendent ce produit : sans réassort, passer à 5 ouvrait « Stock en réserve ».
+  await assurerStockRayon(page, produit, 10);
   await assurerPanierVide(page);
   await page.goto('/sales-home');
   await page.locator('#produitbox').fill(produit);

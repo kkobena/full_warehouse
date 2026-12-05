@@ -14,7 +14,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { InputNumberComponent, SwitchComponent } from '../../../../shared/ui';
+import { InputNumberComponent, SwitchComponent, ToucheComponent } from '../../../../shared/ui';
 import { IPaymentMode } from '../../../../shared/model/payment-mode.model';
 import { PaymentModeCode } from '../../../../shared/payment-mode';
 import { PaymentModeManagerService } from '../../services/payment-mode-manager.service';
@@ -49,7 +49,7 @@ const CHANGE_TOLERANCE_THRESHOLD = 5;
 @Component({
   selector: 'app-payment-mode',
 
-  imports: [CommonModule, FormsModule, InputNumberComponent, SwitchComponent, NgbDropdownModule, NgbTooltipModule],
+  imports: [CommonModule, FormsModule, InputNumberComponent, SwitchComponent, NgbDropdownModule, NgbTooltipModule, ToucheComponent],
   templateUrl: './payment-mode.component.html',
   styleUrls: ['./payment-mode.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

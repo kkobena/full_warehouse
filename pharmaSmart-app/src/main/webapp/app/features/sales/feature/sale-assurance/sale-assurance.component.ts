@@ -36,7 +36,11 @@ import { FormAyantDroitComponent } from '../../../../entities/customer/form-ayan
 import { AddComplementaireComponent } from '../../ui/add-complementaire/add-complementaire.component';
 import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
 import { PaymentCompleteEvent, PaymentModeComponent } from '../../ui/payment-mode/payment-mode.component';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleLifecycleFacade } from '../../data-access/facades/sale-lifecycle.facade';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
+import { SaleCustomerFacade } from '../../data-access/facades/sale-customer.facade';
+import { SalePaymentFacade } from '../../data-access/facades/sale-payment.facade';
 import { CustomerSearchService } from '../../data-access/services/customer-search.service';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
@@ -62,7 +66,7 @@ import { PlanificateurFocus } from '../../data-access/services/planificateur-foc
  *
  * Responsabilités :
  * - Orchestrer les composants UI pour les ventes ASSURANCE
- * - Gérer la logique métier via SalesFacade
+ * - Gérer la logique métier via le store et les sous-façades (cycle, produits, client, paiement)
  * - Gérer les tiers payants (part assurée/part client)
  * - CLIENT OBLIGATOIRE dès le départ
  * - Gérer la navigation et les erreurs
@@ -91,6 +95,8 @@ import { PlanificateurFocus } from '../../data-access/services/planificateur-foc
 })
 export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
+  /** Le panier : F8 / Alt+R y ouvrent la remise. */
+  private readonly listeProduits = viewChild(ProductListComponent);
   readonly quantityComponent = computed(() => {
     const section = this.productSearchComponent();
     if (!section) {
@@ -138,9 +144,13 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   });
   private readonly confirmDialog = inject(NgbConfirmDialogService);
   // Services
-  protected facade = inject(SalesFacade);
+  protected readonly store = inject(SalesStore);
+  private readonly lifecycleFacade = inject(SaleLifecycleFacade);
+  private readonly productFacade = inject(SaleProductFacade);
+  private readonly customerFacade = inject(SaleCustomerFacade);
+  private readonly paymentFacade = inject(SalePaymentFacade);
   // State depuis le store (signals computed)
-  currentSale = this.facade.currentSale;
+  currentSale = this.store.currentSale;
   thirdPartyDetails = computed(() => {
     const sale = this.currentSale();
     const items = sale?.thirdPartySaleLines || [];
@@ -152,19 +162,15 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
         }))
       : null;
   });
-  selectedCustomer = this.facade.selectedCustomer;
-  selectedAyantDroit = this.facade.selectedAyantDroit;
-  selectedProduct = this.facade.selectedProduct;
-  salesLines = this.facade.salesLines;
-  totalAmount = this.facade.totalAmount;
-  discountAmount = this.facade.discountAmount;
-  taxAmount = this.facade.taxAmount;
-  netAmount = this.facade.netAmount;
-  amountToBePaid = this.facade.amountToBePaid;
-  canSaveSale = this.facade.canSave;
-  hasCustomer = this.facade.hasCustomer;
-  isAvoir = this.facade.isAvoir;
-  isSaving = this.facade.isSaving;
+  selectedCustomer = this.store.selectedCustomer;
+  selectedAyantDroit = this.store.selectedAyantDroit;
+  selectedProduct = this.store.selectedProduct;
+  salesLines = this.store.salesLines;
+  canSaveSale = this.store.canSave;
+  hasCustomer = this.store.hasCustomer;
+  isAvoir = this.store.isAvoir;
+  isSaving = this.store.isSaving;
+  protected readonly lignesEnCours = this.store.lignesEnCours;
   private customerSearchService = inject(CustomerSearchService);
   private authorizationService = inject(AuthorizationService);
   private notificationService = inject(NotificationService);
@@ -185,7 +191,8 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   private readonly caisseOuverteIci = signal(false);
   // ===== Product Handling Mixin =====
   private productHandling = createProductHandling({
-    facade: this.facade,
+    store: this.store,
+    productFacade: this.productFacade,
     customerDisplay: this.customerDisplay,
     notificationService: this.notificationService,
     host: this,
@@ -194,21 +201,23 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       customerRequiredMessage: "Veuillez sélectionner un client assuré avant d'ajouter des produits",
       saleType: 'ASSURANCE',
     },
-    selectedProduct: this.facade.selectedProduct,
-    currentSale: this.facade.currentSale,
+    selectedProduct: this.store.selectedProduct,
+    currentSale: this.store.currentSale,
     hasCustomer: this.hasCustomer,
-    createSale: (line: ISalesLine) => this.facade.createAssuranceSale(line),
-    addProduct: (line: ISalesLine) => this.facade.onAddProduitCarnet(line),
+    createSale: (line: ISalesLine) => this.lifecycleFacade.createAssuranceSale(line),
+    addProduct: (line: ISalesLine) => this.productFacade.onAddProduitCarnet(line),
   });
 
   // ===== Force Stock Handling Mixin =====
   private forceStockHandling = createForceStockHandling({
-    facade: this.facade,
+    store: this.store,
+    lifecycleFacade: this.lifecycleFacade,
+    productFacade: this.productFacade,
     authorizationService: this.authorizationService,
     config: { saleType: 'ASSURANCE' },
-    currentSale: this.facade.currentSale,
-    loading: this.facade.loading,
-    lastError: this.facade.lastError,
+    currentSale: this.store.currentSale,
+    loading: this.store.loading,
+    lastError: this.store.error,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     forceStockContext: this.forceStockContext,
     getConfirmDialog: () => this.confirmDialog,
@@ -216,26 +225,27 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
     // Équivalent choisi en cas de rupture : ajouté par le circuit ordinaire, avec la quantité demandée.
     ajouterSubstitut: (produit, quantite) => this.productHandling.addProductToSale(produit, quantite),
     operations: {
-      createSale: (line: ISalesLine) => this.facade.createAssuranceSale(line),
-      addProduct: (line: ISalesLine) => this.facade.onAddProduitCarnet(line),
+      createSale: (line: ISalesLine) => this.lifecycleFacade.createAssuranceSale(line),
+      addProduct: (line: ISalesLine) => this.productFacade.onAddProduitCarnet(line),
     },
   });
 
   // ===== Deconditionnement Handling Mixin =====
   private deconditionnementHandling = createDeconditionnementHandling({
-    facade: this.facade,
+    store: this.store,
+    productFacade: this.productFacade,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     getConfirmDialog: () => this.confirmDialog,
     resetProductSelection: () => this.productHandling.resetProductSelection(),
     operations: {
-      createSale: (line: ISalesLine) => this.facade.createAssuranceSale(line),
-      addProduct: (line: ISalesLine) => this.facade.onAddProduitCarnet(line),
+      createSale: (line: ISalesLine) => this.lifecycleFacade.createAssuranceSale(line),
+      addProduct: (line: ISalesLine) => this.productFacade.onAddProduitCarnet(line),
     },
   });
 
   // ===== Payment Handling Mixin =====
   private paymentHandling = createPaymentHandling({
-    facade: this.facade,
+    paymentFacade: this.paymentFacade,
     notificationService: this.notificationService,
     customerDisplay: this.customerDisplay,
     config: {
@@ -243,7 +253,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       toleranceThreshold: 5, // Seuil de 5 FCFA pour CARNET
       allowDiffere: true,
     },
-    currentSale: this.facade.currentSale,
+    currentSale: this.store.currentSale,
     canSave: this.canSave,
     isCashRegisterOpen: this.isCashRegisterOpenSignal,
     getPaymentModeComponent: () => {
@@ -272,13 +282,13 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
 
     onPaymentSuccess() {},
     // Fonction de sauvegarde personnalisée pour ASSURANCE
-    customSaveSale: payments => this.facade.saveAssuranceSale(payments),
+    customSaveSale: payments => this.paymentFacade.saveAssuranceSale(payments),
     onDiffereConfirmed: () => this.handleDiffereConfirmed(),
   });
 
   // ===== Customer Handling Mixin =====
   private customerHandling = createCustomerHandling({
-    facade: this.facade,
+    customerFacade: this.customerFacade,
     customerSearchService: this.customerSearchService,
     notificationService: this.notificationService,
     modalService: this.modalService,
@@ -287,7 +297,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       customerRequired: true, // Client obligatoire pour vente assurance
       customerRequiredMessage: 'Un client assuré est obligatoire pour une vente ASSURANCE',
     },
-    selectedCustomer: this.facade.selectedCustomer,
+    selectedCustomer: this.store.selectedCustomer,
     customers: this.customers,
     customerListComponent: AssuredCustomerListModalComponent,
     customerFormComponent: AssureFormStepComponent,
@@ -295,15 +305,15 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       // Créer la vente si elle n'existe pas
       const currentSale = this.currentSale();
       if (!currentSale?.saleId) {
-        this.facade.initializeAssuranceSale();
+        this.lifecycleFacade.initializeAssuranceSale();
         // Définir le client après l'initialisation
-        this.facade.setCustomer(customer);
+        this.customerFacade.setCustomer(customer);
         //   this.currentSale();
       }
 
       // Mettre à jour les tiers payants via la facade
       if (customer.tiersPayants && customer.tiersPayants.length > 0) {
-        this.facade.updateSaleTiersPayants(customer.tiersPayants);
+        this.customerFacade.updateSaleTiersPayants(customer.tiersPayants);
       }
 
       // Initialiser les tiers payants dans le composant UI (remplace l'ancien effect)
@@ -335,6 +345,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       openOrdonnances: () => this.ouvrirOrdonnances(),
       addAyantDroit: () => this.ajouterAyantDroitAuClavier(),
       focusPayment: () => this.paymentModeComponent()?.focusFirstMode(),
+      applyDiscount: () => this.listeProduits()?.ouvrirRemise(),
       printReceipt: () => this.onPrint(),
       saveAsPresale: () => this.onSaveAsPresale(true),
       savePresale: () => this.onSaveAsPresale(false),
@@ -342,7 +353,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   );
   // ===== Sale Lifecycle Mixin =====
   private lifecycle = createSaleLifecycle({
-    facade: this.facade,
+    store: this.store,
     destroyRef: this.destroyRef,
     productHandling: this.productHandling,
     resetForNewSale: () => this.resetForNewSale(),
@@ -373,16 +384,16 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   ngOnInit(): void {
     // Initialiser une vente ASSURANCE
 
-    this.facade.initializeAssuranceSale();
+    this.lifecycleFacade.initializeAssuranceSale();
 
     // Initialize typePrescription with default value
-    this.facade.setTypePrescription('PRESCRIPTION');
+    this.store.setTypePrescription('PRESCRIPTION');
 
     // Initialiser les souscriptions communes via le mixin lifecycle
     this.lifecycle.initializeSubscriptions();
 
     // Souscription spécifique: ajout de tiers payant complémentaire (uniquement ASSURANCE)
-    this.facade.tiersPayantAddedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(newTiersPayant => {
+    this.store.tiersPayantAddedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(newTiersPayant => {
       const currentSale = this.currentSale();
       if (currentSale?.saleId) {
         // Vente existe sur le backend: utiliser les tiers payants de la vente rechargée
@@ -413,13 +424,13 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
    */
   /** Fiche client en panneau, sans quitter la vente ; « Re-délivrer » y présélectionne le produit. */
   protected ouvrirOrdonnances(): void {
-    if (!this.ordonnancePanel.ouvrir(this.facade.selectedCustomer()?.id)) {
+    if (!this.ordonnancePanel.ouvrir(this.store.selectedCustomer()?.id)) {
       this.notificationService.warning('Aucun client sélectionné');
     }
   }
 
   protected ouvrirFicheClient(): void {
-    if (!this.ficheClient.ouvrir(this.facade.selectedCustomer()?.id)) {
+    if (!this.ficheClient.ouvrir(this.store.selectedCustomer()?.id)) {
       this.notificationService.warning('Aucun client sélectionné');
     }
   }
@@ -491,26 +502,26 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
 
   onLineQuantityChanged(event: { line: ISalesLine; newQty: number }): void {
     if (event.line && event.line.id) {
-      this.facade.updateLineQuantitySold(event.line.id, event.newQty);
+      this.productFacade.updateLineQuantitySold(event.line.id, event.newQty);
     }
   }
 
   onLineQuantityRequestedChanged(event: { line: ISalesLine; newQty: number }): void {
     if (event.line && event.line.id) {
-      this.facade.updateLineQuantityRequested(event.line.id, event.newQty);
+      this.productFacade.updateLineQuantityRequested(event.line.id, event.newQty);
     }
     // Focus géré via souscription à lineUpdatedSuccess$
   }
 
   onPrixNegocieAjoute(line: ISalesLine): void {
     if (line.id) {
-      this.facade.recalculerLigne(line.id);
+      this.productFacade.recalculerLigne(line.id);
     }
   }
 
   onLineNonRembourseChanged(event: { line: ISalesLine; nonRembourse: boolean }): void {
     if (event.line.id) {
-      this.facade.updateLineNonRembourse(event.line.id, event.nonRembourse);
+      this.productFacade.updateLineNonRembourse(event.line.id, event.nonRembourse);
     }
   }
 
@@ -520,7 +531,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
 
   onLineRemoved(line: ISalesLine): void {
     if (line && line.id) {
-      this.facade.removeSalesLine(line.id);
+      this.store.removeSalesLine(line.id);
     }
   }
 
@@ -534,20 +545,20 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
     const saleId = this.currentSale()?.id;
     const saleType = this.selectedSaleType();
     if (this.authorizationService.canDeleteProduct()) {
-      this.facade.removeLine(event.line.saleLineId);
+      this.productFacade.removeLine(event.line.saleLineId);
     } else {
       this.authorizationService
         .requestDeleteProductAuthorization(saleId, saleType)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(authorized => {
           if (authorized && event.line.saleLineId) {
-            this.facade.removeLine(event.line.saleLineId);
+            this.productFacade.removeLine(event.line.saleLineId);
           }
         });
     }
 
     if (event.line && event.line.id) {
-      this.facade.removeSalesLine(event.line.id);
+      this.store.removeSalesLine(event.line.id);
     }
   }
 
@@ -605,7 +616,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   onAssureBeneficiaire(): void {
     const customer = this.selectedCustomer();
     if (customer) {
-      this.facade.setAyantDroit(customer);
+      this.customerFacade.setAyantDroit(customer);
     }
   }
 
@@ -628,7 +639,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
         },
         (ayantDroit: ICustomer) => {
           if (ayantDroit?.id) {
-            this.facade.setAyantDroit(ayantDroit);
+            this.customerFacade.setAyantDroit(ayantDroit);
           }
           this.productHandling.focusProductSearch();
         },
@@ -668,7 +679,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
         if (newTiersPayant) {
           // Utiliser la facade pour ajouter le tiers payant (appel API si vente existe)
           // L'update UI se fait dans l'abonnement à tiersPayantAddedSuccess$
-          this.facade.addTiersPayantToSale(newTiersPayant);
+          this.customerFacade.addTiersPayantToSale(newTiersPayant);
         }
       },
       'xl',
@@ -683,7 +694,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
         // Si la vente existe (saleId), utiliser la facade pour appeler l'API
         // Cela permet au backend de recalculer les montants
         if (currentSale?.saleId) {
-          this.facade.removeTiersPayantFromSale(tiersPayant, () => {
+          this.customerFacade.removeTiersPayantFromSale(tiersPayant, () => {
             this.removeTiersPayantLocally(tiersPayant);
           });
         } else {
@@ -698,7 +709,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
 
   onTiersPayantsChanged(tiersPayants: IClientTiersPayant[]): void {
     // Utiliser la facade pour mettre à jour les tiers payants de manière réactive
-    this.facade.updateSaleTiersPayants(tiersPayants);
+    this.customerFacade.updateSaleTiersPayants(tiersPayants);
   }
 
   onRemiseSelected(remise: IRemise): void {
@@ -709,14 +720,14 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
     }
 
     if (this.authorizationService.canApplyDiscount()) {
-      this.facade.updateRemise(remise);
+      this.productFacade.updateRemise(remise);
     } else {
       this.authorizationService
         .requestDiscountAuthorization(currentSale.id, this.selectedSaleType())
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(authorized => {
           if (authorized) {
-            this.facade.updateRemise(remise);
+            this.productFacade.updateRemise(remise);
           }
         });
     }
@@ -730,7 +741,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
 
     const doRemove = () => {
       this.confirmDialog.onConfirm(
-        () => this.facade.updateRemise(undefined),
+        () => this.productFacade.updateRemise(undefined),
         'Supprimer la remise',
         'Voulez-vous vraiment supprimer la remise appliquée ?',
         undefined,
@@ -783,14 +794,14 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
   }
 
   onSaveAndPrint(): void {
-    this.facade.setPrintReceipt(true);
+    this.store.setPrintReceipt(true);
     this.onSave();
   }
 
   onPrint(): void {
     const sale = this.currentSale();
     if (sale?.saleId) {
-      this.facade.printCurrentSale();
+      this.paymentFacade.printCurrentSale();
     } else {
       this.notificationService.error("La vente doit être enregistrée d'abord", 'Impression impossible');
     }
@@ -808,7 +819,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       return;
     }
 
-    this.facade.putOnStandby();
+    this.paymentFacade.putOnStandby();
   }
 
   // ============================================
@@ -825,7 +836,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       return;
     }
 
-    this.facade
+    this.paymentFacade
       .finalizePresale(sale, transform)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -846,7 +857,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
 
     // Confirmer avant d'annuler (comportement identique à sale-carnet)
     this.confirmDialog.onConfirm(
-      () => this.facade.cancelSale(),
+      () => this.lifecycleFacade.cancelSale(),
       'Annulation de la vente',
       'Êtes-vous sûr de vouloir annuler cette vente ?',
     );
@@ -887,7 +898,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       },
       (newAyantDroit: ICustomer) => {
         if (newAyantDroit) {
-          this.facade.setAyantDroit(newAyantDroit);
+          this.customerFacade.setAyantDroit(newAyantDroit);
           this.productHandling.focusProductSearch();
         }
       },
@@ -906,13 +917,13 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
    */
   private setupSavingStateEffect(): void {
     effect(() => {
-      const active = this.facade.loading() || this.isSaving();
+      const active = this.store.loading() || this.isSaving();
       active ? this.spinner.show('sale-spinner') : this.spinner.hide('sale-spinner');
     });
   }
 
   private handleDiffereConfirmed(): void {
-    const currentSale = this.facade.currentSale();
+    const currentSale = this.store.currentSale();
     if (!currentSale) {
       return;
     }
@@ -942,8 +953,8 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       },
       (updatedCustomer: ICustomer) => {
         if (updatedCustomer) {
-          this.facade.setCustomer(updatedCustomer);
-          this.facade.updateSaleTiersPayants(updatedCustomer.tiersPayants || []);
+          this.customerFacade.setCustomer(updatedCustomer);
+          this.customerFacade.updateSaleTiersPayants(updatedCustomer.tiersPayants || []);
           this.insuranceDataBar()?.initializeFromCustomer(updatedCustomer);
           this.insuranceDataBar()?.focusFirstBon();
         }
@@ -973,7 +984,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
       },
       (updatedAyantDroit: ICustomer) => {
         if (updatedAyantDroit) {
-          this.facade.setAyantDroit(updatedAyantDroit);
+          this.customerFacade.setAyantDroit(updatedAyantDroit);
         }
       },
       'xl',
@@ -1025,7 +1036,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
     // Mettre à jour les tiers payants dans la vente AVANT de sauvegarder
     // Ceci garantit que les numBon sont synchronisés même si l'événement est asynchrone
 
-    this.facade.updateSaleTiersPayants(tiersPayantsFromInputs);
+    this.customerFacade.updateSaleTiersPayants(tiersPayantsFromInputs);
 
     return true;
   }
@@ -1052,7 +1063,7 @@ export class SaleAssuranceComponent implements OnInit, SaleTabHost {
     this.selectedLineId.set(null);
     this.customers.set([]);
     this.isDiffere.set(false);
-    this.facade.resetCurrentSale();
+    this.store.resetCurrentSale();
     this.switchToComptant.emit();
   }
 

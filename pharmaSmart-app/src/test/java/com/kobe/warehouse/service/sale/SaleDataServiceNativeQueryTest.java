@@ -84,7 +84,7 @@ class SaleDataServiceNativeQueryTest {
         Magasin magasin = new Magasin();
         magasin.setId(12);
         user.setMagasin(magasin);
-        when(storageService.getUser()).thenReturn(user);
+        org.mockito.Mockito.lenient().when(storageService.getUser()).thenReturn(user);
         service = new SaleDataService(
                 entityManager,
                 invoiceService,
@@ -92,7 +92,8 @@ class SaleDataServiceNativeQueryTest {
                 thirdPartyLineRepository,
                 printerService,
                 salesRepository,
-                storageService);
+                storageService,
+                java.time.Duration.ofHours(4));
     }
 
     @Test
@@ -250,24 +251,9 @@ class SaleDataServiceNativeQueryTest {
                         org.springframework.data.domain.PageRequest.of(0, 20))
                 .isEmpty());
 
-        Specification<com.kobe.warehouse.domain.Sales> active = org.mockito.Mockito.mock(Specification.class);
-        Specification<com.kobe.warehouse.domain.Sales> today = org.mockito.Mockito.mock(Specification.class);
-        Specification<com.kobe.warehouse.domain.Sales> noDepot = org.mockito.Mockito.mock(Specification.class);
-        Specification<com.kobe.warehouse.domain.Sales> first = org.mockito.Mockito.mock(Specification.class);
-        Specification<com.kobe.warehouse.domain.Sales> base = org.mockito.Mockito.mock(Specification.class);
-        Specification<com.kobe.warehouse.domain.Sales> cashier = org.mockito.Mockito.mock(Specification.class);
-        Specification<com.kobe.warehouse.domain.Sales> withCashier = org.mockito.Mockito.mock(Specification.class);
-        when(salesRepository.isActif()).thenReturn(active);
-        when(salesRepository.toDay()).thenReturn(today);
-        when(active.and(today)).thenReturn(first);
-        when(salesRepository.notDepot()).thenReturn(noDepot);
-        when(first.and(noDepot)).thenReturn(base);
-        when(salesRepository.hasCaissier(user)).thenReturn(cashier);
-        when(base.and(cashier)).thenReturn(withCashier);
-        when(salesRepository.count(withCashier)).thenReturn(4L);
+        // Le compteur des ventes en attente passe par les critères de la liste (Criteria API) : couvert
+        // par SaleDataServiceIntegrationTest, sur PostgreSQL.
         when(lineRepository.findAllByQuantityAvoirGreaterThan(0)).thenReturn(List.of());
-
-        assertEquals(4L, service.countPendingSales(3));
         assertTrue(service.getAllAvoirs().isEmpty());
     }
 

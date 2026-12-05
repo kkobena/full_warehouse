@@ -2206,6 +2206,15 @@ SELECT pg_temp.verif_compte('remises', 'Tarif négocié CNAM du produit de VTE-5
        AND tp.name = 'CNAM' AND ptp.prix_type = 'REFERENCE' AND ptp.enabled
 $q$, 1);
 
+-- Et son assuré a de quoi être remboursé : plafonné, il verrait sa part CNAM tomber à zéro.
+SELECT pg_temp.verif_vide('remises', 'Assuré de VTE-53 sous son plafond CNAM', $q$
+    SELECT 1 FROM client_tiers_payant ctp
+      JOIN tiers_payant tp ON tp.id = ctp.tierspayant_id
+     WHERE ctp.num = 'CNAM01-000050'
+       AND tp.plafond_conso_client IS NOT NULL
+       AND coalesce(ctp.conso_mensuelle, 0) + 3420 > tp.plafond_conso_client
+$q$);
+
 -- ===========================================================================
 -- FACTURATION TIERS-PAYANT
 -- ===========================================================================

@@ -40,14 +40,14 @@ public interface CashRegisterRepository
      */
     @Query(
             value =
-                    "SELECT SUM(p.paid_amount) as paidAmount,SUM(p.reel_amount) as reelAmount,p.payment_mode_code as paymentModeCode,md.libelle as paymentModeLibelle,p.type_transaction AS typeTransaction"
+                    "SELECT SUM(p.paid_amount) as paidAmount,SUM(p.reel_amount) as reelAmount,p.payment_mode_code as paymentModeCode,md.libelle as paymentModeLibelle,md.payment_group as paymentGroup,p.type_transaction AS typeTransaction"
                             + " FROM payment_transaction p"
                             + " JOIN sales s ON s.id = p.sale_id AND s.sale_date = p.sale_date"
                             + " JOIN payment_mode md ON p.payment_mode_code = md.code"
                             + " WHERE p.cash_register_id = :cashRegisterId AND p.sale_id IS NOT NULL"
                             + " AND s.ca IN (:categorieChiffreAffaires) AND s.cash_register_id = :cashRegisterId"
                             + " AND s.statut IN (:statuts)"
-                            + " GROUP BY p.payment_mode_code, md.libelle, p.type_transaction",
+                            + " GROUP BY p.payment_mode_code, md.libelle, md.payment_group, p.type_transaction",
             nativeQuery = true)
     List<CashRegisterVenteSpecialisation> findCashRegisterSalesDataById(
             @Param("cashRegisterId") Integer cashRegisterId,
@@ -56,58 +56,13 @@ public interface CashRegisterRepository
 
     @Query(
             value =
-                    "SELECT SUM(p.paid_amount) as paidAmount,SUM(p.reel_amount) as reelAmount,p.payment_mode_code as paymentModeCode,md.libelle as paymentModeLibelle,p.type_transaction  AS typeTransaction FROM payment_transaction p JOIN cash_register cr on cr.id = p.cash_register_id"
-                            + " JOIN payment_mode md ON p.payment_mode_code = md.code  WHERE p.dtype NOT IN(:transactionTypes) AND cr.id=:cashRegisterId AND  p.categorie_ca IN (:categorieChiffreAffaires) GROUP BY p.payment_mode_code,md.libelle,p.type_transaction",
+                    "SELECT SUM(p.paid_amount) as paidAmount,SUM(p.reel_amount) as reelAmount,p.payment_mode_code as paymentModeCode,md.libelle as paymentModeLibelle,md.payment_group as paymentGroup,p.type_transaction  AS typeTransaction FROM payment_transaction p JOIN cash_register cr on cr.id = p.cash_register_id"
+                            + " JOIN payment_mode md ON p.payment_mode_code = md.code  WHERE p.dtype NOT IN(:transactionTypes) AND cr.id=:cashRegisterId AND  p.categorie_ca IN (:categorieChiffreAffaires) GROUP BY p.payment_mode_code,md.libelle,md.payment_group,p.type_transaction",
             nativeQuery = true)
     List<CashRegisterTransactionSpecialisation> findCashRegisterMvtDataById(
             @Param("cashRegisterId") Integer cashRegisterId,
             @Param("categorieChiffreAffaires") Set<String> categorieChiffreAffaires,
             @Param("transactionTypes") Set<String> transactionTypes);
-
-    // ── Requêtes dashboard préparateur ───────────────────────────────────────
-
-    /**
-     * Retourne [id, init_amount, begin_time, statut, end_time] de la caisse ouverte aujourd'hui
-     * pour l'utilisateur connecté (login).
-     */
-    @Query(value = """
-        SELECT cr.id, cr.init_amount, cr.begin_time, cr.statut, cr.end_time
-        FROM cash_register cr
-        INNER JOIN app_user u ON cr.user_id = u.id
-        WHERE u.login = :login
-          AND DATE(cr.begin_time) = CURRENT_DATE
-        ORDER BY cr.begin_time DESC
-        LIMIT 1
-        """, nativeQuery = true)
-    List<Object[]> findCurrentByUserLogin(@Param("login") String login);
-
-    /**
-     * Retourne le end_time de la dernière session fermée de l'utilisateur.
-     */
-    @Query(value = """
-        SELECT cr.end_time
-        FROM cash_register cr
-        INNER JOIN app_user u ON cr.user_id = u.id
-        WHERE u.login = :login
-          AND cr.statut IN ('CLOSED', 'VALIDATED')
-        ORDER BY cr.end_time DESC
-        LIMIT 1
-        """, nativeQuery = true)
-    List<Object> findLastClosedTimeByUserLogin(@Param("login") String login);
-
-    /**
-     * Retourne l'id de la caisse ouverte aujourd'hui pour l'utilisateur connecté.
-     */
-    @Query(value = """
-        SELECT cr.id
-        FROM cash_register cr
-        INNER JOIN app_user u ON cr.user_id = u.id
-        WHERE u.login = :login
-          AND DATE(cr.begin_time) = CURRENT_DATE
-        ORDER BY cr.begin_time DESC
-        LIMIT 1
-        """, nativeQuery = true)
-    List<Object> findCurrentIdByUserLogin(@Param("login") String login);
 
     default Specification<CashRegister> specialisation(Integer userId) {
         return (root, _, cb) -> cb.equal(root.get(CashRegister_.user).get(AppUser_.id), userId);

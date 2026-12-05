@@ -230,6 +230,21 @@ $normal-color-light: color.adjust($pharma-primary, $lightness: 38%);
       font-size: 0.875rem;
     }
 
+    // Même rendu que la touche des app-button (`raccourci`) : ce bouton-ci porte un badge, il est écrit à la main.
+    .pending-sales-raccourci {
+      padding: 0 0.3em;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: inherit;
+      background-color: rgba(var(--bs-emphasis-color-rgb), 0.12);
+      border: 1px solid currentColor;
+      border-radius: var(--bs-border-radius-sm);
+      box-shadow: none;
+      opacity: 0.85;
+    }
+
     // Désactivé (vente en cours) : Bootstrap passe tout à 65 % d'opacité, et le compteur rouge tombait à 2,1:1.
     // On garde l'état éteint par une teinte neutre pleine, lisible à 4,5:1.
     &:disabled {
@@ -997,6 +1012,7 @@ $normal-color-light: color.adjust($pharma-primary, $lightness: 38%);
 
     .destinations-vente ::ng-deep .app-btn-label,
     .pending-sales-btn .app-btn-label,
+    .pending-sales-btn .pending-sales-raccourci,
     .apres-vente-btn .app-btn-label {
       @include libelle-visuellement-cache;
     }

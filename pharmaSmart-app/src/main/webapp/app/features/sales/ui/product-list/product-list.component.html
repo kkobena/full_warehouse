@@ -1,4 +1,11 @@
-<div (keydown)="onGridKeydown($event)" [ngClass]="'product-list--' + saleType().toLowerCase()" class="product-list-container" tabindex="-1">
+<div
+  (focusin)="onGridFocusin($event)"
+  (focusout)="onGridFocusout($event)"
+  (keydown)="onGridKeydown($event)"
+  [ngClass]="'product-list--' + saleType().toLowerCase()"
+  class="product-list-container"
+  tabindex="-1"
+>
   <!-- Caption avec recherche et remise -->
   <div class="pharma-table-header-compact">
     <!-- Recherche produit -->
@@ -12,6 +19,20 @@
           type="text"
         />
       </app-icon-field>
+      <!-- Touches utiles là où est le focus : une ligne du panier, ou une cellule en cours de modification -->
+      @if (aideClavier(); as aide) {
+        <div class="aide-clavier-panier" data-testid="aide-clavier-panier" role="note">
+          @if (aide === 'ligne') {
+            <span><app-touche touche="↑ ↓" /> ligne</span>
+            <span><app-touche touche="+" /> <app-touche touche="−" /> quantité</span>
+            <span><app-touche touche="Suppr" /> retirer</span>
+            <span><app-touche touche="Espace" /> détail du prix</span>
+          } @else {
+            <span><app-touche touche="Entrée" /> valider</span>
+            <span><app-touche touche="Ctrl ↑ ↓" /> même colonne, ligne voisine</span>
+          }
+        </div>
+      }
     </div>
 
     <!-- Séparateur vertical -->
@@ -27,9 +48,16 @@
             <span class="remise-label">Remise:</span>
             <strong class="remise-value">{{ getRemiseTaux() }}</strong>
 
-            <span #tipEdit="ngbTooltip" class="d-inline-flex" ngbTooltip="Modifier la remise" placement="bottom" triggers="hover">
+            <span
+              #tipEdit="ngbTooltip"
+              [ngbTooltip]="toucheRemise() ? 'Modifier la remise (' + toucheRemise() + ')' : 'Modifier la remise'"
+              class="d-inline-flex"
+              placement="bottom"
+              triggers="hover"
+            >
               <app-button
                 #editRemisePopover="ngbPopover"
+                appPastilleAlt="R"
                 (clicked)="openEditRemisePopover(); tipEdit.close()"
                 (shown)="focaliserPremiereRemise()"
                 [ngbPopover]="remisePopoverContent"
@@ -61,9 +89,16 @@
 
         <!-- Bouton ajouter remise (visible uniquement quand aucune remise appliquée) -->
         @if (!currentRemise() && remises()?.length > 0) {
-          <span #tipAjout="ngbTooltip" class="d-inline-flex" ngbTooltip="Ajouter une remise" placement="bottom" triggers="hover">
+          <span
+            #tipAjout="ngbTooltip"
+            [ngbTooltip]="toucheRemise() ? 'Ajouter une remise (' + toucheRemise() + ')' : 'Ajouter une remise'"
+            class="d-inline-flex"
+            placement="bottom"
+            triggers="hover"
+          >
             <app-button
               #addRemisePopover="ngbPopover"
+              appPastilleAlt="R"
               (clicked)="openAddRemisePopover(); tipAjout.close()"
               (shown)="focaliserPremiereRemise()"
               [ngbPopover]="remisePopoverContent"
@@ -71,6 +106,8 @@
               container="body"
               icon="pi pi-percentage"
               label="Remise"
+              [raccourci]="toucheRemise()"
+              [raccourciEnCoin]="true"
               placement="bottom"
               popoverClass="remise-popover"
               severity="primary"
@@ -178,16 +215,24 @@
         (click)="onRowClick(line, $event)"
         [attr.data-line-id]="line.id"
         [attr.aria-selected]="isLineSelected(line)"
+        [attr.aria-busy]="enCours().has(line.id) || null"
         tabindex="-1"
         [ngClass]="{
           'pharma-row-warning': line.quantitySold < line.quantityRequested,
           'ligne-non-remboursee': line.nonRembourse,
           'ligne-selected': isLineSelected(line),
+          'ligne-en-cours': enCours().has(line.id),
         }"
       >
-        <!-- # -->
+        <!-- # : le numéro cède la place à un indicateur pendant la mise à jour de la ligne -->
         <td style="text-align: center; padding: 6px 5px">
-          <span class="pharma-row-number">{{ rowIndex + 1 }}</span>
+          @if (enCours().has(line.id)) {
+            <span class="spinner-border spinner-border-sm ligne-en-cours-indicateur" role="status">
+              <span class="visually-hidden">Mise à jour de la ligne…</span>
+            </span>
+          } @else {
+            <span class="pharma-row-number">{{ rowIndex + 1 }}</span>
+          }
         </td>
 
         <!-- CODE -->
@@ -210,7 +255,7 @@
             />
           </div>
           @if (line.lots?.length) {
-            @let lots = lotsAffiches(line);
+            @let lots = lotsParLigne().get(line.id)!;
             <div [ngbTooltip]="lots.infobulle" class="lots-ligne" container="body" placement="bottom-start">
               <i class="pi pi-tags"></i>
               @for (lot of lots.visibles; track lot.numLot) {
@@ -499,10 +544,11 @@
           </div>
         }
       </dl>
-      @if (saleType() !== 'COMPTANT' && detailTiersPayants(line).length > 0) {
+      @let priseEnCharge = tiersPayantsParLigne().get(line.id) ?? [];
+      @if (priseEnCharge.length > 0) {
         <div class="prix-popover-sous-titre">Prise en charge</div>
         <dl class="prix-popover-liste">
-          @for (tp of detailTiersPayants(line); track tp.nom) {
+          @for (tp of priseEnCharge; track tp.nom) {
             <div>
               <dt>{{ tp.nom }}</dt>
               <dd>

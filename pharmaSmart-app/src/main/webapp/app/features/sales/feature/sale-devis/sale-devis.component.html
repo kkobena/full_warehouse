@@ -4,7 +4,7 @@
 <div class="devis-customer-section">
   <div class="customer-search-wrapper">
     <!-- Search Section -->
-    <div class="search-section">
+    <div appPastilleAlt="C" class="search-section">
       <app-icon-field icon="pi pi-search" [overlay]="true" class="search-input-wrapper">
         <input
           #searchInput
@@ -44,6 +44,7 @@
           <!-- Action Buttons -->
           <div class="customer-action-btn">
             <app-button
+              appPastilleAlt="V"
               (clicked)="ouvrirFicheClient()"
               ariaLabel="Voir la fiche client"
               ngbTooltip="Voir la fiche client (Alt+V)"
@@ -121,6 +122,7 @@
   <div class="row">
     <div class="col-lg-9 col-sm-12 col-md-12 col-xl-9 col-xxl-9">
       <app-product-list
+        [lignesEnCours]="lignesEnCours()"
         (authorizationRequired)="onAuthorizationRequired($event)"
         (equivalentsDemandes)="onEquivalentsDemandes($event)"
         (lineRemoved)="onLineRemoved($event)"
@@ -133,6 +135,7 @@
         [currentRemise]="currentSale()?.remise"
         [isEditable]="!isSaving()"
         [remises]="remises()"
+        toucheRemise="F8"
         [saleId]="currentSale()?.id"
         [saleType]="'COMPTANT'"
         [salesLines]="salesLines()"

@@ -1,7 +1,9 @@
 package com.kobe.warehouse.service.cash_register.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.kobe.warehouse.domain.CashRegisterItem;
 import com.kobe.warehouse.domain.PaymentMode;
+import com.kobe.warehouse.domain.enumeration.PaymentGroup;
 import com.kobe.warehouse.domain.enumeration.TypeFinancialTransaction;
 
 public class CashRegisterItemDTO {
@@ -10,6 +12,7 @@ public class CashRegisterItemDTO {
     private String paymentModeCode;
     private String paymentModeLibelle;
     private TypeFinancialTransaction typeTransaction;
+    private PaymentGroup paymentGroup;
 
     public CashRegisterItemDTO() {}
 
@@ -19,6 +22,17 @@ public class CashRegisterItemDTO {
         this.paymentModeCode = paymentMode.getCode();
         this.paymentModeLibelle = paymentMode.getLibelle();
         this.typeTransaction = cashRegisterItem.getTypeFinancialTransaction();
+        this.paymentGroup = paymentMode.getGroup();
+    }
+
+    public PaymentGroup getPaymentGroup() {
+        return paymentGroup;
+    }
+
+    /** Le montant dans son sens : négatif pour une sortie de caisse. */
+    @JsonIgnore
+    public long getMontantSigne() {
+        return CashRegisterDTO.signe(typeTransaction) * amount;
     }
 
     public TypeFinancialTransaction getTypeTransaction() {

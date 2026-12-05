@@ -101,5 +101,29 @@ describe('InventoryStore', () => {
 
       expect(store.lastEvent()?.payload.conflictedIds).toEqual([7]);
     });
+
+    // Avec `toObservable(lastEvent)`, deux évènements du même tick n'en livraient qu'un.
+    it('livre chaque évènement à ses abonnés, même deux dans le même tick', () => {
+      const recus: string[] = [];
+      const abonnement = store.events$.subscribe(e => recus.push(e.type));
+
+      store.emitEvent('LINE_SAVED');
+      store.emitEvent('LINE_SAVE_ERROR');
+      TestBed.tick();
+
+      expect(recus).toEqual(['LINE_SAVED', 'LINE_SAVE_ERROR']);
+      abonnement.unsubscribe();
+    });
+
+    // `inventory-home` recevait sinon, en revenant de l'éditeur, l'`INVENTORY_CLOSED` déjà notifié.
+    it('ne rejoue pas un évènement passé à un abonné tardif', () => {
+      store.emitEvent('INVENTORY_CLOSED', { id: 1 });
+      const recus: string[] = [];
+      const abonnement = store.events$.subscribe(e => recus.push(e.type));
+      TestBed.tick();
+
+      expect(recus).toEqual([]);
+      abonnement.unsubscribe();
+    });
   });
 });

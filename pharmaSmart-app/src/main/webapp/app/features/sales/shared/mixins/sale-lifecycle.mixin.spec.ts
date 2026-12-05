@@ -1,8 +1,7 @@
 import { DestroyRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
-import { SaleEvent } from '../../data-access/store/sales.store';
+import { SaleEvent, SalesStore } from '../../data-access/store/sales.store';
 import { ProductHandling } from './product-handling.mixin';
 import { createSaleLifecycle } from './sale-lifecycle.mixin';
 
@@ -15,7 +14,7 @@ describe('createSaleLifecycle — reprise d’une vente en attente', () => {
   let reprise$: Subject<void>;
   let productHandling: { focusProductSearch: jest.Mock };
 
-  const facade = (): SalesFacade => {
+  const store = (): InstanceType<typeof SalesStore> => {
     const jamais = new Subject<void>();
     return {
       lastEvent,
@@ -27,13 +26,13 @@ describe('createSaleLifecycle — reprise d’une vente en attente', () => {
       remiseUpdatedSuccess$: jamais,
       saleReloadedSuccess$: jamais,
       cancelSaleSuccess$: jamais,
-    } as unknown as SalesFacade;
+    } as unknown as InstanceType<typeof SalesStore>;
   };
 
   const monter = (onResumePendingSale?: (() => void) | false): void =>
     TestBed.runInInjectionContext(() =>
       createSaleLifecycle({
-        facade: facade(),
+        store: store(),
         destroyRef: TestBed.inject(DestroyRef),
         productHandling: productHandling as unknown as ProductHandling,
         resetForNewSale: jest.fn(),

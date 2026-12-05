@@ -30,8 +30,10 @@ spring:
 
   batch:
     jdbc:
-      initialize-schema: always
-      table-prefix: BATCH_
+      # Tables créées par la migration Flyway de l'application (V2.1.91), qui démarre avant le batch.
+      initialize-schema: never
+      # Schéma explicite : les requêtes de Spring Batch ne passent pas par Hibernate (default_schema).
+      table-prefix: ${PHARMA_DB_SCHEMA:pharma_smart}.BATCH_
     job:
       enabled: false
 
@@ -49,6 +51,13 @@ pharma-smart:
     # Cron d'exécution nocturne (utilisé uniquement quand active=true).
 
     cron-schedule: "0 30 0 * * *"
+  ventes:
+    purge:
+      # Étape purgeVentesEnAttenteStep du pipeline nocturne (PurgeVentesEnAttenteJob) : ventes en
+      # attente d'un jour passé et devis de plus de 3 mois. Une vente d'un jour passé n'est supprimée
+      # qu'après ce délai sans activité — le pipeline passe à 00:30, la vente commencée à 23 h et
+      # encore en main n'est pas arrachée au caissier ; elle part au passage suivant.
+      delai-inactivite: PT4H
 
 management:
   endpoints:
@@ -61,5 +70,7 @@ management:
 logging:
   level:
     com.kobe.warehouse.batch: INFO
+    # Bilans des jobs du domaine appelés par le pipeline (purge des ventes en attente, expiration des avoirs…)
+    com.kobe.warehouse.service.scheduler: INFO
     org.springframework.batch: INFO
     root: WARN

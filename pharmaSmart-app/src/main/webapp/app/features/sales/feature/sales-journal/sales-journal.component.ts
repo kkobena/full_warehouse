@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -175,7 +175,13 @@ export class SalesJournalComponent implements OnInit {
   }
 
   // ── Menu contextuel ───────────────────────────────────
-  protected buildMenuItems(sale: ISales): SaleMenuEntry[] {
+  /**
+   * Menu de chaque vente de la page, construit une fois quand la page ou les droits changent : le gabarit
+   * l'appelait pour chaque ligne à chaque détection de changements (le menu est rendu même fermé).
+   */
+  protected readonly menus = computed(() => new Map(this.sales().map(sale => [sale, this.buildMenuItems(sale)])));
+
+  private buildMenuItems(sale: ISales): SaleMenuEntry[] {
     const canceled = sale.canceled || sale.statut === SalesStatut.CANCELED;
     const isAssuranceOrCarnet = sale.natureVente === 'ASSURANCE' || sale.natureVente === 'CARNET';
     const items: SaleMenuEntry[] = [];

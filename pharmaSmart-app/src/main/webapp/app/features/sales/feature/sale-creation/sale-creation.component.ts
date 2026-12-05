@@ -1,3 +1,4 @@
+import { RechercheClientComptoirService } from '../../data-access/services/recherche-client-comptoir.service';
 import { PackComptoirService } from '../../data-access/services/pack-comptoir.service';
 import { PlanificateurFocus } from '../../data-access/services/planificateur-focus.service';
 import {
@@ -36,7 +37,11 @@ import { PaymentCompleteEvent, PaymentModeComponent } from '../../ui/payment-mod
 
 import { CashRegisterFormComponent } from '../../../../entities/cash-register/user-cash-register/cash-register-form/cash-register-form.component';
 import { showCommonModal } from '../../../../shared/dialog/show-common-modal';
-import { SalesFacade } from '../../data-access/facades/sales.facade';
+import { SalesStore } from '../../data-access/store/sales.store';
+import { SaleLifecycleFacade } from '../../data-access/facades/sale-lifecycle.facade';
+import { SaleProductFacade } from '../../data-access/facades/sale-product.facade';
+import { SaleCustomerFacade } from '../../data-access/facades/sale-customer.facade';
+import { SalePaymentFacade } from '../../data-access/facades/sale-payment.facade';
 import { AuthorizationService } from '../../data-access/services/authorization.service';
 import { CustomerDisplayService } from '../../data-access/services/customer-display.service';
 import { NotificationService } from '../../../../shared/services/notification.service';
@@ -57,7 +62,7 @@ import { SaleTabHost } from '../../shared/sale-tab-host';
  *
  * Responsabilités :
  * - Orchestrer les composants UI
- * - Gérer la logique métier via SalesFacade
+ * - Gérer la logique métier via le store et les sous-façades (cycle, produits, client, paiement)
  * - Gérer la navigation et les erreurs
  * - Gérer les raccourcis clavier
  *
@@ -85,6 +90,8 @@ import { SaleTabHost } from '../../shared/sale-tab-host';
 })
 export class SaleCreationComponent implements OnInit, SaleTabHost {
   productSearchComponent = viewChild<ProductSearchSectionComponent>('produitbox');
+  /** Le panier : F8 / Alt+R y ouvrent la remise. */
+  private readonly listeProduits = viewChild(ProductListComponent);
   readonly quantityComponent = computed(() => {
     const section = this.productSearchComponent();
     if (!section) {
@@ -120,14 +127,20 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   forceStockContext = signal<'addProduct' | 'editCell' | null>(null);
   // UI state for sidebar and pending sales
   // Services
-  protected facade = inject(SalesFacade);
+  protected readonly store = inject(SalesStore);
+  private readonly lifecycleFacade = inject(SaleLifecycleFacade);
+  private readonly productFacade = inject(SaleProductFacade);
+  private readonly customerFacade = inject(SaleCustomerFacade);
+  private readonly paymentFacade = inject(SalePaymentFacade);
   // State depuis le store (signals computed)
-  currentSale = this.facade.currentSale;
-  salesLines = this.facade.salesLines;
-  selectedProduct = this.facade.selectedProduct;
-  canSave = this.facade.canSave;
-  isSaving = this.facade.isSaving;
+  currentSale = this.store.currentSale;
+  salesLines = this.store.salesLines;
+  selectedProduct = this.store.selectedProduct;
+  canSave = this.store.canSave;
+  isSaving = this.store.isSaving;
+  protected readonly lignesEnCours = this.store.lignesEnCours;
   private readonly confirmDialog = inject(NgbConfirmDialogService);
+  private readonly rechercheClient = inject(RechercheClientComptoirService);
   private authorizationService = inject(AuthorizationService);
   private notificationService = inject(NotificationService);
   private readonly packComptoir = inject(PackComptoirService);
@@ -144,7 +157,8 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   private avoirConfirmed = signal<boolean>(false);
   // ===== Product Handling Mixin =====
   private productHandling = createProductHandling({
-    facade: this.facade,
+    store: this.store,
+    productFacade: this.productFacade,
     customerDisplay: this.customerDisplay,
     notificationService: this.notificationService,
     host: this,
@@ -152,10 +166,10 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       requiresCustomer: false, // Client optionnel pour vente comptant
       saleType: 'COMPTANT',
     },
-    selectedProduct: this.facade.selectedProduct,
-    currentSale: this.facade.currentSale,
-    createSale: (line: ISalesLine) => this.facade.createComptant(line),
-    addProduct: (line: ISalesLine) => this.facade.onAddProduit(line),
+    selectedProduct: this.store.selectedProduct,
+    currentSale: this.store.currentSale,
+    createSale: (line: ISalesLine) => this.lifecycleFacade.initializeComptantSale(line),
+    addProduct: (line: ISalesLine) => this.productFacade.onAddProduit(line),
   });
   // Computed pour convertir l'input isCashRegisterOpen en Signal<boolean>
   private isCashRegisterOpenSignal = computed(() => (this.isCashRegisterOpen() ?? false) || this.caisseOuverteIci());
@@ -167,12 +181,14 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   private readonly caisseOuverteIci = signal(false);
   // ===== Force Stock Handling Mixin =====
   private forceStockHandling = createForceStockHandling({
-    facade: this.facade,
+    store: this.store,
+    lifecycleFacade: this.lifecycleFacade,
+    productFacade: this.productFacade,
     authorizationService: this.authorizationService,
     config: { saleType: 'COMPTANT' },
-    currentSale: this.facade.currentSale,
-    loading: this.facade.loading,
-    lastError: this.facade.lastError,
+    currentSale: this.store.currentSale,
+    loading: this.store.loading,
+    lastError: this.store.error,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     forceStockContext: this.forceStockContext,
     getConfirmDialog: () => this.confirmDialog,
@@ -180,19 +196,20 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     // Équivalent choisi en cas de rupture : ajouté par le circuit ordinaire, avec la quantité demandée.
     ajouterSubstitut: (produit, quantite) => this.productHandling.addProductToSale(produit, quantite),
     operations: {
-      createSale: (line: ISalesLine) => this.facade.createComptantSale(line),
-      addProduct: (line: ISalesLine) => this.facade.onAddProduit(line),
+      createSale: (line: ISalesLine) => this.lifecycleFacade.createComptantSale(line),
+      addProduct: (line: ISalesLine) => this.productFacade.onAddProduit(line),
     },
   });
   // ===== Deconditionnement Handling Mixin =====
   private deconditionnementHandling = createDeconditionnementHandling({
-    facade: this.facade,
+    store: this.store,
+    productFacade: this.productFacade,
     waitingForForceStockSuccess: this.waitingForForceStockSuccess,
     getConfirmDialog: () => this.confirmDialog,
     resetProductSelection: () => this.productHandling.resetProductSelection(),
     operations: {
-      createSale: (line: ISalesLine) => this.facade.createComptantSale(line),
-      addProduct: (line: ISalesLine) => this.facade.onAddProduit(line),
+      createSale: (line: ISalesLine) => this.lifecycleFacade.createComptantSale(line),
+      addProduct: (line: ISalesLine) => this.productFacade.onAddProduit(line),
     },
   });
   // ===== Keyboard Shortcuts Mixin =====
@@ -201,13 +218,12 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     {
       focusProductSearch: () => this.productHandling.focusProductSearch(),
       focusQuantity: () => this.productSearchComponent()?.focusProduitControl(),
-      focusCustomer() {
-        // TODO: ouvrir overlay client si nécessaire
-      },
+      // Le panneau client est dans l'en-tête (sales-home) : on lui transmet la demande.
+      focusCustomer: () => this.rechercheClient.ouvrir(),
       addProduct: () => {
         const product = this.selectedProduct();
         if (product) {
-          this.facade.addProductToSale(product, 1);
+          this.productFacade.addProductToSale(product, 1);
         }
       },
       clearProduct: () => this.productHandling.resetProductSelection(),
@@ -217,6 +233,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       openCustomerRecord: () => this.ouvrirFicheClient(),
       openOrdonnances: () => this.ouvrirOrdonnances(),
       focusPayment: () => this.paymentMode()?.focusFirstMode(),
+      applyDiscount: () => this.listeProduits()?.ouvrirRemise(),
       printReceipt: () => this.onPrint(),
       saveAsPresale: () => this.onSaveAsPresale(true),
       savePresale: () => this.onSaveAsPresale(false),
@@ -224,7 +241,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   );
   // ===== Payment Handling Mixin =====
   private paymentHandling = createPaymentHandling({
-    facade: this.facade,
+    paymentFacade: this.paymentFacade,
     notificationService: this.notificationService,
     customerDisplay: this.customerDisplay,
     config: {
@@ -232,7 +249,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       toleranceThreshold: 5, // Seuil de tolérance pour le reste à payer
       allowDiffere: true,
     },
-    currentSale: this.facade.currentSale,
+    currentSale: this.store.currentSale,
     canSave: this.canSave,
     isCashRegisterOpen: this.isCashRegisterOpenSignal,
     getPaymentModeComponent: () => {
@@ -263,7 +280,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   });
   // ===== Sale Lifecycle Mixin =====
   private lifecycle = createSaleLifecycle({
-    facade: this.facade,
+    store: this.store,
     destroyRef: this.destroyRef,
     productHandling: this.productHandling,
     resetForNewSale: () => this.resetForNewSale(),
@@ -302,7 +319,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     this.lifecycle.initializeSubscriptions();
 
     // Souscription spécifique: suppression du client (uniquement vente comptant)
-    this.facade.customerRemovedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.store.customerRemovedSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.productHandling.focusProductSearch();
     });
 
@@ -316,13 +333,13 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
    */
   /** Fiche client en panneau, sans quitter la vente ; « Re-délivrer » y présélectionne le produit. */
   protected ouvrirOrdonnances(): void {
-    if (!this.ordonnancePanel.ouvrir(this.facade.selectedCustomer()?.id)) {
+    if (!this.ordonnancePanel.ouvrir(this.store.selectedCustomer()?.id)) {
       this.notificationService.warning('Aucun client sélectionné');
     }
   }
 
   protected ouvrirFicheClient(): void {
-    if (!this.ficheClient.ouvrir(this.facade.selectedCustomer()?.id)) {
+    if (!this.ficheClient.ouvrir(this.store.selectedCustomer()?.id)) {
       this.notificationService.warning('Aucun client sélectionné');
     }
   }
@@ -400,14 +417,14 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
 
   onLineQuantityChanged(data: { line: ISalesLine; newQty: number }): void {
     if (data.line.id) {
-      this.facade.updateLineQuantitySold(data.line.id, data.newQty);
+      this.productFacade.updateLineQuantitySold(data.line.id, data.newQty);
     }
     // Focus géré via souscription à lineUpdatedSuccess$
   }
 
   onLineQuantityRequestedChanged(data: { line: ISalesLine; newQty: number }): void {
     if (data.line.id) {
-      this.facade.updateLineQuantityRequested(data.line.id, data.newQty);
+      this.productFacade.updateLineQuantityRequested(data.line.id, data.newQty);
     }
     // Focus géré via souscription à lineUpdatedSuccess$
   }
@@ -420,7 +437,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
 
   onLineRemoved(line: ISalesLine): void {
     if (line.saleLineId) {
-      this.facade.removeLine(line.saleLineId);
+      this.productFacade.removeLine(line.saleLineId);
     }
     // Focus géré via souscription à lineRemovedSuccess$
   }
@@ -431,14 +448,14 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
 
     if (event.action === 'delete') {
       if (this.authorizationService.canDeleteProduct()) {
-        this.facade.removeLine(event.line.saleLineId);
+        this.productFacade.removeLine(event.line.saleLineId);
       } else {
         this.authorizationService
           .requestDeleteProductAuthorization(saleId, saleType)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe(authorized => {
             if (authorized && event.line.saleLineId) {
-              this.facade.removeLine(event.line.saleLineId);
+              this.productFacade.removeLine(event.line.saleLineId);
             }
           });
       }
@@ -451,7 +468,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
 
   onLinePriceChanged(data: { line: ISalesLine; newPrice: number }): void {
     if (data.line.id) {
-      this.facade.updateLinePrice(data.line.id, data.newPrice);
+      this.productFacade.updateLinePrice(data.line.id, data.newPrice);
     }
     // Focus géré via souscription à lineUpdatedSuccess$
   }
@@ -464,14 +481,14 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     }
 
     if (this.authorizationService.canApplyDiscount()) {
-      this.facade.updateRemise(remise);
+      this.productFacade.updateRemise(remise);
     } else {
       this.authorizationService
         .requestDiscountAuthorization(currentSale.id, this.selectedSaleType())
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(authorized => {
           if (authorized) {
-            this.facade.updateRemise(remise);
+            this.productFacade.updateRemise(remise);
           }
         });
     }
@@ -485,7 +502,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
 
     const doRemove = () => {
       this.confirmDialog.onConfirm(
-        () => this.facade.updateRemise(undefined),
+        () => this.productFacade.updateRemise(undefined),
         'Supprimer la remise',
         'Voulez-vous vraiment supprimer la remise appliquée ?',
         undefined,
@@ -541,7 +558,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   }
 
   finalizeSale(): void {
-    const sale = this.facade.currentSale();
+    const sale = this.store.currentSale();
     if (!sale) {
       return;
     }
@@ -553,8 +570,8 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     }
 
     // Vérifier si avoir (livraison partielle) sans client
-    const isAvoir = this.facade.isAvoir();
-    const hasCustomer = this.facade.hasCustomer();
+    const isAvoir = this.store.isAvoir();
+    const hasCustomer = this.store.hasCustomer();
 
     if (isAvoir && !hasCustomer) {
       // Ouvrir le modal de sélection client pour l'avoir
@@ -564,7 +581,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
     }
 
     // Sauvegarder la vente (utiliser saveSale, pas createComptantSale)
-    this.facade
+    this.paymentFacade
       .saveSale()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -583,23 +600,23 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   }
 
   onSaveAndPrint(): void {
-    const sale = this.facade.currentSale();
+    const sale = this.store.currentSale();
     if (!sale || !this.canSave()) {
       this.notificationService.warning('Vente invalide', "Veuillez ajouter au moins un produit avant d'enregistrer la vente");
       return;
     }
 
     // Activer l'impression automatique après la sauvegarde
-    this.facade.setPrintReceipt(true);
+    this.store.setPrintReceipt(true);
 
     // Sauvegarder (l'impression sera déclenchée après succès)
-    this.facade
+    this.paymentFacade
       .saveSale()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: result => {
           if (result?.saleId) {
-            this.facade.printReceipt(result.saleId);
+            this.paymentFacade.printReceipt(result.saleId);
             this.resetForNewSale();
           }
         },
@@ -612,7 +629,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   onPrint(): void {
     const sale = this.currentSale();
     if (sale?.saleId) {
-      this.facade.printCurrentSale();
+      this.paymentFacade.printCurrentSale();
     } else {
       this.notificationService.warning('Impression impossible', 'La vente doit être enregistrée avant impression');
     }
@@ -625,7 +642,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       // Si la vente a des lignes, demander confirmation
       this.confirmDialog.onConfirm(
         () => {
-          this.facade.cancelSale(); // Reset géré via souscription à cancelSaleSuccess$
+          this.lifecycleFacade.cancelSale(); // Reset géré via souscription à cancelSaleSuccess$
         },
         'Annulation de la vente',
         'Voulez-vous vraiment annuler cette vente ? Toutes les données seront perdues.',
@@ -649,7 +666,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
 
     // Mettre la vente en attente via le facade
     // Le composant s'abonne déjà à standbySuccess$ dans ngOnInit
-    this.facade.putOnStandby();
+    this.paymentFacade.putOnStandby();
   }
 
   onSaveAsPresale(transform = true): void {
@@ -663,8 +680,8 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       return;
     }
 
-    const isAvoir = this.facade.isAvoir();
-    const hasCustomer = this.facade.hasCustomer();
+    const isAvoir = this.store.isAvoir();
+    const hasCustomer = this.store.hasCustomer();
 
     if (isAvoir && !this.avoirConfirmed()) {
       this.confirmDialog.onConfirm(
@@ -697,7 +714,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
    */
   private setupSavingStateEffect(): void {
     effect(() => {
-      const active = this.facade.loading() || this.isSaving();
+      const active = this.store.loading() || this.isSaving();
       active ? this.spinner.show('sale-spinner') : this.spinner.hide('sale-spinner');
     });
   }
@@ -713,8 +730,8 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       return;
     }
 
-    const isAvoir = this.facade.isAvoir();
-    const hasCustomer = this.facade.hasCustomer();
+    const isAvoir = this.store.isAvoir();
+    const hasCustomer = this.store.hasCustomer();
 
     // Si c'est un avoir ET pas encore confirmé, afficher un dialogue de confirmation
     if (isAvoir && !this.avoirConfirmed()) {
@@ -747,7 +764,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
    * Gère la sélection client si nécessaire
    */
   private handleDiffereConfirmed(): void {
-    const currentSale = this.facade.currentSale();
+    const currentSale = this.store.currentSale();
     if (!currentSale) {
       return;
     }
@@ -770,8 +787,8 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
    * @param isForDiffere - true si c'est pour une vente différée, false si c'est pour un avoir
    */
   private openCustomerModal(isForDiffere: boolean): void {
-    const currentSale = this.facade.currentSale();
-    const isAvoir = this.facade.isAvoir();
+    const currentSale = this.store.currentSale();
+    const isAvoir = this.store.isAvoir();
 
     // Déterminer le titre du modal selon le contexte
     let modalTitle = 'SÉLECTION CLIENT';
@@ -808,7 +825,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
           // Sinon l'appel API de setCustomer n'est pas terminé quand finalizeSale() est appelé
           if (isAvoir && !currentSale?.differe) {
             // S'abonner au succès de l'association client AVANT d'appeler setCustomer
-            this.facade.customerSetSuccess$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.store.customerSetSuccess$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
               // Après association client réussie, continuer avec le paiement
               // Utiliser l'événement de paiement en attente si disponible (évite de reconstruire et re-montrer des dialogs)
               const pendingEvent = this.pendingPaymentEvent();
@@ -823,7 +840,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
           }
 
           // Synchroniser avec la facade (appel API asynchrone)
-          this.facade.setCustomer(customer);
+          this.customerFacade.setCustomer(customer);
 
           // Si différé → Focus sur commentaire (pas besoin d'attendre customerSetSuccess)
           if (currentSale?.differe) {
@@ -851,7 +868,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
    * Après sélection, attend l'association client puis finalise la prévente
    */
   private openCustomerModalForPresale(): void {
-    const currentSale = this.facade.currentSale();
+    const currentSale = this.store.currentSale();
 
     const modalRef = this.modalService.open(CustomerSelectionModalComponent, {
       size: 'xl',
@@ -866,10 +883,10 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
           if (currentSale) {
             currentSale.customerId = customer.id;
           }
-          this.facade.customerSetSuccess$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+          this.store.customerSetSuccess$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.doFinalizePresale();
           });
-          this.facade.setCustomer(customer);
+          this.customerFacade.setCustomer(customer);
         } else {
           this.notificationService.warning('Client requis', 'Un client est obligatoire pour un avoir (livraison partielle)');
         }
@@ -886,7 +903,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
       return;
     }
 
-    this.facade
+    this.paymentFacade
       .finalizePresale(sale, transform)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -908,7 +925,7 @@ export class SaleCreationComponent implements OnInit, SaleTabHost {
   private resetForNewSale(): void {
     // Reset UI uniquement
     this.customerDisplay.clear();
-    this.facade.resetCurrentSale();
+    this.store.resetCurrentSale();
     this.initSaleForEditInfo.set(null);
     this.customers.set([]);
     this.selectedLineId.set(null);

@@ -30,6 +30,8 @@ export class InventoryEditorFacade {
   readonly isImporting = this.store.isImporting;
   readonly lastImportResult = this.store.lastImportResult;
   readonly lastEvent = this.store.lastEvent;
+  /** Chaque événement, une fois, sans rejeu : s'y abonner plutôt qu'à `lastEvent`. */
+  readonly events$ = this.store.events$;
 
   loadLines(inventoryId: number, params: any): void {
     this.store.setLoadingLines(true);

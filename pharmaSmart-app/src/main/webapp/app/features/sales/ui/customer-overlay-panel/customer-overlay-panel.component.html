@@ -11,6 +11,7 @@
     <div class="customer-action-btn">
       @if (customer()) {
         <app-button
+          appPastilleAlt="V"
           (clicked)="voirFiche()"
           ariaLabel="Voir la fiche client"
           ngbTooltip="Voir la fiche client (Alt+V)"
@@ -20,7 +21,7 @@
           [rounded]="true"
           [text]="true"
         />
-        <app-ordonnance-bouton [customerId]="customer()?.id" />
+        <app-ordonnance-bouton [customerId]="customer()?.id" appPastilleAlt="O" />
         <!-- Edit button - opens popover to replace customer -->
         <app-button
           #editPopover="ngbPopover"
@@ -30,7 +31,7 @@
           (shown)="placerLeCurseur()"
           placement="bottom"
           ariaLabel="Changer le client"
-          ngbTooltip="Changer le client"
+          ngbTooltip="Changer le client (F4)"
           icon="pi pi-pencil"
           severity="info"
           size="small"
@@ -98,6 +99,7 @@
       <div class="customer-placeholder">
         <i class="pi pi-user-plus"></i>
         <span>Sélectionner un client</span>
+        <app-touche touche="F4" />
       </div>
     }
   </div>

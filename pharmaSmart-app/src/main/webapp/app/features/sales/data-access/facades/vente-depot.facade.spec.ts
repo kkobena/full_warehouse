@@ -120,4 +120,37 @@ describe('VenteDepotFacade', () => {
     expect(store.errorDetails()).toEqual(expect.objectContaining({ errorKey: 'stock', attemptedLine: tentee }));
     expect(store.lastEvent()?.payload).toEqual(expect.objectContaining({ success: false }));
   });
+
+  // Forçage refusé après une correction dans la grille : le mixin force-stock relit la vente. La
+  // méthode manquait (TypeError), et `saleReloadedSuccess$` attendait un événement jamais émis.
+  describe('loadSaleForEdit', () => {
+    it('relit la vente par le contrôleur dépôt et annonce SALE_RELOADED', () => {
+      const recus: unknown[] = [];
+      const abonnement = facade.saleReloadedSuccess$.subscribe(() => recus.push(true));
+      store.setCurrentSale({ ...venteRecue });
+
+      facade.loadSaleForEdit(saleId);
+      const req = httpMock.expectOne(r => r.method === 'GET' && r.url.endsWith('api/vente-depot/7/2026-12-03'));
+      req.flush(venteAffichee);
+
+      expect(store.currentSale()).toEqual(venteAffichee);
+      expect(store.lastEvent()?.type).toBe('SALE_RELOADED');
+      expect(recus).toHaveLength(1);
+      expect(store.loading()).toBe(false);
+      abonnement.unsubscribe();
+    });
+
+    it('laisse la vente affichée si la relecture échoue, sans annoncer de rechargement', () => {
+      const recus: unknown[] = [];
+      const abonnement = facade.saleReloadedSuccess$.subscribe(() => recus.push(true));
+
+      facade.loadSaleForEdit(saleId);
+      httpMock.expectOne(r => r.url.endsWith('api/vente-depot/7/2026-12-03')).flush(null, { status: 500, statusText: 'Erreur' });
+
+      expect(store.currentSale()).toEqual(venteAffichee);
+      expect(recus).toHaveLength(0);
+      expect(store.lastEvent()?.payload).toEqual(expect.objectContaining({ success: false }));
+      abonnement.unsubscribe();
+    });
+  });
 });

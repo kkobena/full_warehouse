@@ -79,6 +79,27 @@ describe('ProductListComponent', () => {
     panierFocus = TestBed.inject(PanierFocusService);
   });
 
+  describe('ligne en cours de mise à jour (plan 3.5)', () => {
+    it('remplace le numéro par un indicateur et marque la ligne occupée', () => {
+      creer([ligne(1), ligne(2)], { lignesEnCours: [2] });
+
+      expect(rangee(2).getAttribute('aria-busy')).toBe('true');
+      expect(rangee(2).classList).toContain('ligne-en-cours');
+      expect(rangee(2).querySelector('.ligne-en-cours-indicateur')).not.toBeNull();
+      expect(rangee(1).getAttribute('aria-busy')).toBeNull();
+      expect(rangee(1).querySelector('.pharma-row-number')?.textContent).toContain('1');
+    });
+
+    it('refuse une seconde modification de la même ligne avant la réponse', () => {
+      creer([ligne(1)], { lignesEnCours: [1] });
+      const demande = jest.fn();
+      composant.quantityRequestedChanged.subscribe(demande);
+
+      expect((composant as any).validerColonne(ligne(1), 'qd', '5')).toBe(false);
+      expect(demande).not.toHaveBeenCalled();
+    });
+  });
+
   describe('correction au clavier', () => {
     it("↓ et ↑ changent de ligne sans ouvrir l'édition", () => {
       creer([ligne(1), ligne(2), ligne(3)], { selectedLineId: 1 });
@@ -312,7 +333,7 @@ describe('ProductListComponent', () => {
         ],
       });
 
-      const details = composant['detailTiersPayants'](composant.salesLines()[0]);
+      const details = composant['tiersPayantsParLigne']().get(1);
 
       expect(details).toEqual([
         { nom: 'CNPS', taux: 70, negocie: true },
@@ -455,6 +476,53 @@ describe('ProductListComponent', () => {
       expect(rangee(2).textContent).toContain('Rupture');
       expect(rangee(3).textContent).not.toMatch(/Stock faible|Rupture/);
       expect(rangee(4).textContent).not.toMatch(/Stock faible|Rupture/);
+    });
+  });
+
+  /** F8 / Alt+R : la remise s'ouvre au clavier, et la touche est affichée sur le bouton qu'elle remplace. */
+  describe('remise au clavier', () => {
+    const remise = { id: 1, valeur: 'REMISE 5 %', remiseValue: 5, type: 'remiseClient' };
+
+    afterEach(() => document.querySelectorAll('ngb-popover-window').forEach(p => p.remove()));
+
+    it('ouvre la bulle d’ajout et affiche F8 sur le bouton Remise', () => {
+      creer([ligne(1)], { remises: [remise], toucheRemise: 'F8' });
+      const bouton = el().querySelector<HTMLElement>('button[aria-label="Remise"]')!;
+      expect(bouton.querySelector('kbd')?.textContent?.trim()).toBe('F8');
+
+      composant.ouvrirRemise();
+      fixture.detectChanges();
+      expect(document.querySelector('ngb-popover-window')).not.toBeNull();
+    });
+
+    it('sans touche déclarée (vente dépôt), le bouton n’en affiche pas', () => {
+      creer([ligne(1)], { remises: [remise] });
+      expect(el().querySelector('button[aria-label="Remise"] kbd')).toBeNull();
+    });
+  });
+
+  /** Les touches du panier, jusque-là seulement dans l'aide F1, s'affichent quand une ligne a le focus. */
+  describe("ligne d'aide clavier", () => {
+    const aide = (): HTMLElement | null => el().querySelector('[data-testid="aide-clavier-panier"]');
+
+    it('apparaît quand une ligne a le focus, et disparaît quand le focus quitte le panier', () => {
+      creer([ligne(1), ligne(2)], { isEditable: true });
+      expect(aide()).toBeNull();
+
+      rangee(1).dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      fixture.detectChanges();
+      expect(aide()?.textContent).toContain('Suppr');
+
+      rangee(1).dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+      fixture.detectChanges();
+      expect(aide()).toBeNull();
+    });
+
+    it('rien sur un panier non modifiable', () => {
+      creer([ligne(1)], { isEditable: false });
+      rangee(1).dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      fixture.detectChanges();
+      expect(aide()).toBeNull();
     });
   });
 });

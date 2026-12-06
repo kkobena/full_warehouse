@@ -1,7 +1,24 @@
 import { formatCurrency, formatDateFR, formatDecimal, formatNumber } from 'app/shared/utils/format-utils';
-import { ColumnType, KpiData, KpiPart, KpiSecondary, SeriesData, TableData, WidgetData } from './dashboard.model';
+import {
+  ColumnType,
+  DashboardItem,
+  DataWidgetSpec,
+  KpiData,
+  KpiPart,
+  KpiSecondary,
+  SeriesData,
+  TableData,
+  VizType,
+  WidgetData,
+} from './dashboard.model';
 
 const NUMERIC: ColumnType[] = ['number', 'amount', 'percent', 'ecart'];
+
+/** Visualisation d'une tuile : celle choisie sur la tuile si le widget la propose, sinon celle par défaut du widget. */
+export function lireVisualisation(item: DashboardItem, spec: DataWidgetSpec | undefined): VizType {
+  const choisie = item.params?.['viz'] as VizType | undefined;
+  return choisie && spec?.visualizations.includes(choisie) ? choisie : (spec?.defaultViz ?? 'TABLE');
+}
 
 /** Un même résultat s'affiche en graphique ou en tableau : ces conversions font le pont. */
 export function toSeries(data: WidgetData, chartColumns?: string[]): SeriesData | null {

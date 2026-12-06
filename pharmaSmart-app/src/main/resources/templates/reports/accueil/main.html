@@ -1,0 +1,56 @@
+<html lang="fr" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+    <title>Accueil</title>
+    <style th:replace="~{common/landscape}"></style>
+    <style th:replace="~{reports/pilotage/css}"></style>
+    <style th:replace="~{reports/accueil/css}"></style>
+  </head>
+  <body>
+    <header th:replace="~{common/commonheader}"></header>
+    <div class="invoice">
+      <main>
+        <p class="contexte" th:text="${contexte}"></p>
+        <!-- Un bloc par élément coché, dans l'ordre de la grille de l'accueil -->
+        <th:block th:each="bloc : ${blocs}">
+          <h1 class="section-accueil" th:if="${bloc.type.name() == 'SECTION'}" th:text="${bloc.titre}"></h1>
+
+          <th:block th:if="${bloc.type.name() == 'TUILES'}">
+            <th:block th:replace="~{reports/accueil/fragments :: tuiles(${bloc.tuiles})}"></th:block>
+          </th:block>
+
+          <div class="bloc-tuile" th:if="${bloc.type.name() == 'TABLEAU'}">
+            <th:block th:replace="~{reports/accueil/fragments :: titre(${bloc})}"></th:block>
+            <th:block th:replace="~{reports/accueil/fragments :: tableau(${bloc.tableau})}"></th:block>
+          </div>
+
+          <div class="bloc-tuile bloc-insecable" th:if="${bloc.type.name() == 'GRAPHE'}">
+            <th:block th:replace="~{reports/accueil/fragments :: titre(${bloc})}"></th:block>
+            <img th:class="${bloc.graphe.classe}" th:src="${bloc.graphe.image}" th:alt="${bloc.titre}" />
+            <p class="mention" th:if="${bloc.graphe.pied != null}" th:text="${bloc.graphe.pied}"></p>
+          </div>
+
+          <div class="bloc-tuile bloc-insecable" th:if="${bloc.type.name() == 'NOTE'}">
+            <h2 class="section-titre" th:text="${bloc.titre}"></h2>
+            <p class="note" th:text="${bloc.texte}"></p>
+          </div>
+
+          <div class="bloc-tuile bloc-insecable" th:if="${bloc.type.name() == 'ALERTES'}">
+            <h2 class="section-titre" th:text="${bloc.titre}"></h2>
+            <div th:each="alerte : ${bloc.alertes}" th:class="'alerte alerte-' + ${alerte.gravite}">
+              <strong th:text="${#numbers.formatInteger(alerte.nombre, 1, 'WHITESPACE')} + ' ' + ${alerte.libelle}"></strong>
+              <span th:if="${alerte.contexte != null}" th:text="' — ' + ${alerte.contexte}"></span>
+            </div>
+            <p class="vide" th:if="${bloc.alertes.isEmpty()}">Rien à signaler</p>
+          </div>
+
+          <div class="bloc-tuile bloc-insecable" th:if="${bloc.type.name() == 'VIDE'}">
+            <th:block th:replace="~{reports/accueil/fragments :: titre(${bloc})}"></th:block>
+            <p class="vide" th:text="${bloc.texte}"></p>
+          </div>
+        </th:block>
+        <p class="vide" th:if="${blocs.isEmpty()}">Aucune tuile à imprimer.</p>
+      </main>
+    </div>
+  </body>
+</html>

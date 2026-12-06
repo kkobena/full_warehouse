@@ -46,6 +46,23 @@ public interface ProduitRepository
                 SpecificationBuilder,
                 ProduitCustomRepository {
 
+    /** Codes d'un produit : le CIP de son fournisseur principal et l'EAN du laboratoire, l'un ou l'autre absent. */
+    interface CodesProduit {
+        Integer getId();
+
+        String getCodeCip();
+
+        String getCodeEan();
+    }
+
+    /** Les codes de plusieurs produits en une requête : ceux qu'une liste affiche à côté du libellé. */
+    @Query("""
+            SELECT p.id AS id, fp.codeCip AS codeCip, p.codeEanLaboratoire AS codeEan
+            FROM Produit p LEFT JOIN p.fournisseurProduitPrincipal fp
+            WHERE p.id IN :ids
+            """)
+    List<CodesProduit> findCodesByIdIn(@Param("ids") Collection<Integer> ids);
+
     /** Nombre de produits portant une substance active, seule ou en association — garde-fou avant suppression. */
     @Query("SELECT COUNT(DISTINCT pd.produit.id) FROM ProduitDci pd WHERE pd.dci.id = :dciId")
     long countByDciId(@Param("dciId") Integer dciId);

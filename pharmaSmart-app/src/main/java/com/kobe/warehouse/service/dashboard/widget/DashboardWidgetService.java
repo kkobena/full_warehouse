@@ -50,12 +50,23 @@ public class DashboardWidgetService {
         return widgetAuthorizationService.findAllowedForCurrentUser();
     }
 
+    /**
+     * Les contrôles de {@link #load}, sans charger : widget connu, permis au rôle et inclus dans l'abonnement. L'export de
+     * l'accueil les fait pour toutes les tuiles avant d'en charger une, pour refuser l'export en entier.
+     */
+    public void verifierChargeable(String key) {
+        lireFournisseur(key);
+        widgetAuthorizationService.checkCanLoad(key);
+    }
+
+    /** Vrai pour un widget de données ; faux pour un widget de mise en page (note, titre, bandeau). */
+    public boolean aDesDonnees(String key) {
+        return providers.containsKey(key);
+    }
+
     public WidgetData load(
             String key, LocalDate startDate, LocalDate endDate, Integer magasinId, Map<String, String> params) {
-        WidgetDataProvider provider = providers.get(key);
-        if (provider == null) {
-            throw new GenericError("Widget inconnu : « %s ».".formatted(key), "widgetInconnu");
-        }
+        WidgetDataProvider provider = lireFournisseur(key);
         widgetAuthorizationService.checkCanLoad(key);
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow();
         WidgetContext context = new WidgetContext(startDate, endDate, magasinId, login);
@@ -67,6 +78,14 @@ public class DashboardWidgetService {
         CleSynthese cle =
                 new CleSynthese(key, startDate, endDate, magasinId, params == null ? Map.of() : new TreeMap<>(params));
         return syntheses.get(cle, ignored -> provider.load(context, params));
+    }
+
+    private WidgetDataProvider lireFournisseur(String key) {
+        WidgetDataProvider provider = providers.get(key);
+        if (provider == null) {
+            throw new GenericError("Widget inconnu : « %s ».".formatted(key), "widgetInconnu");
+        }
+        return provider;
     }
 
     private record CleSynthese(

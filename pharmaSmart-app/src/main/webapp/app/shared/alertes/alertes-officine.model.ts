@@ -1,7 +1,7 @@
 import { Params } from '@angular/router';
 import { NavAbilityAction } from 'app/shared/model/nav-item.model';
 import { AlertBadgeService } from 'app/shared/services/alert-badge.service';
-import { formatCurrencyWithUnit } from 'app/shared/utils/format-utils';
+import { formatCurrencyWithUnit, formatNumber } from 'app/shared/utils/format-utils';
 
 /**
  * Gravité d'une alerte :
@@ -77,7 +77,7 @@ export function contextePeremption(valeur: number, classeA: number): string | nu
     morceaux.push(`${formatCurrencyWithUnit(valeur)} immobilisés au prix d'achat HT`);
   }
   if (classeA > 0) {
-    morceaux.push(`dont ${classeA} produit${classeA > 1 ? 's' : ''} de classe A`);
+    morceaux.push(`dont ${formatNumber(classeA)} produit${classeA > 1 ? 's' : ''} de classe A`);
   }
   return morceaux.length > 0 ? morceaux.join(' · ') : null;
 }

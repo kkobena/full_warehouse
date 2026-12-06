@@ -1,10 +1,15 @@
 package com.kobe.warehouse.service.dashboard.widget.provider;
 
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.CHAMP_CODE;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.ENTETE_CODE;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.avecLien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.buildRow;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.codeProduit;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.formaterEntier;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.lien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
+import com.kobe.warehouse.repository.ProduitRepository;
 import com.kobe.warehouse.service.DashboardAlertService;
 import com.kobe.warehouse.service.dashboard.ResponsableCommandeDashboardService;
 import com.kobe.warehouse.service.dashboard.mapper.DashboardDTOMapper;
@@ -32,6 +37,7 @@ import com.kobe.warehouse.service.stat.DashboardService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -94,7 +100,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     zeroIfNull(p.valeurTotale()),
                     null,
                     devise(),
-                    "%d produit(s) · dont %d à moins d'1 mois".formatted(produits, zeroIfNull(p.unMois())));
+                    "%s produit(s) · dont %s à moins d'1 mois"
+                            .formatted(formaterEntier(produits), formaterEntier(p.unMois())));
         });
     }
 
@@ -114,6 +121,7 @@ public class StockAchatsWidgets extends AbstractWidgets {
             return new WidgetData.Table(
                     List.of(
                             Column.text("produit", "Produit"),
+                            Column.text(CHAMP_CODE, ENTETE_CODE),
                             Column.number("stock", "Stock"),
                             // Coût unitaire de `v_stock_rotation` : le prix d'achat fournisseur, HT.
                             Column.amount("valeur", "Valeur achat HT"),
@@ -127,6 +135,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                     buildRow(
                                             "produit",
                                             s.libelle(),
+                                            CHAMP_CODE,
+                                            codeProduit(s.codeCip(), null),
                                             "stock",
                                             s.stockQuantity(),
                                             "valeur",
@@ -135,7 +145,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                             s.qtySoldLast12Months()),
                                     lien("produit", s.produitId())))
                             .toList(),
-                    "%d produit(s) dormant(s) · %s immobilisés".formatted(lents.size(), amount(valeurTotale)));
+                    "%s produit(s) dormant(s) · %s immobilisés"
+                            .formatted(formaterEntier(lents.size()), amount(valeurTotale)));
         });
     }
 
@@ -144,29 +155,76 @@ public class StockAchatsWidgets extends AbstractWidgets {
      * l'application mobile. Paramètre : {@code limite} = 10.
      */
     @Bean
-    WidgetDataProvider aFaireWidget(MobileTodoService mobileTodoService) {
-        return WidgetDataProvider.of(
-                "a-faire",
-                (context, params) -> new WidgetData.Table(
-                        List.of(
-                                Column.priorite("priorite", "Priorité"),
-                                Column.text("tache", "Tâche"),
-                                Column.text("detail", "Détail")),
-                        mobileTodoService.getAllTodoItems().stream()
-                                .limit(WidgetPeriods.intParam(params, "limite", 10, 1, 50))
-                                .map(t -> avecLien(
-                                        buildRow(
-                                                "priorite",
-                                                PRIORITES.getOrDefault(
-                                                        t.priority().name(),
-                                                        t.priority().name()),
-                                                "tache",
-                                                t.title(),
-                                                "detail",
-                                                t.description()),
-                                        lienDeTache(t)))
-                                .toList(),
-                        null));
+    WidgetDataProvider aFaireWidget(MobileTodoService mobileTodoService, ProduitRepository produitRepository) {
+        return WidgetDataProvider.of("a-faire", (context, params) -> {
+            List<MobileTodoDTO.TodoItemDTO> taches = mobileTodoService.getAllTodoItems().stream()
+                    .limit(WidgetPeriods.intParam(params, "limite", 10, 1, 50))
+                    .toList();
+            Map<Integer, String> codes = lireCodesDesProduits(taches, produitRepository);
+            return new WidgetData.Table(
+                    List.of(
+                            Column.priorite("priorite", "Priorité"),
+                            Column.text("tache", "Tâche"),
+                            Column.text(CHAMP_CODE, ENTETE_CODE),
+                            Column.text("detail", "Détail")),
+                    taches.stream()
+                            .map(t -> avecLien(
+                                    buildRow(
+                                            "priorite",
+                                            PRIORITES.getOrDefault(
+                                                    t.priority().name(),
+                                                    t.priority().name()),
+                                            "tache",
+                                            lireTitreComplet(t),
+                                            CHAMP_CODE,
+                                            estUnProduit(t)
+                                                    ? codes.get(
+                                                            t.relatedEntityId().intValue())
+                                                    : null,
+                                            "detail",
+                                            t.description()),
+                                    lienDeTache(t)))
+                            .toList(),
+                    null);
+        });
+    }
+
+    /**
+     * Le titre sans la coupe de l'application mobile, faite pour son écran étroit (« Commander ABILIFY 10 mg,
+     * comprim... ») : le verbe de la tâche, puis le nom entier de ce qu'elle concerne.
+     */
+    static String lireTitreComplet(MobileTodoDTO.TodoItemDTO tache) {
+        String titre = tache.title();
+        String nom = tache.relatedEntityName();
+        if (titre == null || nom == null || nom.isBlank()) {
+            return titre;
+        }
+        int espace = titre.indexOf(' ');
+        return espace < 0 ? titre : titre.substring(0, espace) + " " + nom;
+    }
+
+    private static boolean estUnProduit(MobileTodoDTO.TodoItemDTO tache) {
+        return "PRODUCT".equals(tache.relatedEntityType()) && tache.relatedEntityId() != null;
+    }
+
+    /** Les codes des produits des tâches affichées, en une requête : le service mobile ne les donne pas tous. */
+    private static Map<Integer, String> lireCodesDesProduits(
+            List<MobileTodoDTO.TodoItemDTO> taches, ProduitRepository produitRepository) {
+        Set<Integer> ids = new HashSet<>();
+        taches.stream()
+                .filter(StockAchatsWidgets::estUnProduit)
+                .forEach(t -> ids.add(t.relatedEntityId().intValue()));
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        Map<Integer, String> codes = new HashMap<>();
+        produitRepository.findCodesByIdIn(ids).forEach(c -> {
+            String code = codeProduit(c.getCodeCip(), c.getCodeEan());
+            if (code != null) {
+                codes.put(c.getId(), code);
+            }
+        });
+        return codes;
     }
 
     /**
@@ -185,8 +243,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     devise(),
                     String.format(
                             Locale.FRANCE,
-                            "%d référence(s) · marge potentielle %.1f %%",
-                            stock.totalProducts() == null ? 0 : stock.totalProducts(),
+                            "%s référence(s) · marge potentielle %.1f %%",
+                            formaterEntier(stock.totalProducts()),
                             stock.averageMarginPercentage() == null
                                     ? 0
                                     : stock.averageMarginPercentage().doubleValue()));
@@ -240,7 +298,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
             }
             String pied = fournisseurs.isEmpty()
                     ? "Aucune réception sur la période"
-                    : "%d fournisseur(s) livré(s) · total %s".formatted(fournisseurs.size(), amount(totalMontant));
+                    : "%s fournisseur(s) livré(s) · total %s"
+                            .formatted(formaterEntier(fournisseurs.size()), amount(totalMontant));
             return new WidgetData.Table(
                     List.of(
                             Column.text("fournisseur", "Fournisseur"),
@@ -274,11 +333,11 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     "%",
                     String.format(
                             Locale.FRANCE,
-                            "Conformité · délai moyen %.1f j · %d fournisseur(s) · 12 mois",
+                            "Conformité · délai moyen %.1f j · %s fournisseur(s) · 12 mois",
                             s.avgDeliveryDays() == null
                                     ? 0
                                     : s.avgDeliveryDays().doubleValue(),
-                            s.totalSuppliers() == null ? 0 : s.totalSuppliers()));
+                            formaterEntier(s.totalSuppliers())));
         });
     }
 
@@ -302,7 +361,7 @@ public class StockAchatsWidgets extends AbstractWidgets {
                             buildRow("alerte", "Ajustements (24 h)", "nombre", ajustements),
                             buildRow("alerte", "Modifications de prix (24 h)", "nombre", prixModifs),
                             buildRow("alerte", "Factures tiers payant échues", "nombre", facturesEchues)),
-                    total > 0 ? "%d alerte(s) en cours".formatted(total) : "Aucune alerte");
+                    total > 0 ? "%s alerte(s) en cours".formatted(formaterEntier(total)) : "Aucune alerte");
         });
     }
 
@@ -334,8 +393,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     devise(),
                     perimes == 0
                             ? null
-                            : "%d produit(s) déjà périmé(s) en stock · %s"
-                                    .formatted(perimes, amount(p.valeurPerimes())),
+                            : "%s produit(s) déjà périmé(s) en stock · %s"
+                                    .formatted(formaterEntier(perimes), amount(p.valeurPerimes())),
                     null,
                     List.of(
                             new WidgetData.Kpi.Secondary("Moins d'1 mois", zeroIfNull(p.unMois()), "produit(s)"),
@@ -413,8 +472,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     devise(),
                     current == null
                             ? null
-                            : "%d commande(s) · net de remises %s"
-                                    .formatted(zeroIfNull(current.achatCount()), amount(current.netAmount())),
+                            : "%s commande(s) · net de remises %s"
+                                    .formatted(formaterEntier(current.achatCount()), amount(current.netAmount())),
                     "vs " + reference.dates());
         });
     }
@@ -427,8 +486,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                     zeroIfNull(c.totalMontant()),
                     null,
                     devise(),
-                    "%d à réceptionner · %d en attente"
-                            .formatted(zeroIfNull(c.aReceptionner()), zeroIfNull(c.enAttente())));
+                    "%s à réceptionner · %s en attente"
+                            .formatted(formaterEntier(c.aReceptionner()), formaterEntier(c.enAttente())));
         });
     }
 
@@ -448,6 +507,7 @@ public class StockAchatsWidgets extends AbstractWidgets {
             return new WidgetData.Table(
                     List.of(
                             Column.text("produit", "Produit"),
+                            Column.text(CHAMP_CODE, ENTETE_CODE),
                             Column.text("etat", "État"),
                             Column.number("stock", "Stock"),
                             Column.number("quantite", "À commander"),
@@ -457,6 +517,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                                     buildRow(
                                             "produit",
                                             s.produitLibelle(),
+                                            CHAMP_CODE,
+                                            codeProduit(s.codeCip(), null),
                                             "etat",
                                             NIVEAUX.getOrDefault(s.niveau(), s.niveau()),
                                             "stock",
@@ -469,7 +531,8 @@ public class StockAchatsWidgets extends AbstractWidgets {
                             .toList(),
                     // La requête s'arrête à 50 produits : le dire, plutôt que laisser croire que la liste est complète.
                     aCommander > suggestions.size()
-                            ? "Les %d plus urgents sur %d à commander".formatted(suggestions.size(), aCommander)
+                            ? "Les %s plus urgents sur %s à commander"
+                                    .formatted(formaterEntier(suggestions.size()), formaterEntier(aCommander))
                             : null,
                     List.of(
                             new WidgetData.Compteur("Ruptures", zeroIfNull(alertes.rupture()), "danger"),

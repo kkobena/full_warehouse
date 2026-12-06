@@ -3,7 +3,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SERVER_API_URL } from 'app/app.constants';
 import { IDashboardLayout } from 'app/shared/model/dashboard-layout.model';
-import { Accueil } from '../../models/dashboard.model';
+import { Accueil, FormatExportAccueil, RequeteRapportAccueil } from '../../models/dashboard.model';
 
 type EntityResponseType = HttpResponse<IDashboardLayout>;
 type EntityArrayResponseType = HttpResponse<IDashboardLayout[]>;
@@ -84,5 +84,10 @@ export class DashboardLayoutApiService {
 
   delete(id: number): Observable<HttpResponse<void>> {
     return this.http.delete<void>(`${this.resourceUrl}/${id}`, { observe: 'response' });
+  }
+
+  /** Les tuiles choisies de l'accueil, en PDF ou en classeur Excel ; refusé en entier si l'une n'est pas permise. */
+  imprimerRapport(id: number, demande: RequeteRapportAccueil, format: FormatExportAccueil = 'pdf'): Observable<HttpResponse<Blob>> {
+    return this.http.post(`${this.resourceUrl}/${id}/rapport/${format}`, demande, { observe: 'response', responseType: 'blob' });
   }
 }

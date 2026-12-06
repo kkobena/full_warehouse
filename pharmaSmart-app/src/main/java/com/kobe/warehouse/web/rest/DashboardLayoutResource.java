@@ -2,6 +2,8 @@ package com.kobe.warehouse.web.rest;
 
 import com.kobe.warehouse.security.navaccess.NavAccessExempt;
 import com.kobe.warehouse.service.DashboardLayoutService;
+import com.kobe.warehouse.service.dashboard.rapport.RapportAccueilService;
+import com.kobe.warehouse.service.dashboard.rapport.RequeteRapportAccueilDTO;
 import com.kobe.warehouse.service.dto.AccueilDTO;
 import com.kobe.warehouse.service.dto.DashboardLayoutDTO;
 import jakarta.validation.Valid;
@@ -20,9 +22,12 @@ import org.springframework.web.bind.annotation.*;
 public class DashboardLayoutResource {
 
     private final DashboardLayoutService dashboardLayoutService;
+    private final RapportAccueilService rapportAccueilService;
 
-    public DashboardLayoutResource(DashboardLayoutService dashboardLayoutService) {
+    public DashboardLayoutResource(
+            DashboardLayoutService dashboardLayoutService, RapportAccueilService rapportAccueilService) {
         this.dashboardLayoutService = dashboardLayoutService;
+        this.rapportAccueilService = rapportAccueilService;
     }
 
     /**
@@ -120,6 +125,27 @@ public class DashboardLayoutResource {
     @PutMapping("/accueils/{id}")
     public ResponseEntity<DashboardLayoutDTO> choisirAccueil(@PathVariable Integer id) {
         return ResponseEntity.ok(dashboardLayoutService.choisirAccueil(id));
+    }
+
+    /**
+     * POST /api/dashboard-layouts/{id}/rapport/pdf : les tuiles choisies de l'accueil, en PDF, sur la période de la barre.
+     * Refusé en entier si une tuile n'appartient pas à l'accueil ou n'est pas permise (RapportAccueilService).
+     */
+    @PostMapping("/{id}/rapport/pdf")
+    public ResponseEntity<byte[]> imprimerRapport(
+            @PathVariable Integer id, @Valid @RequestBody RequeteRapportAccueilDTO demande) {
+        return Utils.printPDF(
+                rapportAccueilService.imprimerRapport(id, demande),
+                "accueil-" + demande.du() + "-" + demande.au() + ".pdf");
+    }
+
+    /** POST /api/dashboard-layouts/{id}/rapport/xlsx : les mêmes tuiles en classeur Excel, mêmes refus. */
+    @PostMapping("/{id}/rapport/xlsx")
+    public ResponseEntity<byte[]> exporterClasseur(
+            @PathVariable Integer id, @Valid @RequestBody RequeteRapportAccueilDTO demande) {
+        return Utils.exportExcel(
+                rapportAccueilService.exporterClasseur(id, demande),
+                "accueil-" + demande.du() + "-" + demande.au() + ".xlsx");
     }
 
     /**

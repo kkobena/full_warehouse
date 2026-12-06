@@ -2,6 +2,7 @@ package com.kobe.warehouse.service.dashboard.widget.provider;
 
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.avecLien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.buildRow;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.formaterEntier;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.lien;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
@@ -143,7 +144,8 @@ public class CaisseWidgets extends AbstractWidgets {
                                             c.getGap()),
                                     lienMouvements(c, aujourdhui)))
                             .toList(),
-                    "%d caisse(s) ouverte(s) · %d écart(s) à la fermeture".formatted(ouvertes, ecarts),
+                    "%s caisse(s) ouverte(s) · %s écart(s) à la fermeture"
+                            .formatted(formaterEntier(ouvertes), formaterEntier(ecarts)),
                     modes);
         });
     }
@@ -218,8 +220,8 @@ public class CaisseWidgets extends AbstractWidgets {
                             session.lignes().stream()
                                     .map(l -> zeroIfNull(l.montant()))
                                     .toList())),
-                    "Total encaissé : %s · %d transaction(s)"
-                            .formatted(amount(session.totalEncaisse()), zeroIfNull(session.nombreTransactions())));
+                    "Total encaissé : %s · %s transaction(s)"
+                            .formatted(amount(session.totalEncaisse()), formaterEntier(session.nombreTransactions())));
         });
     }
 
@@ -294,12 +296,12 @@ public class CaisseWidgets extends AbstractWidgets {
                             Column.number("retard", "Retard (j)")),
                     rows,
                     rows.size() >= 30
-                            ? "Les 30 plus anciens · %d échéance(s) aujourd'hui"
-                                    .formatted(zeroIfNull(resume.nombreEcheancesAujourdhui()))
+                            ? "Les 30 plus anciens · %s échéance(s) aujourd'hui"
+                                    .formatted(formaterEntier(resume.nombreEcheancesAujourdhui()))
                             : resume == null
                                     ? null
-                                    : "%d échéance(s) aujourd'hui"
-                                            .formatted(zeroIfNull(resume.nombreEcheancesAujourdhui())),
+                                    : "%s échéance(s) aujourd'hui"
+                                            .formatted(formaterEntier(resume.nombreEcheancesAujourdhui())),
                     bande);
         });
     }

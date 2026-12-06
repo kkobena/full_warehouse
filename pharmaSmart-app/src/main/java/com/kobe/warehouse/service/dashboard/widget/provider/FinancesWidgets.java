@@ -1,6 +1,7 @@
 package com.kobe.warehouse.service.dashboard.widget.provider;
 
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.buildRow;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.formaterEntier;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
 import com.kobe.warehouse.domain.enumeration.PaymentStatus;
@@ -52,11 +53,11 @@ public class FinancesWidgets extends AbstractWidgets {
                     devise(),
                     String.format(
                             Locale.FRANCE,
-                            "%.1f %% · %d référence(s) · 12 mois glissants",
+                            "%.1f %% · %s référence(s) · 12 mois glissants",
                             marge.tauxMargeMoyen() == null
                                     ? 0
                                     : marge.tauxMargeMoyen().doubleValue(),
-                            zeroIfNull(marge.totalProduits())));
+                            formaterEntier(marge.totalProduits())));
         });
     }
 
@@ -74,10 +75,10 @@ public class FinancesWidgets extends AbstractWidgets {
                                     sum(creances, TiersPayantCreancesSummaryDTO::montantEntre30Et60Jours),
                                     sum(creances, TiersPayantCreancesSummaryDTO::montantEntre60Et90Jours),
                                     sum(creances, TiersPayantCreancesSummaryDTO::montantPlusDe90Jours)))),
-                    "Encours total : %s · %d facture(s)"
+                    "Encours total : %s · %s facture(s)"
                             .formatted(
                                     amount(sum(creances, TiersPayantCreancesSummaryDTO::montantEncours)),
-                                    sum(creances, TiersPayantCreancesSummaryDTO::nombreFactures)));
+                                    formaterEntier(sum(creances, TiersPayantCreancesSummaryDTO::nombreFactures))));
         });
     }
 
@@ -132,10 +133,11 @@ public class FinancesWidgets extends AbstractWidgets {
                             .toList(),
                     creances.isEmpty()
                             ? null
-                            : "Encours total : %s · %d facture(s)"
+                            : "Encours total : %s · %s facture(s)"
                                     .formatted(
                                             amount(sum(creances, TiersPayantCreancesSummaryDTO::montantEncours)),
-                                            sum(creances, TiersPayantCreancesSummaryDTO::nombreFactures)),
+                                            formaterEntier(
+                                                    sum(creances, TiersPayantCreancesSummaryDTO::nombreFactures))),
                     anciennete);
         });
     }

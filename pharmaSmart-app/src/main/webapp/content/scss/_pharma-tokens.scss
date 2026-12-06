@@ -1,9 +1,14 @@
 /**
  * Tokens PharmaSmart — snapshot figé des variables CSS `--p-*`.
  *
- * NE PAS ÉDITER À LA MAIN — généré par `node scripts/generate-pharma-tokens.mjs`
- * depuis le preset Aura de @primeuix/themes (options par défaut de providePrimeNG :
- * prefix "p", darkModeSelector "system", cssLayer false).
+ * Généré à l'origine par `scripts/generate-pharma-tokens.mjs` depuis le preset Aura de
+ * @primeuix/themes ; le script et la dépendance ont été retirés avec PrimeNG : le fichier
+ * s'édite désormais à la main.
+ *
+ * Pas de mode sombre : le bloc `@media (prefers-color-scheme: dark)` hérité d'Aura
+ * (darkModeSelector "system") a été retiré. Les thèmes de l'application (`data-theme`,
+ * tous clairs) n'en redéfinissaient qu'une partie : un Windows en sombre noircissait
+ * certains champs (recherche de produit, vendeur) sur un écran resté clair.
  *
  * Rôle : reproduire à l'identique, en CSS statique, ce que `providePrimeNG` injecte
  * aujourd'hui au runtime — pour que le retrait de PrimeNG soit invisible pour les
@@ -213,59 +218,6 @@
   --p-surface-800: var(--p-slate-800);
   --p-surface-900: var(--p-slate-900);
   --p-surface-950: var(--p-slate-950);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root,
-  :host {
-    --p-list-option-group-background: transparent;
-    --p-list-option-group-color: var(--p-text-muted-color);
-    --p-list-option-focus-background: var(--p-surface-800);
-    --p-list-option-selected-background: var(--p-highlight-background);
-    --p-list-option-selected-focus-background: var(--p-highlight-focus-background);
-    --p-list-option-color: var(--p-text-color);
-    --p-list-option-focus-color: var(--p-text-hover-color);
-    --p-list-option-selected-color: var(--p-highlight-color);
-    --p-list-option-selected-focus-color: var(--p-highlight-focus-color);
-    --p-overlay-select-background: var(--p-surface-900);
-    --p-overlay-select-border-color: var(--p-surface-700);
-    --p-overlay-select-color: var(--p-text-color);
-    --p-content-background: var(--p-surface-900);
-    --p-content-border-color: var(--p-surface-700);
-    --p-text-color: var(--p-surface-0);
-    --p-text-hover-color: var(--p-surface-0);
-    --p-text-muted-color: var(--p-surface-400);
-    --p-form-field-background: var(--p-surface-950);
-    --p-form-field-disabled-background: var(--p-surface-700);
-    --p-form-field-border-color: var(--p-surface-600);
-    --p-form-field-hover-border-color: var(--p-surface-500);
-    --p-form-field-focus-border-color: var(--p-primary-color);
-    --p-form-field-invalid-border-color: var(--p-red-300);
-    --p-form-field-color: var(--p-surface-0);
-    --p-form-field-disabled-color: var(--p-surface-400);
-    --p-form-field-placeholder-color: var(--p-surface-400);
-    --p-form-field-invalid-placeholder-color: var(--p-red-400);
-    --p-form-field-icon-color: var(--p-surface-400);
-    --p-form-field-shadow: 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(18, 18, 23, 0.05);
-    --p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);
-    --p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);
-    --p-highlight-color: rgba(255, 255, 255, 0.87);
-    --p-highlight-focus-color: rgba(255, 255, 255, 0.87);
-    --p-primary-color: var(--p-primary-400);
-    --p-primary-contrast-color: var(--p-surface-900);
-    --p-surface-0: #ffffff;
-    --p-surface-50: var(--p-zinc-50);
-    --p-surface-100: var(--p-zinc-100);
-    --p-surface-200: var(--p-zinc-200);
-    --p-surface-300: var(--p-zinc-300);
-    --p-surface-400: var(--p-zinc-400);
-    --p-surface-500: var(--p-zinc-500);
-    --p-surface-600: var(--p-zinc-600);
-    --p-surface-700: var(--p-zinc-700);
-    --p-surface-800: var(--p-zinc-800);
-    --p-surface-900: var(--p-zinc-900);
-    --p-surface-950: var(--p-zinc-950);
-  }
 }
 
 /**

@@ -4,7 +4,11 @@ import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs
 import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.TYPE_DEPOT;
 import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.canceled;
 import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.closed;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.CHAMP_CODE;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.ENTETE_CODE;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.buildRow;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.codeProduit;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.formaterEntier;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
 import com.kobe.warehouse.service.TiersPayantService;
@@ -18,6 +22,7 @@ import com.kobe.warehouse.service.dashboard.widget.WidgetPeriods.Reference;
 import com.kobe.warehouse.service.dto.OrderBy;
 import com.kobe.warehouse.service.dto.ProduitRecordParamDTO;
 import com.kobe.warehouse.service.dto.VenteRecordParamDTO;
+import com.kobe.warehouse.service.dto.records.VenteModePaimentRecord;
 import com.kobe.warehouse.service.dto.records.VenteRecord;
 import com.kobe.warehouse.service.dto.report.DashboardCAEvolutionDTO;
 import com.kobe.warehouse.service.report.DashboardCAService;
@@ -32,9 +37,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.PageRequest;
 
-/** Widgets « Ventes » : chiffre d'affaires, marge, panier, répartitions et meilleures ventes. */
+/**
+ * Widgets « Ventes » : chiffre d'affaires, marge, panier, répartitions et meilleures ventes.
+ */
 @Configuration
 public class VentesWidgets extends AbstractWidgets {
+
+    private static final int PARETO_MAX_LIGNES = 100;
 
     public VentesWidgets(AppConfigurationService appConfigurationService) {
         super(appConfigurationService);
@@ -65,7 +74,9 @@ public class VentesWidgets extends AbstractWidgets {
         });
     }
 
-    /** CA de la période comparé aux mêmes dates de l'année précédente : neutralise la saisonnalité. */
+    /**
+     * CA de la période comparé aux mêmes dates de l'année précédente : neutralise la saisonnalité.
+     */
     @Bean
     WidgetDataProvider caVsN1Widget(DashboardService dashboardService) {
         return WidgetDataProvider.of("ca-vs-n1", (context, params) -> {
@@ -137,7 +148,7 @@ public class VentesWidgets extends AbstractWidgets {
                     zeroIfNull(current.netAmount()),
                     zeroIfNull(previous.netAmount()),
                     devise(),
-                    "%d vente(s) annulée(s)".formatted(zeroIfNull(current.saleCount())),
+                    "%s vente(s) annulée(s)".formatted(formaterEntier(current.saleCount())),
                     reference.libelle(false));
         });
     }
@@ -154,10 +165,10 @@ public class VentesWidgets extends AbstractWidgets {
                     .filter(r -> TYPE_DEPOT.equals(r.typeVente()) && r.venteRecord() != null)
                     .findFirst()
                     .filter(r -> zeroIfNull(r.venteRecord().saleCount()) > 0)
-                    .map(r -> "Ventes dépôt (hors CA) : %s · %d vente(s)"
+                    .map(r -> "Ventes dépôt (hors CA) : %s · %s vente(s)"
                             .formatted(
                                     amount(zeroIfNull(r.venteRecord().netAmount())),
-                                    zeroIfNull(r.venteRecord().saleCount())))
+                                    formaterEntier(r.venteRecord().saleCount())))
                     .orElse(null);
             List<String> labels = records.stream()
                     .map(r -> TYPES_VENTE.getOrDefault(r.typeVente(), r.typeVente()))
@@ -174,7 +185,8 @@ public class VentesWidgets extends AbstractWidgets {
         return WidgetDataProvider.of("modes-reglement", (context, params) -> {
             var records = dashboardService.getCaGroupingByPaimentMode(
                     WidgetPeriods.of(context).toVenteParam());
-            List<String> labels = records.stream().map(r -> r.libelle()).toList();
+            List<String> labels =
+                    records.stream().map(VenteModePaimentRecord::libelle).toList();
             List<Integer> values =
                     records.stream().map(r -> zeroIfNull(r.paidAmount())).toList();
             return new WidgetData.Series(labels, List.of(new SeriesItem("Montant encaissé", values)), null);
@@ -208,7 +220,9 @@ public class VentesWidgets extends AbstractWidgets {
         });
     }
 
-    /** Paramètres : {@code tri} = montant (défaut) | quantite, {@code limite} = 10. */
+    /**
+     * Paramètres : {@code tri} = montant (défaut) | quantite, {@code limite} = 10.
+     */
     @Bean
     WidgetDataProvider topProduitsWidget(ProductStatService productStatService) {
         return WidgetDataProvider.of("top-produits", (context, params) -> {
@@ -222,11 +236,19 @@ public class VentesWidgets extends AbstractWidgets {
             List<Map<String, Object>> rows =
                     productStatService.fetchProductStat(param, PageRequest.of(0, limite)).getContent().stream()
                             .map(p -> buildRow(
-                                    "libelle", p.libelle(), "quantite", p.quantitySold(), "montant", p.salesAmount()))
+                                    "libelle",
+                                    p.libelle(),
+                                    CHAMP_CODE,
+                                    codeProduit(p.codeCip(), p.codeEan()),
+                                    "quantite",
+                                    p.quantitySold(),
+                                    "montant",
+                                    p.salesAmount()))
                             .toList();
             return new WidgetData.Table(
                     List.of(
                             Column.text("libelle", "Produit"),
+                            Column.text(CHAMP_CODE, ENTETE_CODE),
                             Column.number("quantite", "Quantité"),
                             Column.amount("montant", "Montant TTC")),
                     rows,
@@ -234,7 +256,9 @@ public class VentesWidgets extends AbstractWidgets {
         });
     }
 
-    /** Paramètre : {@code limite} = 10. */
+    /**
+     * Paramètre : {@code limite} = 10.
+     */
     @Bean
     WidgetDataProvider ventesParTiersPayantWidget(TiersPayantService tiersPayantService) {
         return WidgetDataProvider.of("ventes-par-tiers-payant", (context, params) -> {
@@ -267,18 +291,23 @@ public class VentesWidgets extends AbstractWidgets {
             List<Map<String, Object>> rows = produits.stream()
                     .limit(PARETO_MAX_LIGNES)
                     .map(p -> buildRow(
-                            "libelle", p.libelle(), "cip", p.codeCip(), "total", p.total(), "part", p.pourcentage()))
+                            "libelle",
+                            p.libelle(),
+                            CHAMP_CODE,
+                            codeProduit(p.codeCip(), null),
+                            "total",
+                            p.total(),
+                            "part",
+                            p.pourcentage()))
                     .toList();
             return new WidgetData.Table(
                     List.of(
                             Column.text("libelle", "Produit"),
-                            Column.text("cip", "CIP"),
+                            Column.text(CHAMP_CODE, ENTETE_CODE),
                             parQuantite ? Column.number("total", "Quantité") : Column.amount("total", "Montant TTC"),
                             new Column("part", "Part", "percent")),
                     rows,
-                    "%d produit(s) font 80 %% des ventes".formatted(produits.size()));
+                    "%s produit(s) font 80 %% des ventes".formatted(formaterEntier(produits.size())));
         });
     }
-
-    private static final int PARETO_MAX_LIGNES = 100;
 }

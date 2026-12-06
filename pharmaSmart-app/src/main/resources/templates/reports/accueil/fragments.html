@@ -1,0 +1,47 @@
+<!-- Briques du rapport de l'accueil ; le style vient de reports/pilotage/css et reports/accueil/css -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+  <!-- Titre d'une tuile pleine largeur, et la période quand elle n'est pas celle de la barre -->
+  <th:block th:fragment="titre(bloc)">
+    <h2 class="section-titre">
+      <span th:text="${bloc.titre}"></span>
+      <span class="mention-periode" th:if="${bloc.mention != null}" th:text="${bloc.mention}"></span>
+    </h2>
+  </th:block>
+
+  <!-- Rangée d'indicateurs : BlocRapportAccueil.TuileKpi, quatre par ligne -->
+  <th:block th:fragment="tuiles(tuiles)">
+    <div class="tuiles">
+      <div class="tuile" th:each="tuile : ${tuiles}">
+        <div class="tuile-libelle" th:text="${tuile.titre}"></div>
+        <div class="tuile-valeur" th:text="${tuile.valeur}"></div>
+        <div th:if="${tuile.variation != null}" th:class="'tuile-variation ' + ${tuile.variation.appreciation}" th:text="${tuile.variation.texte}"></div>
+        <div th:each="complement : ${tuile.complements}" th:class="'tuile-complement ' + ${complement.appreciation ?: ''}" th:text="${complement.texte}"></div>
+        <div class="tuile-alerte" th:if="${tuile.alerte != null}" th:text="${tuile.alerte}"></div>
+        <div class="mention-periode" th:if="${tuile.mention != null}" th:text="${tuile.mention}"></div>
+      </div>
+    </div>
+  </th:block>
+
+  <!-- Tableau d'une tuile : compteurs, lignes et pied -->
+  <th:block th:fragment="tableau(t)">
+    <div class="compteurs" th:if="${!t.compteurs.isEmpty()}">
+      <span th:each="compteur : ${t.compteurs}" th:class="'compteur ' + ${compteur.ton ?: ''}">
+        <strong th:text="${compteur.valeur}"></strong>
+        <span th:text="${compteur.libelle}"></span>
+      </span>
+    </div>
+    <table class="main-table tableau-tuile">
+      <thead>
+        <tr>
+          <th th:each="colonne : ${t.colonnes}" th:class="${colonne.nombre} ? 'nombre' : null" th:text="${colonne.entete}"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="ligne : ${t.lignes}">
+          <td th:each="cellule : ${ligne}" th:class="${cellule.classe}" th:text="${cellule.texte}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="mention" th:if="${t.pied != null}" th:text="${t.pied}"></p>
+  </th:block>
+</th:block>

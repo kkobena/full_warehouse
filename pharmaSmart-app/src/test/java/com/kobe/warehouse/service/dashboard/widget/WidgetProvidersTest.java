@@ -7,10 +7,12 @@ import static org.mockito.Mockito.when;
 
 import com.kobe.warehouse.domain.enumeration.CashRegisterStatut;
 import com.kobe.warehouse.domain.enumeration.PaymentStatus;
+import com.kobe.warehouse.repository.ProduitRepository;
 import com.kobe.warehouse.service.cash_register.CashRegisterService;
 import com.kobe.warehouse.service.cash_register.dto.CashRegisterDTO;
 import com.kobe.warehouse.service.dashboard.CaissierDashboardService;
 import com.kobe.warehouse.service.dashboard.ResponsableCommandeDashboardService;
+import com.kobe.warehouse.service.dashboard.widget.WidgetData.Column;
 import com.kobe.warehouse.service.dashboard.widget.provider.CaisseWidgets;
 import com.kobe.warehouse.service.dashboard.widget.provider.CompositeWidgets;
 import com.kobe.warehouse.service.dashboard.widget.provider.FinancesWidgets;
@@ -26,6 +28,8 @@ import com.kobe.warehouse.service.dto.dashboard.RotationStockDTO;
 import com.kobe.warehouse.service.dto.dashboard.SessionEncaissementsDTO;
 import com.kobe.warehouse.service.dto.dashboard.StockAlertsDTO;
 import com.kobe.warehouse.service.dto.dashboard.SuggestionReapproDTO;
+import com.kobe.warehouse.service.dto.mobile.MobileTodoDTO;
+import com.kobe.warehouse.service.dto.mobile.MobileTodoDTO.TodoPriority;
 import com.kobe.warehouse.service.dto.records.VenteByTypeRecord;
 import com.kobe.warehouse.service.dto.records.VenteModePaimentRecord;
 import com.kobe.warehouse.service.dto.records.VenteRecord;
@@ -35,6 +39,7 @@ import com.kobe.warehouse.service.dto.report.StockRotationDTO;
 import com.kobe.warehouse.service.dto.report.SupplierPerformanceDTO;
 import com.kobe.warehouse.service.dto.report.SupplierPurchaseDTO;
 import com.kobe.warehouse.service.dto.report.TiersPayantCreancesSummaryDTO;
+import com.kobe.warehouse.service.mobile.MobileTodoService;
 import com.kobe.warehouse.service.reglement.differe.dto.DiffereSummary;
 import com.kobe.warehouse.service.reglement.differe.service.ReglementDiffereService;
 import com.kobe.warehouse.service.report.MargeReportService;
@@ -167,6 +172,62 @@ class WidgetProvidersTest {
         assertThat(table.footer()).startsWith("2 produit(s) dormant(s)").endsWith("FCFA immobilisés");
         // Chaque ligne ouvre la fiche de son produit
         assertThat(table.rows().getFirst().get("_lien")).isEqualTo(Map.of("cible", "produit", "id", 1));
+        // Le code du produit, après son libellé : la première colonne texte reste le libellé d'un graphique
+        assertThat(table.columns()).extracting(Column::field).startsWith("produit", "code");
+        assertThat(table.rows().getFirst().get("code")).isEqualTo("CIP");
+    }
+
+    @Test
+    @DisplayName("à faire : le titre entier, sans la coupe de l'application mobile, et le code des seuls produits")
+    void aFaireTitreCompletEtCode() throws Exception {
+        MobileTodoService todoService = mock(MobileTodoService.class);
+        when(todoService.getAllTodoItems())
+                .thenReturn(List.of(
+                        tache("Commander ABILIFY 10 mg, comprim...", "PRODUCT", 12L, "ABILIFY 10 mg, comprimé"),
+                        tache("Relancer MUTUELLE GENERALE DE...", "INVOICE", 7L, "MUTUELLE GENERALE DE L'EDUCATION")));
+        ProduitRepository produitRepository = mock(ProduitRepository.class);
+        when(produitRepository.findCodesByIdIn(Set.of(12))).thenReturn(List.of(codes(12, null, "3400930000123")));
+
+        WidgetData.Table table = (WidgetData.Table)
+                provider(new StockAchatsWidgets(DEVISE), "aFaireWidget", todoService, produitRepository)
+                        .load(SEPTEMBRE, Map.of());
+
+        assertThat(table.rows())
+                .extracting(r -> r.get("tache"))
+                .containsExactly("Commander ABILIFY 10 mg, comprimé", "Relancer MUTUELLE GENERALE DE L'EDUCATION");
+        // Sans CIP, l'EAN ; une facture n'a pas de code produit
+        assertThat(table.rows()).extracting(r -> r.get("code")).containsExactly("3400930000123", null);
+    }
+
+    private static MobileTodoDTO.TodoItemDTO tache(String titre, String type, Long id, String nom) {
+        return MobileTodoDTO.itemBuilder()
+                .id(id)
+                .title(titre)
+                .description("détail")
+                .priority(TodoPriority.URGENT)
+                .relatedEntityId(id)
+                .relatedEntityType(type)
+                .relatedEntityName(nom)
+                .build();
+    }
+
+    private static ProduitRepository.CodesProduit codes(Integer id, String cip, String ean) {
+        return new ProduitRepository.CodesProduit() {
+            @Override
+            public Integer getId() {
+                return id;
+            }
+
+            @Override
+            public String getCodeCip() {
+                return cip;
+            }
+
+            @Override
+            public String getCodeEan() {
+                return ean;
+            }
+        };
     }
 
     @Test
@@ -324,12 +385,13 @@ class WidgetProvidersTest {
         assertThat(table.footer()).isNull();
 
         // Liste coupée : le compteur donne le vrai total, le pied dit que la liste n'en montre qu'une partie.
-        when(service.compterSuggestionsReappro()).thenReturn(120L);
+        when(service.compterSuggestionsReappro()).thenReturn(1_250L);
         WidgetData.Table coupee =
                 (WidgetData.Table) provider(new StockAchatsWidgets(DEVISE), "suggestionsReapproWidget", service)
                         .load(SEPTEMBRE, Map.of());
-        assertThat(coupee.compteurs().getLast().valeur()).isEqualTo(120L);
-        assertThat(coupee.footer()).isEqualTo("Les 2 plus urgents sur 120 à commander");
+        assertThat(coupee.compteurs().getLast().valeur()).isEqualTo(1_250L);
+        // Entiers groupés comme à l'écran, avec l'espace fine insécable de la locale française.
+        assertThat(coupee.footer()).isEqualTo("Les 2 plus urgents sur 1\u202F250 à commander");
     }
 
     @Test

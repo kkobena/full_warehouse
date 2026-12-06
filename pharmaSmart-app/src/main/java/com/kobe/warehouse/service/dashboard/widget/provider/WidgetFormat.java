@@ -1,7 +1,9 @@
 package com.kobe.warehouse.service.dashboard.widget.provider;
 
 import com.kobe.warehouse.service.dto.records.VenteRecord;
+import java.text.NumberFormat;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /** Petits utilitaires partagés par les fournisseurs de widgets. */
@@ -19,6 +21,14 @@ final class WidgetFormat {
 
     static long zeroIfNull(Long value) {
         return value == null ? 0 : value;
+    }
+
+    /**
+     * Entier d'un texte de tuile (pied, détail, description) groupé par milliers comme à l'écran : « 1 250 produit(s) ».
+     * Un {@code %d} ne groupe pas, et {@code %,d} suivrait la locale du serveur.
+     */
+    static String formaterEntier(Number value) {
+        return NumberFormat.getIntegerInstance(Locale.FRANCE).format(value == null ? 0 : value);
     }
 
     /**
@@ -41,6 +51,22 @@ final class WidgetFormat {
             row.put(LIEN, lien);
         }
         return row;
+    }
+
+    /** Champ et en-tête de la colonne du code d'un produit, les mêmes dans toutes les tuiles. */
+    static final String CHAMP_CODE = "code";
+
+    static final String ENTETE_CODE = "CIP / EAN";
+
+    /**
+     * Le code d'un produit tel que l'officine le lit sur la boîte : son CIP, à défaut son EAN. La colonne vient après le
+     * libellé, jamais avant : la première colonne texte nomme les barres quand la tuile passe en graphique.
+     */
+    static String codeProduit(String cip, String ean) {
+        if (cip != null && !cip.isBlank()) {
+            return cip;
+        }
+        return ean != null && !ean.isBlank() ? ean : null;
     }
 
     /** Ligne de tableau à partir de paires champ / valeur, dans l'ordre donné. */

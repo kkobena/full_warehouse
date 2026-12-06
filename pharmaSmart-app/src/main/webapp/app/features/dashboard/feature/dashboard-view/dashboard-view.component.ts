@@ -20,6 +20,7 @@ import { DashboardGridComponent } from '../../ui/dashboard-grid/dashboard-grid.c
 import { DashboardContextBarComponent } from '../../ui/context-bar/dashboard-context-bar.component';
 import { DashboardViewportDirective } from '../../ui/dashboard-viewport.directive';
 import { ChoixAccueilComponent } from '../../ui/choix-accueil/choix-accueil.component';
+import { ExportAccueilComponent } from '../../ui/export-accueil/export-accueil.component';
 import { DashboardLayoutApiService } from '../../data-access/services/dashboard-layout-api.service';
 import { errorMessage } from '../../data-access/error-message';
 
@@ -37,6 +38,7 @@ import { errorMessage } from '../../data-access/error-message';
     DashboardContextBarComponent,
     DashboardViewportDirective,
     ChoixAccueilComponent,
+    ExportAccueilComponent,
   ],
   providers: [DashboardContext],
   template: `
@@ -58,6 +60,9 @@ import { errorMessage } from '../../data-access/error-message';
               title="Remettre ce tableau de bord dans l'état du modèle de l'officine (vos retouches seront perdues)"
               (clicked)="revenirAuModele()"
             />
+          }
+          @if (layout().id && allowed() !== null) {
+            <app-export-accueil [accueilId]="layout().id!" [items]="visibleItems()" />
           }
           @if (canEdit() || canCopy()) {
             <app-button

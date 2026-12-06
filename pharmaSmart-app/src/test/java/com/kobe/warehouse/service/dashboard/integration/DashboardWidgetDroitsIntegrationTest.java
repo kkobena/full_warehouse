@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.kobe.warehouse.config.JacksonConfiguration;
 import com.kobe.warehouse.domain.AppUser;
 import com.kobe.warehouse.domain.Authority;
 import com.kobe.warehouse.domain.DashboardLayout;
@@ -90,12 +91,14 @@ class DashboardWidgetDroitsIntegrationTest {
                 IntegrationPostgresDatabase.transactionManager().getTransaction(new DefaultTransactionDefinition());
         when(licenseService.hasFeature(any())).thenReturn(true);
 
-        widgets = new WidgetAuthorizationService(new NavAccessService(
-                IntegrationPostgresDatabase.bean(NavItemRoleRepository.class),
-                IntegrationPostgresDatabase.bean(NavItemRepository.class),
-                IntegrationPostgresDatabase.bean(UserRepository.class),
-                licenseService,
-                new NoOpCacheManager()));
+        widgets = new WidgetAuthorizationService(
+                new NavAccessService(
+                        IntegrationPostgresDatabase.bean(NavItemRoleRepository.class),
+                        IntegrationPostgresDatabase.bean(NavItemRepository.class),
+                        IntegrationPostgresDatabase.bean(UserRepository.class),
+                        licenseService,
+                        new NoOpCacheManager()),
+                new JacksonConfiguration().objectMapper());
         layouts = new DashboardLayoutServiceImpl(
                 IntegrationPostgresDatabase.bean(DashboardLayoutRepository.class),
                 IntegrationPostgresDatabase.bean(DashboardLayoutAuthorityRepository.class),

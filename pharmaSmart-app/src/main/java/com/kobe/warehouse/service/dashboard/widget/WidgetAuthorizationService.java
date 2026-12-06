@@ -34,12 +34,12 @@ public class WidgetAuthorizationService {
     public static final String ERROR_NON_AUTORISE = "widgetNonAutorise";
     public static final String ERROR_NON_SOUSCRIT = "widgetNonSouscrit";
 
-    private static final ObjectMapper JSON = new ObjectMapper();
-
     private final NavAccessService navAccessService;
+    private final ObjectMapper objectMapper;
 
-    public WidgetAuthorizationService(NavAccessService navAccessService) {
+    public WidgetAuthorizationService(NavAccessService navAccessService, ObjectMapper objectMapper) {
         this.navAccessService = navAccessService;
+        this.objectMapper = objectMapper;
     }
 
     public List<AllowedWidgetDTO> findAllowedForCurrentUser() {
@@ -83,13 +83,13 @@ public class WidgetAuthorizationService {
         return navAccessService.grantsOfType(NavTargetType.WIDGET, NavAction.DISPLAY);
     }
 
-    private static Set<String> widgetKeysOf(String layoutConfig) {
+    private Set<String> widgetKeysOf(String layoutConfig) {
         if (!StringUtils.hasText(layoutConfig)) {
             return Set.of();
         }
         JsonNode items;
         try {
-            items = JSON.readTree(layoutConfig).path("items");
+            items = objectMapper.readTree(layoutConfig).path("items");
         } catch (Exception e) {
             throw new GenericError("Configuration du dashboard illisible.", "layoutConfigInvalide");
         }

@@ -101,6 +101,7 @@ public class ImportationProduitService {
     private final ImportationRepository importationRepository;
     private final TableauRepository tableauRepository;
     private final BedService bedService;
+    private final ObjectMapper objectMapper;
 
     private final String DEFAULT_CODE_FAMILLE = "1000";
     private final Path fileStorageLocation;
@@ -121,7 +122,8 @@ public class ImportationProduitService {
             ImportationRepository importationRepository,
             TableauRepository tableauRepository,
             BedService bedService,
-            FileStorageProperties fileStorageProperties) {
+            FileStorageProperties fileStorageProperties,
+            ObjectMapper objectMapper) {
         this.familleProduitRepository = familleProduitRepository;
         this.rayonRepository = rayonRepository;
         this.tvaRepository = tvaRepository;
@@ -137,6 +139,7 @@ public class ImportationProduitService {
         this.storageService = storageService;
         this.tableauRepository = tableauRepository;
         this.bedService = bedService;
+        this.objectMapper = objectMapper;
         this.fileStorageLocation = Paths.get(fileStorageProperties.getReportsDir() + "/installation/rejets")
                 .toAbsolutePath()
                 .normalize();
@@ -151,11 +154,10 @@ public class ImportationProduitService {
 
     @Async
     public void updateStocFromJSON(InputStream input) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
         Storage storage = storageService.getDefaultMagasinMainStorage();
         AtomicInteger errorSize = new AtomicInteger(0);
         AtomicInteger size = new AtomicInteger(0);
-        List<ProduitDTO> list = mapper.readValue(input, new TypeReference<>() {});
+        List<ProduitDTO> list = objectMapper.readValue(input, new TypeReference<>() {});
         int totalSize = list.size();
         transactionTemplate.setPropagationBehavior(TransactionDefinition.ISOLATION_REPEATABLE_READ);
         Importation importation = importation(storageService.getUserFormImport());

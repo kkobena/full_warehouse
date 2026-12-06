@@ -2,6 +2,7 @@ package com.kobe.warehouse.service.dashboard.widget.provider;
 
 import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.canceled;
 import static com.kobe.warehouse.service.dashboard.widget.provider.VentesCalculs.closed;
+import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.formaterEntier;
 import static com.kobe.warehouse.service.dashboard.widget.provider.WidgetFormat.zeroIfNull;
 
 import com.kobe.warehouse.domain.enumeration.PaymentStatus;
@@ -88,8 +89,8 @@ public class CompositeWidgets extends AbstractWidgets {
                     net,
                     sansVente ? null : zeroIfNull(previous.netAmount()),
                     devise(),
-                    "%d annulation(s) · %s%s"
-                            .formatted(zeroIfNull(annulees.saleCount()), amount(annulees.netAmount()), depot),
+                    "%s annulation(s) · %s%s"
+                            .formatted(formaterEntier(annulees.saleCount()), amount(annulees.netAmount()), depot),
                     reference.libelle(sansVente),
                     // Marge, panier et nombre de ventes évoluent contre la même période comparée que le CA.
                     List.of(
@@ -146,8 +147,8 @@ public class CompositeWidgets extends AbstractWidgets {
                     devise(),
                     String.format(
                             Locale.FRANCE,
-                            "%d référence(s) · marge potentielle %.1f %%",
-                            zeroIfNull(stock.totalProducts()),
+                            "%s référence(s) · marge potentielle %.1f %%",
+                            formaterEntier(stock.totalProducts()),
                             tauxMarge),
                     null,
                     // Toutes au prix d'achat HT, comme la valeur du stock : elles s'en lisent comme des parts.
@@ -191,8 +192,10 @@ public class CompositeWidgets extends AbstractWidgets {
                     devise(),
                     current == null
                             ? null
-                            : "%d réception(s) · %d commande(s) à réceptionner"
-                                    .formatted(zeroIfNull(current.achatCount()), zeroIfNull(commandes.aReceptionner())),
+                            : "%s réception(s) · %s commande(s) à réceptionner"
+                                    .formatted(
+                                            formaterEntier(current.achatCount()),
+                                            formaterEntier(commandes.aReceptionner())),
                     "vs " + reference.dates(),
                     List.of(
                             new WidgetData.Kpi.Secondary(

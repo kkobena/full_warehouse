@@ -6560,6 +6560,23 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
             resultatAttendu:
               'L’utilisateur est automatiquement redirigé vers la route configurée, sans passer par un composant affiché sur la page d’accueil.',
           },
+          {
+            id: 'HOME-26',
+            titre: 'Exporter son accueil en PDF ou en Excel en choisissant les tuiles',
+            besoin:
+              'Imprimer, archiver ou transmettre l’état de l’officine tel que l’accueil le montre, sur la période choisie, sans recopier les chiffres à la main.',
+            fonctionnement:
+              'Comme l’export du module Pilotage, une fenêtre propose les tuiles de l’accueil, groupées par section et dans l’ordre de la grille ; toutes sont cochées la première fois, puis la dernière sélection est retenue pour cet accueil. Le serveur recharge chaque tuile comme l’écran, sur la période et la comparaison de la barre : un même chiffre, à l’écran et sur papier. L’export est refusé en entier si une tuile n’est pas permise ; une tuile en échec s’imprime « Donnée indisponible » sans arrêter le rapport. Au format Excel, une feuille « Synthèse » suit la grille, une ligne par chiffre clé (valeur, référence, évolution en vrais nombres), et chaque tableau ou graphique a sa feuille ; le format choisi est retenu.',
+            prerequis: 'L’accueil affiché est un tableau de bord en tuiles.',
+            etapes: [
+              'Ouvrir l’accueil et cliquer sur « Exporter »',
+              'Décocher une tuile puis exporter en PDF',
+              'Rouvrir la fenêtre d’export',
+              'Choisir le format Excel et exporter',
+            ],
+            resultatAttendu:
+              'Un PDF « accueil-<du>-<au>.pdf » est téléchargé avec les tuiles cochées, dans l’ordre de la grille ; à la réouverture, la tuile décochée l’est toujours. En Excel, un classeur « accueil-<du>-<au>.xlsx » s’ouvre sur sa feuille « Synthèse ».',
+          },
         ],
       },
       {

@@ -1,0 +1,116 @@
+<style>
+  /* Propres au rapport de l'accueil ; le reste vient du rapport du pilotage (reports/pilotage/css). */
+  .contexte {
+    font-style: italic;
+  }
+
+  h1.section-accueil {
+    font-size: 13px;
+    margin: 12px 0 4px 0;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #3989c6;
+    color: #1f2937;
+    page-break-after: avoid;
+  }
+
+  .bloc-tuile {
+    margin-bottom: 8px;
+  }
+
+  h2.section-titre {
+    page-break-after: avoid;
+  }
+
+  .mention-periode {
+    font-size: 8px;
+    font-weight: normal;
+    font-style: italic;
+    color: #6b7280;
+    margin-left: 6px;
+  }
+
+  .tuile-variation {
+    font-weight: bold;
+  }
+
+  .tuile-complement.favorable,
+  .tuile-complement.defavorable {
+    font-weight: bold;
+  }
+
+  .tuile-alerte {
+    color: #b91c1c;
+    font-weight: bold;
+    font-size: 8px;
+  }
+
+  .note {
+    white-space: pre-wrap;
+    margin: 2px 0;
+  }
+
+  .alerte-CRITIQUE {
+    border-left-color: #b91c1c;
+    background: #fef2f2;
+  }
+
+  .alerte-ACTIVITE {
+    border-left-color: #3989c6;
+    background: #f0f7fc;
+  }
+
+  .compteurs {
+    margin: 2px 0 4px 0;
+  }
+
+  .compteur {
+    display: inline-block;
+    margin-right: 12px;
+    color: #374151;
+  }
+
+  .compteur.danger strong {
+    color: #b91c1c;
+  }
+
+  .compteur.warning strong {
+    color: #b45309;
+  }
+
+  /* L'en-tête se répète quand un long tableau passe sur la page suivante. */
+  table.tableau-tuile thead {
+    display: table-header-group;
+  }
+
+  table.tableau-tuile tr {
+    page-break-inside: avoid;
+  }
+
+  table.tableau-tuile th,
+  table.tableau-tuile td {
+    padding: 1px 4px;
+  }
+
+  table.tableau-tuile th.nombre {
+    text-align: right;
+  }
+
+  /* Comme à l'écran : les nombres en gras, les négatifs en rouge, un écart selon son sens. */
+  table.tableau-tuile td.nombre,
+  table.tableau-tuile td.negatif,
+  table.tableau-tuile td.ecart-manquant,
+  table.tableau-tuile td.ecart-excedent {
+    text-align: right;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  table.tableau-tuile td.negatif,
+  table.tableau-tuile td.ecart-manquant {
+    color: #b91c1c;
+  }
+
+  table.tableau-tuile td.ecart-excedent {
+    color: #15803d;
+  }
+</style>

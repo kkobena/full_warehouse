@@ -7,8 +7,7 @@ import { SeriesData, VizType } from './dashboard.model';
  * fixe : une couleur suit la série, jamais son rang. Au-delà de huit parts, le reste est regroupé
  * en « Autres » plutôt que de générer une teinte.
  */
-const SERIES_LIGHT = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
-const SERIES_DARK = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
+const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
 const MAX_SLICES = 8;
 
 /** Couleurs des séries du thème courant : les mêmes pour un graphique et pour une barre de répartition HTML. */
@@ -33,23 +32,23 @@ interface Theme {
  * Lit les jetons Bootstrap posés par le thème courant (`data-theme` sur `<html>`).
  * Appelée à chaque construction de graphique : le signal `ThemeService.theme()` doit
  * figurer dans le computed qui appelle `buildChart` pour déclencher un recalcul.
+ *
+ * Les couleurs suivent le thème choisi dans l'application, jamais le mode sombre du système : les thèmes sont tous
+ * clairs, et un Windows en sombre donnait des séries sombres sur un écran clair.
  */
 function theme(): Theme {
-  const dark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  const series = dark ? SERIES_DARK : SERIES_LIGHT;
+  const series = [...SERIES];
   if (typeof document === 'undefined') {
-    return dark
-      ? { series, muted: '#8a8984', grid: 'rgba(255,255,255,0.08)', text: '#c3c2b7', surface: '#1a1a19' }
-      : { series, muted: '#9a9994', grid: 'rgba(0,0,0,0.06)', text: '#52514e', surface: '#ffffff' };
+    return { series, muted: '#9a9994', grid: 'rgba(0,0,0,0.06)', text: '#52514e', surface: '#ffffff' };
   }
   const css = getComputedStyle(document.documentElement);
   const get = (v: string, fallback: string) => css.getPropertyValue(v).trim() || fallback;
   return {
     series,
-    muted: get('--bs-secondary-color', dark ? '#8a8984' : '#9a9994'),
-    grid: get('--bs-border-color-translucent', dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'),
-    text: get('--bs-body-color', dark ? '#c3c2b7' : '#52514e'),
-    surface: get('--bs-body-bg', dark ? '#1a1a19' : '#ffffff'),
+    muted: get('--bs-secondary-color', '#9a9994'),
+    grid: get('--bs-border-color-translucent', 'rgba(0,0,0,0.06)'),
+    text: get('--bs-body-color', '#52514e'),
+    surface: get('--bs-body-bg', '#ffffff'),
   };
 }
 

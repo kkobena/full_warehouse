@@ -16,6 +16,7 @@ import {
   isEmpty,
   kpiAlert,
   kpiDetailHtml,
+  lireVisualisation,
   partsEnPourcentage,
   toSeries,
   toTable,
@@ -66,11 +67,7 @@ export class DataWidgetComponent implements WidgetComponent {
 
   private readonly spec = computed(() => findWidgetDefinition(this.item().widgetKey)?.data);
 
-  protected readonly viz = computed<VizType>(() => {
-    const spec = this.spec();
-    const chosen = this.item().params?.['viz'] as VizType | undefined;
-    return chosen && spec?.visualizations.includes(chosen) ? chosen : (spec?.defaultViz ?? 'TABLE');
-  });
+  protected readonly viz = computed<VizType>(() => lireVisualisation(this.item(), this.spec()));
 
   /** Preset actif : celui de la tuile si elle en a un, sinon celui du tableau de bord. */
   private readonly activePreset = computed<PeriodPreset>(() => {

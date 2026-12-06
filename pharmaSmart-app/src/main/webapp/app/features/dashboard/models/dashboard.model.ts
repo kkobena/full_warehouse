@@ -263,3 +263,36 @@ export interface AllowedWidget {
 
 /** État d'une tuile au regard des droits de l'utilisateur. */
 export type WidgetAvailability = 'OK' | 'NON_AUTORISE' | 'NON_SOUSCRIT' | 'INCONNU';
+
+/** Une tuile cochée dans l'export PDF de l'accueil (`RequeteRapportAccueilDTO.TuileDemandeeDTO`). */
+export interface TuileRapportAccueil {
+  id: string;
+  titre: string;
+  /** Null pour une note ou le bandeau d'alertes. */
+  visualisation: VizType | null;
+  /** Période de la tuile (la sienne, ou celle de la barre) ; null pour une tuile hors période. */
+  du: string | null;
+  au: string | null;
+  sensFavorable: 'HAUSSE' | 'BAISSE' | 'NEUTRE' | null;
+  colonnesGraphe: string[] | null;
+}
+
+/** Une ligne du bandeau d'alertes, imprimée telle que l'écran l'affiche. */
+export interface AlerteRapportAccueil {
+  libelle: string;
+  nombre: number;
+  gravite: string;
+  contexte: string | null;
+}
+
+/** Format de l'export de l'accueil : le suffixe de son point d'entrée. */
+export type FormatExportAccueil = 'pdf' | 'xlsx';
+
+/** Corps de `POST /api/dashboard-layouts/{id}/rapport/pdf` (ou `/xlsx`). */
+export interface RequeteRapportAccueil {
+  du: string;
+  au: string;
+  comparaison: ComparaisonMode;
+  tuiles: TuileRapportAccueil[];
+  alertes: AlerteRapportAccueil[] | null;
+}

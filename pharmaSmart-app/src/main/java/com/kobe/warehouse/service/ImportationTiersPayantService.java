@@ -35,27 +35,29 @@ public class ImportationTiersPayantService implements TiersPayantMapper {
     private final TiersPayantRepository tiersPayantRepository;
     private final ImportationRepository importationRepository;
     private final TransactionTemplate transactionTemplate;
+    private final ObjectMapper objectMapper;
 
     public ImportationTiersPayantService(
             StorageService storageService,
             GroupeTiersPayantService groupeTiersPayantService,
             TiersPayantRepository tiersPayantRepository,
             ImportationRepository importationRepository,
-            TransactionTemplate transactionTemplate) {
+            TransactionTemplate transactionTemplate,
+            ObjectMapper objectMapper) {
         this.storageService = storageService;
         this.groupeTiersPayantService = groupeTiersPayantService;
         this.tiersPayantRepository = tiersPayantRepository;
         this.importationRepository = importationRepository;
         this.transactionTemplate = transactionTemplate;
+        this.objectMapper = objectMapper;
     }
 
     public ResponseDTO updateStocFromJSON(InputStream input) throws IOException {
         ResponseDTO response = new ResponseDTO();
-        ObjectMapper mapper = new ObjectMapper();
         AppUser user = this.storageService.getUserFormImport();
         AtomicInteger errorSize = new AtomicInteger(0);
         AtomicInteger size = new AtomicInteger(0);
-        List<TiersPayantDto> list = mapper.readValue(input, new TypeReference<>() {});
+        List<TiersPayantDto> list = objectMapper.readValue(input, new TypeReference<>() {});
         int totalSize = list.size();
         response.setTotalSize(totalSize);
         log.info("size===>> {}", list.size());

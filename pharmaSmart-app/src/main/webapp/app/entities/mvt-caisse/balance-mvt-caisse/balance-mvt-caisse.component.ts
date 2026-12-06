@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { MvtParamServiceService } from '../mvt-param-service.service';
 import { BalanceCaisseWrapper } from './balance-caisse.model';
@@ -22,6 +23,7 @@ import { CardComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-balance-mvt-caisse',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     DeviseDirective,
     CommonModule,

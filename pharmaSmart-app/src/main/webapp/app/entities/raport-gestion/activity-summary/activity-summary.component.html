@@ -23,16 +23,7 @@
             severity="info"
           />
 
-          <app-button
-            (clicked)="printAll()"
-            [loading]="loadingPdf()"
-            [raised]="true"
-            icon="pi pi-file-pdf"
-            label="Imprimer"
-            ngbTooltip="Imprimer"
-            placement="top"
-            severity="warn"
-          />
+          <app-export-button (exporter)="printAll()" [formats]="['Imprimer']" [loading]="loadingPdf()" />
         </div>
       </div>
     </ng-container>

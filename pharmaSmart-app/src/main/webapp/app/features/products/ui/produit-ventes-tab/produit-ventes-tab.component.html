@@ -10,16 +10,7 @@
   >
     <div ngProjectAs="[sectionActions]" class="mvt-section-actions">
       @if (data().length > 0) {
-        <app-button
-          (clicked)="exportPdf()"
-          [rounded]="true"
-          [text]="true"
-          icon="pi pi-file-pdf"
-          ngbTooltip="Exporter en PDF"
-          placement="left"
-          severity="warn"
-          size="small"
-        />
+        <app-export-button (exporter)="exportPdf()" [formats]="['PDF']" size="small" />
         <app-button
           (clicked)="toggleChart()"
           [rounded]="true"

@@ -19,8 +19,11 @@ scenario('RPT-37', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Excel', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'CSV', exact: true })).toBeVisible();
+    // Une seule entrée d'export dans la barre : « Exporter » ouvre le menu des formats.
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
+    const menu = page.locator('.dropdown-menu.show');
+    await expect(menu.getByRole('button', { name: 'PDF', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Excel', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'CSV', exact: true })).toBeVisible();
   });
 });

@@ -46,17 +46,11 @@
             [icon]="showAdvancedFilters() ? 'pi pi-filter-slash' : 'pi pi-sliders-h'"
             [label]="showAdvancedFilters() ? 'Masquer filtres' : 'Filtres avancés'"
             [outlined]="true"
-            [severity]="showAdvancedFilters() ? 'contrast' : 'secondary'"
+            [severity]="showAdvancedFilters() ? 'primary' : 'secondary'"
             type="button"
           />
 
-          <app-split-button
-            [items]="exportMenus()"
-            [outlined]="true"
-            icon="pi pi-download"
-            label="{{ 'warehouseApp.buttons.export' | translate }}"
-            severity="warn"
-          />
+          <app-export-button [formats]="exportMenus()" />
         </div>
       </div>
     </ng-container>
@@ -181,8 +175,7 @@
 
   <app-card>
     @if (selectedItems?.length >= 1) {
-      <div class="bulk-action-bar">
-        <span class="bulk-count">{{ selectedItems.length }} lot(s) sélectionné(s)</span>
+      <app-bulk-action-bar [count]="selectedItems.length" label="lot sélectionné" labelPlural="lots sélectionnés">
         <app-button
           (clicked)="onDestroyAll()"
           [outlined]="true"
@@ -191,7 +184,7 @@
           severity="danger"
           size="small"
         />
-      </div>
+      </app-bulk-action-bar>
     }
 
     @if (data().length) {

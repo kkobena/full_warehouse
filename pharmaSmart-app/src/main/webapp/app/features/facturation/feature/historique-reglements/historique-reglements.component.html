@@ -62,22 +62,7 @@
             label="Rechercher"
             severity="info"
           />
-          <app-button
-            (clicked)="onPrintPdf()"
-            [loading]="loadingPdf()"
-            [raised]="true"
-            icon="pi pi-file-pdf"
-            label="Imprimer"
-            severity="warn"
-          />
-          <app-button
-            (clicked)="onExportExcel()"
-            [loading]="loadingExcel()"
-            [raised]="true"
-            icon="pi pi-file-excel"
-            label="Excel"
-            severity="warn"
-          />
+          <app-export-button [formats]="exportMenuItems" [loading]="loadingPdf() || loadingExcel()" />
         </div>
       </div>
     </ng-container>

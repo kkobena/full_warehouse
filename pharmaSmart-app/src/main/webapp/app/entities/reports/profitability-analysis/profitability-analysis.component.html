@@ -33,7 +33,7 @@
       <div>
         <app-button
           (clicked)="toggleHelpDrawer()"
-          [outlined]="true"
+          [text]="true"
           class="mr-1"
           icon="pi pi-question-circle"
           label="Aide"
@@ -46,18 +46,19 @@
           [outlined]="showFaibleMarge()"
           class="mr-1"
           icon="pi pi-exclamation-triangle"
-          severity="warn"
+          severity="secondary"
           size="small"
         />
         <app-button
           (clicked)="onClearFilters()"
+          [text]="true"
           class="mr-1"
           icon="pi pi-filter-slash"
           label="Effacer les filtres"
           severity="secondary"
           size="small"
         />
-        <app-button (clicked)="loadProducts()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-button (clicked)="loadProducts()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
       </div>
     </ng-container>
   </app-toolbar>

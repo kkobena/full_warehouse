@@ -22,15 +22,19 @@ scenario('RPT-34', async ({ etape, page }) => {
 
   await etape(2, async () => {
     // Un document : le PDF, et lui seul.
-    await expect(page.getByRole('button', { name: 'Exporter PDF' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Excel', exact: true })).toHaveCount(0);
+    // Un seul format : le bouton exporte directement, sans menu.
+    await expect(page.getByRole('button', { name: 'Exporter (PDF)', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exporter', exact: true })).toHaveCount(0);
   });
 
   await etape(3, async () => {
     // Le tableau de bord CA, lui, propose les trois : le document et les données.
     await ouvrirRapport(page, 'sales', 'Dashboard CA');
-    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Excel', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'CSV', exact: true })).toBeVisible();
+    // Plusieurs formats : « Exporter » ouvre leur menu.
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
+    const menu = page.locator('.dropdown-menu.show');
+    await expect(menu.getByRole('button', { name: 'PDF', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Excel', exact: true })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'CSV', exact: true })).toBeVisible();
   });
 });

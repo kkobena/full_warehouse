@@ -51,15 +51,12 @@
               <i [class]="module.icone" aria-hidden="true"></i>
               <span>{{ module.nom }}</span>
             </button>
-            <app-button
-              (clicked)="downloadModulePdf(module)"
+            <app-export-button
+              (exporter)="downloadModulePdf(module)"
               [ariaLabel]="'Exporter le module ' + module.nom + ' en PDF'"
               [disabled]="generatingPdf() || generatingModuleId() !== null"
+              [formats]="['PDF']"
               [loading]="generatingModuleId() === module.id"
-              [outlined]="true"
-              label="PDF"
-              icon="pi pi-file-pdf"
-              severity="warn"
               size="small"
             />
           </div>

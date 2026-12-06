@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild, input } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -51,6 +52,7 @@ import { DeviseDirective, DevisePipe } from 'app/shared/utils/devise';
   styleUrl: './recap-produit-vendu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,
@@ -131,7 +133,7 @@ export default class RecapProduitVenduComponent implements OnInit {
   ]);
   protected exportMenuItems = signal<AppSplitButtonItem[]>([
     {
-      label: 'Pdf',
+      label: 'PDF',
       icon: 'pi pi-file-pdf',
       command: () => this.exportToPdf(),
     },

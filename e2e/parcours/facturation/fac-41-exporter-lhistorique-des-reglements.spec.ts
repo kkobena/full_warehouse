@@ -25,15 +25,17 @@ scenario('FAC-41', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    await expect(page.getByRole('button', { name: 'Imprimer', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Excel' })).toBeVisible();
+    // Un seul bouton « Exporter » dans la barre ; PDF et Excel sont dans son menu.
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
+    const menu = page.locator('.dropdown-menu.show');
+    await expect(menu.getByRole('button', { name: 'Excel' })).toBeVisible();
 
     // Seul le PDF est réellement produit ici. Le bouton Excel appelle
     // `GET /api/reglements/export`, que le serveur n'expose pas : la requête rend 404 et
     // l'écran n'affiche aucune erreur — le clic ne fait rien, en silence. Tant que l'export
     // Excel n'existe pas, l'automatiser reviendrait à figer le défaut.
     const telechargement = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Imprimer', exact: true }).click();
+    await menu.getByRole('button', { name: 'PDF' }).click();
     expect((await telechargement).suggestedFilename()).toMatch(/\.pdf$/i);
   });
 });

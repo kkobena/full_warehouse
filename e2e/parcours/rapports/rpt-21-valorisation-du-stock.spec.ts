@@ -41,7 +41,7 @@ scenario('RPT-21', async ({ etape, page }) => {
     // [reports/stock-valuation/main] »), et un parcours qui se contente de voir le bouton
     // n'aurait rien remarqué.
     const reponse = page.waitForResponse(r => r.url().includes('/api/stock/valuation/export') && r.request().method() === 'GET');
-    await page.getByRole('button', { name: 'Exporter PDF' }).click();
+    await page.getByRole('button', { name: 'Exporter (PDF)', exact: true }).click();
     const pdf = await reponse;
     expect(pdf.status(), "L'export PDF de la valorisation a échoué.").toBe(200);
     expect((await pdf.body()).subarray(0, 4).toString('latin1')).toBe('%PDF');

@@ -27,6 +27,7 @@ import {
   SelectComponent,
   SplitButtonComponent,
   SubtabBarComponent,
+  ToolbarComponent,
 } from 'app/shared/ui';
 import { ImportProduitModalComponent } from '../../../../../entities/produit/import-produit-modal/import-produit-modal.component';
 import { IResponseDto } from '../../../../../shared/util/response-dto';
@@ -42,6 +43,7 @@ export type BedTab = 'BROUILLON' | 'HISTORIQUE';
   styleUrls: ['./bed-home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ToolbarComponent,
     SubtabBarComponent,
     HintComponent,
     CommonModule,

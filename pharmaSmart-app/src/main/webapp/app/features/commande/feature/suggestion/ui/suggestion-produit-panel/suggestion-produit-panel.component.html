@@ -14,24 +14,10 @@
         />
       }
 
-      <app-button
-        (clicked)="exportPdfRequest.emit()"
-        [loading]="exportingPdf()"
-        icon="pi pi-file-pdf"
-        label="PDF"
-        ngbTooltip="Exporter en PDF"
-        placement="top"
-        severity="warn"
-        size="small"
-      />
-      <app-button
-        (clicked)="exportCsvRequest.emit()"
-        [loading]="exportingCsv()"
-        icon="pi pi-file-excel"
-        label="CSV"
-        ngbTooltip="Exporter en CSV"
-        placement="top"
-        severity="help"
+      <app-export-button
+        (exporter)="$event === 'PDF' ? exportPdfRequest.emit() : exportCsvRequest.emit()"
+        [formats]="['PDF', 'CSV']"
+        [loading]="exportingPdf() || exportingCsv()"
         size="small"
       />
 

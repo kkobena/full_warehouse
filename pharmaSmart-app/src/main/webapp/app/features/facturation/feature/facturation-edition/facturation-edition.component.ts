@@ -31,6 +31,7 @@ import {
   RowCheckboxComponent,
   SelectComponent,
   SwitchComponent,
+  ToolbarComponent,
 } from '../../../../shared/ui';
 
 import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/shared/ui/data-table/navigation-clavier-tableau';
@@ -38,6 +39,7 @@ import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/sha
   selector: 'app-facturation-edition',
   providers: [{ provide: NgbDateParserFormatter, useClass: FrenchDateParserFormatter }],
   imports: [
+    ToolbarComponent,
     CommonModule,
     FormsModule,
     NgbDatepickerModule,

@@ -44,7 +44,7 @@ scenario('REF-58', async ({ etape, page }) => {
 
   await etape(4, async () => {
     const telechargement = page.waitForEvent('download');
-    await onglet.locator('app-button[ngbtooltip="Exporter en PDF"] button').click();
+    await onglet.getByRole('button', { name: 'Exporter (PDF)', exact: true }).click();
     const fichier = await telechargement;
     expect(fichier.suggestedFilename()).toMatch(/\.pdf$/);
   });

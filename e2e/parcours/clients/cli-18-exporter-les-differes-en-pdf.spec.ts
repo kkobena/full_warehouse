@@ -26,6 +26,6 @@ scenario('CLI-18', async ({ etape, page }) => {
   await etape(2, async () => {
     // L'autre export, sur l'écran voisin : les encaissements plutôt que les créances.
     await ouvrirOnglet(page, /Historique/);
-    await expect(page.getByRole('button', { name: 'Exporter PDF' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exporter (PDF)', exact: true })).toBeVisible();
   });
 });

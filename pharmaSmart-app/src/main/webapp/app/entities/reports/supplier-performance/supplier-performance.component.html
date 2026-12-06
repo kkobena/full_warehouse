@@ -22,7 +22,7 @@
       <div>
         <app-button
           (clicked)="toggleHelpDrawer()"
-          [outlined]="true"
+          [text]="true"
           class="mr-1"
           icon="pi pi-question-circle"
           label="Aide"
@@ -31,7 +31,15 @@
         />
         <!-- <app-button (clicked)="exportToPdf()" [loading]="isLoading()" class="mr-1" icon="pi pi-file-pdf"
                    label="Exporter PDF" severity="warn" size="small" />-->
-        <app-button (clicked)="loadData()" class="mr-1" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-button
+          (clicked)="loadData()"
+          [text]="true"
+          class="mr-1"
+          icon="pi pi-refresh"
+          label="Actualiser"
+          severity="info"
+          size="small"
+        />
       </div>
     </ng-container>
   </app-toolbar>

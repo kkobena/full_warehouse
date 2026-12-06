@@ -1,26 +1,12 @@
 <!-- Toolbar -->
-<div class="pharma-toolbar">
-  <div class="pharma-toolbar-header">
-    <i class="pi pi-table"></i>
-    <span class="pharma-toolbar-title">Situation des Créances Tiers-Payants</span>
-  </div>
-  <div class="pharma-toolbar-content">
-    <div class="pharma-toolbar-filters">
-      <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Encours non réglés par groupe TP</span>
-    </div>
-    <div class="pharma-toolbar-actions">
-      <app-button
-        icon="pi pi-file-pdf"
-        label="PDF"
-        size="small"
-        severity="warn"
-        [outlined]="true"
-        [loading]="exportLoading()"
-        (clicked)="exportPdf()"
-      />
-    </div>
-  </div>
-</div>
+<app-toolbar icon="pi pi-table" title="Situation des Créances Tiers-Payants">
+  <ng-container ngProjectAs="[toolbarFilters]">
+    <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Encours non réglés par groupe TP</span></ng-container
+  >
+  <ng-container ngProjectAs="[toolbarActions]">
+    <app-export-button (exporter)="exportPdf()" [formats]="['PDF']" [loading]="exportLoading()" size="small"
+  /></ng-container>
+</app-toolbar>
 
 <!-- Loading -->
 @if (isLoading()) {

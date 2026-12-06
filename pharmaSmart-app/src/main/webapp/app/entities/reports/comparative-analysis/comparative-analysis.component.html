@@ -32,7 +32,7 @@
         <!-- View toggle -->
         <app-pill-selector [items]="viewOptions" [ngModel]="activeView()" (selectionChange)="onViewChange($any($event))" />
 
-        <app-button (clicked)="exportToPdf()" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
+        <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
       </div>
     </ng-container>
   </app-toolbar>

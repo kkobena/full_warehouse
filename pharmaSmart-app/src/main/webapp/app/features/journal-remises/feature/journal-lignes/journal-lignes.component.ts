@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { AbilityService } from 'app/core/auth/ability.service';
@@ -10,7 +11,6 @@ import { AppTableLazyLoadEvent } from 'app/shared/ui/data-table/table.types';
 import { HintComponent } from 'app/shared/ui/hint/hint.component';
 import { KpiItemComponent } from 'app/shared/ui/kpi-strip/kpi-item.component';
 import { KpiStripComponent } from 'app/shared/ui/kpi-strip/kpi-strip.component';
-import { SplitButtonComponent } from 'app/shared/ui/split-button/split-button.component';
 import { ToolbarComponent } from 'app/shared/ui/toolbar/toolbar.component';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { JournalRemisesApiService } from '../../data-access/journal-remises-api.service';
@@ -53,6 +53,7 @@ const EXPLICATIONS: Record<NatureJournal, string> = {
 @Component({
   selector: 'app-journal-remises-lignes',
   imports: [
+    ExportButtonComponent,
     DatePipe,
     DecimalPipe,
     ButtonComponent,
@@ -61,7 +62,6 @@ const EXPLICATIONS: Record<NatureJournal, string> = {
     HintComponent,
     KpiItemComponent,
     KpiStripComponent,
-    SplitButtonComponent,
     ToolbarComponent,
     JournalFiltresComponent,
     DevisePipe,

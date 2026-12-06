@@ -1,22 +1,13 @@
 <div class="container">
   <div class="justify-content-center">
     <div class="pharma-smart-content">
-      <div class="pharma-toolbar">
-        <div class="pharma-toolbar-header">
-          <i class="pi pi-percentage"></i>
-          <span class="pharma-toolbar-title">Liste des Tvas</span>
-        </div>
-
-        <div class="pharma-toolbar-content">
-          <div class="pharma-toolbar-filters"></div>
-
-          <div class="pharma-toolbar-actions">
-            <div class="pharma-button-group py-1">
-              <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-plus" label="Nouvelle Tva" severity="success" />
-            </div>
+      <app-toolbar icon="pi pi-percentage" title="Liste des Tvas">
+        <ng-container ngProjectAs="[toolbarActions]">
+          <div class="pharma-button-group py-1">
+            <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-plus" label="Nouvelle Tva" severity="primary" />
           </div>
-        </div>
-      </div>
+        </ng-container>
+      </app-toolbar>
 
       <app-card>
         <div class="mt-2">

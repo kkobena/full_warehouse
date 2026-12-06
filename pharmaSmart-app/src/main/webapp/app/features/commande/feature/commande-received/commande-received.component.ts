@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +28,6 @@ import {
   IconFieldComponent,
   ModalComponent,
   SelectComponent,
-  SplitButtonComponent,
 } from '../../../../shared/ui';
 import { filter, finalize, map, timeout } from 'rxjs/operators';
 import { TimeoutError } from 'rxjs';
@@ -98,12 +98,12 @@ ModuleRegistry.registerModules([AllCommunityModule, ClientSideRowModelModule]);
   providers: [ReceptionScannerService, ScanOrchestratorService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     PillSelectorComponent,
     CommonModule,
     FormsModule,
     ButtonComponent,
     BadgeComponent,
-    SplitButtonComponent,
     IconFieldComponent,
     SelectComponent,
     NgbTooltip,

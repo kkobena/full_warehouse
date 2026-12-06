@@ -32,7 +32,7 @@ scenario('RPT-49', async ({ etape, page }) => {
     await fiche.getByRole('group', { name: 'Format du fichier' }).getByRole('button', { name: /Excel/ }).click();
 
     const telechargement = page.waitForEvent('download');
-    await fiche.getByRole('button', { name: 'Exporter', exact: true }).click();
+    await fiche.getByRole('button', { name: /^Exporter \(Excel/ }).click();
     const fichier = await telechargement;
     expect(fichier.suggestedFilename()).toMatch(/\.xlsx$/);
   });

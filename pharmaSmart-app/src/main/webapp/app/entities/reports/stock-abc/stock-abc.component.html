@@ -21,7 +21,7 @@
         [clearable]="true"
         [items]="paretoComp?.classeParetoOptions() ?? []"
         [ngModel]="paretoComp?.selectedClassePareto()"
-        [style]="{ width: '220px' }"
+        [style]="{ 'min-width': '230px' }"
         appendTo="body"
         bindLabel="label"
         bindValue="value"
@@ -37,6 +37,7 @@
         [disabled]="rotationComp?.showSlowMovingOnly() ?? false"
         [items]="rotationComp?.categorieOptions() ?? []"
         [ngModel]="rotationComp?.selectedCategorie()"
+        [style]="{ 'min-width': '300px' }"
         appendTo="body"
         bindLabel="label"
         bindValue="value"
@@ -50,6 +51,7 @@
         [disabled]="rotationComp?.showSlowMovingOnly() ?? false"
         [items]="rotationComp?.abcOptions ?? []"
         [ngModel]="rotationComp?.selectedABC()"
+        [style]="{ 'min-width': '300px' }"
         appendTo="body"
         bindLabel="label"
         bindValue="value"
@@ -65,7 +67,7 @@
       <div class="flex gap-2">
         <app-button
           (clicked)="paretoComp?.toggleHelpDrawer()"
-          [outlined]="true"
+          [text]="true"
           icon="pi pi-question-circle"
           label="Aide"
           severity="secondary"
@@ -73,21 +75,28 @@
         />
         <app-button
           (clicked)="paretoComp?.showTopContributors()"
+          [outlined]="true"
           icon="pi pi-star"
           label="Top 50 Contributeurs"
-          severity="info"
+          severity="secondary"
           size="small"
         />
 
-        <app-button (clicked)="paretoComp?.exportToPdf()" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
-        <app-button (clicked)="paretoComp?.loadABCPareto()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-export-button (exporter)="paretoComp?.exportToPdf()" [formats]="['PDF']" size="small" />
+        <app-button
+          (clicked)="paretoComp?.loadABCPareto()"
+          [text]="true"
+          icon="pi pi-refresh"
+          label="Actualiser"
+          severity="info"
+          size="small"
+        />
       </div>
-    }
-    @if (active() === 'rotation') {
+    } @else if (active() === 'rotation') {
       <div class="flex gap-2">
         <app-button
           (clicked)="rotationComp?.toggleHelpDrawer()"
-          [outlined]="true"
+          [text]="true"
           icon="pi pi-question-circle"
           label="Aide"
           severity="secondary"
@@ -95,13 +104,21 @@
         />
         <app-button
           (clicked)="rotationComp?.onClearFilters()"
+          [text]="true"
           icon="pi pi-filter-slash"
           label="Effacer les filtres"
           severity="secondary"
           size="small"
         />
-        <app-button (clicked)="rotationComp?.exportToPdf()" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
-        <app-button (clicked)="rotationComp?.loadRotations()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-export-button (exporter)="rotationComp?.exportToPdf()" [formats]="['PDF']" size="small" />
+        <app-button
+          (clicked)="rotationComp?.loadRotations()"
+          [text]="true"
+          icon="pi pi-refresh"
+          label="Actualiser"
+          severity="info"
+          size="small"
+        />
       </div>
     }
   </ng-container>

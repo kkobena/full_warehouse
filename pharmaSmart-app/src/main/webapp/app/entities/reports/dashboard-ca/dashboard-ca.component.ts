@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -6,7 +7,14 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
-import { ButtonComponent, KpiItemComponent, KpiStripComponent, SelectComponent, ToolbarComponent } from '../../../shared/ui';
+import {
+  AppSplitButtonItem,
+  ButtonComponent,
+  KpiItemComponent,
+  KpiStripComponent,
+  SelectComponent,
+  ToolbarComponent,
+} from '../../../shared/ui';
 import { PharmaDatePickerComponent } from '../../../shared/date-picker/pharma-date-picker.component';
 import { NGB_DATE_TO_ISO } from '../../../shared/util/warehouse-util';
 
@@ -48,6 +56,7 @@ interface PeriodOption {
   styleUrl: './dashboard-ca.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,
@@ -101,6 +110,12 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
    * Ventilation par type de vente : comptant, tiers payant, dépôt. Elle vient de la synthèse
    * quotidienne (`mv_daily_sales_summary`), agrégée sur la période affichée.
    */
+  /** Formats de données du menu « PDF ▾ » : une seule entrée d'export dans la barre. */
+  protected readonly exportMenuItems: AppSplitButtonItem[] = [
+    { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.exportToPdf() },
+    { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.exportDailySummaryToExcel() },
+    { label: 'CSV', icon: 'pi pi-file', command: () => this.exportDailySummaryToCsv() },
+  ];
   protected readonly typeVenteData = signal<{ typeVente: string; libelle: string; nbVentes: number; caNet: number; part: number }[]>([]);
   // Charts
   private evolutionChart?: Chart;

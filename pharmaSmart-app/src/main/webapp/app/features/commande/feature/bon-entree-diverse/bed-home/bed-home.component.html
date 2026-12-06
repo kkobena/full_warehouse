@@ -1,14 +1,9 @@
 <div class="pharma-smart-content">
   @if (!editingBed()) {
     <!-- ─── Toolbar : titre + onglets ──────────────────────────────────────── -->
-    <div class="pharma-toolbar su-parent-toolbar">
-      <div class="pharma-toolbar-header">
-        <i class="pi pi-file-plus"></i>
-        <span class="su-title">Bons d'Entrée Diverses</span>
-      </div>
-
+    <app-toolbar icon="pi pi-file-plus" title="Bons d'Entrée Diverses" toolbarClass="su-parent-toolbar">
       <app-subtab-bar (activeChange)="setTab($any($event))" [active]="activeTab()" [tabs]="onglets()" ariaLabel="Bons d'entrée diverses" />
-    </div>
+    </app-toolbar>
 
     <!-- ─── Barre de filtres ─────────────────────────────────────────────── -->
     <div class="su-action-bar">

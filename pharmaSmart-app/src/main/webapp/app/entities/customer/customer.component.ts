@@ -22,7 +22,7 @@ import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/
 import { NotificationService } from '../../shared/services/notification.service';
 import { ErrorService } from '../../shared/error.service';
 import { AbilityService } from 'app/core/auth/ability.service';
-import { CardComponent } from 'app/shared/ui';
+import { BulkActionBarComponent, CardComponent } from 'app/shared/ui';
 import {
   AppSplitButtonItem,
   AppTableLazyLoadEvent,
@@ -43,6 +43,7 @@ import { JsonImportDialogComponent } from '../../shared/json-import-dialog/json-
   styleUrls: ['./customer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BulkActionBarComponent,
     CardComponent,
     CommonModule,
     FormsModule,

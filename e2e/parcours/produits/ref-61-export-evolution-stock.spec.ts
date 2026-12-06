@@ -35,7 +35,10 @@ scenario('REF-61', async ({ etape, page }) => {
     // Excel plutôt que PDF pour montrer l'export retravaillable — le PDF est illustré par
     // REF-58 et REF-59. On attend le FICHIER : c'est la seule preuve que l'export a abouti.
     const telechargement = page.waitForEvent('download');
-    await onglet.locator('app-button[ngbtooltip="Exporter en Excel (.xlsx)"] button').dispatchEvent('click');
+    // Le graphique affiché redimensionne la section en continu : le bouton n'est jamais « stable »
+    // pour Playwright, d'où l'événement envoyé directement.
+    await onglet.getByRole('button', { name: 'Exporter', exact: true }).dispatchEvent('click');
+    await page.locator('.dropdown-menu.show').getByRole('button', { name: 'Excel' }).dispatchEvent('click');
     const fichier = await telechargement;
     expect(fichier.suggestedFilename()).toMatch(/\.(xlsx|pdf)$/);
   });

@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { HintComponent } from 'app/shared/ui/hint/hint.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -50,6 +51,7 @@ interface IStatutOption {
 @Component({
   selector: 'app-rapprochement',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     RowTogglerDirective,
     HintComponent,

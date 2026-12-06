@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -44,6 +45,7 @@ import { CardComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-comptes-fournisseurs',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     DeviseDirective,
     HintComponent,

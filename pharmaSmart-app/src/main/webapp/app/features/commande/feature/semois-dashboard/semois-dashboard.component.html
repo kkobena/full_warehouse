@@ -7,8 +7,16 @@
   </ng-container>
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="pharma-button-group">
-      <app-button label="Suggestions" icon="pi pi-list" severity="secondary" size="small" (clicked)="navigateToSuggestions()" />
       <app-button
+        [outlined]="true"
+        label="Suggestions"
+        icon="pi pi-list"
+        severity="secondary"
+        size="small"
+        (clicked)="navigateToSuggestions()"
+      />
+      <app-button
+        [text]="true"
         label="Actualiser"
         icon="pi pi-refresh"
         severity="info"

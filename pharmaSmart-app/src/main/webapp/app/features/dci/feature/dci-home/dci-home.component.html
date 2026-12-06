@@ -13,9 +13,9 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
-          <app-button (clicked)="creer()" [raised]="true" icon="pi pi-plus" label="Nouvelle DCI" severity="primary" />
           <app-button
             (clicked)="importer()"
+            [outlined]="true"
             [raised]="true"
             icon="pi pi-upload"
             label="Importer"
@@ -23,6 +23,7 @@
             placement="left"
             severity="secondary"
           />
+          <app-button (clicked)="creer()" [raised]="true" icon="pi pi-plus" label="Nouvelle DCI" severity="primary" />
         </div>
       </div>
     </ng-container>

@@ -42,43 +42,27 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
-          <app-button
-            (clicked)="exportCsv()"
-            icon="pi pi-download"
-            label="Exporter"
-            severity="secondary"
-            ngbTooltip="Exporter"
-            placement="left"
+          <app-export-button (exporter)="exportCsv()" [disabled]="!rayons().length" [formats]="['CSV']" />
+          <app-split-button
+            (clicked)="showFileDialog()"
+            [items]="importMenuItems()"
+            [outlined]="true"
             [raised]="true"
+            icon="pi pi-upload"
+            label="Importer rayons"
+            menuAriaLabel="Autres imports"
+            severity="secondary"
           />
           <app-button
             (clicked)="cloneRayons()"
+            [disabled]="!rayons().length"
+            [outlined]="true"
+            [raised]="true"
             icon="pi pi-copy"
             label="Cloner"
-            severity="primary"
-            [raised]="true"
             ngbTooltip="Cloner"
             placement="left"
-            [disabled]="!rayons().length"
-          />
-          <app-button
-            (clicked)="showFileDialog()"
-            icon="pi pi-upload"
-            label="Importer rayons"
-            ngbTooltip="Importer rayons"
-            placement="left"
-            severity="warn"
-            [raised]="true"
-          />
-          <app-button
-            (clicked)="importRayonProduits()"
-            icon="pi pi-link"
-            label="Importer affectations"
-            ngbTooltip="Importer affectations-CSV : code_cip ; code_rayon"
-            placement="left"
-            severity="help"
-            [raised]="true"
-            [disabled]="!selectedStorage()"
+            severity="primary"
           />
           <app-button
             (clicked)="addNew()"

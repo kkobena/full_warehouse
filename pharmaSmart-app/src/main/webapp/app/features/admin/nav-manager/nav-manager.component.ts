@@ -6,7 +6,14 @@ import { IAuthority, INavRole, NavApiService } from 'app/core/data-access/nav-ap
 import { NotificationService } from 'app/shared/services/notification.service';
 import { INavNode, NavItemAssignment } from 'app/shared/model/nav-item.model';
 import { NavReorderComponent } from './nav-reorder.component';
-import { CheckboxComponent, DataTableComponent, SelectSearchComponent, NavTabsComponent, CardComponent } from 'app/shared/ui';
+import {
+  CardComponent,
+  CheckboxComponent,
+  DataTableComponent,
+  NavTabsComponent,
+  SelectSearchComponent,
+  ToolbarComponent,
+} from 'app/shared/ui';
 
 interface FlatNavNode extends INavNode {
   depth: number;
@@ -19,6 +26,7 @@ interface FlatNavNode extends INavNode {
   styleUrl: './nav-manager.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ToolbarComponent,
     NgbTooltip,
     CardComponent,
     CommonModule,

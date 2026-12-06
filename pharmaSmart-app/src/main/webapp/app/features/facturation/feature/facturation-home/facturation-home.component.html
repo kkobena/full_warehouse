@@ -71,14 +71,7 @@
         />
 
         @if (canExport()) {
-          <app-button
-            (clicked)="onExport()"
-            [loading]="loadingExport()"
-            [raised]="true"
-            icon="pi pi-file-excel"
-            label="Excel"
-            severity="warn"
-          />
+          <app-export-button (exporter)="onExport()" [formats]="['Excel']" [loading]="loadingExport()" />
         }
       </div>
     </ng-container>
@@ -94,8 +87,7 @@
 
     <!-- Bulk action bar -->
     @if (store.hasSelection() && canDelete()) {
-      <div class="bulk-action-bar">
-        <span class="bulk-count">{{ store.selectedFactures().length }} facture(s) sélectionnée(s)</span>
+      <app-bulk-action-bar [count]="store.selectedFactures().length" label="facture sélectionnée" labelPlural="factures sélectionnées">
         <app-button
           (clicked)="onDeleteSelected()"
           [loading]="deleteAllSpinner()"
@@ -105,7 +97,7 @@
           severity="danger"
           size="small"
         />
-      </div>
+      </app-bulk-action-bar>
     }
 
     <!-- Split container: liste + panneau détail -->

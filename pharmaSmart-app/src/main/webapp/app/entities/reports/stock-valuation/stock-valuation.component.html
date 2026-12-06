@@ -26,8 +26,8 @@
 
   <ng-container ngProjectAs="[toolbarActions]">
     <div>
-      <app-button (clicked)="exportToPdf()" class="mr-1" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
-      <app-button (clicked)="loadData()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+      <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
+      <app-button (clicked)="loadData()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
     </div>
   </ng-container>
 </app-toolbar>

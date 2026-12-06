@@ -2,6 +2,7 @@ import { Component, computed, inject, input, ChangeDetectionStrategy } from '@an
 import { FormsModule } from '@angular/forms';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import {
+  BulkActionBarComponent,
   ButtonComponent,
   DataTableComponent,
   HeaderCheckboxComponent,
@@ -16,6 +17,7 @@ import { PlanificationStateService } from '../planification-state.service';
 @Component({
   selector: 'app-planif-subtab-tps',
   imports: [
+    BulkActionBarComponent,
     FormsModule,
     NgbTooltip,
     ButtonComponent,

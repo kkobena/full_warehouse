@@ -64,10 +64,12 @@
             [icon]="showAdvancedFilters() ? 'pi pi-filter-slash' : 'pi pi-sliders-h'"
             [label]="showAdvancedFilters() ? 'Masquer filtres' : 'Filtres avancés'"
             [outlined]="true"
-            [severity]="showAdvancedFilters() ? 'contrast' : 'secondary'"
+            [severity]="showAdvancedFilters() ? 'primary' : 'secondary'"
             ngbTooltip="Afficher/masquer les filtres avancés"
             type="button"
           />
+
+          <app-export-button [formats]="exportMenus()" />
 
           <app-button
             [raised]="true"
@@ -76,14 +78,6 @@
             label="{{ 'warehouseApp.buttons.add' | translate }}"
             severity="primary"
             type="button"
-          />
-
-          <app-split-button
-            [items]="exportMenus()"
-            [outlined]="true"
-            icon="pi pi-download"
-            label="{{ 'warehouseApp.buttons.export' | translate }}"
-            severity="warn"
           />
         </div>
       </div>
@@ -249,8 +243,17 @@
   <app-card>
     <!-- Bulk action bar -->
     @if (selectedLotPerimes()?.length >= 1) {
-      <div class="bulk-action-bar">
-        <span class="bulk-count">{{ selectedLotPerimes().length }} lot(s) sélectionné(s)</span>
+      <app-bulk-action-bar [count]="selectedLotPerimes().length" label="lot sélectionné" labelPlural="lots sélectionnés">
+        <app-button
+          (clicked)="confirmRetourGroupeDialog()"
+          [outlined]="true"
+          icon="pi pi-reply"
+          label="Retour fournisseur groupé"
+          ngbTooltip="Créer un bon de retour fournisseur pour les lots sélectionnés"
+          placement="top"
+          severity="secondary"
+          size="small"
+        />
         <app-button
           (clicked)="confirmAll()"
           [outlined]="true"
@@ -259,17 +262,7 @@
           severity="danger"
           size="small"
         />
-        <app-button
-          (clicked)="confirmRetourGroupeDialog()"
-          [outlined]="true"
-          icon="pi pi-reply"
-          label="Retour fournisseur groupé"
-          ngbTooltip="Créer un bon de retour fournisseur pour les lots sélectionnés"
-          placement="top"
-          severity="info"
-          size="small"
-        />
-      </div>
+      </app-bulk-action-bar>
     }
 
     @if (data().length) {

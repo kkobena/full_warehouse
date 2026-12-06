@@ -1,30 +1,29 @@
 <div class="sub-filter-bar">
   <app-select
-    appendTo="body"
+    (selectionChange)="loadGroupes()"
     [(ngModel)]="filtrePeriodicite"
-    [items]="state.periodicitesOptions"
     [clearable]="true"
+    [items]="state.periodicitesOptions"
+    [placeholder]="'Périodicité ' + (mode() === 'def' ? 'déf.' : 'prov.')"
+    [style]="{ width: '180px' }"
+    appendTo="body"
     bindLabel="label"
     bindValue="value"
-    [placeholder]="'Périodicité ' + (mode() === 'def' ? 'déf.' : 'prov.')"
-    (selectionChange)="loadGroupes()"
-    [style]="{ width: '180px' }"
   />
-  <app-button (clicked)="loadGroupes()" icon="pi pi-refresh" [text]="true" size="small" ngbTooltip="Actualiser" />
+  <app-button (clicked)="loadGroupes()" [text]="true" icon="pi pi-refresh" ngbTooltip="Actualiser" size="small" />
 </div>
 
 @if (selectedGroupes.length > 0) {
-  <div class="bulk-action-bar">
-    <span class="bulk-count">{{ selectedGroupes.length }} groupe(s)</span>
-    <app-button (clicked)="onMassInclude()" icon="pi pi-check" label="Inclure" severity="success" size="small" [outlined]="true" />
-    <app-button (clicked)="onMassExclude()" icon="pi pi-ban" label="Exclure" severity="warn" size="small" [outlined]="true" />
+  <app-bulk-action-bar [count]="selectedGroupes.length" label="groupe sélectionné" labelPlural="groupes sélectionnés">
+    <app-button (clicked)="onMassInclude()" [outlined]="true" icon="pi pi-plus-circle" label="Inclure" severity="secondary" size="small" />
+    <app-button (clicked)="onMassExclude()" [outlined]="true" icon="pi pi-minus-circle" label="Exclure" severity="secondary" size="small" />
     <div class="d-flex align-items-center gap-1">
       <app-select
         [(ngModel)]="massPeriodicite"
-        [items]="state.periodicitesOptions"
         [clearable]="true"
-        bindLabel="label"
+        [items]="state.periodicitesOptions"
         appendTo="body"
+        bindLabel="label"
         bindValue="value"
         placeholder="Période…"
       />
@@ -37,22 +36,24 @@
         size="small"
       />
     </div>
-  </div>
+  </app-bulk-action-bar>
 }
 
 <app-data-table
   [(selection)]="selectedGroupes"
-  [value]="groupes()"
   [loading]="loading()"
   [scrollable]="true"
-  selectionMode="multiple"
   [size]="'small'"
+  [value]="groupes()"
   class="mt-5"
   dataKey="id"
+  selectionMode="multiple"
 >
   <ng-template #header>
     <tr class="pharma-table-head">
-      <th style="width: 3rem"><app-header-checkbox /></th>
+      <th style="width: 3rem">
+        <app-header-checkbox />
+      </th>
       <th>Groupe</th>
       @if (mode() === 'def') {
         <th>Périodicité déf.</th>
@@ -66,7 +67,9 @@
   </ng-template>
   <ng-template #body let-g>
     <tr>
-      <td><app-row-checkbox [row]="g" /></td>
+      <td>
+        <app-row-checkbox [row]="g" />
+      </td>
       <td class="fw-medium small">{{ g.name }}</td>
       <td>
         @if (mode() === 'def' && g.periodiciteFactureDefinitive) {
@@ -79,9 +82,9 @@
       </td>
       <td class="text-center">
         @if (mode() === 'def') {
-          <app-switch [ngModel]="g.inclureFacturationAutoDefinitive" (ngModelChange)="onToggleInclure(g)" />
+          <app-switch (ngModelChange)="onToggleInclure(g)" [ngModel]="g.inclureFacturationAutoDefinitive" />
         } @else {
-          <app-switch [ngModel]="g.inclureFacturationAutoProvisoire" (ngModelChange)="onToggleInclure(g)" />
+          <app-switch (ngModelChange)="onToggleInclure(g)" [ngModel]="g.inclureFacturationAutoProvisoire" />
         }
       </td>
       <td class="small text-muted">{{ g.delaiReglement }} j</td>
@@ -89,7 +92,7 @@
   </ng-template>
   <ng-template #emptymessage>
     <tr>
-      <td colspan="5" class="text-center text-muted py-3">Aucun groupe correspondant</td>
+      <td class="text-center text-muted py-3" colspan="5">Aucun groupe correspondant</td>
     </tr>
   </ng-template>
 </app-data-table>

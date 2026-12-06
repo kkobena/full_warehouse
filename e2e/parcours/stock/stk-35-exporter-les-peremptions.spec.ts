@@ -20,13 +20,9 @@ scenario('STK-35', async ({ etape, page }) => {
 
   await etape(2, async () => {
     // Le bouton à choix : le format se retient au moment d'exporter, pas avant.
-    const exporter = page
-      .locator('app-split-button')
-      .filter({ hasText: /Export/i })
-      .first();
-    await exporter.getByRole('button').last().click();
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
     await expect(page.getByRole('button', { name: 'PDF' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Excel' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Csv' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'CSV' })).toBeVisible();
   });
 });

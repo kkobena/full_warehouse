@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -33,10 +34,10 @@ function sauvegarderSelection(selection: ReadonlySet<string>): void {
 /** Bouton « Exporter en PDF » du pilotage : choix des onglets, puis un seul rapport. Mémorise la dernière sélection. */
 @Component({
   selector: 'app-export-rapport',
-  imports: [FormsModule, ButtonComponent, CheckboxComponent, ModalComponent],
+  imports: [ExportButtonComponent, FormsModule, ButtonComponent, CheckboxComponent, ModalComponent],
   template: `
     @if (ongletsExportables().length) {
-      <app-button (clicked)="ouvrir()" [outlined]="true" icon="pi pi-file-pdf" label="Exporter en PDF" size="small" />
+      <app-export-button (exporter)="ouvrir()" [formats]="['PDF']" size="small" />
     }
     <app-modal #fenetre [hasFooter]="true" header="Exporter le pilotage en PDF" icon="pi pi-file-pdf" size="lg">
       <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">

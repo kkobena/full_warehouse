@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -27,11 +28,13 @@ import { InventoryCreateModalComponent } from '../../../inventory/ui/inventory-c
 import { IResponseDto } from '../../../../shared/util/response-dto';
 import { CardComponent } from 'app/shared/ui';
 import {
+  AppSplitButtonItem,
   AppTableLazyLoadEvent,
   ButtonComponent,
   FloatLabelComponent,
   IconFieldComponent,
   SelectComponent,
+  SplitButtonComponent,
   ToolbarComponent,
 } from '../../../../shared/ui';
 
@@ -41,10 +44,12 @@ import {
   styleUrl: './rayon-home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     CardComponent,
     FormsModule,
     ToolbarComponent,
     ButtonComponent,
+    SplitButtonComponent,
     FloatLabelComponent,
     SelectComponent,
     IconFieldComponent,
@@ -65,6 +70,15 @@ export class RayonHomeComponent implements OnInit {
 
   protected readonly storages = signal<Storage[]>([]);
   protected readonly selectedStorage = signal<Storage | null>(null);
+  /** Second import du menu « Importer ▾ » : les affectations produit → rayon visent un stockage choisi. */
+  protected readonly importMenuItems = computed<AppSplitButtonItem[]>(() => [
+    {
+      label: 'Importer affectations (CSV : code_cip ; code_rayon)',
+      icon: 'pi pi-link',
+      disabled: !this.selectedStorage(),
+      command: () => this.importRayonProduits(),
+    },
+  ]);
   protected selectedTypeZone: TypeZone | null = null;
   protected search = '';
   protected readonly typeZoneOptions = TYPE_ZONE_OPTIONS;

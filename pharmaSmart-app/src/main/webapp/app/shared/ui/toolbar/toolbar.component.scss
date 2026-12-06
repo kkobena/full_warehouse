@@ -30,3 +30,9 @@
 :host(.toolbar-statique) {
   position: static;
 }
+
+// Sans filtre ni action projetés, le bandeau du contenu resterait vide mais garderait son padding :
+// une bande blanche entre le titre et ce qui suit (les onglets d'un écran parent, par exemple).
+.pharma-toolbar-content:has(> .pharma-toolbar-filters:empty):has(> .pharma-toolbar-actions:empty) {
+  display: none;
+}

@@ -24,7 +24,10 @@ scenario('FAC-14', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    await expect(page.getByRole('button', { name: 'PDF' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Excel' })).toBeVisible();
+    // Un seul bouton « Exporter » dans la barre ; PDF et Excel sont dans son menu.
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
+    const menu = page.locator('.dropdown-menu.show');
+    await expect(menu.getByRole('button', { name: 'PDF' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Excel' })).toBeVisible();
   });
 });

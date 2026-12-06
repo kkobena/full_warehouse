@@ -69,6 +69,8 @@
             severity="info"
           />
 
+          <app-export-button (exporter)="onPrint()" [formats]="['Imprimer']" [loading]="btnLoading()" />
+
           <app-button
             (clicked)="addNew()"
             [raised]="true"
@@ -76,17 +78,6 @@
             label="Nouveau"
             ngbTooltip="Nouveau mouvement"
             severity="primary"
-          />
-
-          <app-button
-            (clicked)="onPrint()"
-            [loading]="btnLoading()"
-            [outlined]="true"
-            [raised]="true"
-            icon="pi pi-print"
-            label="Imprimer"
-            ngbTooltip="Imprimer"
-            severity="warn"
           />
         </div>
       </div>

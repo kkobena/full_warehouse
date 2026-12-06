@@ -6,7 +6,14 @@ import { FormFamilleComponent } from './form-famille/form-famille.component';
 import { IResponseDto } from '../../shared/util/response-dto';
 import { IFamilleProduit } from '../../shared/model/famille-produit.model';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
-import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
+import {
+  AppTableLazyLoadEvent,
+  ButtonComponent,
+  DataTableComponent,
+  IconFieldComponent,
+  SelectableRowDirective,
+  ToolbarComponent,
+} from '../../shared/ui';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { ErrorService } from '../../shared/error.service';
@@ -22,7 +29,16 @@ import { CardComponent } from 'app/shared/ui';
   templateUrl: './famille-produit.component.html',
   styleUrl: './famille-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardComponent, ButtonComponent, DataTableComponent, SelectableRowDirective, IconFieldComponent, NgbTooltip, SpinnerComponent],
+  imports: [
+    ToolbarComponent,
+    CardComponent,
+    ButtonComponent,
+    DataTableComponent,
+    SelectableRowDirective,
+    IconFieldComponent,
+    NgbTooltip,
+    SpinnerComponent,
+  ],
 })
 export class FamilleProduitComponent implements OnInit {
   responsedto!: IResponseDto;

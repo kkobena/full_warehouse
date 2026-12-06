@@ -20,7 +20,7 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div>
-        <app-button (clicked)="loadTopProducts()" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-button (clicked)="loadTopProducts()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
       </div>
     </ng-container>
   </app-toolbar>

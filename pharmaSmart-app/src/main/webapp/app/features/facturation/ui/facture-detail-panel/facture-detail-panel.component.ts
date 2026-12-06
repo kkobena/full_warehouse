@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, DestroyRef, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
@@ -38,6 +39,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-facture-detail-panel',
   imports: [
+    ExportButtonComponent,
     CommonModule,
     NgbNavModule,
     NgbTooltip,

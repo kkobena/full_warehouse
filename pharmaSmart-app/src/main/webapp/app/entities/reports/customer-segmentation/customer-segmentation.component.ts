@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -28,6 +29,7 @@ import { DeviseDirective, DevisePipe } from 'app/shared/utils/devise';
   styleUrl: './customer-segmentation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,

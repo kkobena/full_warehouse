@@ -21,7 +21,7 @@ scenario('RPT-45', async ({ etape, page }) => {
     // gabarit Thymeleaf du document manquait par ailleurs — d'où un export réellement
     // déclenché ici, et pas seulement constaté.
     const reponse = page.waitForResponse(r => r.url().includes('/api/customers/segmentation/export') && r.request().method() === 'GET');
-    await page.getByRole('button', { name: 'Exporter PDF' }).click();
+    await page.getByRole('button', { name: 'Exporter (PDF)', exact: true }).click();
     const pdf = await reponse;
     expect(pdf.status(), "L'export PDF de la segmentation a échoué.").toBe(200);
     expect((await pdf.body()).subarray(0, 4).toString('latin1')).toBe('%PDF');

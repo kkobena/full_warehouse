@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -6,11 +7,19 @@ import { BlobDownloadService } from '../../../shared/services/blob-download.serv
 import { ITiersPayantCreancesSummary } from 'app/shared/model/report/tiers-payant-report.model';
 import { formatCurrency, formatNumber } from 'app/shared/utils/format-utils';
 import { DeviseDirective } from 'app/shared/utils/devise';
-import { ButtonComponent, DataTableComponent, KpiItemComponent, KpiStripComponent } from '../../../shared/ui';
+import { DataTableComponent, KpiItemComponent, KpiStripComponent, ToolbarComponent } from '../../../shared/ui';
 
 @Component({
   selector: 'app-situation-creances',
-  imports: [DeviseDirective, CommonModule, ButtonComponent, DataTableComponent, KpiStripComponent, KpiItemComponent],
+  imports: [
+    ExportButtonComponent,
+    ToolbarComponent,
+    DeviseDirective,
+    CommonModule,
+    DataTableComponent,
+    KpiStripComponent,
+    KpiItemComponent,
+  ],
   templateUrl: './situation-creances.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./situation-creances.component.scss'],

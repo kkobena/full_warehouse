@@ -1,10 +1,6 @@
 <div class="pharma-smart-content">
-  <div class="pharma-toolbar su-parent-toolbar">
-    <!-- Header bleu : titre + indicateur fraîcheur + bouton config -->
-    <div class="pharma-toolbar-header">
-      <i class="pi pi-lightbulb"></i>
-      <span class="su-title">Gestion des approvisionnements</span>
-
+  <app-toolbar icon="pi pi-lightbulb" title="Gestion des approvisionnements" toolbarClass="su-parent-toolbar">
+    <ng-container ngProjectAs="[toolbarHeaderExtra]">
       <div class="su-header-end ms-auto">
         @if (semoisFraicheur()) {
           <app-badge
@@ -28,15 +24,14 @@
           />
         </div>
       </div>
-    </div>
-
+    </ng-container>
     <app-subtab-bar
       ariaLabel="Sources d'approvisionnement"
       [tabs]="onglets()"
       [active]="activeSource()"
       (activeChange)="setSource($any($event))"
     />
-  </div>
+  </app-toolbar>
 
   <!-- ─── Contenu selon la source active ──────────────────────────────── -->
   @if (activeSource() === 'REAPPRO') {

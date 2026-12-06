@@ -22,15 +22,7 @@
             severity="info"
           />
 
-          <app-button
-            (clicked)="onPrint()"
-            [loading]="loading()"
-            [outlined]="true"
-            icon="pi pi-print"
-            label="Imprimer"
-            ngbTooltip="Imprimer"
-            severity="warn"
-          />
+          <app-export-button (exporter)="onPrint()" [formats]="['Imprimer']" [loading]="loading()" />
         </div>
       </div>
     </ng-container>

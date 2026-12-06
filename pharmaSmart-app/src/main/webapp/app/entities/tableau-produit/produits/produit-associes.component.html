@@ -4,7 +4,7 @@
       <app-toolbar icon="pi pi-list" title="Produits associés au tableau()">
         <ng-container ngProjectAs="[toolbarActions]">
           <div class="py-1">
-            <app-button (clicked)="previousState()" icon="pi pi-angle-double-left" label="Retour" severity="secondary" />
+            <app-button (clicked)="previousState()" [text]="true" icon="pi pi-arrow-left" label="Retour" severity="secondary" />
           </div>
         </ng-container>
       </app-toolbar>

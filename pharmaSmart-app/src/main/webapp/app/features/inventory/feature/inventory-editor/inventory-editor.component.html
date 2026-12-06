@@ -5,27 +5,26 @@
       <div class="pharma-toolbar-actions py-1">
         <div class="pharma-button-group">
           <app-button
-            (clicked)="exportPdf()"
-            [loading]="exporting()"
-            [outlined]="true"
-            [raised]="true"
-            [severity]="'warn'"
+            (clicked)="goBack()"
+            [severity]="'secondary'"
             [size]="'small'"
-            icon="pi pi-file-pdf"
-            label="Exporter PDF"
-            ngbTooltip="Exporter l'inventaire en PDF"
+            [text]="true"
+            icon="pi pi-arrow-left"
+            label="Retour"
+            ngbTooltip="Retour à la liste"
           />
+          <app-export-button (exporter)="exportPdf()" [formats]="['PDF']" [loading]="exporting()" size="small" />
 
           @if (!isInventoryClosed) {
             <app-button
               (clicked)="openImportModal()"
               [outlined]="true"
               [raised]="true"
-              [severity]="'info'"
               [size]="'small'"
               icon="pi pi-upload"
               label="Importer CSV"
               ngbTooltip="Importer depuis un fichier CSV"
+              severity="secondary"
             />
 
             @if (canCloseInventory()) {
@@ -39,29 +38,18 @@
                 severity="primary"
               />
             }
-          }
-
-          @if (isInventoryClosed) {
+          } @else {
             <app-button
               (clicked)="openGapAnalysis()"
+              [outlined]="true"
               [raised]="true"
               [size]="'small'"
               icon="pi pi-chart-bar"
               label="Analyser les écarts"
               ngbTooltip="Qualifier les causes d'écart (optionnel)"
-              severity="danger"
+              severity="secondary"
             />
           }
-          <app-button
-            (clicked)="goBack()"
-            [outlined]="true"
-            [raised]="true"
-            [severity]="'secondary'"
-            [size]="'small'"
-            icon="pi pi-arrow-left"
-            label="Retour"
-            ngbTooltip="Retour à la liste"
-          />
         </div>
       </div>
     </ng-container>

@@ -31,23 +31,16 @@
     </ng-container>
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
-        <app-button
-          (clicked)="exportPdfGlobal()"
-          [loading]="isExporting()"
-          icon="pi pi-file-pdf"
-          label="Exporter en PDF"
-          ngbTooltip="Exporter la liste en PDF"
-          severity="warn"
-          size="small"
-        />
+        <app-export-button (exporter)="exportPdfGlobal()" [formats]="['PDF']" [loading]="isExporting()" size="small" />
         <app-button
           (clicked)="loadComptes()"
           [loading]="isLoading()"
           [rounded]="true"
           [text]="true"
+          ariaLabel="Actualiser"
           icon="pi pi-refresh"
-          ngbTooltip="Rafraîchir"
-          severity="secondary"
+          ngbTooltip="Actualiser"
+          severity="info"
         />
       </div>
     </ng-container>
@@ -234,16 +227,7 @@
                       size="small"
                     />
                   }
-                  <app-button
-                    (clicked)="exportPdfFournisseur()"
-                    [loading]="isExporting()"
-                    [outlined]="true"
-                    icon="pi pi-file-pdf"
-                    label="Exporter en PDF"
-                    ngbTooltip="Exporter le détail en PDF"
-                    severity="warn"
-                    size="small"
-                  />
+                  <app-export-button (exporter)="exportPdfFournisseur()" [formats]="['PDF']" [loading]="isExporting()" size="small" />
                   <app-button
                     (clicked)="closeDetail()"
                     [rounded]="true"

@@ -21,16 +21,7 @@
       </div>
       <div class="panel-actions">
         @if (canExport()) {
-          <app-button
-            icon="pi pi-file-pdf"
-            [text]="true"
-            size="small"
-            severity="warn"
-            [loading]="loadingPdf()"
-            ngbTooltip="Exporter PDF"
-            placement="left"
-            (clicked)="onExportPdf()"
-          />
+          <app-export-button (exporter)="onExportPdf()" [formats]="['PDF']" [loading]="loadingPdf()" size="small" />
         }
         @if (!this.facture().fneResponse && !this.facture().factureProvisoire && this.facture().statut === 'NOT_PAID') {
           <app-button

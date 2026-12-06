@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { LotService } from '../../commande/lot/lot.service';
 import { LotFilterParam, LotLocation, LotPerimes, LotPerimeValeurSum } from '../model/lot-perimes';
@@ -32,7 +33,7 @@ import { RetourGroupePerimeDialogComponent } from '../retour-groupe-perime-dialo
 import { CommonModule } from '@angular/common';
 import { FournisseurSelectComponent } from '../../../features/partners/ui/fournisseur-select/fournisseur-select.component';
 import { currencySymbol } from 'app/shared/utils/format-utils';
-import { CardComponent } from 'app/shared/ui';
+import { BulkActionBarComponent, CardComponent } from 'app/shared/ui';
 import {
   AppSplitButtonItem,
   AppTableLazyLoadEvent,
@@ -48,13 +49,14 @@ import {
   RowCheckboxComponent,
   SelectComponent,
   SortableHeaderDirective,
-  SplitButtonComponent,
   ToolbarComponent,
 } from '../../../shared/ui';
 
 @Component({
   selector: 'app-lot-perimes',
   imports: [
+    ExportButtonComponent,
+    BulkActionBarComponent,
     CardComponent,
     CommonModule,
     ToolbarComponent,
@@ -65,7 +67,6 @@ import {
     TranslatePipe,
     KeyFilterDirective,
     ButtonComponent,
-    SplitButtonComponent,
     RouterLink,
     DataTableComponent,
     BadgeComponent,
@@ -164,7 +165,7 @@ export class LotPerimesComponent implements OnInit {
         command: () => this.onExport('excel'),
       },
       {
-        label: 'Csv',
+        label: 'CSV',
         icon: 'pi pi-file-export',
         command: () => this.onExport('csv'),
       },

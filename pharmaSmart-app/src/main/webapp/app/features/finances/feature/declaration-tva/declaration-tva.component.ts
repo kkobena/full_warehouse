@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +20,7 @@ interface TypeVenteOption {
 @Component({
   selector: 'app-declaration-tva',
   imports: [
+    ExportButtonComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,

@@ -37,14 +37,7 @@
           severity="info"
         />
 
-        <app-button
-          (clicked)="exportPdf()"
-          [loading]="loadingPdf()"
-          [raised]="true"
-          icon="pi pi-file-pdf"
-          label="Exporter PDF"
-          severity="warn"
-        />
+        <app-export-button (exporter)="exportPdf()" [formats]="['PDF']" [loading]="loadingPdf()" />
       </div>
     </ng-container>
   </app-toolbar>

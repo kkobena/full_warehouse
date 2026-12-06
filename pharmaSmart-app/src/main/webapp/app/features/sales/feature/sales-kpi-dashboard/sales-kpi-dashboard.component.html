@@ -1,14 +1,10 @@
 <div class="container-fluid">
   <div class="pharma-smart-content p-2">
-    <div class="pharma-toolbar pharma-toolbar-compact">
-      <div class="pharma-toolbar-header">
-        <i class="pi pi-chart-bar"></i>
-        <span class="pharma-toolbar-title">Tableau de bord KPIs</span>
-      </div>
-      <div class="pharma-toolbar-actions">
-        <app-button (clicked)="loadKpis()" [loading]="loading()" [raised]="true" icon="pi pi-refresh" label="Actualiser" severity="info" />
-      </div>
-    </div>
+    <app-toolbar [compact]="true" icon="pi pi-chart-bar" title="Tableau de bord KPIs">
+      <ng-container ngProjectAs="[toolbarActions]">
+        <app-button (clicked)="loadKpis()" [loading]="loading()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info"
+      /></ng-container>
+    </app-toolbar>
 
     @if (loading()) {
       <div class="kpi-grid mt-3">

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbNavModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { RemiseRfaApiService } from '../../data-access/services/remise-rfa-api.service';
 import { IRemiseRfaFournisseur, IAvoirFournisseur } from '../../data-access/models';
 import { formatCurrency } from 'app/shared/utils/format-utils';
@@ -20,6 +20,7 @@ import { CardComponent } from 'app/shared/ui';
     ToolbarComponent,
     BadgeComponent,
     NgbNavModule,
+    NgbTooltip,
     NavTabsComponent,
   ],
   templateUrl: './remises-rfa.component.html',

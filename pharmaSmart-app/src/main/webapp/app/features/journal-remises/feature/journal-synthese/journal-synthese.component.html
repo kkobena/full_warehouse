@@ -7,16 +7,9 @@
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="pharma-toolbar-actions">
       <div class="pharma-button-group">
-        <app-button (clicked)="afficher()" [disabled]="chargement()" icon="pi pi-search" label="Afficher" severity="info" />
+        <app-button (clicked)="afficher()" [disabled]="chargement()" icon="pi pi-search" label="Rechercher" severity="info" />
         @if (peutExporter()) {
-          <app-split-button
-            (clicked)="telechargement.telecharger('PDF', null, filtres.demande())"
-            [disabled]="telechargement.enCours()"
-            [items]="formats"
-            icon="pi pi-file-export"
-            label="Exporter"
-            severity="warn"
-          />
+          <app-export-button [disabled]="telechargement.enCours()" [formats]="formats" />
         }
       </div>
     </div>

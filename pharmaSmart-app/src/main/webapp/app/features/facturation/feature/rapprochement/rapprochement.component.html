@@ -43,14 +43,7 @@
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
           <app-button (clicked)="onSearch()" [loading]="loading()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
-          <app-button
-            (clicked)="onExportExcel()"
-            [loading]="loadingExport()"
-            [raised]="true"
-            icon="pi pi-file-excel"
-            label="Excel"
-            severity="warn"
-          />
+          <app-export-button (exporter)="onExportExcel()" [formats]="['Excel']" [loading]="loadingExport()" />
         </div>
       </div>
     </ng-container>

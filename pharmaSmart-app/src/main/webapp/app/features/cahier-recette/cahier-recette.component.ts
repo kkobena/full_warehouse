@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -27,7 +28,7 @@ function withoutHidden(modules: ModuleRecette[]): ModuleRecette[] {
 
 @Component({
   selector: 'app-cahier-recette',
-  imports: [CommonModule, FormsModule, ButtonComponent, BadgeComponent],
+  imports: [ExportButtonComponent, CommonModule, FormsModule, ButtonComponent, BadgeComponent],
   templateUrl: './cahier-recette.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './cahier-recette.component.scss',

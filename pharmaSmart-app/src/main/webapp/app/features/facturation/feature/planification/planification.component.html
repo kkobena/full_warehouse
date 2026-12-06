@@ -1,37 +1,30 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <div class="pharma-toolbar pharma-toolbar-compact">
-    <div class="pharma-toolbar-header">
-      <i class="pi pi-cog"></i>
-      <span class="pharma-toolbar-title">Facturation automatisée</span>
-    </div>
-    <div class="pharma-toolbar-content">
-      <div class="pharma-toolbar-filters">
-        <span class="text-muted small">Planifications automatiques de génération de factures</span>
-      </div>
+  <app-toolbar [compact]="true" icon="pi pi-cog" title="Facturation automatisée">
+    <ng-container ngProjectAs="[toolbarFilters]">
+      <span class="text-muted small">Planifications automatiques de génération de factures</span></ng-container
+    >
+    <ng-container ngProjectAs="[toolbarActions]">
+      <div class="pharma-button-group">
+        <app-button
+          (clicked)="state.guideVisible.set(!state.guideVisible())"
+          [icon]="state.guideVisible() ? 'pi pi-eye-slash' : 'pi pi-lightbulb'"
+          [label]="state.guideVisible() ? 'Masquer le guide' : 'Guide'"
+          [text]="true"
+          severity="secondary"
+        />
 
-      <div class="pharma-toolbar-actions py-1">
-        <div class="pharma-button-group">
-          <app-button
-            (clicked)="state.guideVisible.set(!state.guideVisible())"
-            [icon]="state.guideVisible() ? 'pi pi-eye-slash' : 'pi pi-lightbulb'"
-            [label]="state.guideVisible() ? 'Masquer le guide' : 'Guide'"
-            [text]="true"
-            severity="secondary"
-          />
-
-          <app-button
-            (clicked)="state.load()"
-            [loading]="state.loading()"
-            [raised]="true"
-            icon="pi pi-refresh"
-            label="Actualiser"
-            severity="info"
-          />
-        </div>
+        <app-button
+          (clicked)="state.load()"
+          [loading]="state.loading()"
+          [text]="true"
+          icon="pi pi-refresh"
+          label="Actualiser"
+          severity="info"
+        />
       </div>
-    </div>
-  </div>
+    </ng-container>
+  </app-toolbar>
 
   <!-- Guide -->
   @if (state.guideVisible()) {

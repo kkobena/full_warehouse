@@ -24,19 +24,20 @@
       <div class="pharma-toolbar-actions">
         <app-button (clicked)="loadPage()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
         <app-button
+          [outlined]="true"
+          [raised]="true"
+          [routerLink]="['/depot', 'new-return']"
+          icon="pi pi-undo"
+          label="Retour dépôt"
+          severity="secondary"
+          size="small"
+        />
+        <app-button
           [raised]="true"
           [routerLink]="['/sales-home', 'vente-depot']"
           icon="pi pi-shopping-cart"
           label="Nouvelle vente"
           severity="primary"
-          size="small"
-        />
-        <app-button
-          [raised]="true"
-          [routerLink]="['/depot', 'new-return']"
-          icon="pi pi-undo"
-          label="Retour dépôt"
-          severity="warn"
           size="small"
         />
       </div>

@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
@@ -11,6 +12,7 @@ import { ToolbarComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-stock-abc',
   imports: [
+    ExportButtonComponent,
     NgbNavModule,
     NavTabsComponent,
     ABCParetoComponent,

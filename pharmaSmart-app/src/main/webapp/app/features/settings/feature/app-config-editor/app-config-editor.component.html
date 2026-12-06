@@ -9,6 +9,7 @@
       <app-button
         (clicked)="goBack()"
         [disabled]="saving() || restarting()"
+        [outlined]="true"
         icon="pi pi-times"
         label="Annuler"
         severity="secondary"

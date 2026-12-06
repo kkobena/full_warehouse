@@ -10,25 +10,10 @@
   >
     <div ngProjectAs="[sectionActions]" class="mvt-section-actions">
       @if (entites().length > 0) {
-        <app-button
-          (clicked)="exportPdf()"
-          [rounded]="true"
-          [text]="true"
-          icon="pi pi-file-pdf"
-          ngbTooltip="Exporter en PDF"
-          placement="left"
-          severity="warn"
-          size="small"
-        />
-        <app-button
-          (clicked)="exportExcel()"
+        <app-export-button
+          (exporter)="$event === 'PDF' ? exportPdf() : exportExcel()"
+          [formats]="['PDF', 'Excel']"
           [loading]="exporting()"
-          [rounded]="true"
-          [text]="true"
-          icon="pi pi-file-excel"
-          ngbTooltip="Exporter en Excel (.xlsx)"
-          placement="left"
-          severity="success"
           size="small"
         />
         <app-button

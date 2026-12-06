@@ -72,14 +72,14 @@
 
 <div class="modal-footer">
   <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
-  <app-button (clicked)="skip()" [raised]="true" icon="pi pi-forward" label="Continuer sans exporter" severity="info" type="button" />
   <app-button
-    (clicked)="export()"
-    [loading]="exporting()"
+    (clicked)="skip()"
     [raised]="true"
-    icon="pi pi-file-pdf"
-    label="Exporter PDF"
-    severity="warn"
+    icon="pi pi-forward"
+    label="Continuer sans exporter"
+    [outlined]="true"
+    severity="secondary"
     type="button"
   />
+  <app-button (clicked)="export()" [loading]="exporting()" [raised]="true" icon="pi pi-download" label="Exporter" type="button" />
 </div>

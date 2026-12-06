@@ -3,7 +3,14 @@ import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { IPaymentMode } from '../../shared/model/payment-mode.model';
 import { ModePaymentService } from './mode-payment.service';
-import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
+import {
+  AppTableLazyLoadEvent,
+  ButtonComponent,
+  DataTableComponent,
+  IconFieldComponent,
+  SelectableRowDirective,
+  ToolbarComponent,
+} from '../../shared/ui';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
 import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { ModePaymentUpdateComponent } from './mode-payment-update.component';
@@ -14,7 +21,7 @@ import { CardComponent } from 'app/shared/ui';
   templateUrl: './mode-payment.component.html',
   styleUrls: ['./mode-payment.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardComponent, ButtonComponent, DataTableComponent, SelectableRowDirective, IconFieldComponent, NgbTooltip],
+  imports: [ToolbarComponent, CardComponent, ButtonComponent, DataTableComponent, SelectableRowDirective, IconFieldComponent, NgbTooltip],
 })
 export class ModePaymentComponent implements OnInit {
   protected readonly paymentModes = signal<IPaymentMode[] | undefined>(undefined);

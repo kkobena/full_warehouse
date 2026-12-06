@@ -10,7 +10,14 @@ import { formatCurrency, formatNumber, formatPercent } from 'app/shared/utils/fo
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { DeviseDirective } from 'app/shared/utils/devise';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
-import { AppKpiAccent, DataTableComponent, KpiItemComponent, KpiStripComponent, SelectComponent } from '../../../shared/ui';
+import {
+  AppKpiAccent,
+  DataTableComponent,
+  KpiItemComponent,
+  KpiStripComponent,
+  SelectComponent,
+  ToolbarComponent,
+} from '../../../shared/ui';
 import { dansUneSeuleAnnee, injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 
 Chart.register(...registerables);
@@ -27,6 +34,7 @@ const CHART_COLORS = ['rgb(54, 162, 235)', 'rgb(255, 99, 132)', 'rgb(75, 192, 19
   styleUrl: './pnl-analytique.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ToolbarComponent,
     PillSelectorComponent,
     DeviseDirective,
     CommonModule,

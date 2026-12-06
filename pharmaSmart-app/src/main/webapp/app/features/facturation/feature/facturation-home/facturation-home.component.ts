@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked, ChangeDetectionStrategy, input } from '@angular/core';
 import { HintComponent } from 'app/shared/ui/hint/hint.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import {
   AppPillOption,
+  BulkActionBarComponent,
   ButtonComponent,
   FloatLabelComponent,
   MultiSelectComponent,
@@ -41,6 +43,8 @@ import { CardComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-facturation-home',
   imports: [
+    ExportButtonComponent,
+    BulkActionBarComponent,
     CardComponent,
     HintComponent,
     FormsModule,

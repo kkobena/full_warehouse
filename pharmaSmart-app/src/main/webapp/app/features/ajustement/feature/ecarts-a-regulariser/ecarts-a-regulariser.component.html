@@ -3,14 +3,7 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
         <div class="pharma-button-group">
-          <app-button
-            (clicked)="charger()"
-            [loading]="loading()"
-            [outlined]="true"
-            icon="pi pi-refresh"
-            label="Actualiser"
-            severity="secondary"
-          />
+          <app-button (clicked)="charger()" [loading]="loading()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" />
           <app-button (clicked)="retour()" [outlined]="true" icon="pi pi-arrow-left" label="Ajustements" severity="secondary" />
           <app-button (clicked)="nouvelAjustement()" [raised]="true" icon="pi pi-plus" label="Nouvel ajustement" severity="primary" />
         </div>

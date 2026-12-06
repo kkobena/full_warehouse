@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -10,7 +11,6 @@ import { TauriPrinterService } from '../../../shared/services/tauri-printer.serv
 import { handleBlobForTauri } from '../../../shared/util/tauri-util';
 import {
   AppTableLazyLoadEvent,
-  ButtonComponent,
   DataTableComponent,
   KpiItemComponent,
   KpiStripComponent,
@@ -26,9 +26,9 @@ const ITEMS_PER_PAGE = 15;
   styleUrl: './stock-alerts.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     CommonModule,
     FormsModule,
-    ButtonComponent,
     DataTableComponent,
     MultiSelectComponent,
     ToolbarComponent,

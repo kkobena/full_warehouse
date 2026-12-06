@@ -5,6 +5,7 @@
 
 export * from './action-bar/action-bar.component';
 export * from './badge/badge.component';
+export * from './bulk-action-bar/bulk-action-bar.component';
 export * from './button/button.component';
 export * from './card/card.component';
 export * from './checkbox/checkbox.component';
@@ -48,6 +49,7 @@ export * from './select/select.base';
 export * from './select/select.component';
 export * from './skeleton/skeleton.component';
 export * from './split-button/split-button.component';
+export * from './export-button/export-button.component';
 export * from './switch/switch.component';
 export * from './toast-host/toast-host.component';
 export * from './touche/touche.component';

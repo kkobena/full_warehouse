@@ -58,22 +58,7 @@
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
           <app-button (clicked)="onSearch()" [loading]="loading()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
-          <app-button
-            (clicked)="onExportExcel()"
-            [loading]="loadingExport()"
-            [outlined]="true"
-            icon="pi pi-file-excel"
-            label="Excel"
-            severity="warn"
-          />
-          <app-button
-            (clicked)="onExportPdf()"
-            [loading]="loadingPdf()"
-            [outlined]="true"
-            icon="pi pi-file-pdf"
-            label="PDF"
-            severity="warn"
-          />
+          <app-export-button [formats]="exportMenuItems" [loading]="loadingPdf() || loadingExport()" />
         </div>
       </div>
     </ng-container>

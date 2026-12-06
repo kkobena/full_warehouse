@@ -39,7 +39,7 @@ scenario('RPT-20', async ({ etape, page }) => {
     // répondait « Error resolving template [reports/stock-rotation/main] ». Un parcours qui
     // se contente de voir le bouton n'aurait rien remarqué.
     const reponse = page.waitForResponse(r => r.url().includes('/api/stock/rotation/export') && r.request().method() === 'GET');
-    await page.getByRole('button', { name: 'Exporter PDF' }).click();
+    await page.getByRole('button', { name: 'Exporter (PDF)', exact: true }).click();
     const pdf = await reponse;
     expect(pdf.status(), "L'export PDF de la rotation a échoué.").toBe(200);
     expect((await pdf.body()).subarray(0, 4).toString('latin1')).toBe('%PDF');

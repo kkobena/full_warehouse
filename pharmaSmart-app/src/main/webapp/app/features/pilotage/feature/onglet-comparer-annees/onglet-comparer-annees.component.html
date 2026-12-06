@@ -99,14 +99,7 @@
     @if (parMois(); as mois) {
       <app-card header="Mois × années" icon="pi pi-table">
         @if (peutExporter()) {
-          <app-button
-            (clicked)="exporter(comparaison)"
-            [outlined]="true"
-            cardActions
-            icon="pi pi-download"
-            label="Exporter (CSV)"
-            size="small"
-          />
+          <app-export-button (exporter)="exporter(comparaison)" [formats]="['CSV']" cardActions size="small" />
         }
         <app-croise-analyse [croise]="mois" [indicateur]="comparaison.indicateur" entete="Mois / Année" />
       </app-card>

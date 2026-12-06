@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActivitySummaryService } from './activity-summary.service';
@@ -21,6 +22,7 @@ import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/sha
 @Component({
   selector: 'app-activity-summary',
   imports: [
+    ExportButtonComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,

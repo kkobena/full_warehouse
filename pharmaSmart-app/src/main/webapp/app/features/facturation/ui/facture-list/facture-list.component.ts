@@ -101,7 +101,7 @@ export class FactureListComponent {
       items.push({ label: 'Créer un avoir', icon: 'pi pi-file-plus', action: 'avoir', color: 'text-primary' });
     }
     if (this.canExport()) {
-      items.push({ label: 'Exporter en PDF', icon: 'pi pi-file-pdf', action: 'pdf', color: 'text-warning' });
+      items.push({ label: 'Exporter en PDF', icon: 'pi pi-file-pdf', action: 'pdf', color: 'text-secondary' });
     }
     if (this.canDelete() && facture.statut === 'NOT_PAID' && !facture.factureProvisoire) {
       items.push({ label: 'Supprimer', icon: 'pi pi-trash', action: 'delete', color: 'text-danger', danger: true, separatorBefore: true });

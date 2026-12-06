@@ -7,13 +7,13 @@ import { ClientRetentionReportService } from '../services/client-retention-repor
 import { IClientRetentionKpi, IClientRetentionRow } from '../../../shared/model/report';
 import { ChartColorsUtilsService } from '../../../shared/util/chart-colors-utils.service';
 import { formatCurrency, formatNumber } from 'app/shared/utils/format-utils';
-import { DataTableComponent, KpiItemComponent, KpiStripComponent, SortableHeaderDirective } from '../../../shared/ui';
+import { DataTableComponent, KpiItemComponent, KpiStripComponent, SortableHeaderDirective, ToolbarComponent } from '../../../shared/ui';
 
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-client-retention',
-  imports: [CommonModule, DataTableComponent, SortableHeaderDirective, KpiStripComponent, KpiItemComponent],
+  imports: [ToolbarComponent, CommonModule, DataTableComponent, SortableHeaderDirective, KpiStripComponent, KpiItemComponent],
   templateUrl: './client-retention.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./client-retention.component.scss'],

@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { TypeFinancialTransaction } from '../../cash-register/model/cash-register.model';
 import { HttpResponse } from '@angular/common/http';
@@ -23,6 +24,7 @@ import { CardComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-taxe-report',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     CommonModule,
     FormsModule,

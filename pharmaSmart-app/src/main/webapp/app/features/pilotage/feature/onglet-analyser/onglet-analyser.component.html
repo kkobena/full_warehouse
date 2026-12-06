@@ -207,13 +207,11 @@
 
     <app-card [header]="'Détail par ' + analyse.axe.libelle.toLowerCase()" icon="pi pi-table">
       @if (peutExporter()) {
-        <app-button
-          (clicked)="exporter(analyse)"
+        <app-export-button
+          (exporter)="exporter(analyse)"
           [disabled]="!analyse.elements.length"
-          [outlined]="true"
+          [formats]="['CSV']"
           cardActions
-          icon="pi pi-download"
-          label="Exporter (CSV)"
           size="small"
         />
       }

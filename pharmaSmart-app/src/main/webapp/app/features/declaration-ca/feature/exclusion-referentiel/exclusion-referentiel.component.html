@@ -20,7 +20,7 @@
   </ng-container>
 
   <ng-container ngProjectAs="[toolbarActions]">
-    <app-button (clicked)="charger()" [disabled]="chargement()" icon="pi pi-refresh" label="Actualiser" severity="info" />
+    <app-button (clicked)="charger()" [disabled]="chargement()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" />
   </ng-container>
 </app-toolbar>
 
@@ -32,18 +32,24 @@
 </app-hint>
 
 @if (nombreSelectionnes() > 0) {
-  <div class="bulk-action-bar mb-3">
-    <span class="bulk-count"> {{ nombreSelectionnes() }} sélectionné{{ nombreSelectionnes() > 1 ? 's' : '' }} </span>
-    <app-button (clicked)="appliquer(true)" [disabled]="chargement()" icon="pi pi-eye-slash" label="Exclure la sélection" severity="warn" />
+  <app-bulk-action-bar [count]="nombreSelectionnes()" class="mb-3" label="élément sélectionné" labelPlural="éléments sélectionnés">
+    <app-button
+      (clicked)="appliquer(true)"
+      [disabled]="chargement()"
+      [outlined]="true"
+      icon="pi pi-eye-slash"
+      label="Exclure la sélection"
+      severity="secondary"
+    />
     <app-button
       (clicked)="appliquer(false)"
       [disabled]="chargement()"
       [outlined]="true"
       icon="pi pi-eye"
       label="Réintégrer la sélection"
-      severity="success"
+      severity="secondary"
     />
-  </div>
+  </app-bulk-action-bar>
 }
 
 <app-card>

@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
@@ -49,6 +50,7 @@ const MOIS_LONGS = [
 @Component({
   selector: 'app-onglet-comparer-annees',
   imports: [
+    ExportButtonComponent,
     NgbTooltip,
     AideComponent,
     FormFieldComponent,

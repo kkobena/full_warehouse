@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -35,6 +36,7 @@ ModuleRegistry.registerModules([AllCommunityModule, ClientSideRowModelModule]);
   styleUrls: ['./suggestion-produit-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,

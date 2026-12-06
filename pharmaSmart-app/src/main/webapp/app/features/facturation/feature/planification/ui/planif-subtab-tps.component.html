@@ -25,10 +25,9 @@
 </div>
 
 @if (selectedTps.length > 0) {
-  <div class="bulk-action-bar">
-    <span class="bulk-count">{{ selectedTps.length }} TP(s)</span>
-    <app-button (clicked)="onMassInclude()" icon="pi pi-check" label="Inclure" severity="success" size="small" [outlined]="true" />
-    <app-button (clicked)="onMassExclude()" icon="pi pi-ban" label="Exclure" severity="warn" size="small" [outlined]="true" />
+  <app-bulk-action-bar [count]="selectedTps.length" label="tiers payant sélectionné" labelPlural="tiers payants sélectionnés">
+    <app-button (clicked)="onMassInclude()" [outlined]="true" icon="pi pi-plus-circle" label="Inclure" severity="secondary" size="small" />
+    <app-button (clicked)="onMassExclude()" [outlined]="true" icon="pi pi-minus-circle" label="Exclure" severity="secondary" size="small" />
     <div class="d-flex align-items-center gap-1">
       <app-select
         appendTo="body"
@@ -49,7 +48,7 @@
         size="small"
       />
     </div>
-  </div>
+  </app-bulk-action-bar>
 }
 
 <app-data-table

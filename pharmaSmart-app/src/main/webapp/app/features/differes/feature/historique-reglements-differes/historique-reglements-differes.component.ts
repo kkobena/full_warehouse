@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
@@ -31,6 +32,7 @@ import { CardComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-historique-reglements-differes',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     DeviseDirective,
     CommonModule,

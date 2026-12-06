@@ -20,7 +20,7 @@ scenario('VTE-81', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    await page.getByRole('button', { name: 'Autres actions' }).click();
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
     const excel = page.getByRole('menuitem', { name: 'Excel' }).or(page.locator('[ngbdropdownitem]', { hasText: 'Excel' }));
     await expect(excel.first()).toBeVisible();
     telechargement = page.waitForEvent('download');

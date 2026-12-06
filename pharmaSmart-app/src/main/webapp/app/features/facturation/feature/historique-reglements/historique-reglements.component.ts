@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
@@ -21,6 +22,7 @@ import { InvoicePaymentParam, Reglement } from '../../../../entities/reglement/m
 import { BlobDownloadService } from '../../../../shared/services/blob-download.service';
 import { CardComponent } from 'app/shared/ui';
 import {
+  AppSplitButtonItem,
   ButtonComponent,
   DataTableComponent,
   DetailGridComponent,
@@ -41,6 +43,7 @@ import { ChampRechercheTableauDirective, LigneNavigableDirective } from 'app/sha
 @Component({
   selector: 'app-historique-reglements',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     CommonModule,
     FormsModule,
@@ -81,6 +84,11 @@ export class HistoriqueReglementsComponent implements OnInit {
   protected readonly loadingBtn = signal(false);
   protected readonly loadingPdf = signal(false);
   protected readonly loadingExcel = signal(false);
+  /** Second format du menu « Imprimer ▾ » : une seule entrée d'export dans la barre. */
+  protected readonly exportMenuItems: AppSplitButtonItem[] = [
+    { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.onPrintPdf() },
+    { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.onExportExcel() },
+  ];
   protected factureGroup = false;
   protected search: string | null = null;
   protected readonly modelStartDate = signal<NgbDateStruct | undefined>(undefined);

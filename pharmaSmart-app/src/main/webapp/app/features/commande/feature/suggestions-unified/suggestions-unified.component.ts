@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { forkJoin } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { AppSubtab, BadgeComponent, ButtonComponent, SubtabBarComponent } from 'app/shared/ui';
+import { AppSubtab, BadgeComponent, ButtonComponent, SubtabBarComponent, ToolbarComponent } from 'app/shared/ui';
 import { SuggestionHomeComponent } from '../suggestion/suggestion-home.component';
 import { SemoisSuggestionsComponent } from '../semois-suggestions/semois-suggestions.component';
 import { SemoisClasseConfigComponent } from '../semois-classe-config/semois-classe-config.component';
@@ -20,6 +20,7 @@ import { CommandeService } from 'app/entities/commande/commande.service';
   styleUrls: ['./suggestions-unified.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ToolbarComponent,
     CommonModule,
     ButtonComponent,
     BadgeComponent,

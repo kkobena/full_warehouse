@@ -55,7 +55,8 @@
             icon="pi pi-replay"
             label="Renouvellements"
             ngbTooltip="Patients dont un traitement chronique arrive à échéance"
-            severity="warn"
+            severity="secondary"
+            [outlined]="true"
           ></app-button>
 
           @if (canCreate()) {
@@ -76,20 +77,27 @@
   <!-- Barre d'actions groupées -->
   <app-card bodyClass="p-2 d-flex flex-column flex-grow-1 overflow-hidden" [style]="{ 'min-height': '0', height: 'auto', flex: '1 1 0' }">
     @if (hasSelection()) {
-      <div class="bulk-action-bar mt-2">
-        <span class="bulk-count">{{ selectedCustomers().length }} client(s) sélectionné(s)</span>
+      <app-bulk-action-bar [count]="selectedCustomers().length" class="mt-2" label="client sélectionné" labelPlural="clients sélectionnés">
         @if (canMerge() && selectedCustomers().length >= 2) {
-          <app-button (clicked)="onBulkMerge()" [outlined]="true" icon="pi pi-sitemap" label="Fusionner" severity="info" size="small" />
+          <app-button
+            (clicked)="onBulkMerge()"
+            [outlined]="true"
+            icon="pi pi-sitemap"
+            label="Fusionner"
+            severity="secondary"
+            size="small"
+          />
         }
         <app-button
           (clicked)="onClearSelection()"
           [text]="true"
+          ariaLabel="Désélectionner tout"
           icon="pi pi-times"
           ngbTooltip="Désélectionner tout"
           severity="secondary"
           size="small"
         />
-      </div>
+      </app-bulk-action-bar>
     }
 
     <!-- Split panel -->

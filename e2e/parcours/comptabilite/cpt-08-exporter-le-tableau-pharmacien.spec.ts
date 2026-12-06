@@ -27,7 +27,7 @@ scenario('CPT-08', async ({ etape, page }) => {
 
   await etape(2, async () => {
     // Le chevron ouvre le choix du format ; l'action principale sort le PDF.
-    await page.getByRole('button', { name: 'Autres actions' }).first().click();
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
     const menu = page.locator('.dropdown-menu.show');
     await expect(menu.getByRole('button', { name: 'Excel' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'PDF' })).toBeVisible();

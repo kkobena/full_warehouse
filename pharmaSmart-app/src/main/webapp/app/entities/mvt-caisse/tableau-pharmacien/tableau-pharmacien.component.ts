@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { TableauPharmacienService } from './tableau-pharmacien.service';
 import { HttpResponse } from '@angular/common/http';
@@ -18,7 +19,7 @@ import { handleBlobForTauri } from '../../../shared/util/tauri-util';
 import { TauriPrinterService } from '../../../shared/services/tauri-printer.service';
 import { CommonModule } from '@angular/common';
 import { NgbDateStruct, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { AppSplitButtonItem, ButtonComponent, SplitButtonComponent, ToolbarComponent } from '../../../shared/ui';
+import { AppSplitButtonItem, ButtonComponent, ToolbarComponent } from '../../../shared/ui';
 import { PharmaDatePickerComponent } from '../../../shared/date-picker/pharma-date-picker.component';
 
 import { ModeCa, ModeCaService } from '../mode-ca';
@@ -27,12 +28,12 @@ import { CardComponent } from 'app/shared/ui';
 @Component({
   selector: 'app-tableau-pharmacien',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     CommonModule,
     FormsModule,
     ButtonComponent,
     ToolbarComponent,
-    SplitButtonComponent,
     ChartComponent,
     PharmaDatePickerComponent,
     NgbTooltip,
@@ -63,8 +64,8 @@ export class TableauPharmacienComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly affichage = signal('table');
   protected typeAffichafes = [
-    { icon: 'pi pi-align-justify', value: 'table' },
-    { icon: 'pi pi-chart-bar', value: 'graphe' },
+    { icon: 'pi pi-align-justify', value: 'table', label: 'Tableau' },
+    { icon: 'pi pi-chart-bar', value: 'graphe', label: 'Graphique' },
   ];
   protected readonly tableauPharmacienWrapper = signal<TableauPharmacienWrapper | null>(null);
   protected readonly groupeFournisseurs = signal<IGroupeFournisseur[]>([]);

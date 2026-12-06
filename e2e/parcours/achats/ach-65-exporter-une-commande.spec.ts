@@ -21,8 +21,7 @@ scenario('ACH-65', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    const actions = page.locator('app-split-button').filter({ hasText: 'Exporter' });
-    await actions.getByRole('button').last().click();
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
     await expect(page.getByRole('button', { name: 'PDF' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'CSV' })).toBeVisible();
     const telechargement = page.waitForEvent('download');

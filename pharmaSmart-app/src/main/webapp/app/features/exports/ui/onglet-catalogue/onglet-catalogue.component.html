@@ -53,7 +53,7 @@
               <p class="text-danger mb-0" role="alert">{{ message }}</p>
             }
             <div class="catalogue-actions">
-              <app-button (clicked)="exporter(entree)" [loading]="envoi()" icon="pi pi-download" label="Exporter" size="small" />
+              <app-export-button (exporter)="exporter(entree)" [formats]="[libelleFormat()]" [loading]="envoi()" size="small" />
               <app-button
                 (clicked)="enregistrerCommeModele(entree)"
                 [outlined]="true"

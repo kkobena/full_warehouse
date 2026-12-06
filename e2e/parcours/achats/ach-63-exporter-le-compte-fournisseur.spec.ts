@@ -24,13 +24,13 @@ scenario('ACH-63', async ({ etape, page }) => {
     await ouvrirOnglet(page, /Comptes fournisseurs/);
     await expect(lignes.first()).toBeVisible();
     // L'export global : tous les comptes, tels que filtrés.
-    await expect(page.getByRole('button', { name: 'Exporter en PDF' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exporter (PDF)' }).first()).toBeVisible();
   });
 
   await etape(2, async () => {
     // Le détail d'un fournisseur porte son propre export, limité à lui.
     await lignes.first().click();
-    const exportDetail = page.getByRole('button', { name: 'Exporter en PDF' }).nth(1);
+    const exportDetail = page.getByRole('button', { name: 'Exporter (PDF)' }).nth(1);
     await expect(exportDetail).toBeVisible();
 
     const telechargement = page.waitForEvent('download');

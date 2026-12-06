@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MvtCaisse, MvtCaisseWrapper, TypeFinancialTransaction } from '../cash-register/model/cash-register.model';
@@ -35,6 +36,7 @@ import { PharmaDatePickerComponent } from '../../shared/date-picker/pharma-date-
 @Component({
   selector: 'app-visualisation-mvt-caisse',
   imports: [
+    ExportButtonComponent,
     CommonModule,
     FormsModule,
     ButtonComponent,

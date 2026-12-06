@@ -57,7 +57,7 @@ describe("Export PDF de l'accueil", () => {
 
   /** Ouvre la fenêtre ; ngModel écrit l'état des cases après coup : on l'attend avant de cliquer. */
   async function ouvrir(element: HTMLElement): Promise<void> {
-    element.querySelector<HTMLButtonElement>('app-button button')!.click();
+    element.querySelector<HTMLButtonElement>('app-export-button button')!.click();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -92,7 +92,7 @@ describe("Export PDF de l'accueil", () => {
     // Un titre de section n'est pas une tuile, une note vide n'a rien à dire
     const element = await creer([TUILES[1], TUILES[3]]);
 
-    expect(element.querySelector('app-button')).toBeNull();
+    expect(element.querySelector('app-export-button')).toBeNull();
   });
 
   it('propose les tuiles par section, dans l’ordre de la grille, sans case pour les titres', async () => {

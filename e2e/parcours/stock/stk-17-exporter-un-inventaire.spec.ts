@@ -31,12 +31,12 @@ scenario('STK-17', async ({ etape, page }) => {
     // Avant de produire le document, l'écran demande ce qu'il doit contenir.
     await expect(modale).toContainText('Grouper par');
     await expect(modale).toContainText('Filtre lignes');
-    await expect(modale.getByRole('button', { name: 'Exporter PDF' })).toBeVisible();
+    await expect(modale.getByRole('button', { name: 'Exporter', exact: true })).toBeVisible();
 
     // Le document est réellement produit : c'est la seule assertion qui traverse la requête
     // d'export jusqu'au rendu PDF.
     const telechargement = page.waitForEvent('download');
-    await modale.getByRole('button', { name: 'Exporter PDF' }).click();
+    await modale.getByRole('button', { name: 'Exporter', exact: true }).click();
     const fichier = await telechargement;
     expect(fichier.suggestedFilename()).toMatch(/\.pdf$/);
   });

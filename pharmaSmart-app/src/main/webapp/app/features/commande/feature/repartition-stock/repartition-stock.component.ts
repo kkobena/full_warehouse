@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, inject, ViewChild, viewChild, ChangeDetectionStrategy, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -24,6 +25,7 @@ import { AppManualRepartitionComponent } from './ui/manual-repartition/manual-re
   styleUrls: ['./repartition-stock.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     FormsModule,
     ButtonComponent,
     ToolbarComponent,

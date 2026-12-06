@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { ProductToDestroyService } from '../product-to-destroy.service';
 import { ITEMS_PER_PAGE } from '../../../shared/constants/pagination.constants';
@@ -24,7 +25,7 @@ import { CommonModule } from '@angular/common';
 import { BlobDownloadService } from '../../../shared/services/blob-download.service';
 import { FournisseurSelectComponent } from '../../../features/partners/ui/fournisseur-select/fournisseur-select.component';
 import { currencySymbol } from 'app/shared/utils/format-utils';
-import { CardComponent } from 'app/shared/ui';
+import { BulkActionBarComponent, CardComponent } from 'app/shared/ui';
 import {
   AppSplitButtonItem,
   AppTableLazyLoadEvent,
@@ -39,20 +40,20 @@ import {
   RowCheckboxComponent,
   SelectComponent,
   SortableHeaderDirective,
-  SplitButtonComponent,
   ToolbarComponent,
 } from '../../../shared/ui';
 
 @Component({
   selector: 'app-lot-a-detruire',
   imports: [
+    ExportButtonComponent,
+    BulkActionBarComponent,
     CardComponent,
     ButtonComponent,
     FloatLabelComponent,
     IconFieldComponent,
     ReactiveFormsModule,
     SelectComponent,
-    SplitButtonComponent,
     ToolbarComponent,
     FormsModule,
     TranslatePipe,
@@ -145,7 +146,7 @@ export class LotADetruireComponent implements OnInit {
         command: () => this.onExport('excel'),
       },
       {
-        label: 'Csv',
+        label: 'CSV',
         icon: 'pi pi-file-export',
         command: () => this.onExport('csv'),
       },

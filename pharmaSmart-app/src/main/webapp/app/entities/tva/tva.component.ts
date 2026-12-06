@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { TvaService } from './tva.service';
 import { HttpResponse } from '@angular/common/http';
 import { ITva } from '../../shared/model/tva.model';
-import { ButtonComponent, DataTableComponent, SelectableRowDirective } from '../../shared/ui';
+import { ButtonComponent, DataTableComponent, SelectableRowDirective, ToolbarComponent } from '../../shared/ui';
 import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { FormTvaComponent } from './form-tva/form-tva.component';
@@ -18,7 +18,16 @@ import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/
   templateUrl: './tva.component.html',
   styleUrl: './tva.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardComponent, CommonModule, TranslatePipe, ButtonComponent, DataTableComponent, SelectableRowDirective, NgbTooltip],
+  imports: [
+    ToolbarComponent,
+    CardComponent,
+    CommonModule,
+    TranslatePipe,
+    ButtonComponent,
+    DataTableComponent,
+    SelectableRowDirective,
+    NgbTooltip,
+  ],
 })
 export class TvaComponent implements OnInit {
   protected readonly tvas = signal<ITva[] | undefined>(undefined);

@@ -18,9 +18,7 @@
       />
       <pharma-date-picker [(ngModel)]="endDate" [style]="{ 'max-width': '180px' }" id="endDate" label="Au" />
     </div>
-  </ng-container>
-
-  <ng-container ngProjectAs="[toolbarActions]">
+    <!-- Commandes des filtres : à côté des champs qu'elles gouvernent, hors du groupe d'actions -->
     <div class="flex gap-1">
       <app-button
         (clicked)="toggleFiltersDrawer()"
@@ -30,27 +28,32 @@
         severity="secondary"
         size="small"
       />
+      <app-button
+        (clicked)="onClearFilters()"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        label="Effacer les filtres"
+        severity="secondary"
+        size="small"
+      />
+    </div>
+  </ng-container>
 
-      <app-button (clicked)="loadCurrentTabData()" icon="pi pi-refresh" label="Rechercher" severity="info" size="small" />
+  <ng-container ngProjectAs="[toolbarActions]">
+    <div class="flex gap-1">
+      <app-button (clicked)="loadCurrentTabData()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
 
       <app-split-button
         (clicked)="createInventory()"
         [items]="actionsMenuItems()"
+        [outlined]="true"
         icon="pi pi-cog"
         label="Actions"
-        severity="info"
+        severity="secondary"
         size="small"
       />
 
-      <app-split-button
-        (clicked)="exportToPdf()"
-        [items]="exportMenuItems()"
-        icon="pi pi-file-pdf"
-        label="Exporter"
-        severity="warn"
-        size="small"
-      />
-      <app-button (clicked)="onClearFilters()" icon="pi pi-filter-slash" label="Effacer filtres" severity="secondary" size="small" />
+      <app-export-button [formats]="exportMenuItems()" size="small" />
     </div>
   </ng-container>
 </app-toolbar>
@@ -494,19 +497,13 @@
       <app-split-button
         (clicked)="createInventory()"
         [items]="actionsMenuItems()"
+        [outlined]="true"
         icon="pi pi-cog"
         label="Actions"
         severity="info"
         size="small"
       />
-      <app-split-button
-        (clicked)="exportToPdf()"
-        [items]="exportMenuItems()"
-        icon="pi pi-file-pdf"
-        label="Exporter"
-        severity="warn"
-        size="small"
-      />
+      <app-export-button [formats]="exportMenuItems()" size="small" />
       <app-button
         (clicked)="onClearFilters()"
         [outlined]="true"

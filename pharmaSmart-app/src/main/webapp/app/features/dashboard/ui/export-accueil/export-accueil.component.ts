@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -81,10 +82,10 @@ function ordreDeLaGrille(a: DashboardItem, b: DashboardItem): number {
  */
 @Component({
   selector: 'app-export-accueil',
-  imports: [FormsModule, ButtonComponent, CheckboxComponent, ModalComponent, RadioComponent],
+  imports: [ExportButtonComponent, FormsModule, ButtonComponent, CheckboxComponent, ModalComponent, RadioComponent],
   template: `
     @if (exportables().length) {
-      <app-button (clicked)="ouvrir()" [outlined]="true" icon="pi pi-file-export" label="Exporter" size="small" />
+      <app-export-button (exporter)="ouvrir()" size="small" />
     }
     <app-modal #fenetre [hasFooter]="true" header="Exporter l'accueil" icon="pi pi-file-export" size="lg">
       <div class="format-export d-flex align-items-center gap-3 mb-3">

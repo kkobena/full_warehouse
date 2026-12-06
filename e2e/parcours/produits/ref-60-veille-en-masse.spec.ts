@@ -38,7 +38,7 @@ import { scenario } from '../../src/scenario';
 scenario('REF-60', async ({ etape, page }) => {
   const recherche = 'ARNICA MONTANA TEINTURE';
   const lignes = page.locator('tbody tr').filter({ visible: true });
-  const barre = page.locator('.bulk-action-bar');
+  const barre = page.locator('app-bulk-action-bar');
   const confirmation = page.locator('.modal-content');
 
   /** Combien de produits de la gamme sont en veille en base. */
@@ -110,7 +110,7 @@ scenario('REF-60', async ({ etape, page }) => {
         .getByRole('checkbox', { name: /^Sélectionner/ })
         .check();
       // La barre d'actions groupées n'apparaît qu'avec une sélection, et compte ce qu'elle tient.
-      await expect(barre).toContainText('2 produit(s) sélectionné(s)');
+      await expect(barre).toContainText('2 produits sélectionnés');
     });
 
     await etape(2, async () => {
@@ -158,7 +158,9 @@ scenario('REF-60', async ({ etape, page }) => {
           .check({ timeout: 5_000 });
       }
       // Lire le compte avant d'agir : la barre ne porte le bon bouton qu'une fois à jour.
-      await expect(barre).toContainText(`${aReactiver} produit(s) sélectionné(s)`, { timeout: 5_000 });
+      await expect(barre).toContainText(`${aReactiver} ${aReactiver === 1 ? 'produit sélectionné' : 'produits sélectionnés'}`, {
+        timeout: 5_000,
+      });
       await barre.getByRole('button', { name: 'Réactiver' }).click({ timeout: 5_000 });
       await expect(confirmation).toBeVisible({ timeout: 5_000 });
     }).toPass({ timeout: 45_000, intervals: [500, 1_000, 2_000] });

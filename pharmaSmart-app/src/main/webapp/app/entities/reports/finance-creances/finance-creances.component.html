@@ -1,34 +1,26 @@
 <div class="container-fluid p-0">
   <!-- Toolbar fusionné — avant les onglets -->
-  <div class="pharma-toolbar">
-    <div class="pharma-toolbar-header">
+  <app-toolbar
+    [icon]="active() === 'vieillissement-creances' ? 'pi pi-clock' : 'pi pi-users'"
+    [title]="active() === 'vieillissement-creances' ? 'Vieillissement Créances' : 'Concentration Payeurs'"
+  >
+    <ng-container ngProjectAs="[toolbarFilters]">
       @if (active() === 'vieillissement-creances') {
-        <i class="pi pi-clock"></i>
-        <span class="pharma-toolbar-title">Vieillissement Créances</span>
-      } @else {
-        <i class="pi pi-users"></i>
-        <span class="pharma-toolbar-title">Concentration Payeurs</span>
+        <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Créances tiers-payants en cours</span>
       }
-    </div>
-    <div class="pharma-toolbar-content">
-      <div class="pharma-toolbar-filters">
-        @if (active() === 'vieillissement-creances') {
-          <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Créances tiers-payants en cours</span>
-        }
-        @if (active() === 'concentration-payers') {
-          <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Risque institutionnel par organisme TP</span>
-        }
-      </div>
-      <div class="pharma-toolbar-actions">
-        @if (active() === 'vieillissement-creances') {
-          <app-pill-selector [items]="trancheOptions" [ngModel]="trancheFilter()" (selectionChange)="setTranche($any($event))" />
-        }
-        @if (active() === 'concentration-payers') {
-          <app-pill-selector [items]="periodeOptions" [ngModel]="periode()" (selectionChange)="setPeriode($any($event))" />
-        }
-      </div>
-    </div>
-  </div>
+      @if (active() === 'concentration-payers') {
+        <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Risque institutionnel par organisme TP</span>
+      }
+    </ng-container>
+    <ng-container ngProjectAs="[toolbarActions]">
+      @if (active() === 'vieillissement-creances') {
+        <app-pill-selector [items]="trancheOptions" [ngModel]="trancheFilter()" (selectionChange)="setTranche($any($event))" />
+      }
+      @if (active() === 'concentration-payers') {
+        <app-pill-selector [items]="periodeOptions" [ngModel]="periode()" (selectionChange)="setPeriode($any($event))" />
+      }
+    </ng-container>
+  </app-toolbar>
 
   <!-- Onglets -->
   <app-nav-tabs [nav]="nav">

@@ -23,6 +23,7 @@
       <div>
         <app-button
           (clicked)="onClearFilters()"
+          [text]="true"
           class="mr-1"
           icon="pi pi-filter-slash"
           label="Effacer les filtres"
@@ -36,8 +37,16 @@
           transmet -- on cible une action commerciale a plusieurs -- et elle n'avait
           aucune sortie.
         -->
-        <app-button (clicked)="exportToPdf()" class="mr-1" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
-        <app-button (clicked)="loadCustomers()" class="mr-1" icon="pi pi-refresh" label="Rafraîchir" severity="info" size="small" />
+        <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
+        <app-button
+          (clicked)="loadCustomers()"
+          [text]="true"
+          class="mr-1"
+          icon="pi pi-refresh"
+          label="Actualiser"
+          severity="info"
+          size="small"
+        />
       </div>
     </ng-container>
   </app-toolbar>

@@ -58,14 +58,15 @@
               [label]="'warehouseApp.buttons.closeAction' | translate"
               [raised]="true"
               icon="pi pi-lock"
-              severity="info"
+              severity="secondary"
+              [outlined]="true"
             ></app-button>
             <app-button
               (clicked)="goBack()"
               [label]="'warehouseApp.buttons.back' | translate"
-              [raised]="true"
               icon="pi pi-arrow-left"
               severity="secondary"
+              [text]="true"
             ></app-button>
           </div>
         </div>

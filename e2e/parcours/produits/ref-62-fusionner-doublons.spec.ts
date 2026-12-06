@@ -44,11 +44,11 @@ scenario('REF-62', async ({ etape, page }) => {
       .nth(1)
       .getByRole('checkbox', { name: /^Sélectionner/ })
       .check();
-    await expect(page.locator('.bulk-action-bar')).toContainText('2 produit(s) sélectionné(s)');
+    await expect(page.locator('app-bulk-action-bar')).toContainText('2 produits sélectionnés');
   });
 
   await etape(2, async () => {
-    await page.locator('.bulk-action-bar').getByRole('button', { name: 'Fusionner' }).click();
+    await page.locator('app-bulk-action-bar').getByRole('button', { name: 'Fusionner' }).click();
     // La confirmation prévient de ce qui est irréversible : les doublons seront ARCHIVÉS,
     // au profit d'une cible qu'on n'a pas encore choisie.
     const confirmation = page.locator('.modal-content');

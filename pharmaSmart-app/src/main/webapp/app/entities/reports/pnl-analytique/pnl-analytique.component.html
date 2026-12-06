@@ -1,32 +1,26 @@
 <!-- Toolbar -->
-<div class="pharma-toolbar">
-  <div class="pharma-toolbar-header">
-    <i class="pi pi-chart-line" aria-hidden="true"></i>
-    <span class="pharma-toolbar-title">Marges &amp; Résultat</span>
-  </div>
-  <div class="pharma-toolbar-content">
-    <div class="pharma-toolbar-filters">
-      @if (view() === 'snapshot') {
-        <label class="mb-0 text-muted small fw-semibold me-1">Exercice :</label>
-        <app-select
-          [items]="years"
-          inputId="pnlExercice"
-          [ngModel]="selectedYear()"
-          appendTo="body"
-          (ngModelChange)="onYearChange($event)"
-          [style]="{ 'min-width': '100px' }"
-        />
-      } @else {
-        <span class="text-muted small"><i class="pi pi-calendar me-1" aria-hidden="true"></i>12 derniers mois glissants</span>
-      }
-    </div>
-    <div class="pharma-toolbar-actions">
-      <app-pill-selector [items]="snapshotOptions" [ngModel]="snapshotTab()" (selectionChange)="setSnapshotTab($any($event))" />
-      <div class="kpi-strip-divider mx-2"></div>
-      <app-pill-selector [items]="viewOptions" [ngModel]="view()" (selectionChange)="setView($any($event))" />
-    </div>
-  </div>
-</div>
+<app-toolbar icon="pi pi-chart-line" title="Marges &amp; Résultat">
+  <ng-container ngProjectAs="[toolbarFilters]">
+    @if (view() === 'snapshot') {
+      <label class="mb-0 text-muted small fw-semibold me-1">Exercice :</label>
+      <app-select
+        [items]="years"
+        inputId="pnlExercice"
+        [ngModel]="selectedYear()"
+        appendTo="body"
+        (ngModelChange)="onYearChange($event)"
+        [style]="{ 'min-width': '100px' }"
+      />
+    } @else {
+      <span class="text-muted small"><i class="pi pi-calendar me-1" aria-hidden="true"></i>12 derniers mois glissants</span>
+    }
+  </ng-container>
+  <ng-container ngProjectAs="[toolbarActions]">
+    <app-pill-selector [items]="snapshotOptions" [ngModel]="snapshotTab()" (selectionChange)="setSnapshotTab($any($event))" />
+    <div class="kpi-strip-divider mx-2"></div>
+    <app-pill-selector [items]="viewOptions" [ngModel]="view()" (selectionChange)="setView($any($event))"
+  /></ng-container>
+</app-toolbar>
 
 <!-- Loading -->
 @if (isLoading()) {

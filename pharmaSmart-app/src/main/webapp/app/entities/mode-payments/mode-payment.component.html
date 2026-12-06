@@ -1,21 +1,15 @@
 <div class="container">
   <div class="justify-content-center">
     <div class="pharma-smart-content p-2">
-      <div class="pharma-toolbar">
-        <div class="pharma-toolbar-header">
-          <span class="pharma-toolbar-title">Modes de paiement</span>
-        </div>
-
-        <div class="pharma-toolbar-content">
-          <div class="pharma-toolbar-filters">
-            <div class="pharma-search-input">
-              <app-icon-field [overlay]="true" icon="pi pi-search">
-                <input (keyup.enter)="search($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
-              </app-icon-field>
-            </div>
+      <app-toolbar title="Modes de paiement">
+        <ng-container ngProjectAs="[toolbarFilters]">
+          <div class="pharma-search-input">
+            <app-icon-field [overlay]="true" icon="pi pi-search">
+              <input (keyup.enter)="search($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
+            </app-icon-field>
           </div>
-        </div>
-      </div>
+        </ng-container>
+      </app-toolbar>
 
       <app-card>
         @if (paymentModes() && paymentModes().length > 0) {

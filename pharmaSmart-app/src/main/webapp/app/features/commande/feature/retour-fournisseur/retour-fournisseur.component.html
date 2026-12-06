@@ -1,17 +1,12 @@
 <div class="pharma-smart-content">
-  <div class="pharma-toolbar">
-    <!-- Header bleu : titre -->
-    <div class="pharma-toolbar-header">
-      <i class="pi pi-replay"></i>
-      <span class="su-title">Retours fournisseur</span>
-    </div>
-
+  <app-toolbar icon="pi pi-replay" title="Retours fournisseur">
     <app-nav-tabs>
       <div (activeIdChange)="setTab($event)" [activeId]="activeTab()" class="nav pharma-nav-tabs" ngbNav>
         <ng-container ngbNavItem="EN_ATTENTE">
           <a
             class="pharma-nav-tab-link"
             ngbNavLink
+            container="body"
             ngbTooltip="Retours en attente de réponse fournisseur ou en cours de traitement"
             placement="bottom"
           >
@@ -27,6 +22,7 @@
           <a
             class="pharma-nav-tab-link"
             ngbNavLink
+            container="body"
             ngbTooltip="Encours des avoirs fournisseurs en attente de remboursement"
             placement="bottom"
           >
@@ -39,7 +35,13 @@
         </ng-container>
 
         <ng-container ngbNavItem="GROUPE">
-          <a class="pharma-nav-tab-link" ngbNavLink ngbTooltip="Bordereau groupé des retours par fournisseur" placement="bottom">
+          <a
+            class="pharma-nav-tab-link"
+            ngbNavLink
+            container="body"
+            ngbTooltip="Bordereau groupé des retours par fournisseur"
+            placement="bottom"
+          >
             <i class="pi pi-objects-column"></i>
             <span>Groupé</span>
           </a>
@@ -49,6 +51,7 @@
           <a
             class="pharma-nav-tab-link"
             ngbNavLink
+            container="body"
             ngbTooltip="Historique des retours clôturés (avoir fournisseur reçu)"
             placement="bottom"
           >
@@ -58,7 +61,7 @@
         </ng-container>
       </div>
     </app-nav-tabs>
-  </div>
+  </app-toolbar>
 
   <!-- ─── Barre de filtres (su-action-bar, cohérent avec list-bons) ────── -->
 
@@ -119,14 +122,7 @@
             « Exporter » ne faisait rien, et seul le chevron menait quelque part. Elle sort
             l'Excel, le format que la comptabilité reprend ; le menu garde le CSV.
           -->
-        <app-split-button
-          (clicked)="exportRetourBons('excel')"
-          [items]="exportMenus"
-          icon="pi pi-download"
-          label="Exporter"
-          severity="help"
-          size="small"
-        />
+        <app-export-button [formats]="exportMenus" size="small" />
       </ng-container>
     </app-action-bar>
   }

@@ -58,6 +58,9 @@ export class DashboardEditorComponent {
     ...(this.facade.isAdmin()
       ? [{ label: "Accueil d'un rôle…", icon: 'pi pi-users', disabled: !this.store.isSaved(), command: () => this.facade.assignToRole() }]
       : []),
+    // Ouvrir et Nouveau rejoignent le menu : la barre garde au plus quatre contrôles et un seul principal.
+    { label: 'Ouvrir un tableau de bord…', icon: 'pi pi-folder-open', separatorBefore: true, command: () => this.facade.openDialog() },
+    { label: 'Nouveau tableau de bord', icon: 'pi pi-file', command: () => this.facade.newDashboard() },
   ]);
 
   /** Modèles dont au moins un widget est autorisé à l'utilisateur. */

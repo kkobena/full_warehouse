@@ -30,11 +30,12 @@ scenario('RFD-15', async ({ etape, page }) => {
   });
 
   await etape(3, async () => {
-    // Le format attendu figure sur le bouton lui-même : `code_cip ; code_rayon`. C'est ce
-    // qui évite le fichier refusé après vingt minutes de mise en forme.
-    const affectations = page.getByRole('button', { name: 'Importer affectations' });
+    // Le second import est dans le menu du premier. Le format attendu figure sur l'entrée
+    // elle-même : `code_cip ; code_rayon`. C'est ce qui évite le fichier refusé après vingt
+    // minutes de mise en forme.
+    await page.getByRole('button', { name: 'Autres imports' }).click();
+    const affectations = page.locator('.dropdown-menu.show').getByRole('button', { name: /^Importer affectations/ });
     await expect(affectations).toBeVisible();
-    await affectations.hover();
-    await expect(page.locator('body')).toContainText(/code_cip/);
+    await expect(affectations).toContainText(/code_cip ; code_rayon/);
   });
 });

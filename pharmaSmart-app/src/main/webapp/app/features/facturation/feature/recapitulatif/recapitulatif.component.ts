@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { HintComponent } from 'app/shared/ui/hint/hint.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,6 +15,7 @@ import { RecapitulatifKpiBannerComponent } from '../../ui/recapitulatif-kpi-bann
 import { BlobDownloadService } from '../../../../shared/services/blob-download.service';
 import { CardComponent } from 'app/shared/ui';
 import {
+  AppSplitButtonItem,
   ButtonComponent,
   DataTableComponent,
   DetailFieldComponent,
@@ -43,6 +45,7 @@ interface IAnneeOption {
 @Component({
   selector: 'app-recapitulatif',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     HintComponent,
     FormsModule,
@@ -106,6 +109,11 @@ export class RecapitulatifComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly loadingExport = signal(false);
   protected readonly loadingPdf = signal(false);
+  /** Second format du menu « PDF ▾ » : une seule entrée d'export dans la barre. */
+  protected readonly exportMenuItems: AppSplitButtonItem[] = [
+    { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.onExportPdf() },
+    { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.onExportExcel() },
+  ];
 
   // Master/detail state
   protected readonly selectedRow = signal<IRecapitulatifMensuelDto | null>(null);

@@ -16,14 +16,15 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="d-flex flex-wrap gap-2">
         <!-- Toujours visible : ajouter une tuile fait passer en édition, sans clic préalable sur « Modifier » -->
-        <app-button (clicked)="openPanel()" icon="pi pi-plus" label="Ajouter une tuile" size="small" />
         <app-button
           (clicked)="facade.toggleEditMode()"
           [icon]="store.editMode() ? 'pi pi-check' : 'pi pi-pencil'"
           [label]="store.editMode() ? 'Terminer' : 'Modifier'"
+          [outlined]="true"
           severity="secondary"
           size="small"
         />
+        <app-button (clicked)="openPanel()" [outlined]="true" icon="pi pi-plus" label="Ajouter une tuile" size="small" />
         <app-split-button
           (clicked)="facade.save()"
           [disabled]="store.saving()"
@@ -31,11 +32,9 @@
           icon="pi pi-save"
           label="Enregistrer"
           menuAriaLabel="Autres options d'enregistrement"
-          severity="success"
+          severity="primary"
           size="small"
         />
-        <app-button (clicked)="facade.openDialog()" [outlined]="true" icon="pi pi-folder-open" label="Ouvrir" size="small" />
-        <app-button (clicked)="facade.newDashboard()" [outlined]="true" icon="pi pi-file" label="Nouveau" size="small" />
       </div>
     </ng-container>
 

@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy, input } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -18,7 +19,7 @@ import { Chart, ChartConfiguration, ChartData, registerables } from 'chart.js';
 import { BlobDownloadService } from '../../../shared/services/blob-download.service';
 import { DeviseDirective } from 'app/shared/utils/devise';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
-import { ButtonComponent, KpiItemComponent, KpiStripComponent, SelectComponent, ToolbarComponent } from '../../../shared/ui';
+import { KpiItemComponent, KpiStripComponent, SelectComponent, ToolbarComponent } from '../../../shared/ui';
 import { dansUneSeuleAnnee, injecterPeriodeDemandee } from 'app/shared/lien-detail/periode-demandee';
 
 Chart.register(...registerables);
@@ -55,11 +56,11 @@ function etiquetteMontantHorizontal(contexte: { dataset: { label?: string }; par
   styleUrl: './comparative-analysis.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     PillSelectorComponent,
     DeviseDirective,
     CommonModule,
     FormsModule,
-    ButtonComponent,
     SelectComponent,
     ToolbarComponent,
     KpiStripComponent,

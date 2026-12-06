@@ -1012,3 +1012,10 @@
     overflow: visible !important;
   }
 }
+
+// Onglets intégrés à la barre (retours fournisseur, suggestions, bons d'entrée) : la marge basse
+// du conteneur d'onglets sert à les détacher du contenu quand ils sont seuls ; dans la barre, elle
+// ne fait qu'ajouter une bande vide sous les onglets.
+.pharma-toolbar app-nav-tabs .pharma-nav-tabs-container {
+  margin-bottom: 0;
+}

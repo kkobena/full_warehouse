@@ -13,19 +13,19 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-button-group py-1">
         <app-button
+          icon="pi pi-arrow-left"
+          label="Retour"
+          routerLink="../../"
+          severity="secondary"
+          type="button"
+          [text]="true"
+        ></app-button>
+        <app-button
           [raised]="true"
           [routerLink]="['../../', user()!.login, 'edit']"
           icon="pi pi-pencil"
           label="Modifier"
           severity="primary"
-          type="button"
-        ></app-button>
-        <app-button
-          [raised]="true"
-          icon="pi pi-arrow-left"
-          label="Retour"
-          routerLink="../../"
-          severity="secondary"
           type="button"
         ></app-button>
       </div>

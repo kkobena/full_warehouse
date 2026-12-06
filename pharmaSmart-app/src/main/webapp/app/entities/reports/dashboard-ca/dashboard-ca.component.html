@@ -19,20 +19,16 @@
         @if (selectedPeriod() === 'custom') {
           <pharma-date-picker [(ngModel)]="startDate" [style]="{ 'max-width': '190px' }" id="fromDate" label="Date début" />
           <pharma-date-picker [(ngModel)]="endDate" [style]="{ 'max-width': '190px' }" id="toDate" label="Date fin" />
+          <!-- Applique la période personnalisée : la commande du filtre reste au contact des dates. -->
+          <app-button (clicked)="loadDashboard()" icon="pi pi-check" label="Appliquer" size="small" />
         }
       </div>
     </ng-container>
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
-        @if (selectedPeriod() === 'custom') {
-          <app-button (clicked)="loadDashboard()" icon="pi pi-check" label="Appliquer" size="small" />
-        }
-
-        <app-button (clicked)="onRefresh()" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
-        <app-button (clicked)="exportToPdf()" icon="pi pi-file-pdf" label="PDF" severity="warn" size="small" />
-        <app-button (clicked)="exportDailySummaryToExcel()" icon="pi pi-file-excel" label="Excel" severity="warn" size="small" />
-        <app-button (clicked)="exportDailySummaryToCsv()" icon="pi pi-file" label="CSV" severity="help" size="small" />
+        <app-button (clicked)="onRefresh()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
+        <app-export-button [formats]="exportMenuItems" size="small" />
       </div>
     </ng-container>
   </app-toolbar>

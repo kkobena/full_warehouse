@@ -77,6 +77,22 @@ function calculerBasVisible(element: Element): number {
   return window.innerHeight - (pied?.offsetHeight ?? 0) - MARGE_FENETRE;
 }
 
+/**
+ * L'espace qui suit le tableau jusqu'au bas de la page : marge intérieure et bordure de la carte
+ * qui l'entoure (17 px pour `app-card`), pas les 16 px supposés. Un pixel de trop suffit : la page
+ * déborde, la barre de défilement apparaît, la largeur diminue, la barre de navigation repasse
+ * sur une ligne ou sur deux, le tableau se recalcule, la barre disparaît… et la page « s'anime »
+ * en boucle. Au-delà de quelques marges, c'est du contenu sous le tableau : la page défile de
+ * toute façon, on s'en tient à la marge par défaut.
+ */
+function calculerEspaceSous(element: Element): number {
+  if (element.closest('.modal-content, .offcanvas')) {
+    return MARGE_BASSE;
+  }
+  const sous = document.body.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom;
+  return sous > MARGE_BASSE && sous <= MARGE_BASSE * 4 ? sous : MARGE_BASSE;
+}
+
 /** Les composants qui entourent le tableau, du plus haut au plus proche : « app-layout>app-card ». */
 function cheminDesComposants(element: Element): string {
   const balises: string[] = [];
@@ -387,7 +403,8 @@ export class DataTableComponent<T = Record<string, unknown>> implements AppTable
     }
     const bas = calculerBasVisible(this.element.nativeElement);
     const pied = this.piedDePagination()?.nativeElement.offsetHeight ?? 0;
-    const disponible = Math.floor(bas - scroller.getBoundingClientRect().top - pied - MARGE_BASSE);
+    const espaceSous = calculerEspaceSous(this.element.nativeElement);
+    const disponible = Math.floor(bas - scroller.getBoundingClientRect().top - pied - espaceSous);
     this.hauteurAuto.set(disponible >= HAUTEUR_AUTO_MIN ? `${disponible}px` : null);
   }
 

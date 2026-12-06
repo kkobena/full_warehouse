@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ActivatedRoute } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +28,7 @@ type StatutDiffere = 'PAYE' | 'IMPAYE';
 @Component({
   selector: 'app-differes-home',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     HintComponent,
     FormsModule,

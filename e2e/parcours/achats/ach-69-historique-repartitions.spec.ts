@@ -43,7 +43,7 @@ scenario('ACH-69', async ({ etape, page }) => {
 
   await etape(4, async () => {
     const telechargement = page.waitForEvent('download');
-    await ecran.getByRole('button', { name: 'Exporter PDF' }).click();
+    await ecran.getByRole('button', { name: 'Exporter (PDF)', exact: true }).click();
     const fichier = await telechargement;
     expect(fichier.suggestedFilename()).toMatch(/\.pdf$/);
   });

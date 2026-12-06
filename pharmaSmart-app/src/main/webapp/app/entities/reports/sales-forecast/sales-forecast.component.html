@@ -34,14 +34,14 @@
       <div class="pharma-toolbar-actions">
         <app-button
           (clicked)="toggleHelpDrawer()"
-          [outlined]="true"
+          [text]="true"
           class="mr-1"
           icon="pi pi-question-circle"
           label="Aide"
           severity="secondary"
           size="small"
         />
-        <app-button (clicked)="loadData()" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
+        <app-button (clicked)="loadData()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
       </div>
     </ng-container>
   </app-toolbar>

@@ -7,14 +7,15 @@ import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import {
   AppSplitButtonItem,
   AppTableLazyLoadEvent,
+  BulkActionBarComponent,
   ButtonComponent,
+  CardComponent,
   HintComponent,
   IconFieldComponent,
   SelectComponent,
   SelectSearchComponent,
   SplitButtonComponent,
   ToolbarComponent,
-  CardComponent,
 } from 'app/shared/ui';
 import { AbilityService } from 'app/core/auth/ability.service';
 import { IProduit } from 'app/shared/model/produit.model';
@@ -56,6 +57,7 @@ import { DciAssignationModalComponent } from '../../ui/dci-assignation-modal/dci
   styleUrls: ['./produit-home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BulkActionBarComponent,
     CardComponent,
     CommonModule,
     RouterModule,

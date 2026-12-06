@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { AbilityService } from 'app/core/auth/ability.service';
@@ -9,7 +10,6 @@ import { DataTableComponent } from 'app/shared/ui/data-table/data-table.componen
 import { HintComponent } from 'app/shared/ui/hint/hint.component';
 import { KpiItemComponent } from 'app/shared/ui/kpi-strip/kpi-item.component';
 import { KpiStripComponent } from 'app/shared/ui/kpi-strip/kpi-strip.component';
-import { SplitButtonComponent } from 'app/shared/ui/split-button/split-button.component';
 import { ToolbarComponent } from 'app/shared/ui/toolbar/toolbar.component';
 import { DevisePipe } from 'app/shared/utils/devise';
 import { JournalRemisesApiService } from '../../data-access/journal-remises-api.service';
@@ -26,6 +26,7 @@ import { JournalFiltresComponent } from '../../ui/journal-filtres/journal-filtre
 @Component({
   selector: 'app-journal-synthese',
   imports: [
+    ExportButtonComponent,
     DecimalPipe,
     ButtonComponent,
     CardComponent,
@@ -33,7 +34,6 @@ import { JournalFiltresComponent } from '../../ui/journal-filtres/journal-filtre
     HintComponent,
     KpiItemComponent,
     KpiStripComponent,
-    SplitButtonComponent,
     ToolbarComponent,
     JournalFiltresComponent,
     DevisePipe,

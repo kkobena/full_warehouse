@@ -1,7 +1,7 @@
 import { Component, inject, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
-import { NavTabsComponent } from 'app/shared/ui';
+import { NavTabsComponent, ToolbarComponent } from 'app/shared/ui';
 import { PillSelectorComponent } from 'app/shared/ui/pill-selector/pill-selector.component';
 import { AbilityService } from 'app/core/auth/ability.service';
 import VieillissementCreancesComponent from '../vieillissement-creances/vieillissement-creances.component';
@@ -13,6 +13,7 @@ type Periode = 'quarter' | 'year';
 @Component({
   selector: 'app-finance-creances',
   imports: [
+    ToolbarComponent,
     FormsModule,
     PillSelectorComponent,
     NgbNavModule,

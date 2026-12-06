@@ -131,7 +131,7 @@ describe('Onglet Tableau de bord du pilotage', () => {
   });
 
   it('fait générer le CSV par le serveur, sur les colonnes du tableau', () => {
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('app-button button')!.click();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('app-export-button button')!.click();
 
     expect(exporterSeries).toHaveBeenCalledWith(REQUETE, expect.arrayContaining(['CA_TTC', 'MARGE_BRUTE']));
     expect(telechargement.downloadFromObservable).toHaveBeenCalledWith(expect.anything(), 'pilotage-2026-10-01-2026-10-31', 'csv');
@@ -175,7 +175,7 @@ describe('Onglet Tableau de bord du pilotage', () => {
   it("sans droit d'export, pas de bouton", () => {
     droitExport.set(false);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-button')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-export-button')).toBeNull();
     droitExport.set(true);
   });
 });

@@ -87,7 +87,7 @@ scenario('REF-63', async ({ etape, page }) => {
     }
     // La barre d'actions groupées n'apparaît qu'à partir d'une sélection : c'est elle qui
     // porte « Affecter une DCI », et c'est ce qu'il faut voir sur la capture.
-    await expect(page.locator('.bulk-action-bar')).toContainText('2 produit(s) sélectionné(s)');
+    await expect(page.locator('app-bulk-action-bar')).toContainText('2 produits sélectionnés');
   });
 
   await etape(2, async () => {
@@ -115,7 +115,7 @@ scenario('REF-63', async ({ etape, page }) => {
     await expect(modal).toHaveCount(0);
     // Et la sélection retombe : la barre groupée disparaît, l'écran est prêt pour la
     // molécule suivante sans qu'on ait à décocher quoi que ce soit.
-    await expect(page.locator('.bulk-action-bar')).toHaveCount(0);
+    await expect(page.locator('app-bulk-action-bar')).toHaveCount(0);
   });
 
   // ── Remise en état : chaque fiche retrouve la DCI qu'elle portait, ou n'en porte plus

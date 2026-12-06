@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
-import { CheckboxComponent } from '../../../../shared/ui';
+import { CheckboxComponent, ToolbarComponent } from '../../../../shared/ui';
 import { TODAY_NGB_DATE, NGB_DATE_TO_ISO } from '../../../../shared/util/warehouse-util';
 import { BlobDownloadService, DownloadFormat } from 'app/shared/services/blob-download.service';
 import { ExportComptableApiService } from '../../data-access/services/export-comptable-api.service';
@@ -16,7 +16,7 @@ interface FormatOption {
 
 @Component({
   selector: 'app-export-comptable',
-  imports: [CommonModule, FormsModule, PharmaDatePickerComponent, CheckboxComponent],
+  imports: [ToolbarComponent, CommonModule, FormsModule, PharmaDatePickerComponent, CheckboxComponent],
   templateUrl: './export-comptable.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './export-comptable.component.scss',

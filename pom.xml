@@ -258,7 +258,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <properties-maven-plugin.version>1.4.0</properties-maven-plugin.version>
-    <revision>0.0.2</revision>
+    <revision>0.0.3</revision>
     <run.addResources>false</run.addResources>
     <skip.npm>false</skip.npm>
     <!-- Passer -Dskip.prettier=true pour sauter le formatage du front ; suit skip.npm par défaut -->

@@ -1,10 +1,11 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
 import { AbilityService } from 'app/core/auth/ability.service';
 import { BlobDownloadService } from 'app/shared/services/blob-download.service';
-import { ButtonComponent, CardComponent, DataTableComponent, KpiItemComponent, KpiStripComponent } from 'app/shared/ui';
+import { CardComponent, DataTableComponent, KpiItemComponent, KpiStripComponent } from 'app/shared/ui';
 import { formatDateFR, formatMontantAbrege } from 'app/shared/utils/format-utils';
 import { PilotageApiService } from '../../data-access/pilotage-api.service';
 import { PointSerie, ProjectionObjectif, RequetePilotage, SerieIndicateur } from '../../models/pilotage.model';
@@ -49,9 +50,9 @@ const INDICATEURS = [...new Set([...TUILES.flatMap(t => [t.principal, t.secondai
 @Component({
   selector: 'app-onglet-tableau-de-bord',
   imports: [
+    ExportButtonComponent,
     AideComponent,
     BandeauAlertesComponent,
-    ButtonComponent,
     KpiStripComponent,
     KpiItemComponent,
     CardComponent,

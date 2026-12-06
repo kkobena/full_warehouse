@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { ChartComponent } from 'app/shared/chart/chart.component';
 
-import { BadgeComponent, ButtonComponent, DataTableComponent, SkeletonComponent } from '../../../../shared/ui';
+import { BadgeComponent, ButtonComponent, DataTableComponent, SkeletonComponent, ToolbarComponent } from '../../../../shared/ui';
 import { IDailySalesSummary } from '../../../../shared/model/report/daily-sales-summary.model';
 import { IStockAlert, StockAlertType } from '../../../../shared/model/report/stock-alert.model';
 import { SalesSummaryReportService } from '../../../../entities/reports/services/sales-summary-report.service';
@@ -26,7 +26,16 @@ interface KpiCard {
   templateUrl: './sales-kpi-dashboard.component.html',
   styleUrl: './sales-kpi-dashboard.component.scss',
   providers: [DatePipe],
-  imports: [DeviseDirective, CommonModule, ChartComponent, ButtonComponent, SkeletonComponent, BadgeComponent, DataTableComponent],
+  imports: [
+    ToolbarComponent,
+    DeviseDirective,
+    CommonModule,
+    ChartComponent,
+    ButtonComponent,
+    SkeletonComponent,
+    BadgeComponent,
+    DataTableComponent,
+  ],
 })
 export class SalesKpiDashboardComponent implements OnInit {
   private readonly summaryService = inject(SalesSummaryReportService);

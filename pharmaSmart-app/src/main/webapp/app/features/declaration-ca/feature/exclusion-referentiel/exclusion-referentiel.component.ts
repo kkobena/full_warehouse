@@ -17,6 +17,7 @@ import { AppPillOption, PillSelectorComponent } from 'app/shared/ui/pill-selecto
 import { NotificationService } from 'app/shared/services/notification.service';
 import { ITEMS_PER_PAGE, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
 import { DeclarationCaApiService, ExclusionItem, ReferentielExclusion } from '../../data-access/services/declaration-ca-api.service';
+import { BulkActionBarComponent } from 'app/shared/ui';
 
 type Filtre = 'tous' | 'exclus' | 'non-exclus';
 
@@ -35,6 +36,7 @@ type Filtre = 'tous' | 'exclus' | 'non-exclus';
 @Component({
   selector: 'app-exclusion-referentiel',
   imports: [
+    BulkActionBarComponent,
     FormsModule,
     ButtonComponent,
     BadgeComponent,

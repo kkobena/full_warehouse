@@ -8,7 +8,7 @@ import { FormMotifAjustementComponent } from './form-motif-ajustement/form-motif
 import { FormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { showCommonModal } from '../../shared/dialog/show-common-modal';
-import { CardComponent } from 'app/shared/ui';
+import { CardComponent, ToolbarComponent } from 'app/shared/ui';
 import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent } from '../../shared/ui';
 import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/ngb-confirm-dialog.directive';
 
@@ -17,7 +17,7 @@ import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/
   templateUrl: './modif-ajustement.component.html',
   styleUrl: './modif-ajustement.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardComponent, RouterModule, FormsModule, ButtonComponent, DataTableComponent, IconFieldComponent],
+  imports: [ToolbarComponent, CardComponent, RouterModule, FormsModule, ButtonComponent, DataTableComponent, IconFieldComponent],
 })
 export class ModifAjustementComponent implements OnInit {
   protected readonly entites = signal<IMotifAjustement[] | undefined>(undefined);

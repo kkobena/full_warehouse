@@ -1,29 +1,28 @@
 <div class="container">
   <div class="justify-content-center">
     <div class="pharma-smart-content p-1">
-      <div class="pharma-toolbar">
-        <div class="pharma-toolbar-header">
-          <i class="pi pi-sitemap"></i>
-          <span class="pharma-toolbar-title">Liste des familles de produit</span>
-        </div>
-
-        <div class="pharma-toolbar-content">
-          <div class="pharma-toolbar-filters">
-            <div class="pharma-search-input">
-              <app-icon-field [overlay]="true" icon="pi pi-search">
-                <input (keyup.enter)="search($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
-              </app-icon-field>
-            </div>
+      <app-toolbar icon="pi pi-sitemap" title="Liste des familles de produit">
+        <ng-container ngProjectAs="[toolbarFilters]">
+          <div class="pharma-search-input">
+            <app-icon-field [overlay]="true" icon="pi pi-search">
+              <input (keyup.enter)="search($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
+            </app-icon-field>
           </div>
-
-          <div class="pharma-toolbar-actions">
-            <div class="pharma-button-group">
-              <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-check" label="Nouveau" severity="primary" />
-              <app-button (clicked)="showFileDialog()" [raised]="true" icon="pi pi-upload" label="Importer" severity="secondary" />
-            </div>
+        </ng-container>
+        <ng-container ngProjectAs="[toolbarActions]">
+          <div class="pharma-button-group">
+            <app-button
+              (clicked)="showFileDialog()"
+              [outlined]="true"
+              [raised]="true"
+              icon="pi pi-upload"
+              label="Importer"
+              severity="secondary"
+            />
+            <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-plus" label="Nouveau" severity="primary" />
           </div>
-        </div>
-      </div>
+        </ng-container>
+      </app-toolbar>
 
       <app-card>
         @if (entites() && entites().length > 0) {

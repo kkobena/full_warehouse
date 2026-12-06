@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -29,7 +30,7 @@ import {
   NavTabsComponent,
   RowTogglerDirective,
   SelectComponent,
-  SplitButtonComponent,
+  ToolbarComponent,
 } from '../../../../shared/ui';
 import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
 import { DevisePipe } from 'app/shared/utils/devise';
@@ -44,6 +45,8 @@ export type RetourTab = 'EN_ATTENTE' | 'HISTORIQUE' | 'AVOIRS' | 'GROUPE';
   styleUrls: ['./retour-fournisseur.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
+    ToolbarComponent,
     CardComponent,
     CommonModule,
     FormsModule,
@@ -59,7 +62,6 @@ export type RetourTab = 'EN_ATTENTE' | 'HISTORIQUE' | 'AVOIRS' | 'GROUPE';
     PharmaDatePickerComponent,
     RowTogglerDirective,
     SelectComponent,
-    SplitButtonComponent,
     DevisePipe,
   ],
 })
@@ -98,7 +100,7 @@ export class AppRetourFournisseurComponent implements OnInit {
     },
     {
       label: 'CSV',
-      icon: 'pi pi-file-export',
+      icon: 'pi pi-file',
       command: () => this.exportRetourBons('csv'),
     },
   ];

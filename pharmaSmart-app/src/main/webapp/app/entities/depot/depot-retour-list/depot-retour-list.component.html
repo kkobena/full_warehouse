@@ -26,11 +26,12 @@
       <div class="pharma-toolbar-actions">
         <app-button (clicked)="loadAll()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
         <app-button
+          [outlined]="true"
           [raised]="true"
           [routerLink]="['/depot', 'new-return']"
           icon="pi pi-undo"
           label="Retour dépôt"
-          severity="warn"
+          severity="secondary"
           size="small"
         />
       </div>

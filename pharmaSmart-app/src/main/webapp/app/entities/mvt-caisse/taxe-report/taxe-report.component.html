@@ -78,21 +78,13 @@
             severity="info"
           />
 
-          <app-button
-            (clicked)="onPrint()"
-            [loading]="loading()"
-            [outlined]="true"
-            [raised]="true"
-            icon="pi pi-print"
-            label="Imprimer"
-            ngbTooltip="Imprimer"
-            severity="warn"
-          />
+          <app-export-button (exporter)="onPrint()" [formats]="['Imprimer']" [loading]="loading()" />
 
           <div class="btn-group" role="group">
             @for (type of typeAffichafes; track type.value) {
               <app-button
                 (clicked)="affichage.set(type.value); onAffichageChange()"
+                [ariaLabel]="type.label"
                 [icon]="type.icon"
                 [outlined]="affichage() !== type.value"
                 severity="secondary"

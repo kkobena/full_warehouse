@@ -19,6 +19,7 @@
     "e2e:rapport": "playwright show-report target/playwright-report",
     "generate:cahier-recette": "tsx scripts/generate-cahier-recette-json.ts",
     "lint": "eslint .",
+    "lint:boutons": "tsx scripts/verifier-boutons.ts",
     "lint:fix": "npm run lint -- --fix",
     "lint:styles": "stylelint \"pharmaSmart-app/src/main/webapp/**/*.{css,scss}\"",
     "lint:styles:fix": "npm run lint:styles -- --fix",
@@ -122,7 +123,7 @@
   },
   "devDependencies": {
     "@angular-builders/jest": "22.0.1",
-    "@angular-devkit/build-angular": "^21.2.32",
+    "@angular-devkit/build-angular": "^22.2.4",
     "@angular/build": "^22.2.4",
     "@angular/cli": "^22.2.4",
     "@angular/compiler-cli": "^22.2.3",

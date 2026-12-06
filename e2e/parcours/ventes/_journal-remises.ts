@@ -47,9 +47,9 @@ export async function choisirLaPeriodeDeLaPromotion(page: Page, prefixe: string)
   await saisirDate(page, `${prefixe}-au`, au);
 }
 
-/** « Afficher » : relance la lecture. Les filtres s'appliquent déjà d'eux-mêmes ; le clic garantit une page fraîche. */
+/** « Rechercher » : relance la lecture. Les filtres s'appliquent déjà d'eux-mêmes ; le clic garantit une page fraîche. */
 export async function afficher(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Afficher', exact: true }).click();
+  await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
 }
 
 /** Ouvre le journal sur l'onglet voulu, par le menu vertical comme l'utilisateur. */

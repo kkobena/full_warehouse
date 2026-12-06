@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -46,7 +47,6 @@ import {
   MultiSelectComponent,
   SelectComponent,
   SelectSearchComponent,
-  SplitButtonComponent,
   ToolbarComponent,
 } from '../../../../shared/ui';
 import { PharmaDatePickerComponent } from '../../../../shared/date-picker/pharma-date-picker.component';
@@ -78,6 +78,7 @@ interface IKpiGroup {
 @Component({
   selector: 'app-avoir',
   imports: [
+    ExportButtonComponent,
     CardComponent,
     FormsModule,
     DecimalPipe,
@@ -88,7 +89,6 @@ interface IKpiGroup {
     MultiSelectComponent,
     SelectComponent,
     SelectSearchComponent,
-    SplitButtonComponent,
     ToolbarComponent,
     KpiStripComponent,
     KpiItemComponent,

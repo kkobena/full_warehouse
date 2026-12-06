@@ -25,7 +25,7 @@ scenario('ACH-64', async ({ etape, page }) => {
     await page.goto('/commande');
     await ouvrirOnglet(page, /Commandes & Réceptions/);
     await page.getByRole('tab', { name: /Commandes fournisseurs/ }).click();
-    await page.getByRole('button', { name: 'Importation' }).click();
+    await page.getByRole('button', { name: 'Importer', exact: true }).click();
     await expect(modale).toContainText(/IMPORTATION DE NOUVELLE COMMANDE/i);
   });
 

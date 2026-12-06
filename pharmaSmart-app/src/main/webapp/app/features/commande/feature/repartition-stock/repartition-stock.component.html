@@ -75,13 +75,14 @@
       <div class="pharma-button-group">
         @if (activeTab === 'historique') {
           <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
-          <app-button (clicked)="exportToPdf()" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
+          <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
           <app-button
             (clicked)="onResetFilters()"
             [rounded]="true"
             [text]="true"
+            ariaLabel="Effacer les filtres"
             icon="pi pi-filter-slash"
-            ngbTooltip="Réinitialiser"
+            ngbTooltip="Effacer les filtres"
             placement="left"
             severity="secondary"
             size="small"

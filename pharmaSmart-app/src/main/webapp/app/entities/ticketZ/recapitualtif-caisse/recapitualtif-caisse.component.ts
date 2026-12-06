@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../shared/ui/export-button/export-button.component';
 import { Component, inject, OnDestroy, OnInit, signal, viewChild, WritableSignal, ChangeDetectionStrategy, input } from '@angular/core';
 import { RecapitulatifCaisseService } from '../recapitulatif-caisse.service';
 import { TIMES } from '../../../shared/util/times';
@@ -26,6 +27,7 @@ import { ToolbarComponent } from 'app/shared/ui/toolbar/toolbar.component';
 @Component({
   selector: 'app-recapitualtif-caisse',
   imports: [
+    ExportButtonComponent,
     ToolbarComponent,
     DeviseDirective,
     CommonModule,

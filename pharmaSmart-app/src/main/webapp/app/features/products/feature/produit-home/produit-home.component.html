@@ -83,8 +83,8 @@
         />
       }
       @if (canCreate()) {
+        <app-split-button [items]="importMenuItems" [outlined]="true" icon="pi pi-upload" label="Importer" severity="secondary" />
         <app-button (clicked)="onNewProduit()" icon="pi pi-plus" label="Nouveau" />
-        <app-split-button [items]="importMenuItems" [outlined]="true" icon="pi pi-upload" label="Importer" severity="warn" />
       }
     </ng-container>
   </app-toolbar>
@@ -103,18 +103,17 @@
 
     <!-- Barre d'actions groupées -->
     @if (hasSelection()) {
-      <div class="bulk-action-bar">
-        <span class="bulk-count">{{ selectedProduits().length }} produit(s) sélectionné(s)</span>
+      <app-bulk-action-bar [count]="selectedProduits().length" label="produit sélectionné" labelPlural="produits sélectionnés">
         @if (canEdit()) {
           <app-button
             (clicked)="onBulkDisable()"
             [outlined]="true"
             icon="pi pi-pause"
             label="Mettre en veille"
-            severity="warn"
+            severity="secondary"
             size="small"
           />
-          <app-button (clicked)="onBulkEnable()" [outlined]="true" icon="pi pi-play" label="Réactiver" severity="success" size="small" />
+          <app-button (clicked)="onBulkEnable()" [outlined]="true" icon="pi pi-play" label="Réactiver" severity="secondary" size="small" />
         }
         @if (canEdit()) {
           <app-button
@@ -122,22 +121,30 @@
             [outlined]="true"
             icon="pi pi-bookmark"
             label="Affecter une DCI"
-            severity="info"
+            severity="secondary"
             size="small"
           />
         }
         @if (canMergeProduits() && selectedProduits().length >= 2) {
-          <app-button (clicked)="onBulkMerge()" [outlined]="true" icon="pi pi-sitemap" label="Fusionner" severity="info" size="small" />
+          <app-button
+            (clicked)="onBulkMerge()"
+            [outlined]="true"
+            icon="pi pi-sitemap"
+            label="Fusionner"
+            severity="secondary"
+            size="small"
+          />
         }
         <app-button
           (clicked)="onClearSelection()"
           [text]="true"
+          ariaLabel="Désélectionner tout"
           icon="pi pi-times"
           ngbTooltip="Désélectionner tout"
           severity="secondary"
           size="small"
         />
-      </div>
+      </app-bulk-action-bar>
     }
 
     <!-- Split panel -->

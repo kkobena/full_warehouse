@@ -2,7 +2,16 @@
   <app-toolbar [code]="navCode()" icon="pi pi-tag" title="Remises & RFA" [compact]="true">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
-        <app-button icon="pi pi-refresh" severity="secondary" [text]="true" [rounded]="true" (clicked)="load()" [loading]="isLoading()" />
+        <app-button
+          (clicked)="load()"
+          [loading]="isLoading()"
+          [rounded]="true"
+          [text]="true"
+          ariaLabel="Actualiser"
+          icon="pi pi-refresh"
+          ngbTooltip="Actualiser"
+          severity="info"
+        />
       </div>
     </ng-container>
   </app-toolbar>

@@ -58,14 +58,14 @@ describe('Export PDF du pilotage', () => {
     droits = ['pilotage.objectifs'];
     const element = await creer('tableau-de-bord');
 
-    expect(element.querySelector('app-button')).toBeNull();
+    expect(element.querySelector('app-export-button')).toBeNull();
   });
 
   it("coche l'onglet affiché et envoie la période de la barre", async () => {
     droits = ['pilotage.tableau-de-bord'];
     const element = await creer('tableau-de-bord');
 
-    element.querySelector<HTMLButtonElement>('app-button button')!.click();
+    element.querySelector<HTMLButtonElement>('app-export-button button')!.click();
     fixture.detectChanges();
     document.querySelector<HTMLButtonElement>('.modal-footer app-button:last-child button')!.click();
 
@@ -83,7 +83,7 @@ describe('Export PDF du pilotage', () => {
     droits = ['pilotage.tableau-de-bord', 'pilotage.comparer-annees'];
     const element = await creer('comparer-annees');
 
-    element.querySelector<HTMLButtonElement>('app-button button')!.click();
+    element.querySelector<HTMLButtonElement>('app-export-button button')!.click();
     fixture.detectChanges();
     // .onglets-liste exclut la case « Tout sélectionner »
     const cases = document.querySelectorAll<HTMLInputElement>('.modal-body .onglets-liste input[type="checkbox"]');
@@ -104,7 +104,7 @@ describe('Export PDF du pilotage', () => {
     droits = ['pilotage.analyser'];
     const element = await creer('analyser', { ind: 'CA_TTC,TAUX_MARGE', axe: 'PRODUIT', aff: 'COURBE', f: 'FAMILLE:12:Antalgiques' });
 
-    element.querySelector<HTMLButtonElement>('app-button button')!.click();
+    element.querySelector<HTMLButtonElement>('app-export-button button')!.click();
     fixture.detectChanges();
     document.querySelector<HTMLButtonElement>('.modal-footer app-button:last-child button')!.click();
 
@@ -128,7 +128,7 @@ describe('Export PDF du pilotage', () => {
     } catch {}
     const element = await creer('tableau-de-bord');
 
-    element.querySelector<HTMLButtonElement>('app-button button')!.click();
+    element.querySelector<HTMLButtonElement>('app-export-button button')!.click();
     fixture.detectChanges();
     document.querySelector<HTMLButtonElement>('.modal-footer app-button:last-child button')!.click();
 
@@ -140,7 +140,7 @@ describe('Export PDF du pilotage', () => {
     droits = ['pilotage.tableau-de-bord', 'pilotage.comparer-annees'];
     const element = await creer('tableau-de-bord');
 
-    element.querySelector<HTMLButtonElement>('app-button button')!.click();
+    element.querySelector<HTMLButtonElement>('app-export-button button')!.click();
     fixture.detectChanges();
     // La case « Tout sélectionner » est hors de .onglets-liste
     const toutCase = document.querySelector<HTMLInputElement>('.modal-body > div input[type="checkbox"]')!;

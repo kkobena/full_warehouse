@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -31,7 +32,15 @@ const ECHEC = "L'export n'a pas pu être produit.";
  */
 @Component({
   selector: 'app-onglet-catalogue',
-  imports: [FormsModule, CardComponent, ButtonComponent, PillSelectorComponent, ReglagesExportComponent, PharmaDatePickerComponent],
+  imports: [
+    ExportButtonComponent,
+    FormsModule,
+    CardComponent,
+    ButtonComponent,
+    PillSelectorComponent,
+    ReglagesExportComponent,
+    PharmaDatePickerComponent,
+  ],
   templateUrl: './onglet-catalogue.component.html',
   styleUrl: './onglet-catalogue.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +66,8 @@ export class OngletCatalogueComponent {
 
   /** Les formats de l'entrée en cours de réglage. */
   protected readonly formats = computed(() => listerFormats(this.choisi()?.formats ?? []));
+  /** Le format choisi, tel que le bouton « Exporter » l'annonce dans son infobulle. */
+  protected readonly libelleFormat = computed(() => this.formats().find(f => f.value === this.format())?.label ?? this.format());
 
   /** Nombre de réglages posés, pour le dire sans déplier le détail. */
   protected readonly nombreDeFiltres = computed(() => Object.keys(retenirFiltres(this.filtres())).length);

@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
@@ -49,6 +50,7 @@ const GROUPES_VUES = ['Mes vues', "Vues de l'équipe", 'Vues livrées'];
 @Component({
   selector: 'app-onglet-analyser',
   imports: [
+    ExportButtonComponent,
     FormsModule,
     NgbTooltip,
     FormFieldComponent,

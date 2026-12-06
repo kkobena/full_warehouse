@@ -212,3 +212,57 @@ son provider dans `app.config.ts` est mort et peut partir en Phase 4.
 readonly confirmDialog = inject(NgbConfirmDialogService);
 this.confirmDialog.onConfirm(() => this.supprimer(), 'Suppression', 'Confirmer ?');
 ```
+
+## Boutons d'action
+
+Plan : [`docs/PLAN-ORGANISATION-BOUTONS-ACTION.md`](../../../../../../../docs/PLAN-ORGANISATION-BOUTONS-ACTION.md).
+Registre : [`action-registry.ts`](action-registry.ts). Garde-fou : [`verification-boutons.ts`](verification-boutons.ts),
+joué sur tous les gabarits par `verification-boutons.spec.ts` (bloquant) et par `npm run lint:boutons` (rapport).
+
+**La sévérité dit la nature de l'action, le style dit son rang.**
+
+| Rang                 | Exemples                                                     | Rendu                                                                                   |
+| -------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Principal            | Nouveau …, Enregistrer, Valider, Clôturer                    | `primary` **plein**, un seul par barre, **dernier** (bord droit)                        |
+| Commande des filtres | Rechercher                                                   | `info` plein                                                                            |
+| Secondaire           | Exporter (`app-export-button`), Importer, paires réversibles | `secondary` **contour**                                                                 |
+| Utilitaire           | Retour, Aide, Actualiser, Effacer les filtres                | **texte** (`[text]="true"`), icône seule possible avec `ariaLabel`                      |
+| Destructif           | Supprimer, annuler une vente                                 | `danger` contour, **jamais** dans `app-toolbar` ; en dernier dans `app-bulk-action-bar` |
+
+Dans `app-toolbar` et `app-bulk-action-bar` :
+
+- `success`, `warn`, `help`, `contrast` ne servent pas : ce sont des couleurs d'**état** (badges, alertes), pas d'action ;
+- au plus **quatre** contrôles visibles dans la zone d'actions, **un seul** bouton d'export ;
+- un bouton sans libellé porte un `ariaLabel` : c'est aussi le nom que trouvent les tests Playwright ;
+- les commandes de filtre (« Filtres avancés », « Effacer les filtres ») peuvent aller dans `[toolbarFilters]`.
+
+**Exporter** s'écrit toujours `<app-export-button>`, dans une barre comme dans une carte : même libellé, même icône, même
+couleur partout. Avec un format, il exporte directement (infobulle et nom accessible « Exporter (PDF) ») ; avec plusieurs,
+il ouvre le menu des formats. Le garde-fou refuse un export écrit en `app-button` ou `app-split-button`.
+
+```html
+<app-export-button (exporter)="exporterPdf()" [formats]="['PDF']" />
+<app-export-button (exporter)="exporter($event)" [formats]="['PDF', 'Excel', 'CSV']" [loading]="enCours()" />
+<app-export-button [formats]="menuExport" />
+<!-- entrées { label, command }, comme un AppSplitButtonItem -->
+```
+
+Deux boutons de branches opposées (`@if` / `@else`, `@case`) ne comptent pas l'un contre l'autre : pour deux `@if`
+qui s'excluent en pratique, écrire `@else if` plutôt que deux blocs séparés. La variante mobile (`.pharma-show-mobile`)
+n'est contrôlée que pour le nom des boutons.
+
+```html
+<app-toolbar icon="pi pi-users" title="Clients">
+  <ng-container ngProjectAs="[toolbarActions]">
+    <app-button (clicked)="rechercher()" icon="pi pi-search" label="Rechercher" severity="info" />
+    <app-export-button (exporter)="exporter($event)" [formats]="['PDF', 'Excel']" />
+    <app-button (clicked)="creer()" icon="pi pi-plus" label="Nouveau client" />
+  </ng-container>
+</app-toolbar>
+
+<app-bulk-action-bar [count]="selection().length" label="client sélectionné" labelPlural="clients sélectionnés">
+  <app-button [outlined]="true" icon="pi pi-pause" label="Mettre en veille" severity="secondary" />
+  <app-button [outlined]="true" icon="pi pi-trash" label="Supprimer" severity="danger" />
+  <app-button [text]="true" ariaLabel="Désélectionner tout" icon="pi pi-times" severity="secondary" />
+</app-bulk-action-bar>
+```

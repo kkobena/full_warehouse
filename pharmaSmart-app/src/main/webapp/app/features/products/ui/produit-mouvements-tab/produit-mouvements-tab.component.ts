@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import {
   afterNextRender,
   Component,
@@ -45,6 +46,7 @@ Chart.register(...registerables);
   styleUrls: ['./produit-mouvements-tab.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     CommonModule,
     FormsModule,
     DataTableComponent,

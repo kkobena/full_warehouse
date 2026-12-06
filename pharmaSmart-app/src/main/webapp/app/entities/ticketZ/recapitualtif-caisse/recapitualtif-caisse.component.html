@@ -55,17 +55,11 @@
           icon="pi pi-send"
           label="Message"
           ngbTooltip="Envoie par mail ou SMS"
-          severity="info"
+          severity="secondary"
+          [outlined]="true"
         />
 
-        <app-split-button
-          [items]="exportMenus()"
-          [raised]="true"
-          icon="pi pi-file-export"
-          label="Exporter"
-          ngbTooltip="Imprimer ou exporter en PDF"
-          severity="help"
-        />
+        <app-export-button [formats]="exportMenus()" />
       </div>
     </ng-container>
   </app-toolbar>

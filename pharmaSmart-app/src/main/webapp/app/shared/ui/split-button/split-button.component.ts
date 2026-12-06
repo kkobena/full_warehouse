@@ -36,8 +36,16 @@ export interface AppSplitButtonItem {
       rogné ou passait sous l'élément voisin.
     -->
     <div [class]="groupClasses()" ngbDropdown [placement]="placement()" [container]="menuContainer()">
-      <button type="button" [class]="mainButtonClasses()" [disabled]="disabled()" (click)="clicked.emit()">
-        @if (icon()) {
+      <button
+        type="button"
+        [class]="mainButtonClasses()"
+        [disabled]="disabled() || loading()"
+        [attr.aria-busy]="loading() ? 'true' : null"
+        (click)="clicked.emit()"
+      >
+        @if (loading()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        } @else if (icon()) {
           <i [class]="icon()" aria-hidden="true"></i>
         }
         @if (label()) {
@@ -49,7 +57,7 @@ export interface AppSplitButtonItem {
         type="button"
         [class]="toggleClasses()"
         ngbDropdownToggle
-        [disabled]="disabled()"
+        [disabled]="disabled() || loading()"
         [attr.aria-label]="menuAriaLabel()"
       ></button>
 
@@ -118,6 +126,11 @@ export class SplitButtonComponent {
   readonly size = input<AppButtonSize>('normal');
   readonly outlined = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+  /**
+   * Remplace l'icône par un spinner et désactive le bouton, chevron compris : un export regroupé dans le
+   * menu garde ainsi l'indicateur qu'avait son bouton isolé.
+   */
+  readonly loading = input<boolean>(false);
   readonly placement = input<string>('bottom-end');
   /** Où rendre le menu : `body` (défaut) le sort de tout conteneur qui le rognerait ; null le garde sur place. */
   readonly menuContainer = input<'body' | null>('body');

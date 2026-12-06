@@ -16,6 +16,6 @@ scenario('RPT-38', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    await expect(page.getByRole('button', { name: 'Exporter PDF' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Exporter (PDF)', exact: true })).toBeVisible();
   });
 });

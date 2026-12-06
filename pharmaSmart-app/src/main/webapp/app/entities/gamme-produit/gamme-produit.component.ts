@@ -7,7 +7,14 @@ import { FormGammeComponent } from './form-gamme/form-gamme.component';
 import { IGammeProduit } from '../../shared/model/gamme-produit.model';
 import { ITEMS_PER_PAGE } from '../../shared/constants/pagination.constants';
 import { IResponseDto } from '../../shared/util/response-dto';
-import { AppTableLazyLoadEvent, ButtonComponent, DataTableComponent, IconFieldComponent, SelectableRowDirective } from '../../shared/ui';
+import {
+  AppTableLazyLoadEvent,
+  ButtonComponent,
+  DataTableComponent,
+  IconFieldComponent,
+  SelectableRowDirective,
+  ToolbarComponent,
+} from '../../shared/ui';
 import { showCommonModal } from '../../shared/dialog/show-common-modal';
 import { NotificationService } from '../../shared/services/notification.service';
 import { ErrorService } from '../../shared/error.service';
@@ -23,7 +30,16 @@ import { NgbConfirmDialogService } from '../../shared/dialog/ngb-confirm-dialog/
   templateUrl: './gamme-produit.component.html',
   styleUrl: './gamme-produit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardComponent, ButtonComponent, DataTableComponent, SelectableRowDirective, IconFieldComponent, NgbTooltip, SpinnerComponent],
+  imports: [
+    ToolbarComponent,
+    CardComponent,
+    ButtonComponent,
+    DataTableComponent,
+    SelectableRowDirective,
+    IconFieldComponent,
+    NgbTooltip,
+    SpinnerComponent,
+  ],
 })
 export class GammeProduitComponent implements OnInit {
   protected responsedto!: IResponseDto;

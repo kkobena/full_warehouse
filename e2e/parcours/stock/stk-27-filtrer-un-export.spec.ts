@@ -40,6 +40,6 @@ scenario('STK-27', async ({ etape, page }) => {
     await modale.locator('ng-select').nth(1).click();
     await expect(page.locator('.ng-option').first()).toBeVisible();
     await page.locator('.ng-option').first().click();
-    await expect(modale.getByRole('button', { name: 'Exporter PDF' })).toBeVisible();
+    await expect(modale.getByRole('button', { name: 'Exporter', exact: true })).toBeVisible();
   });
 });

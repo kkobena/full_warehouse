@@ -229,14 +229,7 @@
                         {{ b.debutAvant | date: 'dd/MM/yyyy' }} – {{ b.finAvant | date: 'dd/MM/yyyy' }} (même durée, juste avant)</span
                       >
                       @if (peutExporter()) {
-                        <app-button
-                          (clicked)="exporterBilan(selection()!)"
-                          [outlined]="true"
-                          icon="pi pi-file-excel"
-                          label="Exporter"
-                          severity="secondary"
-                          size="small"
-                        />
+                        <app-export-button (exporter)="exporterBilan(selection()!)" [formats]="['Excel']" size="small" />
                       }
                     </div>
                     <div class="bilan-kpis">

@@ -47,18 +47,10 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
-          <app-button (clicked)="openNouvelAvoir()" [raised]="true" icon="pi pi-plus" label="Nouvel avoir" severity="primary" />
           <app-button (clicked)="onSearch()" [loading]="loading()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
 
-          <app-split-button
-            (clicked)="onExportExcel()"
-            [items]="exportMenuItems"
-            [raised]="true"
-            icon="pi pi-file-excel"
-            [outlined]="true"
-            label="Exporter"
-            severity="danger"
-          />
+          <app-export-button [formats]="exportMenuItems" />
+          <app-button (clicked)="openNouvelAvoir()" [raised]="true" icon="pi pi-plus" label="Nouvel avoir" severity="primary" />
         </div>
       </div>
     </ng-container>

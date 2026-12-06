@@ -2,21 +2,28 @@
   <app-toolbar [code]="navCode()" icon="pi pi-building" title="Gestion des Dépôts">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
-        @if (canCreate()) {
-          <app-button (clicked)="onCreate()" [raised]="true" icon="pi pi-plus" label="Nouveau Dépôt" severity="primary" />
+        @if (canReturn()) {
+          <app-button
+            [outlined]="true"
+            [raised]="true"
+            [routerLink]="['/depot', 'new-return']"
+            icon="pi pi-undo"
+            label="Retour dépôt"
+            severity="secondary"
+          />
         }
         @if (canNewVente()) {
           <app-button
             (clicked)="onNewVente()"
+            [outlined]="true"
             [raised]="true"
             icon="pi pi-shopping-cart"
             label="Nouvelle vente dépôt"
-            severity="secondary"
+            severity="primary"
           />
         }
-
-        @if (canReturn()) {
-          <app-button [raised]="true" [routerLink]="['/depot', 'new-return']" icon="pi pi-undo" label="Retour dépôt" severity="warn" />
+        @if (canCreate()) {
+          <app-button (clicked)="onCreate()" [raised]="true" icon="pi pi-plus" label="Nouveau Dépôt" severity="primary" />
         }
       </div>
     </ng-container>

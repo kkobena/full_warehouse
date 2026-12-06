@@ -120,15 +120,7 @@
 
   <app-card header="Détail par période" icon="pi pi-table">
     @if (peutExporter()) {
-      <app-button
-        (clicked)="exporter()"
-        [disabled]="!lignes().length"
-        [outlined]="true"
-        cardActions
-        icon="pi pi-download"
-        label="Exporter (CSV)"
-        size="small"
-      />
+      <app-export-button (exporter)="exporter()" [disabled]="!lignes().length" [formats]="['CSV']" cardActions size="small" />
     }
     <app-data-table
       [scrollable]="true"

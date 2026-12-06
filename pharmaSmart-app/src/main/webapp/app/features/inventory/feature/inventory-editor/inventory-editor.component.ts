@@ -1,3 +1,4 @@
+import { ExportButtonComponent } from '../../../../shared/ui/export-button/export-button.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -32,6 +33,7 @@ import { BlobDownloadService } from '../../../../shared/services/blob-download.s
 @Component({
   selector: 'app-inventory-editor',
   imports: [
+    ExportButtonComponent,
     CommonModule,
     FormsModule,
     ButtonComponent,

@@ -18,7 +18,7 @@
 
   <ng-container ngProjectAs="[toolbarActions]">
     <div>
-      <app-button (clicked)="exportToPdf()" icon="pi pi-file-pdf" label="Exporter PDF" severity="warn" size="small" />
+      <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
     </div>
   </ng-container>
 </app-toolbar>

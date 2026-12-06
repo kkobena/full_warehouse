@@ -35,7 +35,7 @@ scenario('FAC-23', async ({ etape, page }) => {
     // L'export est un bouton SCINDÉ : l'action principale sort l'Excel, le chevron — dont le
     // nom accessible est « Autres actions », faute de libellé visible — ouvre le choix entre
     // les deux formats. PDF pour justifier auprès de l'organisme, Excel pour la comptabilité.
-    await page.getByRole('button', { name: 'Autres actions' }).first().click();
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
     const menu = page.locator('.dropdown-menu.show');
     await expect(menu.getByRole('button', { name: 'Excel' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'PDF' })).toBeVisible();

@@ -27,7 +27,7 @@ scenario('ACH-59', async ({ etape, page }) => {
 
   await etape(2, async () => {
     // L'export de la sélection : le chevron ouvre le choix du format.
-    await page.getByRole('button', { name: 'Autres actions' }).first().click();
+    await page.getByRole('button', { name: 'Exporter', exact: true }).click();
     const menu = page.locator('.dropdown-menu.show');
     await expect(menu.getByRole('button', { name: 'Excel' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'CSV' })).toBeVisible();

@@ -82,17 +82,7 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-button-group pharma-hide-mobile">
         <app-button (clicked)="loadPage()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
-        <app-button
-          (clicked)="exportJournal()"
-          [hidden]="true"
-          [loading]="exportLoading()"
-          [raised]="true"
-          icon="pi pi-file-excel"
-          label="Exporter"
-          ngbTooltip="Exporter le journal filtré en Excel"
-          placement="bottom"
-          severity="secondary"
-        />
+        <app-export-button (exporter)="exportJournal()" [formats]="['Excel']" [hidden]="true" [loading]="exportLoading()" />
 
         @if (canCreateVente()) {
           <div>
@@ -113,6 +103,7 @@
           [raised]="true"
           [rounded]="true"
           icon="pi pi-search"
+          ariaLabel="Rechercher"
           ngbTooltip="Rechercher"
           placement="top"
           severity="info"
@@ -124,6 +115,7 @@
             [rounded]="true"
             [routerLink]="['/sales/comptant', false, 'new']"
             icon="pi pi-wallet"
+            ariaLabel="Vente Comptant"
             ngbTooltip="Vente Comptant"
             placement="top"
             severity="primary"
@@ -134,6 +126,7 @@
             [raised]="true"
             [rounded]="true"
             icon="pi pi-shopping-bag"
+            ariaLabel="Point de Vente"
             ngbTooltip="Point de Vente"
             placement="top"
             severity="primary"

@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-money-bill me-2"></i>
+    <i class="fa-solid fa-money-bill me-2"></i>
     Saisir un règlement
     @if (ligne.numFacture) {
       <span class="rrm-facture-ref">— {{ ligne.numFacture }}</span>
@@ -103,7 +103,7 @@
       (clicked)="save()"
       [disabled]="!valid || !validMontantSaisi() || isSaving"
       [loading]="isSaving"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Valider"
       severity="primary"
     />

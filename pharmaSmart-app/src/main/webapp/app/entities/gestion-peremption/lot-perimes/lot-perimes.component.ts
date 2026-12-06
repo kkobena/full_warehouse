@@ -156,17 +156,17 @@ export class LotPerimesComponent implements OnInit {
     this.exportMenus.set([
       {
         label: 'PDF',
-        icon: 'pi pi-file-pdf',
+        icon: 'fa-solid fa-file-pdf',
         command: () => this.exportPdf(),
       },
       {
         label: 'Excel',
-        icon: 'pi pi-file-excel',
+        icon: 'fa-solid fa-file-excel',
         command: () => this.onExport('excel'),
       },
       {
         label: 'CSV',
-        icon: 'pi pi-file-export',
+        icon: 'fa-solid fa-file-export',
         command: () => this.onExport('csv'),
       },
     ]);

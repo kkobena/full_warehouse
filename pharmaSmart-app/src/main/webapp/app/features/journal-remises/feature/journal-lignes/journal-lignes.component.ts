@@ -29,9 +29,9 @@ import {
 import { JournalFiltresComponent } from '../../ui/journal-filtres/journal-filtres.component';
 
 const ICONES: Record<NatureJournal, string> = {
-  PROMOTIONS: 'pi pi-tags',
-  REMISES: 'pi pi-percentage',
-  UG: 'pi pi-gift',
+  PROMOTIONS: 'fa-solid fa-tags',
+  REMISES: 'fa-solid fa-percent',
+  UG: 'fa-solid fa-gift',
 };
 
 const EXPLICATIONS: Record<NatureJournal, string> = {

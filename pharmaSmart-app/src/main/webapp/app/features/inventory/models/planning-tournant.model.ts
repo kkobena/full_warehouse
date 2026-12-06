@@ -35,7 +35,7 @@ export const FREQUENCES: { value: FrequenceTournant; label: string }[] = [
 ];
 
 export const CRITERES: { value: CritereTournant; label: string; icon: string }[] = [
-  { value: 'RAYON', label: 'Par rayon', icon: 'pi pi-box' },
-  { value: 'FAMILLE', label: 'Par famille de produits', icon: 'pi pi-tags' },
-  { value: 'CLASSIFICATION_ABC', label: 'Par classification ABC (Pareto)', icon: 'pi pi-chart-bar' },
+  { value: 'RAYON', label: 'Par rayon', icon: 'fa-solid fa-box' },
+  { value: 'FAMILLE', label: 'Par famille de produits', icon: 'fa-solid fa-tags' },
+  { value: 'CLASSIFICATION_ABC', label: 'Par classification ABC (Pareto)', icon: 'fa-solid fa-chart-bar' },
 ];

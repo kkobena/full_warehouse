@@ -1,6 +1,6 @@
 <div class="pharma-smart-content p-1">
   <!-- Modern Pharma Toolbar ---->
-  <app-toolbar [code]="navCode()" icon="pi pi-chart-bar" title="Rapport d'activité">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-chart-bar" title="Rapport d'activité">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker [(ngModel)]="fromDate" id="du" label="Du" />
@@ -16,7 +16,7 @@
             (clicked)="loadAll()"
             [loading]="loadingBtn()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="Rechercher"
             ngbTooltip="Rechercher"
             placement="top"
@@ -38,7 +38,7 @@
         <div class="activity-card activity-card-primary">
           <div class="activity-card-header">
             <div class="activity-card-icon">
-              <i class="pi pi-chart-line"></i>
+              <i class="fa-solid fa-chart-line"></i>
             </div>
             <div class="activity-card-header-content">
               <h3 class="activity-card-title">Chiffre d'affaires</h3>
@@ -127,7 +127,7 @@
         <div class="activity-card activity-card-success">
           <div class="activity-card-header">
             <div class="activity-card-icon activity-card-icon-small">
-              <i class="pi pi-shopping-bag"></i>
+              <i class="fa-solid fa-bag-shopping"></i>
             </div>
             <div class="activity-card-header-content">
               <h3 class="activity-card-title">Total des achats</h3>
@@ -168,7 +168,7 @@
         <div class="activity-card activity-card-info">
           <div class="activity-card-header">
             <div class="activity-card-icon activity-card-icon-small">
-              <i class="pi pi-wallet"></i>
+              <i class="fa-solid fa-wallet"></i>
             </div>
             <div class="activity-card-header-content">
               <h3 class="activity-card-title">Recettes</h3>
@@ -206,7 +206,7 @@
         <div class="activity-card activity-card-warning">
           <div class="activity-card-header">
             <div class="activity-card-icon activity-card-icon-small">
-              <i class="pi pi-arrows-v"></i>
+              <i class="fa-solid fa-arrows-up-down"></i>
             </div>
             <div class="activity-card-header-content">
               <h3 class="activity-card-title">Mouvements de caisse</h3>
@@ -245,7 +245,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-building text-primary"></i>
+            <i class="fa-solid fa-building text-primary"></i>
             Achats par groupe fournisseur
           </h5>
         </div>
@@ -295,7 +295,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-lightbulb text-info"></i>
+            <i class="fa-solid fa-lightbulb text-info"></i>
             Règlements tiers payants
           </h5>
         </div>
@@ -312,7 +312,7 @@
             >
               <ng-template #caption>
                 <div class="d-flex">
-                  <app-icon-field [overlay]="true" icon="pi pi-search">
+                  <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
                     <input
                       appChampRechercheTableau
                       (input)="tbReglementTiersPayants.filterGlobal($event.target.value)"
@@ -367,7 +367,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-credit-card text-warning"></i>
+            <i class="fa-solid fa-credit-card text-warning"></i>
             Crédits tiers-payants
           </h5>
         </div>
@@ -384,7 +384,7 @@
             >
               <ng-template #caption>
                 <div class="d-flex">
-                  <app-icon-field [overlay]="true" icon="pi pi-search">
+                  <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
                     <input
                       appChampRechercheTableau
                       (input)="tb.filterGlobal($event.target.value)"
@@ -428,7 +428,7 @@
         </div>
         <div class="card-footer text-end py-1">
           <a class="text-muted small text-decoration-none" routerLink="/differes">
-            <i class="pi pi-users me-1"></i>Voir aussi les différés clients →
+            <i class="fa-solid fa-users me-1"></i>Voir aussi les différés clients →
           </a>
         </div>
       </div>

@@ -16,7 +16,7 @@ export interface SaveDashboardResult {
   imports: [FormsModule, ButtonComponent, InputComponent, SelectComponent],
   template: `
     <div class="modal-header">
-      <h2 class="modal-title fs-5"><i class="pi pi-save me-2" aria-hidden="true"></i>Enregistrer le tableau de bord</h2>
+      <h2 class="modal-title fs-5"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Enregistrer le tableau de bord</h2>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="activeModal.dismiss()"></button>
     </div>
 
@@ -61,7 +61,7 @@ export interface SaveDashboardResult {
 
     <div class="modal-footer">
       <app-button label="Annuler" severity="secondary" [text]="true" (clicked)="activeModal.dismiss()" />
-      <app-button label="Enregistrer" icon="pi pi-check" [disabled]="!name().trim()" (clicked)="save()" />
+      <app-button label="Enregistrer" icon="fa-solid fa-check" [disabled]="!name().trim()" (clicked)="save()" />
     </div>
   `,
   styleUrl: './save-dashboard-modal.component.scss',

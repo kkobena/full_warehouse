@@ -9,7 +9,7 @@
 
     <app-card [variant]="'form'" [withHeader]="true">
       <div ngProjectAs="[cardHeader]" class="section-header">
-        <i class="pi pi-user"></i>
+        <i class="fa-solid fa-user"></i>
         <span>Identité et contact</span>
       </div>
 
@@ -89,7 +89,7 @@
                 role="alert"
               >
                 <span>
-                  <i class="pi pi-exclamation-circle me-1"></i>
+                  <i class="fa-solid fa-circle-exclamation me-1"></i>
                   Un client existe déjà avec ces nom, prénom et téléphone :
                   <strong>{{ existant.firstName }} {{ existant.lastName }}</strong>
                   @if (existant.phone) {
@@ -99,7 +99,7 @@
                 @if (modeCreation) {
                   <app-button
                     (clicked)="selectionner(existant)"
-                    icon="pi pi-check"
+                    icon="fa-solid fa-check"
                     label="Sélectionner ce client"
                     severity="danger"
                     size="small"
@@ -112,7 +112,7 @@
           @if (ctrl.proches.length > 0) {
             <div class="form-field form-field-full">
               <div class="alert alert-warning py-2 mb-0" data-testid="clients-proches" role="status">
-                <div class="mb-1"><i class="pi pi-exclamation-triangle me-1"></i>Clients voisins — est-ce la même personne ?</div>
+                <div class="mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>Clients voisins — est-ce la même personne ?</div>
                 @for (proche of ctrl.proches; track proche.client.id) {
                   <div class="d-flex align-items-center justify-content-between gap-2">
                     <span>
@@ -145,7 +145,7 @@
             <app-button
               (clicked)="complementsOuverts.set(!complementsOuverts())"
               [attr.aria-expanded]="complementsOuverts()"
-              [icon]="complementsOuverts() ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="complementsOuverts() ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [outlined]="true"
               data-testid="complements"
               label="Informations complémentaires (naissance, sexe)"
@@ -198,7 +198,7 @@
                 (clicked)="basculerVersAssure()"
                 [outlined]="true"
                 data-testid="basculer-assure"
-                icon="pi pi-id-card"
+                icon="fa-solid fa-id-card"
                 label="Ce client est assuré"
                 severity="info"
                 size="small"
@@ -217,7 +217,7 @@
       (clicked)="cancel()"
       [disabled]="isSaving()"
       [raised]="true"
-      icon="pi pi-times"
+      icon="fa-solid fa-xmark"
       label="Annuler"
       severity="secondary"
       type="button"
@@ -226,7 +226,7 @@
       [disabled]="editForm.invalid || isSaving() || !!controle()?.clientExistant"
       [loading]="isSaving()"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

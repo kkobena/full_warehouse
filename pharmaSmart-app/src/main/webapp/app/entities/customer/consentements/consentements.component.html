@@ -1,14 +1,14 @@
 <div class="d-flex flex-wrap align-items-center gap-3 small">
-  <span class="text-muted"><i class="pi pi-comments me-1"></i>Messages :</span>
+  <span class="text-muted"><i class="fa-solid fa-comments me-1"></i>Messages :</span>
   @for (c of consentements(); track c.canal) {
     <span class="d-inline-flex align-items-center gap-1" [ngbTooltip]="detail(c)" container="body">
       <strong>{{ libelles[c.canal] }}</strong>
       @if (c.accorde === true) {
-        <i class="pi pi-check-circle text-success"></i>
+        <i class="fa-solid fa-circle-check text-success"></i>
       } @else if (c.accorde === false) {
-        <i class="pi pi-ban text-danger"></i>
+        <i class="fa-solid fa-ban text-danger"></i>
       } @else {
-        <i class="pi pi-question-circle text-muted"></i>
+        <i class="fa-solid fa-circle-question text-muted"></i>
       }
       @if (canEdit()) {
         @if (c.accorde !== true) {
@@ -16,7 +16,7 @@
             (clicked)="enregistrer(c.canal, true)"
             [ariaLabel]="'Accord pour ' + libelles[c.canal]"
             [text]="true"
-            icon="pi pi-check"
+            icon="fa-solid fa-check"
             severity="success"
             size="small"
           />
@@ -26,7 +26,7 @@
             (clicked)="enregistrer(c.canal, false)"
             [ariaLabel]="'Refus pour ' + libelles[c.canal]"
             [text]="true"
-            icon="pi pi-times"
+            icon="fa-solid fa-xmark"
             severity="danger"
             size="small"
           />

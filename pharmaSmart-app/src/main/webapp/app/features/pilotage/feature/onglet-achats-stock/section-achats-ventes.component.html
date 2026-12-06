@@ -3,11 +3,11 @@
   <app-tuiles-cellules [loading]="ratio.isLoading()" [tuiles]="tuiles()" />
   @if (achatsVentes.value(); as av) {
     <div class="section-grille">
-      <app-card [header]="'Achats et coût des ventes — ' + horizon()" icon="pi pi-chart-line">
+      <app-card [header]="'Achats et coût des ventes — ' + horizon()" icon="fa-solid fa-chart-line">
         <p class="section-note">Un écart durable, c'est du stock qui gonfle (achats au-dessus) ou qui fond (en dessous).</p>
         <app-courbe-series [libelles]="libelles()" [series]="series()" description="Achats HT et coût des ventes HT par période" />
       </app-card>
-      <app-card header="Par famille" icon="pi pi-sitemap">
+      <app-card header="Par famille" icon="fa-solid fa-sitemap">
         <app-data-table
           [scrollable]="true"
           [stripedRows]="true"

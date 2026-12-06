@@ -25,12 +25,12 @@ export type AppCardVariant = 'data' | 'form';
  * « Attribute cardHeader is not allowed here » sur chaque usage.
  *
  * @example
- * <app-card header="Total par mode de règlement" icon="pi pi-credit-card text-info">
+ * <app-card header="Total par mode de règlement" icon="fa-solid fa-credit-card text-info">
  *   <ul class="list-group list-group-flush">…</ul>
  * </app-card>
  *
  * @example Actions à droite de l'en-tête
- * <app-card header="Ventes par tiers-payant" icon="pi pi-chart-pie text-success" bodyClass="py-4">
+ * <app-card header="Ventes par tiers-payant" icon="fa-solid fa-chart-pie text-success" bodyClass="py-4">
  *   <app-select ngProjectAs="[cardActions]" [items]="tops" bindLabel="label" />
  *   <ul>…</ul>
  * </app-card>
@@ -82,7 +82,7 @@ export class CardComponent {
   /** Titre affiché dans l'en-tête. */
   readonly header = input<string>('');
 
-  /** Classe d'icône précédant le titre, ex. `pi pi-credit-card text-info`. */
+  /** Classe d'icône précédant le titre, ex. `fa-solid fa-credit-card text-info`. */
   readonly icon = input<string>('');
 
   /** Ligne secondaire sous l'en-tête. */

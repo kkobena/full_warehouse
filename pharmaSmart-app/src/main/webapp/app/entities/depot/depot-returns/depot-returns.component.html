@@ -7,7 +7,7 @@
         [rounded]="true"
         [text]="true"
         class="back-button"
-        icon="pi pi-arrow-left"
+        icon="fa-solid fa-arrow-left"
         ngbTooltip="Retour à la liste"
         size="small"
       />
@@ -26,7 +26,7 @@
         [loading]="isSaving()"
         [outlined]="false"
         class="save-btn"
-        icon="pi pi-save"
+        icon="fa-solid fa-floppy-disk"
         label="Enregistrer"
         severity="primary"
         size="small"
@@ -37,7 +37,7 @@
         (clicked)="reset()"
         [outlined]="true"
         class="cancel-btn"
-        icon="pi pi-times"
+        icon="fa-solid fa-xmark"
         label="Annuler"
         severity="secondary"
         size="small"
@@ -48,7 +48,7 @@
   <!-- DEPOT AND PRODUCT SELECTION SECTION -->
   <div class="order-search-section">
     <div class="search-section-header">
-      <i class="pi pi-search"></i>
+      <i class="fa-solid fa-magnifying-glass"></i>
       <span>Sélection du dépôt et des produits</span>
     </div>
 
@@ -97,7 +97,7 @@
               </div>
               <div class="mt-1">
                 <span class="badge bg-primary">
-                  <i class="pi pi-box me-1"></i>
+                  <i class="fa-solid fa-box me-1"></i>
                   Stock: <strong>{{ product.totalQuantity | number }}</strong>
                 </span>
               </div>
@@ -123,7 +123,7 @@
     @if (selectedDepot()) {
       <div class="order-meta">
         <div class="meta-item">
-          <i class="pi pi-building"></i>
+          <i class="fa-solid fa-building"></i>
           <span
             >Dépôt: <strong>{{ selectedDepot()?.name }}</strong></span
           >
@@ -131,14 +131,14 @@
 
         @if (selectedProduct()) {
           <div class="meta-item">
-            <i class="pi pi-box"></i>
+            <i class="fa-solid fa-box"></i>
             <span
               >CIP: <strong>{{ selectedProduct()?.codeCip }}</strong></span
             >
           </div>
 
           <div class="meta-item" style="background-color: #e3f2fd; padding: 0.5rem; border-radius: 4px">
-            <i class="pi pi-inbox text-primary"></i>
+            <i class="fa-solid fa-inbox text-primary"></i>
             <span class="text-primary"
               >Stock Dépôt: <strong style="font-size: 1.1rem">{{ selectedProduct()?.totalQuantity | number }}</strong></span
             >
@@ -160,7 +160,7 @@
                 <th>CIP</th>
                 <th>Produit</th>
                 <th class="text-end">
-                  <i class="pi pi-inbox me-1"></i>
+                  <i class="fa-solid fa-inbox me-1"></i>
                   <span class="text-primary">Stock Dépôt</span>
                 </th>
                 <th class="text-end pharma-qty-value">Qté à Retourner</th>
@@ -200,7 +200,7 @@
                     (clicked)="removeReturnLine(rowIndex)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer"
                     placement="top"
                     severity="danger"

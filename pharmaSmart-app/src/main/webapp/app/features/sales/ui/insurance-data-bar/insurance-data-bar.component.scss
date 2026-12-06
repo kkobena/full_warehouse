@@ -559,7 +559,7 @@ $pharma-warning-light: #fff3cd;
   color: color.adjust($pharma-warning, $lightness: -30%);
   white-space: nowrap;
 
-  i.pi {
+  i.fa-solid {
     font-size: 0.875rem;
     // L'ambre global de l'icône (#d97706) ne fait que 2,97:1 sur ce fond ; elle reprend la couleur du texte (≈ 6:1).
     color: inherit;

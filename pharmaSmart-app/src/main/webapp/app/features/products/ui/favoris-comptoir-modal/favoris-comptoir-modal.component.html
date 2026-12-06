@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i aria-hidden="true" class="pi pi-star-fill me-2"></i>Favoris du comptoir</h5>
+  <h5 class="modal-title"><i aria-hidden="true" class="fa-solid fa-star me-2"></i>Favoris du comptoir</h5>
   <button (click)="fermer()" aria-label="Fermer" class="btn-close" type="button"></button>
 </div>
 
@@ -28,7 +28,7 @@
                     [ariaLabel]="'Monter ' + produit.libelle"
                     [disabled]="premier || occupe()"
                     [text]="true"
-                    icon="pi pi-arrow-up"
+                    icon="fa-solid fa-arrow-up"
                     severity="secondary"
                   />
                   <app-button
@@ -36,7 +36,7 @@
                     [ariaLabel]="'Descendre ' + produit.libelle"
                     [disabled]="dernier || occupe()"
                     [text]="true"
-                    icon="pi pi-arrow-down"
+                    icon="fa-solid fa-arrow-down"
                     severity="secondary"
                   />
                   <app-button
@@ -44,7 +44,7 @@
                     [ariaLabel]="'Retirer ' + produit.libelle"
                     [disabled]="occupe()"
                     [text]="true"
-                    icon="pi pi-times"
+                    icon="fa-solid fa-xmark"
                     severity="danger"
                   />
                 </span>
@@ -74,7 +74,7 @@
                     [ariaLabel]="'Épingler ' + suggestion.produit.libelle"
                     [disabled]="occupe()"
                     [outlined]="true"
-                    icon="pi pi-star"
+                    icon="fa-regular fa-star"
                     label="Épingler"
                     severity="primary"
                   />
@@ -89,5 +89,5 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="fermer()" icon="pi pi-check" label="Terminé" severity="primary" />
+  <app-button (clicked)="fermer()" icon="fa-solid fa-check" label="Terminé" severity="primary" />
 </div>

@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Codes alternatifs"
-    icon="pi pi-barcode"
+    icon="fa-solid fa-barcode"
     [accent]="'cyan'"
     [width]="'full'"
     [layout]="'block'"
@@ -29,7 +29,7 @@
               (ngModelChange)="nouveauCode.set($event)"
               (keyup.enter)="ajouter()"
             />
-            <app-button label="Ajouter" icon="pi pi-plus" [disabled]="!peutAjouter()" (clicked)="ajouter()" />
+            <app-button label="Ajouter" icon="fa-solid fa-plus" [disabled]="!peutAjouter()" (clicked)="ajouter()" />
           </div>
           <p class="pca__ajout-hint">Le type du code est déduit de sa forme : rien d'autre à renseigner.</p>
         </div>
@@ -57,7 +57,7 @@
               </span>
               @if (!estDesactive()) {
                 <app-button
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   severity="danger"
                   [iconOnly]="true"
                   [text]="true"

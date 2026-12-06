@@ -1,6 +1,6 @@
 <app-offcanvas [(visible)]="visible" width="460px">
   <div appOffcanvasHeader class="d-flex align-items-center gap-2">
-    <i aria-hidden="true" class="pi pi-bookmark"></i>
+    <i aria-hidden="true" class="fa-solid fa-bookmark"></i>
     <h2 class="fs-5 fw-bold mb-0">{{ modele()?.id ? 'Modifier le modèle' : 'Nouveau modèle' }}</h2>
   </div>
   <form (ngSubmit)="enregistrer()" class="d-flex flex-column gap-3">
@@ -103,6 +103,6 @@
       }
     </fieldset>
 
-    <app-button [disabled]="!valide()" icon="pi pi-check" label="Enregistrer" type="submit" />
+    <app-button [disabled]="!valide()" icon="fa-solid fa-check" label="Enregistrer" type="submit" />
   </form>
 </app-offcanvas>

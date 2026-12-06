@@ -4,13 +4,13 @@
       <div [formGroupName]="i" class="mb-2" [attr.data-testid]="'ayant-droit-' + i">
         <app-card [variant]="'form'" [withHeader]="true">
           <div ngProjectAs="[cardHeader]" class="section-header d-flex align-items-center justify-content-between w-100">
-            <span><i class="pi pi-user me-2"></i>{{ libelleLigne(i) }}</span>
+            <span><i class="fa-solid fa-user me-2"></i>{{ libelleLigne(i) }}</span>
             @if (lignes.length > 1 || ligne.dirty) {
               <app-button
                 (clicked)="supprimer(i)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 severity="danger"
                 size="small"
                 type="button"
@@ -107,7 +107,7 @@
   <div class="d-flex justify-content-start mt-2">
     <app-button
       (clicked)="ajouter()"
-      icon="pi pi-plus"
+      icon="fa-solid fa-plus"
       label="Ajouter un ayant droit"
       severity="primary"
       size="small"

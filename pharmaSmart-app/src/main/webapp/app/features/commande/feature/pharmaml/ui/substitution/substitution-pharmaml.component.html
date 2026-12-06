@@ -28,7 +28,7 @@
           {{ sub.designation ?? '—' }}
           @if (sub.substitutConnu) {
             <span class="badge bg-success ms-1" ngbTooltip="Ce substitut est déjà enregistré dans votre référentiel local" placement="top">
-              <i class="pi pi-check-circle"></i> connu
+              <i class="fa-solid fa-circle-check"></i> connu
             </span>
           }
         </td>
@@ -86,7 +86,7 @@
               <app-button
                 (clicked)="accepter(sub)"
                 [loading]="processing() === sub.id"
-                icon="pi pi-check"
+                icon="fa-solid fa-check"
                 ngbTooltip="Accepter — ajoute le produit à la commande"
                 severity="success"
                 size="small"
@@ -94,7 +94,7 @@
               <app-button
                 (clicked)="refuser(sub)"
                 [loading]="processing() === sub.id"
-                icon="pi pi-times"
+                icon="fa-solid fa-xmark"
                 ngbTooltip="Refuser — le produit ne sera pas livré"
                 severity="danger"
                 size="small"

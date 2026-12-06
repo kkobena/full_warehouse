@@ -9,17 +9,17 @@ import { DeclarationCaLayoutComponent } from './declaration-ca-layout.component'
 
 /** Les onze onglets actifs ; `audit` reste commenté dans le gabarit (« pas ok pour le moment »). */
 const SECTIONS = [
-  { code: 'declaration-ca.exclusion-rayon', libelle: 'Rayons', icon: 'pi pi-th-large' },
-  { code: 'declaration-ca.exclusion-tp', libelle: 'Tiers-payants', icon: 'pi pi-users' },
-  { code: 'declaration-ca.parametres', libelle: 'Unités gratuites', icon: 'pi pi-gift' },
-  { code: 'declaration-ca.journal-tp', libelle: 'Ventes tiers-payant exclues', icon: 'pi pi-list' },
-  { code: 'declaration-ca.journal-ug', libelle: 'Unités gratuites vendues', icon: 'pi pi-list' },
-  { code: 'declaration-ca.journal-rayon', libelle: 'Produits de rayons exclus', icon: 'pi pi-list' },
-  { code: 'declaration-ca.ponction', libelle: 'Ponction', icon: 'pi pi-percentage' },
-  { code: 'declaration-ca.ponction-historique', libelle: 'Historique des ponctions', icon: 'pi pi-history' },
-  { code: 'declaration-ca.balance-reelle', libelle: 'Balance caisse (CA encaissé)', icon: 'pi pi-calculator' },
-  { code: 'declaration-ca.taxe-report-reel', libelle: 'Rapport TVA (CA encaissé)', icon: 'pi pi-file-pdf' },
-  { code: 'declaration-ca.tableau-pharmacien-reel', libelle: 'Tableau pharmacien (CA encaissé)', icon: 'pi pi-table' },
+  { code: 'declaration-ca.exclusion-rayon', libelle: 'Rayons', icon: 'fa-solid fa-table-cells-large' },
+  { code: 'declaration-ca.exclusion-tp', libelle: 'Tiers-payants', icon: 'fa-solid fa-users' },
+  { code: 'declaration-ca.parametres', libelle: 'Unités gratuites', icon: 'fa-solid fa-gift' },
+  { code: 'declaration-ca.journal-tp', libelle: 'Ventes tiers-payant exclues', icon: 'fa-solid fa-list' },
+  { code: 'declaration-ca.journal-ug', libelle: 'Unités gratuites vendues', icon: 'fa-solid fa-list' },
+  { code: 'declaration-ca.journal-rayon', libelle: 'Produits de rayons exclus', icon: 'fa-solid fa-list' },
+  { code: 'declaration-ca.ponction', libelle: 'Ponction', icon: 'fa-solid fa-percent' },
+  { code: 'declaration-ca.ponction-historique', libelle: 'Historique des ponctions', icon: 'fa-solid fa-clock-rotate-left' },
+  { code: 'declaration-ca.balance-reelle', libelle: 'Balance caisse (CA encaissé)', icon: 'fa-solid fa-calculator' },
+  { code: 'declaration-ca.taxe-report-reel', libelle: 'Rapport TVA (CA encaissé)', icon: 'fa-solid fa-file-pdf' },
+  { code: 'declaration-ca.tableau-pharmacien-reel', libelle: 'Tableau pharmacien (CA encaissé)', icon: 'fa-solid fa-table' },
 ];
 
 const PERMISSIONS = {
@@ -70,7 +70,7 @@ describe('DeclarationCaLayout — menu vertical', () => {
   it('rend l’en-tête du module', () => {
     const header = element.querySelector('.pharma-nav-sidebar-header');
     expect(header?.textContent).toContain('Retraitement du CA');
-    expect(header?.querySelector('i.pi-percentage')).not.toBeNull();
+    expect(header?.querySelector('i.fa-percent')).not.toBeNull();
   });
 
   it('rend les onze onglets actifs', () => {

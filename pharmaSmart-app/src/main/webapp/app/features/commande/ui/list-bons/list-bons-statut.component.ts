@@ -34,6 +34,6 @@ export class ListBonsStatutComponent {
 
   readonly icon = computed(() => {
     const status = this.delivery()?.orderStatus ?? (this.delivery() as any)?.statut;
-    return status === 'RECEIVED' ? 'pi pi-inbox' : 'pi pi-check-circle';
+    return status === 'RECEIVED' ? 'fa-solid fa-inbox' : 'fa-solid fa-circle-check';
   });
 }

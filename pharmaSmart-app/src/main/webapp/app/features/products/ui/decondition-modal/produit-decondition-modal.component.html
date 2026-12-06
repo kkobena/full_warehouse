@@ -16,7 +16,7 @@
         <!-- Produit info -->
         <div class="form-field form-field-full">
           <div class="info-box">
-            <i class="pi pi-box me-2"></i>
+            <i class="fa-solid fa-box me-2"></i>
             <span class="info-label fw-bold">{{ produit?.libelle }}</span>
             @if (produit?.codeCip) {
               <span class="text-muted ms-2">({{ produit.codeCip }})</span>
@@ -49,12 +49,12 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" icon="pi pi-times" label="Annuler" [raised]="true" severity="secondary" type="button" />
+    <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Annuler" [raised]="true" severity="secondary" type="button" />
     <app-button
       [disabled]="editForm.invalid || isSaving() || isNotValid()"
       [loading]="isSaving()"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

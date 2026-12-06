@@ -9,7 +9,7 @@
       <!-- Type de mouvement -->
       <div class="form-field">
         <label class="field-label" for="field_typeFinancialTransaction">
-          <i class="pi pi-arrows-h"></i>
+          <i class="fa-solid fa-arrows-left-right"></i>
           Type de mouvement
         </label>
         <app-select
@@ -31,7 +31,7 @@
       <!-- Mode de règlement -->
       <div class="form-field">
         <label class="field-label" for="field_paymentMode">
-          <i class="pi pi-credit-card"></i>
+          <i class="fa-solid fa-credit-card"></i>
           Mode de règlement
         </label>
         <app-select
@@ -51,7 +51,7 @@
       <!-- Montant -->
       <div class="form-field">
         <label class="field-label" for="field_amount">
-          <i class="pi pi-money-bill"></i>
+          <i class="fa-solid fa-money-bill"></i>
           Montant
         </label>
         <app-input-number [max]="90000000" [min]="0" formControlName="amount" inputId="field_amount" placeholder="Entrer le montant" />
@@ -65,7 +65,7 @@
       <!-- Date de transaction -->
       <div class="form-field">
         <label class="field-label" for="transactionDate">
-          <i class="pi pi-calendar"></i>
+          <i class="fa-solid fa-calendar"></i>
           Date de transaction
         </label>
         <pharma-date-picker [maxDate]="maxDate" formControlName="transactionDate" id="transactionDate" label="" />
@@ -74,7 +74,7 @@
       <!-- Commentaire -->
       <div class="form-field">
         <label class="field-label" for="field_commentaire">
-          <i class="pi pi-comment"></i>
+          <i class="fa-solid fa-comment"></i>
           Commentaire
         </label>
         <input
@@ -91,12 +91,12 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+    <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
     <app-button
       [disabled]="editForm.invalid || isSaving() || !isValid"
       [loading]="isSaving()"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       id="save-entity"
       label="Valider"
       severity="primary"

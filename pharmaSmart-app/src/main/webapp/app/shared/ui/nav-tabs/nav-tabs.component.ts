@@ -17,7 +17,7 @@ import { NgbNav, NgbNavOutlet } from '@ng-bootstrap/ng-bootstrap';
  * <app-nav-tabs [nav]="nav" containerClass="flex-1-overflow">
  *   <div #nav="ngbNav" ngbNav class="nav pharma-nav-tabs" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
  *     <ng-container ngbNavItem="synthese">
- *       <a class="pharma-nav-tab-link" ngbNavLink><i class="pi pi-chart-line"></i><span>Synthèse</span></a>
+ *       <a class="pharma-nav-tab-link" ngbNavLink><i class="fa-solid fa-chart-line"></i><span>Synthèse</span></a>
  *       <ng-template ngbNavContent><app-synthese-tab /></ng-template>
  *     </ng-container>
  *   </div>

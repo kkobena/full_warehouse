@@ -1,11 +1,18 @@
 <div class="pharma-smart-content">
-  <app-toolbar [subtitle]="sousTitre()" icon="pi pi-exclamation-circle" title="Écarts à régulariser">
+  <app-toolbar [subtitle]="sousTitre()" icon="fa-solid fa-circle-exclamation" title="Écarts à régulariser">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
         <div class="pharma-button-group">
-          <app-button (clicked)="charger()" [loading]="loading()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" />
-          <app-button (clicked)="retour()" [outlined]="true" icon="pi pi-arrow-left" label="Ajustements" severity="secondary" />
-          <app-button (clicked)="nouvelAjustement()" [raised]="true" icon="pi pi-plus" label="Nouvel ajustement" severity="primary" />
+          <app-button
+            (clicked)="charger()"
+            [loading]="loading()"
+            [text]="true"
+            icon="fa-solid fa-arrows-rotate"
+            label="Actualiser"
+            severity="info"
+          />
+          <app-button (clicked)="retour()" [outlined]="true" icon="fa-solid fa-arrow-left" label="Ajustements" severity="secondary" />
+          <app-button (clicked)="nouvelAjustement()" [raised]="true" icon="fa-solid fa-plus" label="Nouvel ajustement" severity="primary" />
         </div>
       </div>
     </ng-container>
@@ -33,7 +40,7 @@
               triggers="mouseenter:mouseleave focus:blur"
               type="button"
             >
-              <i aria-hidden="true" class="pi pi-info-circle"></i>
+              <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
             </button>
           </th>
           <th class="text-right" style="width: 13%; white-space: nowrap">
@@ -48,7 +55,7 @@
               triggers="mouseenter:mouseleave focus:blur"
               type="button"
             >
-              <i aria-hidden="true" class="pi pi-info-circle"></i>
+              <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
             </button>
           </th>
           <th class="text-right" style="width: 13%; white-space: nowrap">
@@ -63,7 +70,7 @@
               triggers="mouseenter:mouseleave focus:blur"
               type="button"
             >
-              <i aria-hidden="true" class="pi pi-info-circle"></i>
+              <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
             </button>
           </th>
         </tr>
@@ -82,7 +89,7 @@
       <ng-template #emptymessage>
         <tr>
           <td class="text-center text-muted py-4" colspan="5">
-            <i class="pi pi-check-circle text-success me-2"></i>Aucun écart : chaque stock négatif est couvert par un avoir ouvert.
+            <i class="fa-solid fa-circle-check text-success me-2"></i>Aucun écart : chaque stock négatif est couvert par un avoir ouvert.
           </td>
         </tr>
       </ng-template>

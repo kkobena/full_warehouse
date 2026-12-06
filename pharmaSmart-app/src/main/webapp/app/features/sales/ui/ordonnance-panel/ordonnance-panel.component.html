@@ -1,14 +1,21 @@
 <app-offcanvas [visible]="visible()" (visibleChange)="visible.set($event)" width="620px">
   <div appOffcanvasHeader class="d-flex align-items-center gap-2">
-    <i class="pi pi-file-edit text-primary"></i>
+    <i class="fa-solid fa-file-pen text-primary"></i>
     <span class="fw-bold fs-5">{{ vue() === 'nouvelle' ? 'Nouvelle ordonnance' : 'Ordonnances' }}</span>
   </div>
 
   @if (vue() === 'liste') {
     <div class="d-flex align-items-center justify-content-between mb-3">
       <div class="d-flex gap-2">
-        <app-button (clicked)="nouvelle()" icon="pi pi-plus" label="Nouvelle ordonnance" severity="primary" size="small" />
-        <app-button (clicked)="gererPrescripteurs()" icon="pi pi-users" label="Prescripteurs" severity="info" size="small" [text]="true" />
+        <app-button (clicked)="nouvelle()" icon="fa-solid fa-plus" label="Nouvelle ordonnance" severity="primary" size="small" />
+        <app-button
+          (clicked)="gererPrescripteurs()"
+          icon="fa-solid fa-users"
+          label="Prescripteurs"
+          severity="info"
+          size="small"
+          [text]="true"
+        />
       </div>
       @if (masquees() > 0 || voirToutes()) {
         <app-button
@@ -38,14 +45,18 @@
           </h6>
           <app-badge [label]="statuts[o.statut].libelle" [severity]="statuts[o.statut].severity" />
           @if (o.renouvellements > 0) {
-            <app-badge [label]="o.renouvellementsRestants + ' renouvellement(s) restant(s)'" icon="pi pi-replay" severity="info" />
+            <app-badge
+              [label]="o.renouvellementsRestants + ' renouvellement(s) restant(s)'"
+              icon="fa-solid fa-rotate-left"
+              severity="info"
+            />
           }
           @if (o.dateFinValidite) {
             <span class="text-muted small">valable jusqu'au {{ o.dateFinValidite | date: 'dd/MM/yyyy' }}</span>
           }
           <app-button
             (clicked)="imprimerPosologie(o)"
-            icon="pi pi-tag"
+            icon="fa-solid fa-tag"
             label="Étiquettes"
             severity="secondary"
             size="small"
@@ -84,7 +95,7 @@
                 @if (o.statut === 'EN_COURS' && ligne.produitId && ligne.resteADelivrer > 0) {
                   <app-button
                     (clicked)="ajouterAuPanier(ligne)"
-                    icon="pi pi-cart-plus"
+                    icon="fa-solid fa-cart-plus"
                     severity="primary"
                     size="small"
                     [text]="true"
@@ -102,13 +113,13 @@
             @if (venteEnCours()) {
               <app-button
                 (clicked)="rattacher(o)"
-                icon="pi pi-link"
+                icon="fa-solid fa-link"
                 label="Rattacher à la vente en cours"
                 severity="secondary"
                 size="small"
               />
             }
-            <app-button (clicked)="cloturer(o)" icon="pi pi-check" label="Clôturer" severity="primary" size="small" [text]="true" />
+            <app-button (clicked)="cloturer(o)" icon="fa-solid fa-check" label="Clôturer" severity="primary" size="small" [text]="true" />
             @if (o.ventes.length > 0) {
               <span class="text-muted small">{{ o.ventes.length }} vente(s) liée(s)</span>
             }
@@ -139,7 +150,7 @@
         <app-button
           (clicked)="creerPrescripteur()"
           [disabled]="!nouveauPrescripteur.trim()"
-          icon="pi pi-user-plus"
+          icon="fa-solid fa-user-plus"
           label="Créer"
           severity="secondary"
           size="small"
@@ -194,7 +205,7 @@
                 <td class="text-end">
                   <app-button
                     (clicked)="retirerLigne(i)"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     severity="danger"
                     size="small"
                     [text]="true"
@@ -230,7 +241,7 @@
             <div class="col-2 text-end">
               <app-button
                 (clicked)="ajouterLigne()"
-                icon="pi pi-plus"
+                icon="fa-solid fa-plus"
                 severity="secondary"
                 size="small"
                 [iconOnly]="true"
@@ -248,7 +259,13 @@
 
       <div class="d-flex justify-content-end gap-2">
         <app-button (clicked)="annulerSaisie()" label="Annuler" severity="secondary" />
-        <app-button (clicked)="enregistrer()" [loading]="enregistrement()" icon="pi pi-save" label="Enregistrer" severity="primary" />
+        <app-button
+          (clicked)="enregistrer()"
+          [loading]="enregistrement()"
+          icon="fa-solid fa-floppy-disk"
+          label="Enregistrer"
+          severity="primary"
+        />
       </div>
     </div>
   }

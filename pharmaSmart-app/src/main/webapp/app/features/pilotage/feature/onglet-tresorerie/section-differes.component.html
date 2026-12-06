@@ -6,10 +6,10 @@
   <app-tuiles-cellules [loading]="differes.isLoading()" [tuiles]="tuiles()" />
   @if (differes.value(); as d) {
     <div class="section-grille">
-      <app-card header="Ancienneté des différés" icon="pi pi-hourglass">
+      <app-card header="Ancienneté des différés" icon="fa-solid fa-hourglass">
         <app-barres [libelles]="libelles()" [series]="series()" description="Reste dû des ventes différées par ancienneté" />
       </app-card>
-      <app-card header="Clients qui doivent le plus" icon="pi pi-users">
+      <app-card header="Clients qui doivent le plus" icon="fa-solid fa-users">
         <app-data-table [scrollable]="true" [stripedRows]="true" [value]="d.clients" emptyMessage="Aucun différé à recouvrer" size="small">
           <ng-template #header>
             <tr class="pharma-table-head">

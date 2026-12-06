@@ -46,8 +46,8 @@
 $icon-families: (
   // Ventes & caisse
   emerald: (
-    shopping-cart,
-    shopping-bag,
+    cart-shopping,
+    bag-shopping,
     shop,
     cart-plus,
     cart-arrow-down,
@@ -57,19 +57,19 @@ $icon-families: (
   amber: (
     wallet,
     money-bill,
-    dollar,
-    euro,
+    dollar-sign,
+    euro-sign,
     credit-card,
     calculator,
     lightbulb,
     bell,
     star,
-    star-fill,
+    star,
     trophy,
   ),
   // Remises & promotions
   fuchsia: (
-    percentage,
+    percent,
     gift,
     tag,
     tags,
@@ -80,26 +80,26 @@ $icon-families: (
     warehouse,
     barcode,
     qrcode,
-    objects-column,
+    table-columns,
   ),
   // Logistique
   blue: (
     truck,
-    send,
-    arrows-h,
-    arrows-v,
+    paper-plane,
+    arrows-left-right,
+    arrows-up-down,
     arrow-right-arrow-left,
-    directions,
+    diamond-turn-right,
     globe,
     map,
-    map-marker,
+    location-pin,
   ),
   // Personnes & tiers
   indigo: (
     user,
     users,
     user-plus,
-    user-edit,
+    user-pen,
     user-minus,
     id-card,
     building,
@@ -115,11 +115,11 @@ $icon-families: (
     chart-bar,
     chart-line,
     chart-pie,
-    chart-scatter,
-    sort-amount-down,
-    sort-amount-up,
+    chart-simple,
+    arrow-down-wide-short,
+    arrow-up-wide-short,
     sort-amount-down-alt,
-    sort-amount-up-alt,
+    arrow-up-short-wide,
     gauge,
   ),
   // Temps
@@ -128,20 +128,20 @@ $icon-families: (
     calendar,
     calendar-plus,
     calendar-minus,
-    calendar-times,
-    calendar-clock,
-    history,
+    calendar-xmark,
+    calendar-days,
+    clock-rotate-left,
     hourglass,
     stopwatch,
   ),
   // Documents
   teal: (
     file,
-    file-edit,
-    file-plus,
+    file-pen,
+    file-circle-plus,
     file-import,
     file-export,
-    file-check,
+    file-circle-check,
     file-arrow-up,
     copy,
     clone,
@@ -151,11 +151,11 @@ $icon-families: (
     list,
     list-check,
     table,
-    th-large,
+    table-cells-large,
     sitemap,
     align-justify,
     print,
-    save,
+    floppy-disk,
     upload,
     download,
     cloud-upload,
@@ -177,9 +177,9 @@ $icon-families: (
   ),
   // Réglages & sécurité
   slate: (
-    cog,
-    cogs,
-    sliders-h,
+    gear,
+    gears,
+    sliders,
     sliders-v,
     wrench,
     lock,
@@ -193,30 +193,30 @@ $icon-families: (
     mobile,
     power-off,
     sign-out,
-    sign-in,
+    arrow-right-to-bracket,
     inbox,
   ),
   // États
   success: (
-    check-circle,
-    check-square,
-    verified,
+    circle-check,
+    square-check,
+    certificate,
     thumbs-up,
   ),
   danger: (
-    times-circle,
+    circle-xmark,
     ban,
     trash,
-    minus-circle,
+    circle-minus,
     thumbs-down,
   ),
   warning: (
-    exclamation-triangle,
-    exclamation-circle,
+    triangle-exclamation,
+    circle-exclamation,
   ),
   info: (
-    info-circle,
-    question-circle,
+    circle-info,
+    circle-question,
   ),
 );
 
@@ -224,7 +224,7 @@ $icon-families: (
 // Les utilitaires `text-*` de Bootstrap sont en `!important` : ils gagnent de toute façon.
 @each $color, $icons in $icon-families {
   @each $icon in $icons {
-    :where(.pi.pi-#{$icon}) {
+    :where(.fa-solid.fa-#{$icon}) {
       color: var(--icon-#{$color});
     }
   }
@@ -232,21 +232,21 @@ $icon-families: (
 
 // Contextes où l'icône doit suivre la couleur de son conteneur : fond plein, boutons (déjà
 // colorés par leur sévérité), élément actif, ligne sélectionnée, spinner.
-.btn .pi,
+.btn :is(.fa-solid, .fa-regular, .fa-brands),
 .app-btn-icon,
-.badge .pi,
-.alert .pi,
-.toast .pi,
-.pi.pi-spin,
-.nav-link.active .pi,
-.list-group-item.active .pi,
-.dropdown-item.active .pi,
-.dropdown-item:active .pi,
-.page-item.active .pi,
-.pharma-nav-sidebar-header .pi,
-.ligne-selected .pi,
-.ag-row-selected .pi,
-[class*='text-bg-'] .pi,
-:is(.bg-primary, .bg-secondary, .bg-success, .bg-danger, .bg-warning, .bg-info, .bg-dark) .pi {
+.badge :is(.fa-solid, .fa-regular, .fa-brands),
+.alert :is(.fa-solid, .fa-regular, .fa-brands),
+.toast :is(.fa-solid, .fa-regular, .fa-brands),
+.fa-spin,
+.nav-link.active :is(.fa-solid, .fa-regular, .fa-brands),
+.list-group-item.active :is(.fa-solid, .fa-regular, .fa-brands),
+.dropdown-item.active :is(.fa-solid, .fa-regular, .fa-brands),
+.dropdown-item:active :is(.fa-solid, .fa-regular, .fa-brands),
+.page-item.active :is(.fa-solid, .fa-regular, .fa-brands),
+.pharma-nav-sidebar-header :is(.fa-solid, .fa-regular, .fa-brands),
+.ligne-selected :is(.fa-solid, .fa-regular, .fa-brands),
+.ag-row-selected :is(.fa-solid, .fa-regular, .fa-brands),
+[class*='text-bg-'] :is(.fa-solid, .fa-regular, .fa-brands),
+:is(.bg-primary, .bg-secondary, .bg-success, .bg-danger, .bg-warning, .bg-info, .bg-dark) :is(.fa-solid, .fa-regular, .fa-brands) {
   color: inherit;
 }

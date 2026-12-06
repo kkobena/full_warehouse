@@ -91,7 +91,7 @@ async function mesurerBandeau(page: Page): Promise<string[]> {
       ajouter(noeud.parentElement, plage.getBoundingClientRect(), noeud.textContent.trim().slice(0, 28), 'texte');
     }
     entete
-      .querySelectorAll('i.pi')
+      .querySelectorAll('i.fa-solid')
       .forEach(i => ajouter(i, i.getBoundingClientRect(), (i.className.match(/pi-[\w-]+/g) ?? []).pop() ?? 'icône', 'icône'));
     entete.querySelectorAll('button, .ng-select-container, input').forEach(e => {
       const cs = getComputedStyle(e);
@@ -201,7 +201,7 @@ async function mesurer(page: Page, racine: Racine, scenario: string, style: stri
 
 /** Abandonne la vente en cours : bouton « Annuler » (icône ✗ sur petit écran), puis confirmation. */
 async function abandonnerVente(page: Page): Promise<void> {
-  const annuler = page.locator('button:has(i.pi-times)').last();
+  const annuler = page.locator('button:has(i.fa-xmark)').last();
   if (await annuler.isVisible().catch(() => false)) {
     await annuler.click();
     const confirmation = page.locator('.modal-content');

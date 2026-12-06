@@ -209,8 +209,8 @@ export class CommandeReceivedComponent implements OnInit {
   /** Bouton reconnexion CDC visible — délégué à l'orchestrateur. */
 
   protected readonly viewModeOptions = [
-    { label: 'Séquentiel', value: 'sequential', icon: 'pi pi-list' },
-    { label: 'Grille', value: 'grid', icon: 'pi pi-table' },
+    { label: 'Séquentiel', value: 'sequential', icon: 'fa-solid fa-list' },
+    { label: 'Grille', value: 'grid', icon: 'fa-solid fa-table' },
   ];
   constructor() {
     this.filtres.set([
@@ -221,12 +221,12 @@ export class CommandeReceivedComponent implements OnInit {
     this.exportbuttons.set([
       {
         label: 'PDF',
-        icon: 'pi pi-file-pdf',
+        icon: 'fa-solid fa-file-pdf',
         command: () => this.exportPdf(),
       },
       {
         label: 'CSV',
-        icon: 'pi pi-file-excel',
+        icon: 'fa-solid fa-file-excel',
         command: () => this.exportCSV(),
       },
     ]);
@@ -466,7 +466,7 @@ export class CommandeReceivedComponent implements OnInit {
             },
             'Substitution détectée',
             `Le CIP reçu (${newCip}) diffère du CIP commandé (${oldCip}).\nAccepter la substitution et mettre à jour le produit ?`,
-            'pi pi-exclamation-triangle',
+            'fa-solid fa-triangle-exclamation',
             () => {
               // Annuler : remettre l'ancien CIP dans la cellule
               line.produitCip = oldCip;
@@ -700,7 +700,7 @@ export class CommandeReceivedComponent implements OnInit {
               },
               'Excédent détecté',
               `La quantité scannée (${newQty}) dépasse la quantité commandée (${orderedQty})\npour ${currentLine.produitLibelle}.\n\nConfirmer la réception en excédent ?`,
-              'pi pi-exclamation-triangle',
+              'fa-solid fa-triangle-exclamation',
               () => {
                 // Refusé — révoquer la mise à jour déjà enregistrée côté serveur
                 const reverted = {
@@ -1176,7 +1176,7 @@ export class CommandeReceivedComponent implements OnInit {
             return `<span
               style="display:inline-flex;align-items:center;gap:4px;font-family:monospace;font-size:12px;font-style:italic;color:#856404;cursor:pointer;"
               title="Code CIP provisoire — cliquez pour saisir le CIP définitif."
-            ><i class="pi pi-exclamation-circle" style="color:#e6a817;font-size:11px;flex-shrink:0;"></i>${cip || 'Cliquer pour saisir'}</span>`;
+            ><i class="fa-solid fa-circle-exclamation" style="color:#e6a817;font-size:11px;flex-shrink:0;"></i>${cip || 'Cliquer pour saisir'}</span>`;
           }
           return `<span style="font-family:monospace;font-size:12px;">${cip}</span>`;
         },
@@ -1210,7 +1210,7 @@ export class CommandeReceivedComponent implements OnInit {
             return `<span style="display:flex;align-items:center;gap:4px;white-space:nowrap">
               <span>${val}</span>
               <span title="Tarif catalogue : ${tarifAffiche}" style="display:inline-flex;align-items:center;gap:2px;color:#dc3545;font-size:0.7rem;font-weight:600;cursor:help">
-                <i class="pi pi-exclamation-triangle"></i>${tarif}
+                <i class="fa-solid fa-triangle-exclamation"></i>${tarif}
               </span>
             </span>`;
           }
@@ -1234,7 +1234,7 @@ export class CommandeReceivedComponent implements OnInit {
             return `<span style="display:flex;align-items:center;gap:4px;white-space:nowrap">
               <span>${val}</span>
               <span title="Tarif catalogue : ${tarifAffiche}" style="display:inline-flex;align-items:center;gap:2px;color:#dc3545;font-size:0.7rem;font-weight:600;cursor:help">
-                <i class="pi pi-exclamation-triangle"></i>${tarif}
+                <i class="fa-solid fa-triangle-exclamation"></i>${tarif}
               </span>
             </span>`;
           }
@@ -1255,7 +1255,7 @@ export class CommandeReceivedComponent implements OnInit {
           const pcb = p.data.qteColis;
           const pcbAlert = pcb != null && pcb > 1 && qty != null && qty % pcb !== 0;
           const pcbBadge = pcbAlert
-            ? `<span title="Conditionnement : ${pcb} unités/colis — qté commandée non multiple du colisage" style="display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(255,193,7,.15);color:#b45309;font-size:0.65rem;font-weight:700;cursor:help"><i class="pi pi-box"></i>${pcb}</span>`
+            ? `<span title="Conditionnement : ${pcb} unités/colis — qté commandée non multiple du colisage" style="display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(255,193,7,.15);color:#b45309;font-size:0.65rem;font-weight:700;cursor:help"><i class="fa-solid fa-box"></i>${pcb}</span>`
             : '';
           return `<span>${val}</span>${pcbBadge}`;
         },
@@ -1278,7 +1278,7 @@ export class CommandeReceivedComponent implements OnInit {
           const pcb = p.data.qteColis;
           const pcbAlert = pcb != null && pcb > 1 && qty != null && qty > 0 && qty % pcb !== 0;
           const pcbBadge = pcbAlert
-            ? `<span title="Conditionnement : ${pcb} unités/colis — quantité non multiple" style="display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(220,53,69,.12);color:#dc3545;font-size:0.65rem;font-weight:700;cursor:help"><i class="pi pi-box"></i>${pcb}</span>`
+            ? `<span title="Conditionnement : ${pcb} unités/colis — quantité non multiple" style="display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(220,53,69,.12);color:#dc3545;font-size:0.65rem;font-weight:700;cursor:help"><i class="fa-solid fa-box"></i>${pcb}</span>`
             : '';
           return `<span style="${partial ? 'color:#f59e0b;font-weight:700' : ''}">${val}</span>${pcbBadge}`;
         },
@@ -1473,7 +1473,7 @@ export class CommandeReceivedComponent implements OnInit {
       },
       'Articles manquants',
       `${lignesPartielles.length} article(s) non servis (${totalManquant} unité(s) manquante(s)).\nCréer un reliquat automatique ?`,
-      'pi pi-inbox',
+      'fa-solid fa-inbox',
       () => afterCallback(),
     );
   }

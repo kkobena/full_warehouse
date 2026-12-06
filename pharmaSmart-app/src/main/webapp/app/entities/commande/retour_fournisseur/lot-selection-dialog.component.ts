@@ -19,7 +19,7 @@ export interface LotSelection {
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <i class="pi pi-tag me-2"></i>
+        <i class="fa-solid fa-tag me-2"></i>
         Sélection des lots à retourner
       </h4>
       <button type="button" class="btn-close" aria-label="Close" (click)="onCancel()"></button>
@@ -48,7 +48,7 @@ export interface LotSelection {
             <tr>
               <td>
                 <span class="pharma-code">
-                  <i class="pi pi-tag me-1"></i>
+                  <i class="fa-solid fa-tag me-1"></i>
                   {{ selection.lot.numLot || 'N/A' }}
                 </span>
               </td>
@@ -97,12 +97,12 @@ export interface LotSelection {
 
           @if (getTotalSelected() !== requestedQuantity) {
             <small class="text-warning">
-              <i class="pi pi-exclamation-triangle me-1"></i>
+              <i class="fa-solid fa-triangle-exclamation me-1"></i>
               Le total doit correspondre à {{ requestedQuantity }}
             </small>
           } @else {
             <small class="text-success">
-              <i class="pi pi-check-circle me-1"></i>
+              <i class="fa-solid fa-circle-check me-1"></i>
               Répartition correcte
             </small>
           }
@@ -111,8 +111,8 @@ export interface LotSelection {
     </div>
 
     <div class="modal-footer">
-      <app-button label="Annuler" severity="secondary" [outlined]="true" icon="pi pi-times" (clicked)="onCancel()" />
-      <app-button label="Confirmer" severity="primary" icon="pi pi-check" [disabled]="!isValid()" (clicked)="onConfirm()" />
+      <app-button label="Annuler" severity="secondary" [outlined]="true" icon="fa-solid fa-xmark" (clicked)="onCancel()" />
+      <app-button label="Confirmer" severity="primary" icon="fa-solid fa-check" [disabled]="!isValid()" (clicked)="onConfirm()" />
     </div>
   `,
   styles: [

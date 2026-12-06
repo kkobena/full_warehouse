@@ -5,7 +5,7 @@
   <app-offcanvas (visibleChange)="alertes.panneauOuvert.set($event)" [visible]="alertes.panneauOuvert()" width="420px">
     <div appOffcanvasHeader class="d-flex flex-column">
       <h2 class="panneau-titre">
-        <i aria-hidden="true" class="pi pi-bell"></i>
+        <i aria-hidden="true" class="fa-solid fa-bell"></i>
         Alertes
       </h2>
       <div class="panneau-verification">
@@ -19,7 +19,7 @@
           class="btn btn-link btn-sm p-0 panneau-verifier"
           type="button"
         >
-          <i aria-hidden="true" [class]="alertes.verificationEnCours() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"></i>
+          <i aria-hidden="true" [class]="alertes.verificationEnCours() ? 'fa-solid fa-spin fa-spinner' : 'fa-solid fa-arrows-rotate'"></i>
           {{ alertes.verificationEnCours() ? 'Vérification…' : 'Vérifier maintenant' }}
         </button>
       </div>
@@ -27,7 +27,7 @@
 
     @if (rienATraiter()) {
       <div class="alertes-vide">
-        <i aria-hidden="true" class="pi pi-check-circle"></i>
+        <i aria-hidden="true" class="fa-solid fa-circle-check"></i>
         <p class="alertes-vide-titre">Rien d'urgent</p>
         <p class="alertes-vide-texte">Aucune alerte à traiter pour le moment.</p>
       </div>
@@ -48,7 +48,7 @@
           >
             <i aria-hidden="true" [class]="groupe.icone"></i>
             <span>{{ groupe.titre }}</span>
-            <i aria-hidden="true" [class]="activiteDepliee() ? 'pi pi-chevron-up ms-auto' : 'pi pi-chevron-down ms-auto'"></i>
+            <i aria-hidden="true" [class]="activiteDepliee() ? 'fa-solid fa-chevron-up ms-auto' : 'fa-solid fa-chevron-down ms-auto'"></i>
           </button>
         } @else {
           <h3 [id]="'groupe-' + groupe.gravite" class="groupe-titre">
@@ -69,7 +69,7 @@
                     class="alerte alerte-lien"
                   >
                     <ng-container [ngTemplateOutlet]="contenu" [ngTemplateOutletContext]="{ $implicit: alerte }" />
-                    <i aria-hidden="true" class="pi pi-chevron-right alerte-chevron"></i>
+                    <i aria-hidden="true" class="fa-solid fa-chevron-right alerte-chevron"></i>
                   </a>
                 } @else {
                   <div class="alerte">

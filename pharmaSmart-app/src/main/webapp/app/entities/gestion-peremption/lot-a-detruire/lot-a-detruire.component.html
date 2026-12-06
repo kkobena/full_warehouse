@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-exclamation-triangle" title="Lots à détruire">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-triangle-exclamation" title="Lots à détruire">
     <ng-container ngProjectAs="[toolbarFilters]">
       <!-- Filtres PRIMAIRES : toujours visibles -->
       <div class="pharma-toolbar-filters">
@@ -14,7 +14,7 @@
         />
 
         <app-float-label inputId="searchTerm" label="{{ 'warehouseApp.labels.searchPlaceholder' | translate }}">
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input
               (keyup.enter)="onSearch()"
               (ngModelChange)="searchTerm.set($event)"
@@ -35,7 +35,7 @@
           <app-button
             (clicked)="onSearch()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="{{ 'warehouseApp.buttons.search' | translate }}"
             severity="info"
             type="button"
@@ -43,7 +43,7 @@
 
           <app-button
             (clicked)="toggleAdvancedFilters()"
-            [icon]="showAdvancedFilters() ? 'pi pi-filter-slash' : 'pi pi-sliders-h'"
+            [icon]="showAdvancedFilters() ? 'fa-solid fa-filter-circle-xmark' : 'fa-solid fa-sliders'"
             [label]="showAdvancedFilters() ? 'Masquer filtres' : 'Filtres avancés'"
             [outlined]="true"
             [severity]="showAdvancedFilters() ? 'primary' : 'secondary'"
@@ -119,7 +119,7 @@
         <app-button
           (clicked)="resetFilters()"
           [outlined]="true"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           label="Réinitialiser"
           severity="secondary"
           size="small"
@@ -134,7 +134,7 @@
       <app-kpi-item
         [accent]="'danger'"
         [value]="productToDestroySum().productCount | number"
-        icon="pi pi-trash"
+        icon="fa-solid fa-trash"
         iconClass="text-danger"
         label="{{ 'warehouseApp.gestionPerimes.labels.produitDetruits' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.produitDetruits' | translate }}"
@@ -144,7 +144,7 @@
       <app-kpi-item
         [accent]="'danger'"
         [value]="productToDestroySum().quantity | number"
-        icon="pi pi-box"
+        icon="fa-solid fa-box"
         iconClass="text-danger"
         label="{{ 'warehouseApp.gestionPerimes.labels.quantitesProduitDetruits' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.quantitesProduitDetruits' | translate }}"
@@ -154,7 +154,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="productToDestroySum().valeurAchat | number"
-        icon="pi pi-shopping-cart"
+        icon="fa-solid fa-cart-shopping"
         iconClass="text-warning"
         label="{{ 'warehouseApp.gestionPerimes.labels.valeursAchat' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.valeursAchatDetruits' | translate }}"
@@ -164,7 +164,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="productToDestroySum().valeurVente | number"
-        icon="pi pi-wallet"
+        icon="fa-solid fa-wallet"
         iconClass="text-warning"
         label="{{ 'warehouseApp.gestionPerimes.labels.valeursVente' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.valeursVenteDetruits' | translate }}"
@@ -179,7 +179,7 @@
         <app-button
           (clicked)="onDestroyAll()"
           [outlined]="true"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           label="{{ 'warehouseApp.buttons.removeAllStock' | translate }}"
           severity="danger"
           size="small"
@@ -269,7 +269,7 @@
                     [rounded]="true"
                     [text]="true"
                     ariaLabel="Détruire ce lot"
-                    icon="pi pi-times"
+                    icon="fa-solid fa-xmark"
                     ngbTooltip="Détruire"
                     severity="danger"
                   />

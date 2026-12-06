@@ -73,8 +73,8 @@ export class PonctionComponent implements OnInit {
   protected readonly simulation = signal<PonctionSimulation | null>(null);
   protected readonly chargement = signal(false);
   protected readonly modeOptions: AppPillOption[] = [
-    { label: 'Pourcentage', value: 'POURCENTAGE', icon: 'pi pi-percentage' },
-    { label: 'Montant fixe', value: 'MONTANT_FIXE', icon: 'pi pi-money-bill' },
+    { label: 'Pourcentage', value: 'POURCENTAGE', icon: 'fa-solid fa-percent' },
+    { label: 'Montant fixe', value: 'MONTANT_FIXE', icon: 'fa-solid fa-money-bill' },
   ];
   /**
    * L'assiette de la période, obtenue sans objectif.
@@ -200,7 +200,7 @@ export class PonctionComponent implements OnInit {
        <p class="mb-0">Cette ponction restera annulable pendant
        <strong>${jours} jour${jours > 1 ? 's' : ''}</strong>. Passé ce délai elle sera
        <strong>définitive</strong>`,
-      'pi pi-exclamation-triangle',
+      'fa-solid fa-triangle-exclamation',
     );
   }
 

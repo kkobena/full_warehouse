@@ -28,7 +28,7 @@ scenario('STK-36', async ({ etape, page }) => {
   await etape(2, async () => {
     // Un lot présent dans UN SEUL emplacement : le retrait y est ciblé d'office. Les lots
     // multi-emplacements demandent d'abord de choisir lequel (STK-34).
-    const ligne = lignes.filter({ has: page.locator('.pharma-badge-info .pi-map-marker') }).first();
+    const ligne = lignes.filter({ has: page.locator('.pharma-badge-info .fa-location-pin') }).first();
     await expect(ligne).toBeVisible();
     await ligne.getByRole('button', { name: 'Retirer du stock' }).click();
     const question = page.locator('.modal-content:visible').first();

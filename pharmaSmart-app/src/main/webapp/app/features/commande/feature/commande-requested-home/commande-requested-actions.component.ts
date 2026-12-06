@@ -37,7 +37,7 @@ interface MenuEntry {
         placement="left"
         aria-label="Actions"
       >
-        <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
       </button>
       <div ngbDropdownMenu>
         @for (item of visibleItems(); track item.action) {
@@ -67,12 +67,12 @@ export class CommandeRequestedActionsComponent {
   private readonly menuItems: MenuEntry[] = [
     // « Éditer » ouvre la commande, en lecture seule si elle est partie : on consulte un bon
     // transmis aussi souvent qu'on le modifie.
-    { label: 'Éditer', icon: 'pi pi-pencil', action: 'editer' },
-    { label: 'Réceptionner', icon: 'pi pi-inbox', action: 'receptionner' },
+    { label: 'Éditer', icon: 'fa-solid fa-pencil', action: 'editer' },
+    { label: 'Réceptionner', icon: 'fa-solid fa-inbox', action: 'receptionner' },
 
     {
       label: 'Envoyer via PharmaML',
-      icon: 'pi pi-send',
+      icon: 'fa-solid fa-paper-plane',
       action: 'envoyerPharmaml',
       separatorBefore: true,
       hidden: c => !!c.hasBeenSubmittedToPharmaML,
@@ -80,25 +80,25 @@ export class CommandeRequestedActionsComponent {
 
     {
       label: 'Comparer multi-grossistes',
-      icon: 'pi pi-chart-bar',
+      icon: 'fa-solid fa-chart-bar',
       action: 'comparerGrossistes',
       hidden: c => !!c.hasBeenSubmittedToPharmaML,
     },
-    { label: 'Export CSV', icon: 'pi pi-file-excel', action: 'exportCsv', separatorBefore: true },
-    { label: 'Imprimer PDF', icon: 'pi pi-print', action: 'exportPdf' },
+    { label: 'Export CSV', icon: 'fa-solid fa-file-excel', action: 'exportCsv', separatorBefore: true },
+    { label: 'Imprimer PDF', icon: 'fa-solid fa-print', action: 'exportPdf' },
 
     // Hors EDI, c'est le seul geste qui date l'envoi. Sans lui, la commande reste un brouillon
     // aux yeux du réassort, du délai fournisseur et de l'alerte de retard.
     {
       label: 'Marquer comme envoyée',
-      icon: 'pi pi-check-circle',
+      icon: 'fa-solid fa-circle-check',
       action: 'marquerEnvoyee',
       separatorBefore: true,
       hidden: c => !!c.envoyee,
     },
     {
       label: "Annuler l'envoi",
-      icon: 'pi pi-undo',
+      icon: 'fa-solid fa-arrow-rotate-left',
       action: 'annulerEnvoi',
       separatorBefore: true,
       hidden: c => !c.envoyee,
@@ -107,7 +107,7 @@ export class CommandeRequestedActionsComponent {
     // bon en face. Il faut d'abord annuler l'envoi.
     {
       label: 'Supprimer',
-      icon: 'pi pi-trash',
+      icon: 'fa-solid fa-trash',
       action: 'supprimer',
       separatorBefore: true,
       hidden: c => !!c.envoyee || !!c.hasBeenSubmittedToPharmaML,

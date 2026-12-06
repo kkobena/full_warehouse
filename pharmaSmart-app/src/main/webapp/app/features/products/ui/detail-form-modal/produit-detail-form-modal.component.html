@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-box me-2"></i>
+    <i class="fa-solid fa-box me-2"></i>
     {{ entity ? 'Modifier le détail' : 'Ajouter un détail' }}
   </h5>
   <button type="button" class="btn-close" (click)="cancel()" aria-label="Fermer"></button>
@@ -12,7 +12,7 @@
       <!-- Produit parent info -->
       <div class="df-produit-info mb-3">
         <div class="df-produit-header">
-          <i class="pi pi-box"></i>
+          <i class="fa-solid fa-box"></i>
           <span class="df-produit-libelle">{{ produit?.libelle }}</span>
           @if (produit?.codeCip) {
             <span class="df-cip-badge">{{ produit.codeCip }}</span>
@@ -86,7 +86,7 @@
     />
     <app-button
       label="Enregistrer"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       size="small"
       type="submit"
       [disabled]="editForm.invalid || isSaving()"

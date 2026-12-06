@@ -25,7 +25,7 @@ export type AppKpiAccent = 'primary' | 'success' | 'danger' | 'warning' | 'info'
  *
  * @example
  * <app-kpi-strip [loading]="isLoading()" [skeletonCount]="7">
- *   <app-kpi-item [accent]="'primary'" icon="pi pi-shopping-cart" iconClass="text-primary"
+ *   <app-kpi-item [accent]="'primary'" icon="fa-solid fa-cart-shopping" iconClass="text-primary"
  *                 label="CA Net" [value]="venteRecord?.netAmount | number" valueClass="text-primary">
  *     <ng-container ngProjectAs="[kpiSub]">{{ venteRecord?.saleCount | number }} ventes</ng-container>
  *   </app-kpi-item>

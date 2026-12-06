@@ -8,7 +8,7 @@
   <app-card [variant]="'form'">
     <app-toolbar>
       <ng-container ngProjectAs="[toolbarActions]">
-        <app-button (clicked)="addAyantDroit()" icon="pi pi-user-plus" label="Ajouter un ayant droit" severity="primary" />
+        <app-button (clicked)="addAyantDroit()" icon="fa-solid fa-user-plus" label="Ajouter un ayant droit" severity="primary" />
       </ng-container>
     </app-toolbar>
     @if (customers().length > 0) {
@@ -34,7 +34,7 @@
                 <td>{{ ayantDroit.datNaiss | date: 'dd/MM/yyyy' }}</td>
                 <td class="text-center">
                   <button (click)="onSelect(ayantDroit)" class="btn btn-success btn-sm" type="button">
-                    <i class="pi pi-check"></i>
+                    <i class="fa-solid fa-check"></i>
                   </button>
                 </td>
               </tr>
@@ -51,5 +51,5 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Fermer" severity="secondary" type="button" />
+  <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Fermer" severity="secondary" type="button" />
 </div>

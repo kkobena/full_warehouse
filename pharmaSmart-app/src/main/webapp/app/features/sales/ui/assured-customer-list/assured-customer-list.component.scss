@@ -78,7 +78,7 @@
 ::ng-deep {
   .p-iconfield {
     .p-inputicon {
-      &.pi-spinner {
+      &.fa-spinner {
         color: var(--primary-color);
       }
     }
@@ -95,7 +95,7 @@
     border-radius: 6px;
     border-left: 3px solid var(--primary-color);
 
-    .pi-info-circle {
+    .fa-circle-info {
       color: var(--primary-color);
       margin-right: 0.25rem;
     }

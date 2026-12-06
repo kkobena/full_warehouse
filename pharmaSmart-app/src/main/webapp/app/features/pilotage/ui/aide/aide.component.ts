@@ -7,7 +7,7 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
   imports: [NgbTooltip],
   template: `
     <button [attr.aria-label]="'Aide : ' + texte()" [ngbTooltip]="texte()" class="aide" container="body" placement="top" type="button">
-      <i aria-hidden="true" class="pi pi-info-circle"></i>
+      <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
     </button>
   `,
   styles: `

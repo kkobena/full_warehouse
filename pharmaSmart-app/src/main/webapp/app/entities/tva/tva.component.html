@@ -1,10 +1,10 @@
 <div class="container">
   <div class="justify-content-center">
     <div class="pharma-smart-content">
-      <app-toolbar icon="pi pi-percentage" title="Liste des Tvas">
+      <app-toolbar icon="fa-solid fa-percent" title="Liste des Tvas">
         <ng-container ngProjectAs="[toolbarActions]">
           <div class="pharma-button-group py-1">
-            <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-plus" label="Nouvelle Tva" severity="primary" />
+            <app-button (clicked)="addNewEntity()" [raised]="true" icon="fa-solid fa-plus" label="Nouvelle Tva" severity="primary" />
           </div>
         </ng-container>
       </app-toolbar>
@@ -38,7 +38,7 @@
                       [rounded]="true"
                       [text]="true"
                       ariaLabel="Supprimer"
-                      icon="pi pi-trash"
+                      icon="fa-solid fa-trash"
                       ngbTooltip="Supprimer"
                       severity="danger"
                     />

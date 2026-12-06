@@ -13,9 +13,9 @@ import { ILot } from '../../../../../shared/model/lot.model';
     <div class="lec-wrap">
       @if (hasLot()) {
         <i
-          class="lec-chevron pi"
-          [class.pi-chevron-down]="expanded()"
-          [class.pi-chevron-right]="!expanded()"
+          class="lec-chevron fa-solid"
+          [class.fa-chevron-down]="expanded()"
+          [class.fa-chevron-right]="!expanded()"
           [class.lec-open]="expanded()"
           [class.lec-warn]="!expanded() && !isComplete()"
           [class.lec-ok]="!expanded() && isComplete()"

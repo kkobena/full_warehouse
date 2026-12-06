@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-balance-scale" title="Balance de caisse">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-scale-balanced" title="Balance de caisse">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" [maxDate]="toDate()" id="dateDebut" label="Du" />
@@ -16,7 +16,7 @@
             [disabled]="loading()"
             [loading]="loading()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="Rechercher"
             ngbTooltip="Rechercher"
             severity="info"
@@ -102,7 +102,7 @@
           <div class="balance-card balance-card-primary">
             <div class="balance-card-header">
               <div class="balance-card-icon">
-                <i class="pi pi-shopping-cart"></i>
+                <i class="fa-solid fa-cart-shopping"></i>
               </div>
               <div class="balance-card-header-content">
                 <h3 class="balance-card-title">Information sur la vente</h3>
@@ -182,7 +182,7 @@
             <div class="balance-card balance-card-success">
               <div class="balance-card-header">
                 <div class="balance-card-icon balance-card-icon-small">
-                  <i class="pi pi-wallet"></i>
+                  <i class="fa-solid fa-wallet"></i>
                 </div>
                 <div class="balance-card-header-content">
                   <h3 class="balance-card-title">Modes de règlement</h3>
@@ -210,7 +210,7 @@
             <div class="balance-card balance-card-warning">
               <div class="balance-card-header">
                 <div class="balance-card-icon balance-card-icon-small">
-                  <i class="pi pi-arrows-v"></i>
+                  <i class="fa-solid fa-arrows-up-down"></i>
                 </div>
                 <div class="balance-card-header-content">
                   <h3 class="balance-card-title">Mouvements de caisse</h3>

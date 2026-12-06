@@ -1,4 +1,4 @@
-<app-toolbar [code]="navCode()" icon="pi pi-chart-bar" title="Valorisation du Stock">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-chart-bar" title="Valorisation du Stock">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters">
       <app-select
@@ -27,7 +27,7 @@
   <ng-container ngProjectAs="[toolbarActions]">
     <div>
       <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
-      <app-button (clicked)="loadData()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
+      <app-button (clicked)="loadData()" [text]="true" icon="fa-solid fa-arrows-rotate" label="Actualiser" severity="info" size="small" />
     </div>
   </ng-container>
 </app-toolbar>
@@ -38,7 +38,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="formatCurrency(summary()!.totalPurchaseValue)"
-      icon="pi pi-shopping-cart"
+      icon="fa-solid fa-cart-shopping"
       iconClass="text-primary"
       label="Valeur d'achat"
       info="Stock disponible des produits actifs du périmètre filtré, gratuités incluses, au prix d'achat du fournisseur principal. Un produit à stock nul n'est pas compté."
@@ -50,7 +50,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="formatCurrency(summary()!.totalSalesValue)"
-      icon="pi pi-money-bill"
+      icon="fa-solid fa-money-bill"
       iconClass="text-success"
       label="Valeur de vente"
       info="Le même stock valorisé au prix de vente en vigueur : ce qu'il rapporterait écoulé en entier au tarif actuel."
@@ -62,7 +62,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="formatCurrency(summary()!.totalPotentialMargin)"
-      icon="pi pi-percentage"
+      icon="fa-solid fa-percent"
       iconClass="text-warning"
       label="Marge potentielle"
       info="Valeur de vente moins valeur d'achat. Marge non réalisée : elle suppose tout le stock vendu, sans remise ni démarque."
@@ -74,7 +74,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [value]="formatDecimal(summary()!.averageMarginPercentage)"
-      icon="pi pi-chart-line"
+      icon="fa-solid fa-chart-line"
       iconClass="text-danger"
       label="Marge moyenne"
       info="Moyenne des taux par référence, chaque produit comptant pour un, sans pondération par la valeur en stock. Chaque taux rapporte l'écart entre prix de vente et prix d'achat au prix de vente."
@@ -92,7 +92,7 @@
     <div class="card h-100 data-card">
       <div class="card-header">
         <h5 class="card-title">
-          <i class="pi pi-chart-bar text-primary"></i>
+          <i class="fa-solid fa-chart-bar text-primary"></i>
           Valorisation du Stock
         </h5>
       </div>
@@ -153,7 +153,7 @@
           <ng-template #emptymessage>
             <tr>
               <td class="text-center p-4" colspan="11">
-                <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+                <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
                 <p class="mt-3 text-muted">Aucune donnée disponible</p>
               </td>
             </tr>

@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Historique des ventes"
-    icon="pi pi-chart-line"
+    icon="fa-solid fa-chart-line"
     [accent]="'success'"
     [width]="'full'"
     [layout]="'block'"
@@ -16,7 +16,7 @@
           [rounded]="true"
           [severity]="showChart() ? 'primary' : 'secondary'"
           [text]="true"
-          icon="pi pi-chart-bar"
+          icon="fa-solid fa-chart-bar"
           ngbTooltip="Afficher/masquer le graphique"
           placement="left"
           size="small"
@@ -56,14 +56,14 @@
           label="{{ 'warehouseApp.labels.au' | translate }}"
         />
       </div>
-      <app-button (clicked)="load()" icon="pi pi-search" label="Actualiser" severity="info" size="small" />
+      <app-button (clicked)="load()" icon="fa-solid fa-magnifying-glass" label="Actualiser" severity="info" size="small" />
     </div>
 
     <!-- ── Graphique ventes ───────────────────────────────────── -->
     @if (showChart()) {
       <div class="mvt-chart-container">
         @if (loadingChart()) {
-          <div class="chart-loading"><i class="pi pi-spin pi-spinner me-2"></i>Chargement...</div>
+          <div class="chart-loading"><i class="fa-solid fa-spin fa-spinner me-2"></i>Chargement...</div>
         } @else {
           <canvas #ventesChart></canvas>
         }
@@ -144,7 +144,7 @@
         <tr>
           <td class="pharma-empty-message" colspan="10">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox"></i>
+              <i class="fa-solid fa-inbox"></i>
               <p>Aucune vente sur la période</p>
             </div>
           </td>

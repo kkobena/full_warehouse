@@ -93,9 +93,9 @@ export default class ComparativeAnalysisComponent implements OnInit {
 
   // View
   protected readonly viewOptions = [
-    { label: 'Globale', value: 'global', icon: 'pi pi-chart-bar' },
-    { label: 'Par famille', value: 'famille', icon: 'pi pi-sitemap' },
-    { label: 'Par fournisseur', value: 'fournisseur', icon: 'pi pi-truck' },
+    { label: 'Globale', value: 'global', icon: 'fa-solid fa-chart-bar' },
+    { label: 'Par famille', value: 'famille', icon: 'fa-solid fa-sitemap' },
+    { label: 'Par fournisseur', value: 'fournisseur', icon: 'fa-solid fa-truck' },
   ];
   protected activeView = signal<ActiveView>('global');
 
@@ -186,8 +186,8 @@ export default class ComparativeAnalysisComponent implements OnInit {
   }
 
   protected familySortIcon(col: FamilySortColumn): string {
-    if (this.familySortColumn() !== col) return 'pi pi-sort-alt';
-    return this.familySortAsc() ? 'pi pi-sort-amount-up' : 'pi pi-sort-amount-down';
+    if (this.familySortColumn() !== col) return 'fa-solid fa-sort';
+    return this.familySortAsc() ? 'fa-solid fa-arrow-up-wide-short' : 'fa-solid fa-arrow-down-wide-short';
   }
 
   protected onFournisseurSort(col: FamilySortColumn): void {
@@ -200,8 +200,8 @@ export default class ComparativeAnalysisComponent implements OnInit {
   }
 
   protected fournisseurSortIcon(col: FamilySortColumn): string {
-    if (this.fournisseurSortColumn() !== col) return 'pi pi-sort-alt';
-    return this.fournisseurSortAsc() ? 'pi pi-sort-amount-up' : 'pi pi-sort-amount-down';
+    if (this.fournisseurSortColumn() !== col) return 'fa-solid fa-sort';
+    return this.fournisseurSortAsc() ? 'fa-solid fa-arrow-up-wide-short' : 'fa-solid fa-arrow-down-wide-short';
   }
 
   protected loadData(): void {

@@ -1,8 +1,8 @@
 <div class="pharma-smart-content py-1">
-  <app-toolbar icon="pi pi-users" title="Utilisateurs">
+  <app-toolbar icon="fa-solid fa-users" title="Utilisateurs">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
-        <app-button [raised]="true" [routerLink]="['./new']" icon="pi pi-plus" label="Nouvel utilisateur" severity="primary" />
+        <app-button [raised]="true" [routerLink]="['./new']" icon="fa-solid fa-plus" label="Nouvel utilisateur" severity="primary" />
       </div>
     </ng-container>
   </app-toolbar>
@@ -12,7 +12,7 @@
       <app-data-table [paginator]="true" [rows]="itemsPerPage" [value]="filteredUsers()">
         <ng-template #caption>
           <div class="d-flex justify-content-end">
-            <app-icon-field [overlay]="true" icon="pi pi-search">
+            <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
               <input appChampRechercheTableau (input)="onFilter($event)" class="form-control" placeholder="Rechercher…" type="text" />
             </app-icon-field>
           </div>
@@ -52,7 +52,7 @@
                   <app-button
                     (clicked)="setActive(user, true)"
                     [outlined]="true"
-                    icon="pi pi-power-off"
+                    icon="fa-solid fa-power-off"
                     label="Activer"
                     severity="primary"
                     size="small"
@@ -63,7 +63,7 @@
                       (clicked)="setActive(user, false)"
                       [disabled]="currentAccount()?.login === user.login"
                       [outlined]="true"
-                      icon="pi pi-ban"
+                      icon="fa-solid fa-ban"
                       label="Désactiver"
                       severity="danger"
                       size="small"
@@ -78,7 +78,7 @@
                 [routerLink]="['./', user.login, 'view']"
                 [text]="true"
                 ariaLabel="Voir"
-                icon="pi pi-eye"
+                icon="fa-solid fa-eye"
                 ngbTooltip="Voir"
                 severity="info"
               />
@@ -87,7 +87,7 @@
                 [routerLink]="['./', user.login, 'edit']"
                 [text]="true"
                 ariaLabel="Modifier"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 ngbTooltip="Modifier"
                 severity="primary"
               />
@@ -98,7 +98,7 @@
                   [rounded]="true"
                   [text]="true"
                   ariaLabel="Supprimer"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ngbTooltip="Supprimer"
                   severity="danger"
                 />

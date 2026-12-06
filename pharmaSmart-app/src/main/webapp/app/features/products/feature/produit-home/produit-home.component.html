@@ -1,7 +1,7 @@
 <div class="pharma-smart-content">
-  <app-toolbar icon="pi pi-th-large" title="Catalogue produits">
+  <app-toolbar icon="fa-solid fa-table-cells-large" title="Catalogue produits">
     <ng-container ngProjectAs="[toolbarFilters]">
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input
           (keyup.enter)="onSearch()"
           (ngModelChange)="search.set($event)"
@@ -76,15 +76,15 @@
           (clicked)="openFavoris()"
           [outlined]="true"
           ariaLabel="Favoris du comptoir"
-          icon="pi pi-star"
+          icon="fa-regular fa-star"
           label="Favoris"
           ngbTooltip="Produits épinglés à la grille de la vente comptant"
           severity="secondary"
         />
       }
       @if (canCreate()) {
-        <app-split-button [items]="importMenuItems" [outlined]="true" icon="pi pi-upload" label="Importer" severity="secondary" />
-        <app-button (clicked)="onNewProduit()" icon="pi pi-plus" label="Nouveau" />
+        <app-split-button [items]="importMenuItems" [outlined]="true" icon="fa-solid fa-upload" label="Importer" severity="secondary" />
+        <app-button (clicked)="onNewProduit()" icon="fa-solid fa-plus" label="Nouveau" />
       }
     </ng-container>
   </app-toolbar>
@@ -98,7 +98,7 @@
     <!-- Hint premier usage : masqué dès qu'un détail est ouvert, le conseil n'ayant alors plus d'objet -->
     <app-hint [visible]="!panelOpen()" storageKey="produit-list">
       Cliquez sur une ligne pour afficher le détail du produit. Utilisez le menu
-      <i class="pi pi-ellipsis-v"></i> pour accéder aux autres actions.
+      <i class="fa-solid fa-ellipsis-vertical"></i> pour accéder aux autres actions.
     </app-hint>
 
     <!-- Barre d'actions groupées -->
@@ -108,18 +108,25 @@
           <app-button
             (clicked)="onBulkDisable()"
             [outlined]="true"
-            icon="pi pi-pause"
+            icon="fa-solid fa-pause"
             label="Mettre en veille"
             severity="secondary"
             size="small"
           />
-          <app-button (clicked)="onBulkEnable()" [outlined]="true" icon="pi pi-play" label="Réactiver" severity="secondary" size="small" />
+          <app-button
+            (clicked)="onBulkEnable()"
+            [outlined]="true"
+            icon="fa-solid fa-play"
+            label="Réactiver"
+            severity="secondary"
+            size="small"
+          />
         }
         @if (canEdit()) {
           <app-button
             (clicked)="onBulkDci()"
             [outlined]="true"
-            icon="pi pi-bookmark"
+            icon="fa-solid fa-bookmark"
             label="Affecter une DCI"
             severity="secondary"
             size="small"
@@ -129,7 +136,7 @@
           <app-button
             (clicked)="onBulkMerge()"
             [outlined]="true"
-            icon="pi pi-sitemap"
+            icon="fa-solid fa-sitemap"
             label="Fusionner"
             severity="secondary"
             size="small"
@@ -139,7 +146,7 @@
           (clicked)="onClearSelection()"
           [text]="true"
           ariaLabel="Désélectionner tout"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           ngbTooltip="Désélectionner tout"
           severity="secondary"
           size="small"

@@ -18,7 +18,7 @@ scenario('FAC-37', async ({ etape, page }) => {
   await etape(1, async () => {
     await page.goto('/tiers-payant');
     await expect(lignes.first()).toBeVisible();
-    await lignes.first().locator('button:has(.pi-pencil)').first().click();
+    await lignes.first().locator('button:has(.fa-pencil)').first().click();
     // L'édition rouvre la même fiche que la création, en modal, pré-remplie.
     const fiche = page.locator('.modal-content:visible');
     await expect(fiche.locator('#field_libelle')).not.toHaveValue('');
@@ -30,7 +30,7 @@ scenario('FAC-37', async ({ etape, page }) => {
     await expect(lignes.first()).toBeVisible();
     // Le cadenas, pas la corbeille : la désactivation retire l'organisme des ventes à venir
     // et laisse le passé intact.
-    await lignes.first().locator('button:has(.pi-lock)').first().click();
+    await lignes.first().locator('button:has(.fa-lock)').first().click();
     const question = page.locator('.modal-content:visible');
     await expect(question).toContainText(/DESACTIVATION DE TIERS-PAYANT/);
     await expect(question).toContainText(/désactiver/i);

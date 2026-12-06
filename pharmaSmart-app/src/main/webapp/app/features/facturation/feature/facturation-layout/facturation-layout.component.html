@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-xl-10 col-lg-10 col-md-9 col-sm-8 "
-  icon="pi pi-receipt"
+  icon="fa-solid fa-receipt"
   menuColumnClass="col-lg-2 col-xl-2 col-xxl-2 col-md-3 col-sm-4"
   title="Facturation"
 >
@@ -13,7 +13,11 @@
     @if (showEdition()) {
       <ng-container ngbNavItem="edition">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.edition" fallbackIcon="pi pi-file-plus" fallbackLabel="Édition de factures" />
+          <app-nav-section-link
+            code="facturation.edition"
+            fallbackIcon="fa-solid fa-file-circle-plus"
+            fallbackLabel="Édition de factures"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -29,7 +33,7 @@
     @if (showFactures()) {
       <ng-container ngbNavItem="factures">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link [arrow]="false" code="facturation.factures" fallbackIcon="pi pi-list" fallbackLabel="Factures" />
+          <app-nav-section-link [arrow]="false" code="facturation.factures" fallbackIcon="fa-solid fa-list" fallbackLabel="Factures" />
           @if (alertBadgeService.facturationOverdueCount() > 0) {
             <span class="badge rounded-pill bg-warning text-white sidebar-nav-badge ms-auto">
               {{ alertBadgeService.facturationOverdueCount() > 99 ? '99+' : alertBadgeService.facturationOverdueCount() }}
@@ -51,7 +55,11 @@
     @if (showHistorique()) {
       <ng-container ngbNavItem="historique">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.historique" fallbackIcon="pi pi-history" fallbackLabel="Historique règlements" />
+          <app-nav-section-link
+            code="facturation.historique"
+            fallbackIcon="fa-solid fa-clock-rotate-left"
+            fallbackLabel="Historique règlements"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -67,7 +75,11 @@
     @if (showRapprochement()) {
       <ng-container ngbNavItem="rapprochement">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.rapprochement" fallbackIcon="pi pi-arrows-h" fallbackLabel="Rapprochement" />
+          <app-nav-section-link
+            code="facturation.rapprochement"
+            fallbackIcon="fa-solid fa-arrows-left-right"
+            fallbackLabel="Rapprochement"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -83,7 +95,7 @@
     @if (showRecapitulatif()) {
       <ng-container ngbNavItem="recapitulatif">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.recapitulatif" fallbackIcon="pi pi-chart-bar" fallbackLabel="Récapitulatif" />
+          <app-nav-section-link code="facturation.recapitulatif" fallbackIcon="fa-solid fa-chart-bar" fallbackLabel="Récapitulatif" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -101,7 +113,7 @@
           <app-nav-section-link
             [arrow]="false"
             code="facturation.comptes-fournisseurs"
-            fallbackIcon="pi pi-truck"
+            fallbackIcon="fa-solid fa-truck"
             fallbackLabel="Comptes fournisseurs"
           />
           @if (alertBadgeService.comptesFournisseursOverdueCount() > 0) {
@@ -125,7 +137,7 @@
     @if (showRemisesRfa()) {
       <ng-container ngbNavItem="remises-rfa">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.remises-rfa" fallbackIcon="pi pi-tag" fallbackLabel="Remises & RFA" />
+          <app-nav-section-link code="facturation.remises-rfa" fallbackIcon="fa-solid fa-tag" fallbackLabel="Remises & RFA" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -140,7 +152,7 @@
     @if (showAvoir && showAvoirs()) {
       <ng-container ngbNavItem="avoirs">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.avoirs" fallbackIcon="pi pi-wallet" fallbackLabel="Avoirs TP" />
+          <app-nav-section-link code="facturation.avoirs" fallbackIcon="fa-solid fa-wallet" fallbackLabel="Avoirs TP" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -156,7 +168,7 @@
     @if (showAutomatisation()) {
       <ng-container ngbNavItem="automatisation">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="facturation.automatisation" fallbackIcon="pi pi-cog" fallbackLabel="Automatisation" />
+          <app-nav-section-link code="facturation.automatisation" fallbackIcon="fa-solid fa-gear" fallbackLabel="Automatisation" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {

@@ -1,12 +1,12 @@
 <app-card [variant]="'form'" [withHeader]="true">
   <div class="section-header" ngProjectAs="[cardHeader]">
-    <i class="pi pi-shield"></i>
+    <i class="fa-solid fa-shield"></i>
     <span>Assurances Complémentaires</span>
     @if (validSize()) {
       <app-button
         (clicked)="addTiersPayant()"
         [rounded]="true"
-        icon="pi pi-plus"
+        icon="fa-solid fa-plus"
         ngbTooltip="Ajouter un tiers payant"
         severity="info"
         size="small"
@@ -27,7 +27,7 @@
                 (clicked)="confirmRemove(i)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-times"
+                icon="fa-solid fa-xmark"
                 ngbTooltip="Supprimer"
                 severity="danger"
                 size="small"

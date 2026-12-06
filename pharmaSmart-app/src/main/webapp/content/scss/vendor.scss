@@ -35,7 +35,10 @@ $theme-colors: map.merge(
 // Styles de l'espace de travail du comptoir (jetons seulement, essais en cours).
 @import 'comptoir-styles';
 @import 'comptoir-sales';
-@import 'primeicons/primeicons.css';
+// Icônes : police Font Awesome Free, style plein (`fa-solid fa-…`), en remplacement de primeicons
+// qui n'est plus libre depuis sa version 8 (docs/PLAN-REMPLACEMENT-PRIMEICONS.md).
+// Licences : MIT (code), OFL 1.1 (polices), CC BY 4.0 (icônes) — attribution dans le CSS livré.
+@import '@fortawesome/fontawesome-free/css/all.css';
 
 // Listes déroulantes riches (remplaceront p-select / p-multiselect / p-autocomplete).
 // Les surcharges de calage doivent suivre le thème de base ng-select (cf. §8.9).

@@ -1,7 +1,7 @@
 <!-- Modal header -->
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-reply me-2 text-info"></i>
+    <i class="fa-solid fa-reply me-2 text-info"></i>
     Retour fournisseur groupé
     <span class="badge bg-secondary ms-2">{{ lots.length }} lot(s)</span>
   </h5>
@@ -27,7 +27,7 @@
           [style]="{ width: '100%' }"
         />
         @if (form.get('motifRetourId')?.invalid && form.get('motifRetourId')?.touched) {
-          <small class="text-danger"> <i class="pi pi-exclamation-triangle me-1"></i>Le motif est obligatoire. </small>
+          <small class="text-danger"> <i class="fa-solid fa-triangle-exclamation me-1"></i>Le motif est obligatoire. </small>
         }
       </div>
 
@@ -81,7 +81,7 @@
       <!-- Résumé avoir total -->
       <div class="alert alert-success mt-3 py-2 d-flex justify-content-between align-items-center">
         <span>
-          <i class="pi pi-wallet me-2"></i>
+          <i class="fa-solid fa-wallet me-2"></i>
           <strong>{{ selectedCount }}</strong> lot(s) sélectionné(s)
         </span>
         <span>
@@ -95,15 +95,15 @@
 
     <div class="text-center mb-3">
       @if (batchResult.totalErrors === 0) {
-        <i class="pi pi-check-circle text-success" style="font-size: 3rem"></i>
+        <i class="fa-solid fa-circle-check text-success" style="font-size: 3rem"></i>
         <h5 class="text-success mt-2">{{ batchResult.totalCreated }} retour(s) créé(s) avec succès</h5>
       } @else if (batchResult.totalCreated > 0) {
-        <i class="pi pi-exclamation-triangle text-warning" style="font-size: 3rem"></i>
+        <i class="fa-solid fa-triangle-exclamation text-warning" style="font-size: 3rem"></i>
         <h5 class="text-warning mt-2">
           Résultat partiel : {{ batchResult.totalCreated }} créé(s), {{ batchResult.totalErrors }} erreur(s)
         </h5>
       } @else {
-        <i class="pi pi-times-circle text-danger" style="font-size: 3rem"></i>
+        <i class="fa-solid fa-circle-xmark text-danger" style="font-size: 3rem"></i>
         <h5 class="text-danger mt-2">Aucun retour créé</h5>
       }
     </div>
@@ -126,16 +126,16 @@
 <!-- Modal footer -->
 <div class="modal-footer">
   @if (!result()) {
-    <app-button (clicked)="close()" label="Annuler" icon="pi pi-times" severity="secondary" [outlined]="true" />
+    <app-button (clicked)="close()" label="Annuler" icon="fa-solid fa-xmark" severity="secondary" [outlined]="true" />
     <app-button
       (clicked)="save()"
       label="Créer les retours"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       severity="success"
       [disabled]="!canSave()"
       [loading]="isSaving()"
     />
   } @else {
-    <app-button (clicked)="close()" label="Fermer" icon="pi pi-times" severity="secondary" />
+    <app-button (clicked)="close()" label="Fermer" icon="fa-solid fa-xmark" severity="secondary" />
   }
 </div>

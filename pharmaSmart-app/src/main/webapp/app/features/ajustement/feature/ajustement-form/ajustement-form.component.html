@@ -7,7 +7,7 @@
         [rounded]="true"
         [text]="true"
         class="back-button"
-        icon="pi pi-arrow-left"
+        icon="fa-solid fa-arrow-left"
         ngbTooltip="Retour à l'historique"
       />
       <div class="page-title">
@@ -21,7 +21,7 @@
         (clicked)="openFinaliseModal()"
         [disabled]="!facade.hasLines() || facade.isSaving()"
         [loading]="facade.isSaving()"
-        icon="pi pi-lock"
+        icon="fa-solid fa-lock"
         label="Clôturer"
         ngbTooltip="Valider et appliquer les mouvements de stock"
         placement="bottom"
@@ -34,7 +34,7 @@
   <!-- ── ORDER LINE SELECTION SECTION ─────────────────────────────────── -->
   <div class="order-search-section">
     <div class="search-section-header">
-      <i class="pi pi-sliders-h"></i>
+      <i class="fa-solid fa-sliders"></i>
       <span>Saisie de l'ajustement</span>
     </div>
 
@@ -88,15 +88,15 @@
           (ngModelChange)="qty.set($event ?? 0)"
           [ngModel]="qty()"
           [showButtons]="true"
-          decrementButtonIcon="pi pi-minus"
-          incrementButtonIcon="pi pi-plus"
+          decrementButtonIcon="fa-solid fa-minus"
+          incrementButtonIcon="fa-solid fa-plus"
           placeholder="Qté (±)"
         />
         <app-button
           (clicked)="onAddLine()"
           [loading]="facade.isSaving()"
           ariaLabel="Ajouter la ligne"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           ngbTooltip="Ajouter la ligne"
           severity="primary"
         />
@@ -108,7 +108,7 @@
       <div class="order-meta">
         <!-- CIP -->
         <div class="meta-item">
-          <i class="pi pi-barcode"></i>
+          <i class="fa-solid fa-barcode"></i>
           <span
             >CIP : <strong>{{ produitSearch()?.fournisseurProduit?.codeCip ?? '–' }}</strong></span
           >
@@ -116,7 +116,7 @@
 
         <!-- Stock actuel -->
         <div [class.low-stock]="facade.stockActuel() < 10" class="meta-item">
-          <i class="pi pi-database"></i>
+          <i class="fa-solid fa-database"></i>
           <span>
             {{ selectedStorage?.type === 'SAFETY_STOCK' ? 'Réserve' : 'Rayon' }} :
             <strong>{{ facade.stockActuel() | number }}</strong>
@@ -126,13 +126,13 @@
         <!-- Stock après -->
         @if (qty() !== 0) {
           <div [class.low-stock]="stockAfter < 0" class="meta-item">
-            <i class="pi pi-arrow-right"></i>
+            <i class="fa-solid fa-arrow-right"></i>
             <span>
               Après :
               <strong [class.text-danger]="stockAfter < 0">{{ stockAfter | number }}</strong>
             </span>
             @if (stockAfter < 0) {
-              <span class="meta-warn"> <i class="pi pi-exclamation-triangle"></i> Stock insuffisant </span>
+              <span class="meta-warn"> <i class="fa-solid fa-triangle-exclamation"></i> Stock insuffisant </span>
             }
           </div>
         }
@@ -140,7 +140,7 @@
         <!-- Lot (entrée + gestion lot) -->
         @if (lotVisible) {
           <div class="meta-item meta-item--lot">
-            <i class="pi pi-tag"></i>
+            <i class="fa-solid fa-tag"></i>
             <app-select-search
               [(ngModel)]="selectedLot"
               [clearable]="true"
@@ -154,14 +154,14 @@
             <ng-template #lotOption let-lot>
               <div class="lot-option">
                 <div class="lot-option-main">
-                  <i class="pi pi-tag"></i>
+                  <i class="fa-solid fa-tag"></i>
                   <span class="lot-num">{{ lot.numLot }}</span>
                 </div>
                 <div class="lot-option-meta">
                   @if (lot.expiryDate) {
-                    <span class="lot-exp"> <i class="pi pi-calendar"></i> {{ lot.expiryDate | date: 'dd/MM/yyyy' }} </span>
+                    <span class="lot-exp"> <i class="fa-solid fa-calendar"></i> {{ lot.expiryDate | date: 'dd/MM/yyyy' }} </span>
                   }
-                  <span class="lot-qty"> <i class="pi pi-box"></i> {{ lot.quantity | number }} u. </span>
+                  <span class="lot-qty"> <i class="fa-solid fa-box"></i> {{ lot.quantity | number }} u. </span>
                 </div>
               </div>
             </ng-template>

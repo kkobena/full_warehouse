@@ -4,7 +4,7 @@
     <div class="panel-header">
       <div class="d-flex gap-2 align-items-center flex-wrap">
         <app-button
-          icon="pi pi-arrow-left"
+          icon="fa-solid fa-arrow-left"
           label="Retour à la liste"
           severity="primary"
           size="small"
@@ -17,17 +17,17 @@
           <span class="detail-title">{{ bed().receiptReference }}</span>
           <app-badge [label]="getStatutLabel(bed().orderStatus)" [severity]="getStatutSeverity(bed().orderStatus)" />
           @if (bed().motifBed) {
-            <span class="bed-meta-motif"> <i class="pi pi-tag me-1"></i>{{ getMotifLabel(bed().motifBed) }} </span>
+            <span class="bed-meta-motif"> <i class="fa-solid fa-tag me-1"></i>{{ getMotifLabel(bed().motifBed) }} </span>
           }
           @if (bed().commentaireBed) {
-            <span class="bed-meta-info"> <i class="pi pi-comment me-1"></i>{{ bed().commentaireBed }} </span>
+            <span class="bed-meta-info"> <i class="fa-solid fa-comment me-1"></i>{{ bed().commentaireBed }} </span>
           }
         }
       </div>
       <div class="ms-auto d-flex gap-2 align-items-center">
         @if (!isNew() && isBrouillon()) {
           <app-button
-            icon="pi pi-check-circle"
+            icon="fa-solid fa-circle-check"
             label="Valider le BED"
             severity="success"
             size="small"
@@ -62,7 +62,7 @@
                 min="1"
               />
               <app-button
-                icon="pi pi-plus"
+                icon="fa-solid fa-plus"
                 severity="primary"
                 type="button"
                 [loading]="addingLigne()"
@@ -76,16 +76,16 @@
         @if (selectedProduit()) {
           <div class="produit-meta">
             <span class="meta-item">
-              <i class="pi pi-barcode"></i>
+              <i class="fa-solid fa-barcode"></i>
               {{ selectedProduit()?.fournisseurProduit?.codeCip }}
             </span>
             <span class="meta-item">
-              <i class="pi pi-tag"></i>
+              <i class="fa-solid fa-tag"></i>
               {{ selectedProduit()?.regularUnitPrice | devise }}
             </span>
             @if (selectedProduit()?.totalQuantity !== undefined) {
               <span class="meta-item" [class.low-stock]="selectedProduit()!.totalQuantity! < 10">
-                <i class="pi pi-database"></i>
+                <i class="fa-solid fa-database"></i>
                 Stock : {{ selectedProduit()?.totalQuantity | number }}
               </span>
             }
@@ -126,7 +126,7 @@
               />
             } @else {
               <div class="grid-empty-state">
-                <i class="pi pi-inbox"></i>
+                <i class="fa-solid fa-inbox"></i>
                 <span>Aucune ligne — recherchez et ajoutez un produit</span>
               </div>
             }

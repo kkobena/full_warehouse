@@ -108,13 +108,13 @@ export class ProduitHomeComponent implements OnInit {
   protected importMenuItems: AppSplitButtonItem[] = [
     {
       label: 'Nouvelle installation',
-      icon: 'pi pi-file-excel',
+      icon: 'fa-solid fa-file-excel',
       command: () => this.onImport('NOUVELLE_INSTALLATION'),
     },
-    { label: 'Basculement', icon: 'pi pi-filter', command: () => this.onImport('BASCULEMENT') },
+    { label: 'Basculement', icon: 'fa-solid fa-filter', command: () => this.onImport('BASCULEMENT') },
     {
       label: 'Basculement prestige',
-      icon: 'pi pi-file',
+      icon: 'fa-solid fa-file',
       command: () => this.onImport('BASCULEMENT_PRESTIGE'),
     },
   ];

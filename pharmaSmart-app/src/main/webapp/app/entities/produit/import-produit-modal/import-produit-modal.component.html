@@ -22,12 +22,12 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" class="mr-2" icon="pi pi-times" label="Fermer" severity="secondary" type="button" />
+  <app-button (clicked)="cancel()" class="mr-2" icon="fa-solid fa-xmark" label="Fermer" severity="secondary" type="button" />
 
   <app-button
     (clicked)="onUpload()"
     [disabled]="!isFileUploadValid || isSaving()"
-    icon="pi pi-upload"
+    icon="fa-solid fa-upload"
     label="Enregistrer"
     severity="primary"
     type="submit"

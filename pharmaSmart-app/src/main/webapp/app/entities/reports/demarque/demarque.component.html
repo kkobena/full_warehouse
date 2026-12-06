@@ -1,5 +1,5 @@
 <!-- Toolbar -->
-<app-toolbar [code]="navCode()" icon="pi pi-minus-circle" title="Démarque &amp; Ajustements de Stock">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-circle-minus" title="Démarque &amp; Ajustements de Stock">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters">
       <pharma-date-picker label="Du" id="dem-from" [ngModel]="fromStruct()" (ngModelChange)="fromDate.set(structToDate($event))" />
@@ -11,7 +11,7 @@
     <div>
       <app-button
         type="button"
-        icon="pi pi-search"
+        icon="fa-solid fa-magnifying-glass"
         label="Rechercher"
         [loading]="isLoading()"
         [raised]="true"
@@ -26,7 +26,7 @@
 <!-- Loading -->
 @if (isLoading()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+    <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
   </div>
 }
 
@@ -35,7 +35,7 @@
   <app-kpi-strip stripClass="mt-2 mb-3">
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-minus-circle"
+      icon="fa-solid fa-circle-minus"
       iconClass="text-danger"
       label="Valeur perdue"
       info="Quantités sorties par ajustement négatif, valorisées au coût d'achat courant du produit — non à celui du jour de la sortie."
@@ -47,7 +47,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-box"
+      icon="fa-solid fa-box"
       iconClass="text-warning"
       label="Quantité perdue"
       info="Unités retirées du stock par ces ajustements. Seules les sorties sont comptées : une entrée d'ajustement ne vient pas en déduction."
@@ -57,7 +57,7 @@
       <ng-container ngProjectAs="[kpiSub]">unités sorties du stock</ng-container>
     </app-kpi-item>
     <app-kpi-item
-      icon="pi pi-file-edit"
+      icon="fa-solid fa-file-pen"
       iconClass="text-secondary"
       label="Ajustements"
       info="Nombre de bons d'ajustement clôturés comportant au moins une sortie sur la période. Un bon en cours de saisie n'y figure pas."
@@ -75,7 +75,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-chart-pie text-danger"></i>
+              <i class="fa-solid fa-chart-pie text-danger"></i>
               Répartition par motif
             </h5>
           </div>
@@ -137,7 +137,7 @@
             <tr>
               <td colspan="5" class="pharma-empty-message">
                 <div class="pharma-empty-content">
-                  <i class="pi pi-inbox" style="font-size: 2rem"></i>
+                  <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
                   <p class="mt-2 mb-0">Aucune démarque sur cette période</p>
                 </div>
               </td>
@@ -152,7 +152,7 @@
 @if (!isLoading() && !kpi()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 200px">
     <div class="pharma-empty-content">
-      <i class="pi pi-inbox" style="font-size: 2.5rem"></i>
+      <i class="fa-solid fa-inbox" style="font-size: 2.5rem"></i>
       <p class="mt-2 mb-0 text-muted">Aucune donnée disponible pour cette période</p>
     </div>
   </div>

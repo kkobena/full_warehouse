@@ -10,7 +10,7 @@
           (clicked)="add()"
           severity="info"
           [raised]="true"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           label="Ajouter un nouveau lot"
           type="button"
         ></app-button>
@@ -45,7 +45,7 @@
               <app-button
                 (clicked)="edit(elRow)"
                 class="mr-2"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 ngbTooltip="Editer"
                 severity="success"
                 [text]="true"
@@ -55,7 +55,7 @@
               <app-button
                 [text]="true"
                 (clicked)="delete(elRow)"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 severity="warn"
                 [rounded]="true"
                 type="submit"
@@ -72,5 +72,5 @@
   </app-card>
 </div>
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" icon="pi pi-times" label="Fermer" [raised]="true" severity="secondary" type="button"></app-button>
+  <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Fermer" [raised]="true" severity="secondary" type="button"></app-button>
 </div>

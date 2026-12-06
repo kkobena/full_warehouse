@@ -6,7 +6,7 @@
       <span class="section-label">Fournisseurs supplémentaires</span>
     </div>
     <app-button
-      icon="pi pi-plus"
+      icon="fa-solid fa-plus"
       label="Ajouter un fournisseur"
       [outlined]="true"
       severity="primary"
@@ -23,7 +23,7 @@
       </div>
       @if (!isPrixValid(row)) {
         <div class="alert alert-warning alert-sm d-flex align-items-center mb-2">
-          <i class="pi pi-exclamation-triangle me-2"></i>
+          <i class="fa-solid fa-triangle-exclamation me-2"></i>
           Le prix d'achat doit être inférieur au prix de vente.
         </div>
       }
@@ -83,7 +83,7 @@
         </div>
         <div class="supplier-row-actions">
           <app-button
-            icon="pi pi-trash"
+            icon="fa-solid fa-trash"
             severity="danger"
             [text]="true"
             [rounded]="true"
@@ -98,7 +98,7 @@
 
   @if (rows.length === 0) {
     <div class="pharma-empty-content text-center py-3">
-      <i class="pi pi-truck fs-2 text-muted d-block mb-2"></i>
+      <i class="fa-solid fa-truck fs-2 text-muted d-block mb-2"></i>
       <p class="mb-0 text-muted">Aucun fournisseur supplémentaire — cliquez sur <strong>Ajouter</strong> pour en rattacher un.</p>
     </div>
   }

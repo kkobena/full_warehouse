@@ -3,7 +3,7 @@ export interface INavNode {
   id: number;
   code: string; // clé métier unique ex: "commande"
   libelle: string; // label affiché
-  icon?: string; // "pi pi-send" (PrimeIcons)
+  icon?: string; // "fa-solid fa-paper-plane" (PrimeIcons)
   /** Titre de la barre d'outils de l'écran, quand il diffère du libellé du menu. */
   titreLong?: string;
   routerLink?: string; // "/commande"

@@ -83,12 +83,12 @@
   </app-card>
 </div>
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" class="p-mr-2" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+  <app-button (clicked)="cancel()" class="p-mr-2" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
   <app-button
     (clicked)="onSave()"
     [disabled]="selectedProduits.length === 0 || isSaving()"
     class="p-mr-2"
-    icon="pi pi-check"
+    icon="fa-solid fa-check"
     label="Enregistrer"
     severity="primary"
   />

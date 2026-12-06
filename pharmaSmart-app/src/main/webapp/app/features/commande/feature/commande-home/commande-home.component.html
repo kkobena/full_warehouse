@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-lg-10 col-xl-10 col-xxl-10 col-md-9 col-sm-8"
-  icon="pi pi-box"
+  icon="fa-solid fa-box"
   menuColumnClass="col-lg-2 col-xl-2 col-xxl-2 col-md-3 col-sm-4"
   title="Achats &amp; Approvisionnements"
 >
@@ -20,7 +20,12 @@
     @if (showDashboard()) {
       <ng-container ngbNavItem="DASHBOARD">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link [arrow]="false" code="commande.dashboard" fallbackIcon="pi pi-th-large" fallbackLabel="Tableau de bord" />
+          <app-nav-section-link
+            [arrow]="false"
+            code="commande.dashboard"
+            fallbackIcon="fa-solid fa-table-cells-large"
+            fallbackLabel="Tableau de bord"
+          />
           @if (alertBadgeService.urgentCount() > 0) {
             <span class="badge rounded-pill bg-danger sidebar-nav-badge ms-auto">
               {{ alertBadgeService.urgentCount() > 99 ? '99+' : alertBadgeService.urgentCount() }}
@@ -45,7 +50,7 @@
           <app-nav-section-link
             [arrow]="false"
             code="commande.suggestions"
-            fallbackIcon="pi pi-lightbulb"
+            fallbackIcon="fa-solid fa-lightbulb"
             fallbackLabel="Commandes &amp; Réceptions"
           />
           @if (alertBadgeService.ruptureCount() > 0) {
@@ -69,7 +74,11 @@
     @if (showRepartitionStock()) {
       <ng-container ngbNavItem="REPARTITION_STOCK">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="commande.repartition-stock" fallbackIcon="pi pi-sync" fallbackLabel="Répartition &amp; Transferts" />
+          <app-nav-section-link
+            code="commande.repartition-stock"
+            fallbackIcon="fa-solid fa-arrows-rotate"
+            fallbackLabel="Répartition &amp; Transferts"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -85,7 +94,11 @@
     @if (showRetourFournisseur()) {
       <ng-container ngbNavItem="RETOUR_FOURNISSEUR">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="commande.retour-fournisseur" fallbackIcon="pi pi-replay" fallbackLabel="Retours fournisseurs" />
+          <app-nav-section-link
+            code="commande.retour-fournisseur"
+            fallbackIcon="fa-solid fa-rotate-left"
+            fallbackLabel="Retours fournisseurs"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -101,7 +114,7 @@
     @if (showBed()) {
       <ng-container ngbNavItem="BED">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="commande.bed" fallbackIcon="pi pi-file-plus" fallbackLabel="Bons d'Entrée Diverses" />
+          <app-nav-section-link code="commande.bed" fallbackIcon="fa-solid fa-file-circle-plus" fallbackLabel="Bons d'Entrée Diverses" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {

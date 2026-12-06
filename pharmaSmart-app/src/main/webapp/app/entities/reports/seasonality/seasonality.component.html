@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-chart-line" title="Saisonnalité du Chiffre d'Affaires">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-chart-line" title="Saisonnalité du Chiffre d'Affaires">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker (ngModelChange)="fromDate.set(structToDate($event))" [ngModel]="fromStruct()" id="seas-from" label="Du" />
@@ -13,7 +13,7 @@
           (clicked)="load()"
           [loading]="isLoading()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           severity="info"
           size="small"
@@ -26,7 +26,7 @@
   <!-- Loading -->
   @if (isLoading()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-      <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
     </div>
   }
 
@@ -36,7 +36,7 @@
       <app-kpi-item
         [accent]="'primary'"
         [value]="formatCurrency(totalCA())"
-        icon="pi pi-chart-bar"
+        icon="fa-solid fa-chart-bar"
         iconClass="text-primary"
         label="CA Période"
         info="Cumul des mois affichés dans le tableau, et leur nombre. Ce n'est pas le CA d'une année entière mais celui de la fenêtre choisie."
@@ -47,7 +47,7 @@
       </app-kpi-item>
       <app-kpi-item
         [value]="formatCurrency(totalPrev())"
-        icon="pi pi-history"
+        icon="fa-solid fa-clock-rotate-left"
         iconClass="text-secondary"
         label="CA Période préc."
         info="Les mêmes mois, un an plus tôt : la comparaison porte sur une durée identique, mois par mois."
@@ -56,7 +56,7 @@
         <ng-container ngProjectAs="[kpiSub]">même durée N-1</ng-container>
       </app-kpi-item>
       <app-kpi-item
-        [icon]="'pi ' + evoIcon(totalEvo()) + ' ' + evoClass(totalEvo())"
+        [icon]="'fa-solid ' + evoIcon(totalEvo()) + ' ' + evoClass(totalEvo())"
         [valueClass]="evoClass(totalEvo())"
         label="Évolution"
         info="Variation du cumul de la période face à celui de l'année précédente. Non calculable — affichée à zéro — quand la période précédente n'a rien vendu."
@@ -70,7 +70,7 @@
     <div class="card data-card mb-3">
       <div class="card-header">
         <h5 class="card-title">
-          <i class="pi pi-chart-bar text-primary"></i>
+          <i class="fa-solid fa-chart-bar text-primary"></i>
           Évolution mensuelle du CA
         </h5>
       </div>
@@ -101,7 +101,7 @@
             <td class="text-end">{{ formatNumber(row.transactions) }}</td>
             <td class="text-end">
               <span class="{{ evoClass(row.evolution) }} fw-semibold">
-                <i class="pi {{ evoIcon(row.evolution) }} me-1" style="font-size: 0.75rem"></i>
+                <i class="fa-solid {{ evoIcon(row.evolution) }} me-1" style="font-size: 0.75rem"></i>
                 {{ row.evolution > 0 ? '+' : '' }}{{ row.evolution }} %
               </span>
             </td>
@@ -120,7 +120,7 @@
           <tr>
             <td class="pharma-empty-message" colspan="5">
               <div class="pharma-empty-content">
-                <i class="pi pi-inbox" style="font-size: 2rem"></i>
+                <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
                 <p class="mt-2 mb-0">Aucune donnée sur cette période</p>
               </div>
             </td>
@@ -133,7 +133,7 @@
   @if (!isLoading() && !chartConfig()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 200px">
       <div class="pharma-empty-content">
-        <i class="pi pi-inbox" style="font-size: 2.5rem"></i>
+        <i class="fa-solid fa-inbox" style="font-size: 2.5rem"></i>
         <p class="mt-2 mb-0 text-muted">Aucune donnée disponible pour cette période</p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 <div [class.sans-marge-haute]="sansMargeHaute()" class="product-search-section">
   <div class="search-section-header">
-    <i class="pi pi-search"></i>
+    <i class="fa-solid fa-magnifying-glass"></i>
     <span>Recherche de produit</span>
     <app-touche touche="F2" />
   </div>
@@ -42,7 +42,7 @@
           (clicked)="ajouterQuantite()"
           [disabled]="quantityIsDisabled()"
           ariaLabel="Ajouter au panier"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           ngbTooltip="Ajouter au panier (F5)"
           raccourci="F5"
           severity="primary"
@@ -51,7 +51,7 @@
       <!-- Avant l'ajout : la quantité tapée dépasse le stock rayon (le forçage reste possible à l'ajout) -->
       @if (depasseStock()) {
         <small class="stock-alerte" role="status">
-          <i aria-hidden="true" class="pi pi-exclamation-triangle"></i>
+          <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
           Stock rayon : {{ selectedProduct()?.totalQuantity }} — la quantité saisie le dépasse
         </small>
       }
@@ -59,7 +59,7 @@
 
     @if (rechercheBloquee()) {
       <div class="client-requis" data-testid="client-requis" role="status">
-        <i aria-hidden="true" class="pi pi-user-plus"></i>
+        <i aria-hidden="true" class="fa-solid fa-user-plus"></i>
         <span>{{ customerRequiredMessage() }}</span>
       </div>
     }
@@ -69,14 +69,14 @@
       <div class="product-meta">
         @if (showStock()) {
           <div [class.low-stock]="(selectedProduct()?.totalQuantity || 0) < 10" class="meta-item">
-            <i class="pi pi-database"></i>
+            <i class="fa-solid fa-database"></i>
             <span
               >Rayon: <strong>{{ selectedProduct()?.totalQuantity | number }}</strong></span
             >
           </div>
           @if ((selectedProduct()?.reserveQuantity || 0) > 0) {
             <div class="meta-item">
-              <i class="pi pi-box"></i>
+              <i class="fa-solid fa-box"></i>
               <span
                 >Réserve: <strong>{{ selectedProduct()?.reserveQuantity | number }}</strong></span
               >
@@ -84,7 +84,7 @@
           }
         }
         <div class="meta-item price-display">
-          <i class="pi pi-tag"></i>
+          <i class="fa-solid fa-tag"></i>
           <span
             >Prix: <strong>{{ selectedProduct()?.regularUnitPrice | devise }}</strong></span
           >
@@ -95,14 +95,14 @@
             (clicked)="chercherEquivalents()"
             [outlined]="true"
             ariaLabel="Voir les équivalents disponibles"
-            icon="pi pi-sync"
+            icon="fa-solid fa-arrows-rotate"
             label="Équivalents"
             severity="warn"
           />
         }
         @for (rayon of selectedProduct()?.rayons || []; track rayon.code) {
           <div class="meta-item">
-            <i class="pi pi-map-marker"></i>
+            <i class="fa-solid fa-location-pin"></i>
             <span>{{ rayon.libelle }}</span>
           </div>
         }

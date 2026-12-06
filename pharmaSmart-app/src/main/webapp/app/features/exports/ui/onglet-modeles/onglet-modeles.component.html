@@ -1,7 +1,7 @@
 <section aria-labelledby="titreModeles">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
     <h2 class="fs-6 fw-semibold mb-0" id="titreModeles">Modèles d'export</h2>
-    <app-button (clicked)="ouvrir(null)" icon="pi pi-plus" label="Nouveau modèle" size="small" />
+    <app-button (clicked)="ouvrir(null)" icon="fa-solid fa-plus" label="Nouveau modèle" size="small" />
   </div>
   <app-data-table
     [loading]="modeles.isLoading()"
@@ -43,7 +43,7 @@
               [ariaLabel]="'Exporter maintenant : ' + modele.libelle"
               [iconOnly]="true"
               [text]="true"
-              icon="pi pi-play"
+              icon="fa-solid fa-play"
               size="small"
               title="Exporter maintenant"
             />
@@ -53,7 +53,7 @@
                 [ariaLabel]="'Modifier ' + modele.libelle"
                 [iconOnly]="true"
                 [text]="true"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 size="small"
                 title="Modifier"
               />
@@ -62,7 +62,7 @@
                 [ariaLabel]="'Supprimer ' + modele.libelle"
                 [iconOnly]="true"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 severity="danger"
                 size="small"
                 title="Supprimer"

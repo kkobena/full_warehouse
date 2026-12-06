@@ -4,14 +4,14 @@
       <app-toolbar title="Formes de produits">
         <ng-container ngProjectAs="[toolbarFilters]">
           <div class="pharma-search-input">
-            <app-icon-field [overlay]="true" icon="pi pi-search">
+            <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
               <input (keyup.enter)="search($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
             </app-icon-field>
           </div>
         </ng-container>
         <ng-container ngProjectAs="[toolbarActions]">
           <div class="pharma-button-group">
-            <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-plus" label="Nouveau" severity="primary" />
+            <app-button (clicked)="addNewEntity()" [raised]="true" icon="fa-solid fa-plus" label="Nouveau" severity="primary" />
           </div>
         </ng-container>
       </app-toolbar>
@@ -49,7 +49,7 @@
                     [rounded]="true"
                     [text]="true"
                     ariaLabel="Modifier"
-                    icon="pi pi-pencil"
+                    icon="fa-solid fa-pencil"
                     ngbTooltip="Modifier"
                     severity="success"
                   />
@@ -60,7 +60,7 @@
                     [rounded]="true"
                     [text]="true"
                     ariaLabel="Supprimer"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer"
                     severity="danger"
                   />

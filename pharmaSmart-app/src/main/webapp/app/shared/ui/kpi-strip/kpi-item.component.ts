@@ -16,7 +16,7 @@ import { AppKpiAccent } from './kpi-strip.component';
  * « Attribute kpiSub is not allowed here » sur chaque usage.
  *
  * @example
- * <app-kpi-item [accent]="'success'" icon="pi pi-percentage" iconClass="text-success"
+ * <app-kpi-item [accent]="'success'" icon="fa-solid fa-percent" iconClass="text-success"
  *               label="Marge brute" [value]="marge | number" valueClass="text-success">
  *   <ng-container ngProjectAs="[kpiSub]">{{ taux | number:'1.1-1' }} %</ng-container>
  * </app-kpi-item>
@@ -55,7 +55,7 @@ import { AppKpiAccent } from './kpi-strip.component';
             placement="bottom"
             type="button"
           >
-            <i aria-hidden="true" class="pi pi-info-circle"></i>
+            <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
           </button>
         }
       </span>
@@ -96,7 +96,7 @@ export class KpiItemComponent {
    */
   readonly suffix = input<string>('');
 
-  /** Classe d'icône, ex. `pi pi-shopping-cart`. */
+  /** Classe d'icône, ex. `fa-solid fa-cart-shopping`. */
   readonly icon = input<string>('');
 
   /** Couleur de l'icône, ex. `text-primary`, ou une classe utilitaire du projet. */

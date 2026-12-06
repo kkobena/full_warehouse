@@ -4,7 +4,7 @@
        (bouton « Changer d'assuré ») pour libérer la hauteur de l'écran -->
   @if (showSearch()) {
     <div appPastilleAlt="C" class="search-section">
-      <app-icon-field icon="pi pi-search" [overlay]="true" class="search-input-wrapper">
+      <app-icon-field icon="fa-solid fa-magnifying-glass" [overlay]="true" class="search-input-wrapper">
         <input
           #searchInput
           (keydown.enter)="load()"
@@ -28,7 +28,7 @@
         <div class="data-card assured-card">
           <div class="card-header">
             <div class="header-title">
-              <i class="pi pi-user-shield"></i>
+              <i class="fa-solid fa-user-shield"></i>
               <span>Assuré</span>
             </div>
             <div class="d-flex align-items-center gap-1" role="group">
@@ -38,7 +38,7 @@
                   (clicked)="ouvrirRecherche()"
                   ariaLabel="Changer d'assuré"
                   ngbTooltip="Changer d'assuré"
-                  icon="pi pi-search"
+                  icon="fa-solid fa-magnifying-glass"
                   severity="secondary"
                   size="small"
                   [rounded]="true"
@@ -50,7 +50,7 @@
                 (clicked)="voirFiche()"
                 ariaLabel="Voir la fiche client"
                 ngbTooltip="Voir la fiche client (Alt+V)"
-                icon="pi pi-id-card"
+                icon="fa-solid fa-id-card"
                 severity="primary"
                 size="small"
                 [rounded]="true"
@@ -64,7 +64,7 @@
                   (clicked)="loadAyantDoitsClick()"
                   ariaLabel="Ajouter un ayant droit"
                   ngbTooltip="Ajouter un ayant droit (Alt+A)"
-                  icon="pi pi-user-plus"
+                  icon="fa-solid fa-user-plus"
                   severity="success"
                   size="small"
                   [rounded]="true"
@@ -77,7 +77,7 @@
                 ariaLabel="Modifier les infos du client"
                 placement="top"
                 ngbTooltip="Modifier les infos du client"
-                icon="pi pi-user-edit"
+                icon="fa-solid fa-user-pen"
                 severity="info"
                 size="small"
                 [rounded]="true"
@@ -106,7 +106,7 @@
           <div class="data-card ayant-droit-card">
             <div class="card-header">
               <div class="header-title">
-                <i class="pi pi-users"></i>
+                <i class="fa-solid fa-users"></i>
                 <span>Ayant droit</span>
               </div>
               <div class="d-flex align-items-center gap-1" role="group">
@@ -114,7 +114,7 @@
                   [outlined]="true"
                   (clicked)="editAyantDroitClick()"
                   ariaLabel="Modifier les infos de l'ayant droit"
-                  icon="pi pi-user-edit"
+                  icon="fa-solid fa-user-pen"
                   [rounded]="true"
                   size="small"
                   severity="info"
@@ -125,7 +125,7 @@
                   appPastilleAlt="A"
                   (clicked)="loadAyantDoitsClick()"
                   ariaLabel="Choisir un autre ayant droit"
-                  icon="pi pi-users"
+                  icon="fa-solid fa-users"
                   [rounded]="true"
                   size="small"
                   severity="primary"
@@ -135,7 +135,7 @@
                   [outlined]="true"
                   (clicked)="assureBeneficiaireClick()"
                   ariaLabel="L'assuré est le bénéficiaire"
-                  icon="pi pi-undo"
+                  icon="fa-solid fa-arrow-rotate-left"
                   [rounded]="true"
                   size="small"
                   severity="warn"
@@ -179,14 +179,14 @@
             </div>
             @if (carteExpiree(tp.dateFinValidite)) {
               <div class="text-danger small fw-semibold px-2 pb-1">
-                <i class="pi pi-exclamation-triangle me-1"></i>Carte expirée le {{ tp.dateFinValidite | date: 'dd/MM/yyyy' }}
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>Carte expirée le {{ tp.dateFinValidite | date: 'dd/MM/yyyy' }}
               </div>
             }
 
             <div class="tp-input-section">
               <div class="input-group input-group-sm">
                 <span class="input-group-text">
-                  <i class="pi pi-ticket"></i>
+                  <i class="fa-solid fa-ticket"></i>
                   <span>Bon</span>
                 </span>
                 <input
@@ -206,7 +206,7 @@
                     [outlined]="true"
                     (clicked)="onRemoveTiersPayant(tp)"
                     ariaLabel="Supprimer ce tiers payant"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer ce tiers payant"
                     placement="top"
                     severity="danger"
@@ -219,7 +219,7 @@
                     [outlined]="true"
                     (clicked)="onAddComplementaire()"
                     ariaLabel="Ajouter un tiers payant complémentaire"
-                    icon="pi pi-plus"
+                    icon="fa-solid fa-plus"
                     ngbTooltip="Ajouter un tiers payant complémentaire"
                     placement="top"
                     severity="success"
@@ -236,7 +236,7 @@
 
     @if (plafondMessage()) {
       <div class="plafond-indicator mt-1" role="alert">
-        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <span>{{ plafondMessage() }}</span>
       </div>
     }

@@ -1,6 +1,6 @@
 <div class="container-fluid mt-1">
   <div class="pharma-smart-content p-1">
-    <app-toolbar [compact]="true" icon="pi pi-plus-circle" title="Ajout de lots périmés">
+    <app-toolbar [compact]="true" icon="fa-solid fa-circle-plus" title="Ajout de lots périmés">
       <ng-container ngProjectAs="[toolbarFilters]">
         <div class="pharma-toolbar-filters">
           <div class="pharma-product-search mr-1">
@@ -57,14 +57,14 @@
               [disabled]="data().length == 0 || isSaving()"
               [label]="'warehouseApp.buttons.closeAction' | translate"
               [raised]="true"
-              icon="pi pi-lock"
+              icon="fa-solid fa-lock"
               severity="secondary"
               [outlined]="true"
             ></app-button>
             <app-button
               (clicked)="goBack()"
               [label]="'warehouseApp.buttons.back' | translate"
-              icon="pi pi-arrow-left"
+              icon="fa-solid fa-arrow-left"
               severity="secondary"
               [text]="true"
             ></app-button>
@@ -88,7 +88,7 @@
         dataKey="id"
       >
         <ng-template #caption>
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input (input)="onSearch()" [(ngModel)]="searchTerm" class="form-control" placeholder="Rechercher..." type="text" />
           </app-icon-field>
         </ng-template>
@@ -160,7 +160,7 @@
                 [ngbTooltip]="'warehouseApp.buttons.delete' | translate"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 severity="danger"
               ></app-button>
             </td>

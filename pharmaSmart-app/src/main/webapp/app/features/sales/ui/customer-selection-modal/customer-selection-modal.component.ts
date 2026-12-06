@@ -15,7 +15,7 @@ import { CustomerSearchTableComponent } from '../customer-search-table/customer-
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <i class="pi pi-user" aria-hidden="true"></i>
+        <i class="fa-solid fa-user" aria-hidden="true"></i>
         {{ modalTitle }}
       </h4>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="cancel()"></button>
@@ -26,7 +26,7 @@ import { CustomerSearchTableComponent } from '../customer-search-table/customer-
     </div>
 
     <div class="modal-footer">
-      <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+      <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

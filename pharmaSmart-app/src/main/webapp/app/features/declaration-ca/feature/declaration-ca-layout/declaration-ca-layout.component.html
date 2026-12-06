@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-lg-9 col-xl-10 col-md-8 col-sm-7 pharma-smart-content p-1"
-  icon="pi pi-percentage"
+  icon="fa-solid fa-percent"
   menuColumnClass="col-lg-3 col-xl-2 col-md-4 col-sm-5"
   title="Retraitement du CA"
 >
@@ -19,7 +19,7 @@
     @if (showRayon()) {
       <ng-container ngbNavItem="exclusion-rayon">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="declaration-ca.exclusion-rayon" fallbackIcon="pi pi-th-large" fallbackLabel="Rayons" />
+          <app-nav-section-link code="declaration-ca.exclusion-rayon" fallbackIcon="fa-solid fa-table-cells-large" fallbackLabel="Rayons" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -32,7 +32,7 @@
             <app-skeleton height="240px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -46,7 +46,7 @@
     @if (showTiersPayant()) {
       <ng-container ngbNavItem="exclusion-tp">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="declaration-ca.exclusion-tp" fallbackIcon="pi pi-building" fallbackLabel="Tiers-payants" />
+          <app-nav-section-link code="declaration-ca.exclusion-tp" fallbackIcon="fa-solid fa-building" fallbackLabel="Tiers-payants" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -59,7 +59,7 @@
             <app-skeleton height="240px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -73,7 +73,7 @@
     @if (showParametres()) {
       <ng-container ngbNavItem="parametres">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="declaration-ca.parametres" fallbackIcon="pi pi-gift" fallbackLabel="Unités gratuites" />
+          <app-nav-section-link code="declaration-ca.parametres" fallbackIcon="fa-solid fa-gift" fallbackLabel="Unités gratuites" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -82,7 +82,7 @@
             <app-skeleton height="160px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -98,7 +98,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="declaration-ca.journal-tp"
-            fallbackIcon="pi pi-building"
+            fallbackIcon="fa-solid fa-building"
             fallbackLabel="Ventes tiers-payant exclues"
           />
         </a>
@@ -109,7 +109,7 @@
             <app-skeleton height="320px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -123,7 +123,7 @@
     @if (showJournalUg()) {
       <ng-container ngbNavItem="journal-ug">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="declaration-ca.journal-ug" fallbackIcon="pi pi-gift" fallbackLabel="Unités gratuites vendues" />
+          <app-nav-section-link code="declaration-ca.journal-ug" fallbackIcon="fa-solid fa-gift" fallbackLabel="Unités gratuites vendues" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -136,7 +136,7 @@
             <app-skeleton height="320px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -152,7 +152,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="declaration-ca.journal-rayon"
-            fallbackIcon="pi pi-th-large"
+            fallbackIcon="fa-solid fa-table-cells-large"
             fallbackLabel="Produits de rayons exclus"
           />
         </a>
@@ -167,7 +167,7 @@
             <app-skeleton height="320px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -181,7 +181,7 @@
     @if (showPonction()) {
       <ng-container ngbNavItem="ponction">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="declaration-ca.ponction" fallbackIcon="pi pi-percentage" fallbackLabel="Ponction" />
+          <app-nav-section-link code="declaration-ca.ponction" fallbackIcon="fa-solid fa-percent" fallbackLabel="Ponction" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -190,7 +190,7 @@
             <app-skeleton height="320px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -206,7 +206,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="declaration-ca.ponction-historique"
-            fallbackIcon="pi pi-history"
+            fallbackIcon="fa-solid fa-clock-rotate-left"
             fallbackLabel="Historique des ponctions"
           />
         </a>
@@ -217,7 +217,7 @@
             <app-skeleton height="240px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -233,7 +233,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="declaration-ca.balance-reelle"
-            fallbackIcon="pi pi-calculator"
+            fallbackIcon="fa-solid fa-calculator"
             fallbackLabel="Balance caisse réelle"
           />
         </a>
@@ -244,7 +244,7 @@
             <app-skeleton height="240px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -258,7 +258,11 @@
     @if (showTaxeReport()) {
       <ng-container ngbNavItem="taxe-report-reel">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="declaration-ca.taxe-report-reel" fallbackIcon="pi pi-file-pdf" fallbackLabel="Rapport TVA réel" />
+          <app-nav-section-link
+            code="declaration-ca.taxe-report-reel"
+            fallbackIcon="fa-solid fa-file-pdf"
+            fallbackLabel="Rapport TVA réel"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -267,7 +271,7 @@
             <app-skeleton height="240px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -283,7 +287,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="declaration-ca.tableau-pharmacien-reel"
-            fallbackIcon="pi pi-table"
+            fallbackIcon="fa-solid fa-table"
             fallbackLabel="Tableau pharmacien réel"
           />
         </a>
@@ -294,7 +298,7 @@
             <app-skeleton height="240px" width="100%" />
           } @error {
             <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-              <i class="pi pi-exclamation-triangle mt-1"></i>
+              <i class="fa-solid fa-triangle-exclamation mt-1"></i>
               <span>
                 Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le code de l'écran n'a pas été récupéré par
                 le navigateur.
@@ -310,7 +314,7 @@
             <ng-container ngbNavItem="audit">
               <a class="pharma-nav-vertical-link" ngbNavLink>
                 <app-nav-section-link code="declaration-ca.audit"
-                                      fallbackIcon="pi pi-shield"
+                                      fallbackIcon="fa-solid fa-shield"
                                       fallbackLabel="Contrôle de cohérence" />
               </a>
               <ng-template ngbNavContent>
@@ -320,7 +324,7 @@
                   <app-skeleton height="200px" width="100%" />
                 } @error {
                   <div class="alert alert-danger py-2 small d-flex align-items-start gap-2">
-                    <i class="pi pi-exclamation-triangle mt-1"></i>
+                    <i class="fa-solid fa-triangle-exclamation mt-1"></i>
                     <span>
                       Cet écran n'a pas pu être chargé. Rechargez la page ; si le problème persiste, le
                       code de l'écran n'a pas été récupéré par le navigateur.

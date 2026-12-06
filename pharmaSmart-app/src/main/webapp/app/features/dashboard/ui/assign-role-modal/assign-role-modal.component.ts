@@ -12,7 +12,7 @@ import { ButtonComponent, SelectComponent } from 'app/shared/ui';
   imports: [FormsModule, ButtonComponent, SelectComponent],
   template: `
     <div class="modal-header">
-      <h2 class="modal-title fs-5"><i class="pi pi-users me-2" aria-hidden="true"></i>Accueil d'un rôle</h2>
+      <h2 class="modal-title fs-5"><i class="fa-solid fa-users me-2" aria-hidden="true"></i>Accueil d'un rôle</h2>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="activeModal.dismiss()"></button>
     </div>
     <div class="modal-body d-flex flex-column gap-2">
@@ -35,7 +35,7 @@ import { ButtonComponent, SelectComponent } from 'app/shared/ui';
     </div>
     <div class="modal-footer">
       <app-button label="Annuler" severity="secondary" [text]="true" (clicked)="activeModal.dismiss()" />
-      <app-button label="Attribuer" icon="pi pi-check" [disabled]="!role()" (clicked)="activeModal.close(role())" />
+      <app-button label="Attribuer" icon="fa-solid fa-check" [disabled]="!role()" (clicked)="activeModal.close(role())" />
     </div>
   `,
   styleUrl: './assign-role-modal.component.scss',

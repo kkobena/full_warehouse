@@ -1,7 +1,7 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-warehouse" title="Ventes dépôt">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-warehouse" title="Ventes dépôt">
     <ng-container ngProjectAs="[toolbarFilters]">
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input (keyup.enter)="onSearch()" [(ngModel)]="search" class="form-control" placeholder="Référence..." type="text" />
       </app-icon-field>
 
@@ -11,11 +11,11 @@
     </ng-container>
 
     <ng-container ngProjectAs="[toolbarActions]">
-      <app-button (clicked)="loadPage(0)" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
+      <app-button (clicked)="loadPage(0)" [raised]="true" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" />
       <app-button
         [raised]="true"
         [routerLink]="['/sales-home/vente-depot']"
-        icon="pi pi-plus"
+        icon="fa-solid fa-plus"
         label="Nouvelle vente dépôt"
         severity="primary"
       />
@@ -24,12 +24,12 @@
   <app-card>
     <div class="journal-summary-bar">
       <div class="summary-item">
-        <i class="pi pi-list"></i>
+        <i class="fa-solid fa-list"></i>
         <span class="summary-label">Total :</span>
         <span class="summary-value">{{ totalItems() | number }}</span>
       </div>
       <div class="summary-item">
-        <i class="pi pi-wallet"></i>
+        <i class="fa-solid fa-wallet"></i>
         <span class="summary-label">CA page() courante :</span>
         <span class="summary-value">{{ totalAmount | number: '1.0-0' }} <span appDevise></span></span>
       </div>
@@ -69,7 +69,7 @@
             <td>
               <app-button
                 (clicked)="onRowToggle(sale, salesTable)"
-                [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                 [rounded]="true"
                 [text]="true"
                 type="button"
@@ -95,21 +95,21 @@
                   placement="left"
                   type="button"
                 >
-                  <i aria-hidden="true" class="pi pi-ellipsis-v"></i>
+                  <i aria-hidden="true" class="fa-solid fa-ellipsis-vertical"></i>
                 </button>
                 <div ngbDropdownMenu>
                   <button (click)="printSale(sale)" ngbDropdownItem type="button">
-                    <i class="pi pi-print me-2"></i>Imprimer le ticket
+                    <i class="fa-solid fa-print me-2"></i>Imprimer le ticket
                   </button>
                   <div class="dropdown-divider"></div>
                   <button (click)="exportWithFormat('csv', sale)" ngbDropdownItem type="button">
-                    <i class="pi pi-file me-2"></i>Exporter en CSV
+                    <i class="fa-solid fa-file me-2"></i>Exporter en CSV
                   </button>
                   <button (click)="exportWithFormat('excel', sale)" ngbDropdownItem type="button">
-                    <i class="pi pi-file-excel me-2"></i>Exporter en Excel
+                    <i class="fa-solid fa-file-excel me-2"></i>Exporter en Excel
                   </button>
                   <button (click)="printInvoice(sale)" ngbDropdownItem type="button">
-                    <i class="pi pi-file-pdf me-2"></i>Exporter en PDF
+                    <i class="fa-solid fa-file-pdf me-2"></i>Exporter en PDF
                   </button>
                 </div>
               </div>
@@ -123,7 +123,7 @@
                 <div class="activity-card activity-card-products">
                   <div class="activity-card-header">
                     <div class="activity-card-icon activity-card-icon-small">
-                      <i class="pi pi-list"></i>
+                      <i class="fa-solid fa-list"></i>
                     </div>
                     <div class="activity-card-header-content">
                       <h3 class="activity-card-title">Liste des produits</h3>

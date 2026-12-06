@@ -9,7 +9,7 @@ import { AppTableHost } from './table.types';
  * La ligne dépliée est rendue par le template `#expandedrow` de la table.
  *
  * @example
- * <app-button [appRowToggler]="client" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" [text]="true" />
+ * <app-button [appRowToggler]="client" [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'" [text]="true" />
  */
 @Directive({
   selector: '[appRowToggler]',

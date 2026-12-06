@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-xl-10 col-lg-10 col-md-9 col-sm-8"
-  icon="pi pi-wallet"
+  icon="fa-solid fa-wallet"
   menuColumnClass="col-lg-2 col-xl-2 col-xxl-2 col-md-3 col-sm-4"
   title="Finances"
 >
@@ -20,7 +20,7 @@
     @if (showDashboard()) {
       <ng-container ngbNavItem="dashboard">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="finances.dashboard" fallbackIcon="pi pi-home" fallbackLabel="Dashboard Financier" />
+          <app-nav-section-link code="finances.dashboard" fallbackIcon="fa-solid fa-house" fallbackLabel="Dashboard Financier" />
         </a>
         <ng-template ngbNavContent>
           <app-finances-dashboard (navigateToTab)="onNavigateToTab($event)" />
@@ -32,7 +32,11 @@
     @if (showComptesFournisseurs()) {
       <ng-container ngbNavItem="comptes-fournisseurs">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="finances.comptes-fournisseurs" fallbackIcon="pi pi-truck" fallbackLabel="Comptes fournisseurs" />
+          <app-nav-section-link
+            code="finances.comptes-fournisseurs"
+            fallbackIcon="fa-solid fa-truck"
+            fallbackLabel="Comptes fournisseurs"
+          />
         </a>
         <ng-template ngbNavContent>
           <app-comptes-fournisseurs navCode="finances.comptes-fournisseurs" />
@@ -44,7 +48,7 @@
     @if (showDeclarationTva()) {
       <ng-container ngbNavItem="declaration-tva">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="finances.declaration-tva" fallbackIcon="pi pi-percentage" fallbackLabel="Déclaration TVA" />
+          <app-nav-section-link code="finances.declaration-tva" fallbackIcon="fa-solid fa-percent" fallbackLabel="Déclaration TVA" />
         </a>
         <ng-template ngbNavContent>
           <app-declaration-tva navCode="finances.declaration-tva" />
@@ -56,7 +60,7 @@
     @if (showRemisesRfa()) {
       <ng-container ngbNavItem="remises-rfa">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="finances.remises-rfa" fallbackIcon="pi pi-tag" fallbackLabel="Remises &amp; RFA" />
+          <app-nav-section-link code="finances.remises-rfa" fallbackIcon="fa-solid fa-tag" fallbackLabel="Remises &amp; RFA" />
         </a>
         <ng-template ngbNavContent>
           <app-remises-rfa navCode="finances.remises-rfa" />
@@ -68,7 +72,7 @@
     @if (showExport()) {
       <ng-container ngbNavItem="export">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="finances.export" fallbackIcon="pi pi-download" fallbackLabel="Export comptable" />
+          <app-nav-section-link code="finances.export" fallbackIcon="fa-solid fa-download" fallbackLabel="Export comptable" />
         </a>
         <ng-template ngbNavContent>
           <app-export-comptable />

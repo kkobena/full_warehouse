@@ -5,14 +5,14 @@
     [collapsible]="true"
     [nav]="nav"
     contentColumnClass="col-xl-10 col-lg-10 col-md-10 col-sm-8 row"
-    icon="pi pi-building"
+    icon="fa-solid fa-building"
     menuColumnClass="col-xl-2 col-lg-2 col-md-2 col-sm-4"
     title="Tiers payants"
   >
     <div #nav="ngbNav" [(activeId)]="active" class="nav flex-column nav-pills" ngbNav orientation="vertical">
       <ng-container ngbNavItem="tiers-payant">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="tiers-payant.tiers-payant" fallbackIcon="pi pi-shield" fallbackLabel="Tiers payants" />
+          <app-nav-section-link code="tiers-payant.tiers-payant" fallbackIcon="fa-solid fa-shield" fallbackLabel="Tiers payants" />
         </a>
         <ng-template ngbNavContent>
           <app-tiers-payant navCode="tiers-payant.tiers-payant"></app-tiers-payant>
@@ -23,7 +23,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="tiers-payant.groupe-tiers-payant"
-            fallbackIcon="pi pi-users"
+            fallbackIcon="fa-solid fa-users"
             fallbackLabel="Groupe de tiers payants"
           />
         </a>

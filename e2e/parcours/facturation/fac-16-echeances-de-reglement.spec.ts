@@ -26,7 +26,7 @@ scenario('FAC-16', async ({ etape, page }) => {
 
   await etape(2, async () => {
     // Le détail d'un organisme : facture par facture, avec son échéance.
-    await lignes.first().locator('button:has(.pi-eye)').first().click();
+    await lignes.first().locator('button:has(.fa-eye)').first().click();
     await expect(contenu).toContainText('Échéance');
     await expect(contenu).toContainText('N° Facture');
   });

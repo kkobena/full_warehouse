@@ -1,8 +1,15 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-percentage" title="Liste des remises produits">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-percent" title="Liste des remises produits">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
-        <app-button (clicked)="onOpenRemiseForm()" [raised]="true" icon="pi pi-plus" label="Nouveau" severity="primary" type="button" />
+        <app-button
+          (clicked)="onOpenRemiseForm()"
+          [raised]="true"
+          icon="fa-solid fa-plus"
+          label="Nouveau"
+          severity="primary"
+          type="button"
+        />
       </div>
     </ng-container>
   </app-toolbar>
@@ -59,7 +66,7 @@
                   [rounded]="true"
                   [text]="true"
                   class="p-mr-1"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   ngbTooltip="Editer"
                   severity="success"
                   size="small"
@@ -71,7 +78,7 @@
                 (clicked)="delete(elRow)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ngbTooltip="Supprimer"
                 severity="danger"
                 size="small"

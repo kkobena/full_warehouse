@@ -21,15 +21,15 @@ export interface InlineLotSelection {
       <!-- Summary Header -->
       <div class="lot-summary-header" (click)="toggleExpanded()">
         <div class="d-flex align-items-center gap-2">
-          <i class="pi" [class.pi-chevron-right]="!isExpanded()" [class.pi-chevron-down]="isExpanded()"></i>
-          <i class="pi pi-tag text-primary"></i>
+          <i class="fa-solid" [class.fa-chevron-right]="!isExpanded()" [class.fa-chevron-down]="isExpanded()"></i>
+          <i class="fa-solid fa-tag text-primary"></i>
           <span class="fw-bold">{{ lots.length }} lot(s) disponible(s)</span>
         </div>
 
         @if (!isExpanded() && hasSelection()) {
           <div class="selection-preview">
             <span class="badge bg-success">
-              <i class="pi pi-check me-1"></i>
+              <i class="fa-solid fa-check me-1"></i>
               {{ getTotalSelected() }} / {{ requestedQuantity }} sélectionné
             </span>
           </div>
@@ -52,9 +52,9 @@ export interface InlineLotSelection {
               <strong>Total:</strong>
               <span class="fs-6 ms-1">{{ getTotalSelected() | number }}</span>
               @if (getTotalSelected() !== requestedQuantity) {
-                <i class="pi pi-exclamation-triangle ms-2"></i>
+                <i class="fa-solid fa-triangle-exclamation ms-2"></i>
               } @else if (getTotalSelected() > 0) {
-                <i class="pi pi-check-circle ms-2"></i>
+                <i class="fa-solid fa-circle-check ms-2"></i>
               }
             </div>
           </div>
@@ -64,7 +64,7 @@ export interface InlineLotSelection {
               <div class="lot-card" [class.lot-selected]="selection.selectedQuantity > 0">
                 <div class="lot-card-header">
                   <div class="lot-number">
-                    <i class="pi pi-tag me-1"></i>
+                    <i class="fa-solid fa-tag me-1"></i>
                     <strong>{{ selection.lot.numLot || 'N/A' }}</strong>
                   </div>
                   @if (selection.selectedQuantity > 0) {
@@ -75,7 +75,7 @@ export interface InlineLotSelection {
                 <div class="lot-card-body">
                   <div class="lot-info-row">
                     <span class="label">
-                      <i class="pi pi-calendar me-1"></i>
+                      <i class="fa-solid fa-calendar me-1"></i>
                       Expiration:
                     </span>
                     <span class="value">
@@ -89,7 +89,7 @@ export interface InlineLotSelection {
 
                   <div class="lot-info-row">
                     <span class="label">
-                      <i class="pi pi-box me-1"></i>
+                      <i class="fa-solid fa-box me-1"></i>
                       Disponible:
                     </span>
                     <span class="value">
@@ -101,7 +101,7 @@ export interface InlineLotSelection {
                     <label class="form-label mb-1">Quantité à retourner:</label>
                     <div class="quantity-controls">
                       <app-button
-                        icon="pi pi-minus"
+                        icon="fa-solid fa-minus"
                         [rounded]="true"
                         [text]="true"
                         size="small"
@@ -119,7 +119,7 @@ export interface InlineLotSelection {
                         class="form-control form-control-sm text-center quantity-input"
                       />
                       <app-button
-                        icon="pi pi-plus"
+                        icon="fa-solid fa-plus"
                         [rounded]="true"
                         [text]="true"
                         size="small"
@@ -137,7 +137,7 @@ export interface InlineLotSelection {
                     [text]="true"
                     size="small"
                     severity="secondary"
-                    icon="pi pi-check-square"
+                    icon="fa-solid fa-square-check"
                     [disabled]="selection.selectedQuantity === selection.maxQuantity"
                     (clicked)="selectAll(selection)"
                   />
@@ -146,7 +146,7 @@ export interface InlineLotSelection {
                     [text]="true"
                     size="small"
                     severity="danger"
-                    icon="pi pi-times"
+                    icon="fa-solid fa-xmark"
                     [disabled]="selection.selectedQuantity === 0"
                     (clicked)="clearSelection(selection)"
                   />
@@ -158,7 +158,7 @@ export interface InlineLotSelection {
           <div class="action-buttons">
             <app-button
               label="Auto-répartir (FEFO)"
-              icon="pi pi-sync"
+              icon="fa-solid fa-arrows-rotate"
               [outlined]="true"
               size="small"
               severity="secondary"
@@ -166,10 +166,17 @@ export interface InlineLotSelection {
               ngbTooltip="Répartition automatique - Premier Expiré Premier Sorti"
             />
             <div class="flex-grow-1"></div>
-            <app-button label="Annuler" icon="pi pi-times" [outlined]="true" size="small" severity="secondary" (clicked)="onCancel()" />
+            <app-button
+              label="Annuler"
+              icon="fa-solid fa-xmark"
+              [outlined]="true"
+              size="small"
+              severity="secondary"
+              (clicked)="onCancel()"
+            />
             <app-button
               label="Confirmer la sélection"
-              icon="pi pi-check"
+              icon="fa-solid fa-check"
               size="small"
               severity="primary"
               [disabled]="!isValid()"

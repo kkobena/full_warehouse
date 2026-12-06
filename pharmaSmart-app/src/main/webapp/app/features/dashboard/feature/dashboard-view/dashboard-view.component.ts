@@ -43,7 +43,7 @@ import { errorMessage } from '../../data-access/error-message';
   providers: [DashboardContext],
   template: `
     <div class="pharma-smart-content" appDashboardViewport>
-      <app-toolbar icon="pi pi-th-large" [title]="layout().name ?? 'Tableau de bord'" [compact]="true">
+      <app-toolbar icon="fa-solid fa-table-cells-large" [title]="layout().name ?? 'Tableau de bord'" [compact]="true">
         <ng-container ngProjectAs="[toolbarFilters]">
           <app-dashboard-context-bar />
         </ng-container>
@@ -52,7 +52,7 @@ import { errorMessage } from '../../data-access/error-message';
           @if (canEdit() && layout().modeleId) {
             <app-button
               label="Revenir au modèle"
-              icon="pi pi-replay"
+              icon="fa-solid fa-rotate-left"
               size="small"
               severity="secondary"
               [text]="true"
@@ -67,7 +67,7 @@ import { errorMessage } from '../../data-access/error-message';
           @if (canEdit() || canCopy()) {
             <app-button
               label="Personnaliser"
-              icon="pi pi-pencil"
+              icon="fa-solid fa-pencil"
               size="small"
               [outlined]="true"
               [loading]="copieEnCours()"

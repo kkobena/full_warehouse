@@ -95,12 +95,12 @@ export class AppRetourFournisseurComponent implements OnInit {
   protected exportMenus: AppSplitButtonItem[] = [
     {
       label: 'Excel',
-      icon: 'pi pi-file-excel',
+      icon: 'fa-solid fa-file-excel',
       command: () => this.exportRetourBons('excel'),
     },
     {
       label: 'CSV',
-      icon: 'pi pi-file',
+      icon: 'fa-solid fa-file',
       command: () => this.exportRetourBons('csv'),
     },
   ];

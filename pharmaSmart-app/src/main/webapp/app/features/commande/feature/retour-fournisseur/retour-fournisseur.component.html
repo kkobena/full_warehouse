@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar icon="pi pi-replay" title="Retours fournisseur">
+  <app-toolbar icon="fa-solid fa-rotate-left" title="Retours fournisseur">
     <app-nav-tabs>
       <div (activeIdChange)="setTab($event)" [activeId]="activeTab()" class="nav pharma-nav-tabs" ngbNav>
         <ng-container ngbNavItem="EN_ATTENTE">
@@ -10,7 +10,7 @@
             ngbTooltip="Retours en attente de réponse fournisseur ou en cours de traitement"
             placement="bottom"
           >
-            <i class="pi pi-clock"></i>
+            <i class="fa-solid fa-clock"></i>
             <span>En attente</span>
             @if (countEnAttente() > 0) {
               <span class="badge text-bg-warning rounded-pill">{{ countEnAttente() }}</span>
@@ -26,7 +26,7 @@
             ngbTooltip="Encours des avoirs fournisseurs en attente de remboursement"
             placement="bottom"
           >
-            <i class="pi pi-wallet"></i>
+            <i class="fa-solid fa-wallet"></i>
             <span>Avoirs</span>
             @if (countAvoirs() > 0) {
               <span class="badge text-bg-warning rounded-pill">{{ countAvoirs() }}</span>
@@ -42,7 +42,7 @@
             ngbTooltip="Bordereau groupé des retours par fournisseur"
             placement="bottom"
           >
-            <i class="pi pi-objects-column"></i>
+            <i class="fa-solid fa-table-columns"></i>
             <span>Groupé</span>
           </a>
         </ng-container>
@@ -55,7 +55,7 @@
             ngbTooltip="Historique des retours clôturés (avoir fournisseur reçu)"
             placement="bottom"
           >
-            <i class="pi pi-history"></i>
+            <i class="fa-solid fa-clock-rotate-left"></i>
             <span>Historique</span>
           </a>
         </ng-container>
@@ -69,7 +69,7 @@
     <app-action-bar>
       <ng-container ngProjectAs="[actionBarFilters]">
         <!-- Recherche texte -->
-        <app-icon-field [overlay]="true" class="lb-search" icon="pi pi-search">
+        <app-icon-field [overlay]="true" class="lb-search" icon="fa-solid fa-magnifying-glass">
           <input
             (keyup.enter)="onSearch()"
             (ngModelChange)="search.set($event)"
@@ -116,7 +116,7 @@
       </ng-container>
 
       <ng-container ngProjectAs="[actionBarActions]">
-        <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+        <app-button (clicked)="onSearch()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
         <!--
             L'action principale du bouton scindé n'était rattachée à rien : cliquer
             « Exporter » ne faisait rien, et seul le chevron menait quelque part. Elle sort
@@ -164,7 +164,7 @@
             <td>
               <app-button
                 [appRowToggler]="retourBon"
-                [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                 [rounded]="true"
                 [text]="true"
                 type="button"
@@ -187,7 +187,7 @@
                   ngbTooltip="Retour créé sans référence de commande (lot hors entrée en stock)"
                   placement="top"
                 >
-                  <i class="pi pi-exclamation-triangle me-1"></i>Hors commande
+                  <i class="fa-solid fa-triangle-exclamation me-1"></i>Hors commande
                 </span>
                 <small class="text-muted">{{ retourBon.fournisseurLibelle }}</small>
               } @else {
@@ -206,7 +206,7 @@
               <span class="pharma-price">{{ retourBon.montantTotal ?? 0 | devise }}</span>
               @if (retourBon.delayWarning) {
                 <i
-                  class="pi pi-exclamation-triangle text-warning ms-1"
+                  class="fa-solid fa-triangle-exclamation text-warning ms-1"
                   ngbTooltip="Retour effectué plus de 365 jours après la commande"
                   placement="top"
                 ></i>
@@ -225,7 +225,7 @@
                   (clicked)="downloadPdf(retourBon)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-print"
+                  icon="fa-solid fa-print"
                   ngbTooltip="Imprimer le bon de retour"
                   placement="top"
                   severity="secondary"
@@ -239,7 +239,7 @@
                       (clicked)="editRetour(retourBon)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-file-edit"
+                      icon="fa-solid fa-file-pen"
                       ngbTooltip="Modifier le retour"
                       placement="top"
                       severity="info"
@@ -249,7 +249,7 @@
                       (clicked)="deleteRetour(retourBon)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-trash"
+                      icon="fa-solid fa-trash"
                       ngbTooltip="Supprimer le retour"
                       placement="top"
                       severity="danger"
@@ -259,7 +259,7 @@
                       (clicked)="markAsProcessing(retourBon)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-send"
+                      icon="fa-solid fa-paper-plane"
                       ngbTooltip="Marquer en cours de traitement (envoyé au fournisseur)"
                       placement="top"
                       severity="warn"
@@ -270,7 +270,7 @@
                         (clicked)="sendEdi(retourBon)"
                         [rounded]="true"
                         [text]="true"
-                        icon="pi pi-sitemap"
+                        icon="fa-solid fa-sitemap"
                         ngbTooltip="Envoyer via PharmaML"
                         placement="top"
                         severity="secondary"
@@ -281,7 +281,7 @@
                       (clicked)="setSupplierResponse(retourBon)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-check-square"
+                      icon="fa-solid fa-square-check"
                       ngbTooltip="Saisir la réponse fournisseur"
                       placement="top"
                       severity="success"
@@ -292,7 +292,7 @@
                       (clicked)="setSupplierResponse(retourBon)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-check-square"
+                      icon="fa-solid fa-square-check"
                       ngbTooltip="Saisir la réponse fournisseur"
                       placement="top"
                       severity="success"
@@ -303,7 +303,7 @@
                       (clicked)="closeManually(retourBon)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-lock"
+                      icon="fa-solid fa-lock"
                       ngbTooltip="Clôturer manuellement (acceptation partielle)"
                       placement="top"
                       severity="warn"
@@ -312,7 +312,7 @@
                   }
                 } @else {
                   <!-- Historique : lecture seule, juste un indicateur clôturé -->
-                  <i class="pi pi-check-circle text-success" ngbTooltip="Clôturé" placement="top"></i>
+                  <i class="fa-solid fa-circle-check text-success" ngbTooltip="Clôturé" placement="top"></i>
                 }
               </div>
             </td>
@@ -323,7 +323,7 @@
           <tr>
             <td class="pharma-empty-message" colspan="11">
               <div class="pharma-empty-content">
-                <i class="pi pi-inbox"></i>
+                <i class="fa-solid fa-inbox"></i>
                 @if (activeTab() === 'EN_ATTENTE') {
                   <p>Aucun retour en attente</p>
                   <small>Tous les retours ont été traités ou utilisez "Nouveau retour" pour en créer un</small>
@@ -343,7 +343,7 @@
                 <div class="activity-card activity-card-products">
                   <div class="activity-card-header">
                     <div class="activity-card-icon activity-card-icon-small">
-                      <i class="pi pi-list"></i>
+                      <i class="fa-solid fa-list"></i>
                     </div>
                     <div class="activity-card-header-content">
                       <h3 class="activity-card-title">Détails du retour #{{ retourBon.id }}</h3>
@@ -386,7 +386,7 @@
                         <ng-template #footer>
                           <tr class="pharma-table-footer">
                             <td class="text-start" colspan="4">
-                              <span class="pharma-footer-label"><i class="pi pi-calculator"></i> <span>Total :</span></span>
+                              <span class="pharma-footer-label"><i class="fa-solid fa-calculator"></i> <span>Total :</span></span>
                             </td>
                             <td class="text-right">
                               <span class="pharma-footer-total">{{ getTotalQuantity(retourBon) | number }}</span>
@@ -400,7 +400,7 @@
                       </app-data-table>
                     } @else {
                       <div class="p-3 text-center text-muted">
-                        <i class="pi pi-info-circle me-2"></i>
+                        <i class="fa-solid fa-circle-info me-2"></i>
                         Aucune ligne de retour
                       </div>
                     }
@@ -435,7 +435,7 @@
             <td>
               <app-button
                 [appRowToggler]="groupe"
-                [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                 [rounded]="true"
                 [text]="true"
                 type="button"
@@ -453,7 +453,7 @@
                 (clicked)="exportGroupePdf(groupe)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-file-pdf"
+                icon="fa-solid fa-file-pdf"
                 ngbTooltip="Bordereau groupé PDF"
                 placement="top"
                 severity="danger"
@@ -469,7 +469,7 @@
                 <div class="activity-card activity-card-products">
                   <div class="activity-card-header">
                     <div class="activity-card-icon activity-card-icon-small">
-                      <i class="pi pi-list"></i>
+                      <i class="fa-solid fa-list"></i>
                     </div>
                     <div class="activity-card-header-content">
                       <h3 class="activity-card-title">Bons de retour</h3>
@@ -508,7 +508,7 @@
                               (clicked)="downloadPdf(bon)"
                               [rounded]="true"
                               [text]="true"
-                              icon="pi pi-print"
+                              icon="fa-solid fa-print"
                               ngbTooltip="PDF individuel"
                               placement="top"
                               severity="secondary"
@@ -528,7 +528,7 @@
           <tr>
             <td colspan="5">
               <div class="pharma-empty-content">
-                <i class="pi pi-check-circle"></i>
+                <i class="fa-solid fa-circle-check"></i>
                 <p>Aucun retour ouvert par fournisseur</p>
               </div>
             </td>

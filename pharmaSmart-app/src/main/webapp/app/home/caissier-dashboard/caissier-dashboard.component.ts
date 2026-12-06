@@ -279,21 +279,21 @@ export class CaissierDashboardComponent implements OnInit, OnDestroy {
   protected getModeIcon(ligne: IEncaissementParMode): string {
     switch (ligne.paymentGroup as PaymentGroup) {
       case 'CASH':
-        return 'pi pi-money-bill';
+        return 'fa-solid fa-money-bill';
       case 'MOBILE':
-        return 'pi pi-mobile';
+        return 'fa-solid fa-mobile';
       case 'CB':
-        return 'pi pi-credit-card';
+        return 'fa-solid fa-credit-card';
       case 'CHEQUE':
-        return 'pi pi-file';
+        return 'fa-solid fa-file';
       case 'VIREMENT':
-        return 'pi pi-arrows-h';
+        return 'fa-solid fa-arrows-left-right';
       case 'CREDIT':
-        return 'pi pi-book';
+        return 'fa-solid fa-book';
       case 'CAUTION':
-        return 'pi pi-shield';
+        return 'fa-solid fa-shield';
       default:
-        return 'pi pi-wallet';
+        return 'fa-solid fa-wallet';
     }
   }
 

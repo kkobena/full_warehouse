@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-building" title="Gestion des Dépôts">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-building" title="Gestion des Dépôts">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
         @if (canReturn()) {
@@ -7,7 +7,7 @@
             [outlined]="true"
             [raised]="true"
             [routerLink]="['/depot', 'new-return']"
-            icon="pi pi-undo"
+            icon="fa-solid fa-arrow-rotate-left"
             label="Retour dépôt"
             severity="secondary"
           />
@@ -17,13 +17,13 @@
             (clicked)="onNewVente()"
             [outlined]="true"
             [raised]="true"
-            icon="pi pi-shopping-cart"
+            icon="fa-solid fa-cart-shopping"
             label="Nouvelle vente dépôt"
             severity="primary"
           />
         }
         @if (canCreate()) {
-          <app-button (clicked)="onCreate()" [raised]="true" icon="pi pi-plus" label="Nouveau Dépôt" severity="primary" />
+          <app-button (clicked)="onCreate()" [raised]="true" icon="fa-solid fa-plus" label="Nouveau Dépôt" severity="primary" />
         }
       </div>
     </ng-container>
@@ -45,7 +45,7 @@
     >
       <ng-template #caption>
         <div class="table-header">
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input
               appChampRechercheTableau
               #searchInput
@@ -80,7 +80,7 @@
 
           <td>
             @if (depot.phone) {
-              <i class="pi pi-phone"></i> {{ depot.phone }}
+              <i class="fa-solid fa-phone"></i> {{ depot.phone }}
             }
           </td>
           <td>
@@ -99,7 +99,7 @@
                   (clicked)="onEdit(depot)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   ngbTooltip="Modifier"
                   severity="info"
                 />
@@ -109,7 +109,7 @@
                   (clicked)="onDelete(depot)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ngbTooltip="Supprimer"
                   severity="danger"
                 />

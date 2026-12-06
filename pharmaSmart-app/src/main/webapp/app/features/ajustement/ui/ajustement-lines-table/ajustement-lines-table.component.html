@@ -12,7 +12,7 @@
 >
   <ng-template #caption>
     <div class="d-flex align-items-center gap-2">
-      <app-icon-field class="flex-grow-1" icon="pi pi-search">
+      <app-icon-field class="flex-grow-1" icon="fa-solid fa-magnifying-glass">
         <input
           (keyup.enter)="onSearch()"
           [(ngModel)]="search"
@@ -26,7 +26,7 @@
           (clicked)="onDeleteSelection()"
           [label]="'Supprimer (' + selectedRows().length + ')'"
           [outlined]="true"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           severity="danger"
         />
       }
@@ -91,7 +91,7 @@
           (clicked)="deleteLine.emit(line)"
           [rounded]="true"
           [text]="true"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           ngbTooltip="Supprimer"
           severity="danger"
         />
@@ -105,7 +105,7 @@
   <ng-template #emptymessage>
     <tr>
       <td class="text-center p-5 text-muted" colspan="10">
-        <i class="pi pi-inbox" style="font-size: 2rem; opacity: 0.4"></i>
+        <i class="fa-solid fa-inbox" style="font-size: 2rem; opacity: 0.4"></i>
         <div class="mt-2">Aucun produit ajouté — sélectionnez un produit dans le formulaire ci-dessus</div>
       </td>
     </tr>

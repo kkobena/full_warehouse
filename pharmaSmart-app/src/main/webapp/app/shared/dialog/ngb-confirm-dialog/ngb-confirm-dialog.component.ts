@@ -17,11 +17,11 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
       </div>
       <div class="confirm-footer">
         <button type="button" class="confirm-btn confirm-btn-reject" (click)="activeModal.dismiss('reject')">
-          <i class="pi pi-times"></i>
+          <i class="fa-solid fa-xmark"></i>
           <span>Non</span>
         </button>
         <button type="button" class="confirm-btn confirm-btn-accept" (click)="accept()" (keydown.enter)="onEnterKey($event)" ngbAutofocus>
-          <i class="pi pi-check"></i>
+          <i class="fa-solid fa-check"></i>
           <span>Oui</span>
         </button>
       </div>
@@ -132,7 +132,7 @@ export class NgbConfirmDialogContentComponent {
   readonly activeModal = inject(NgbActiveModal);
   private readonly sanitizer = inject(DomSanitizer);
   header = '';
-  icon = 'pi pi-info-circle';
+  icon = 'fa-solid fa-circle-info';
   protected readonly safeMessage = signal<SafeHtml>('');
 
   /**

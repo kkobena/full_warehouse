@@ -8,7 +8,7 @@
     <div class="card data-card">
       <div class="card-header">
         <div class="section-header section-header-required">
-          <i class="pi pi-exclamation-circle"></i>
+          <i class="fa-solid fa-circle-exclamation"></i>
           <span>Champs Obligatoires</span>
         </div>
       </div>
@@ -68,7 +68,7 @@
     <div class="card data-card mt-2">
       <div class="card-header">
         <div class="section-header">
-          <i class="pi pi-info-circle"></i>
+          <i class="fa-solid fa-circle-info"></i>
           <span>Informations Complémentaires</span>
         </div>
       </div>
@@ -84,7 +84,7 @@
                   (clicked)="onQrCodeRemove()"
                   [raised]="true"
                   buttonClass="ml-2"
-                  icon="pi pi-times"
+                  icon="fa-solid fa-xmark"
                   label="Supprimer"
                   severity="danger"
                   size="small"
@@ -99,12 +99,12 @@
   </div>
 
   <div class="form-actions-compact">
-    <app-button (clicked)="cancel()" [raised]="true" buttonClass="mr-2" icon="pi pi-times" label="Annuler" severity="secondary" />
+    <app-button (clicked)="cancel()" [raised]="true" buttonClass="mr-2" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
     <app-button
       [disabled]="editForm.invalid || isSaving() || !isValid"
       [raised]="true"
       buttonClass="mr-2"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

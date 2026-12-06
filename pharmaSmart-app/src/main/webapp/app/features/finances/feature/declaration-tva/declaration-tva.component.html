@@ -1,6 +1,6 @@
 <div class="declaration-tva">
   <!-- Toolbar filtres -->
-  <app-toolbar [code]="navCode()" icon="pi pi-percentage" title="Déclaration TVA">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-percent" title="Déclaration TVA">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <pharma-date-picker inputId="startDate" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" label="Du" />
@@ -20,7 +20,7 @@
     </ng-container>
     <ng-container ngProjectAs="[toolbarActions]">
       <app-export-button (exporter)="exportPdf()" [disabled]="!summary()" [formats]="['PDF']" />
-      <app-button label="Calculer" icon="pi pi-calculator" (clicked)="load()" [loading]="isLoading()" />
+      <app-button label="Calculer" icon="fa-solid fa-calculator" (clicked)="load()" [loading]="isLoading()" />
     </ng-container>
   </app-toolbar>
 
@@ -28,7 +28,7 @@
     <!-- Résumé TVA -->
     <div class="tva-summary-card mt-3">
       <div class="tva-summary-header">
-        <i class="pi pi-percentage"></i>
+        <i class="fa-solid fa-percent"></i>
         <span>Résumé TVA</span>
       </div>
       <div class="tva-summary-body">
@@ -94,7 +94,7 @@
   } @else if (!isLoading()) {
     <div class="pharma-empty-message mt-4">
       <div class="pharma-empty-content">
-        <i class="pi pi-calculator"></i>
+        <i class="fa-solid fa-calculator"></i>
         <p>Sélectionnez une période et cliquez sur <strong>Calculer</strong> pour afficher la déclaration TVA.</p>
       </div>
     </div>
@@ -102,7 +102,7 @@
 
   @if (isLoading()) {
     <div class="text-center py-5">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 2rem"></i>
     </div>
   }
 </div>

@@ -14,19 +14,19 @@
           class="form-control view-panel__search"
         />
         @if (selectionCount() >= 2) {
-          <span class="bulk-info"><i class="pi pi-check-square"></i> {{ selectionCount() }} sél.</span>
+          <span class="bulk-info"><i class="fa-solid fa-square-check"></i> {{ selectionCount() }} sél.</span>
           @if (canFusionner()) {
             <button class="bulk-btn bulk-btn--info" (click)="onFusionner()" title="Fusionner">
-              <i class="pi pi-sitemap"></i> Fusionner
+              <i class="fa-solid fa-sitemap"></i> Fusionner
             </button>
           }
           <button class="bulk-btn bulk-btn--danger" (click)="onSupprimerSelection()" title="Supprimer">
-            <i class="pi pi-trash"></i> Supprimer
+            <i class="fa-solid fa-trash"></i> Supprimer
           </button>
         }
         <app-button
           [outlined]="true"
-          icon="pi pi-upload"
+          icon="fa-solid fa-upload"
           label="Importer"
           severity="secondary"
           size="small"
@@ -34,19 +34,19 @@
           placement="bottom"
           (clicked)="onImportation()"
         />
-        <app-button icon="pi pi-plus" label="Nouvelle commande" severity="primary" size="small" (clicked)="onNouvelleCommande()" />
+        <app-button icon="fa-solid fa-plus" label="Nouvelle commande" severity="primary" size="small" (clicked)="onNouvelleCommande()" />
       </div>
 
       <!-- BANDEAU TOTAUX — au-dessus de la grille, là où le regard tombe en premier -->
       <div class="grid-caption">
         @if (selectionCount() > 0) {
           <span class="grid-caption__count grid-caption__count--attente">
-            <i aria-hidden="true" class="pi pi-check-square"></i>
+            <i aria-hidden="true" class="fa-solid fa-square-check"></i>
             <strong>{{ selectionCount() }}</strong> sélectionnée(s)
           </span>
         }
         <span class="grid-caption__count">
-          <i aria-hidden="true" class="pi pi-shopping-cart"></i>
+          <i aria-hidden="true" class="fa-solid fa-cart-shopping"></i>
           <strong>{{ totalItems() }}</strong>
           commande{{ totalItems() > 1 ? 's' : '' }}
         </span>
@@ -148,7 +148,7 @@
             <tr>
               <td colspan="8" class="pharma-empty-message">
                 <div class="pharma-empty-content">
-                  <i class="pi pi-inbox"></i>
+                  <i class="fa-solid fa-inbox"></i>
                   <p>Aucune commande</p>
                 </div>
               </td>
@@ -161,7 +161,7 @@
       @if (totalItems() > rows) {
         <div class="pagination-bar">
           <app-button
-            icon="pi pi-angle-left"
+            icon="fa-solid fa-angle-left"
             severity="secondary"
             size="small"
             [disabled]="currentPage() === 0"
@@ -172,7 +172,7 @@
             Page {{ currentPage() + 1 }} / {{ totalPages() }} &nbsp;·&nbsp; {{ totalItems() }} commande(s)
           </span>
           <app-button
-            icon="pi pi-angle-right"
+            icon="fa-solid fa-angle-right"
             severity="secondary"
             size="small"
             [disabled]="currentPage() >= totalPages() - 1"
@@ -186,11 +186,11 @@
     <div class="view-panel view-panel--detail">
       <!-- HEADER DÉTAIL -->
       <div class="view-panel__header view-panel__header--detail">
-        <app-button icon="pi pi-arrow-left" label="Retour à la liste" [text]="true" size="small" (clicked)="onRetour()" />
+        <app-button icon="fa-solid fa-arrow-left" label="Retour à la liste" [text]="true" size="small" (clicked)="onRetour()" />
         @if (editingCommande()!.commandeId) {
           <span class="view-panel__title">{{ editingCommande()!.fournisseur?.libelle }}</span>
           <span class="view-panel__meta">
-            <i class="pi pi-file"></i>&nbsp;{{ editingCommande()!.orderReference }}
+            <i class="fa-solid fa-file"></i>&nbsp;{{ editingCommande()!.orderReference }}
             &nbsp;·&nbsp;
             {{ editingCommande()!.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
           </span>

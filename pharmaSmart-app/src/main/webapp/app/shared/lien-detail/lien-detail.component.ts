@@ -28,7 +28,7 @@ import { CIBLES_DETAIL, CibleDetail, construireLienDetail, PeriodeDetail } from 
         @if (!compact()) {
           <span>Détail</span>
         }
-        <i aria-hidden="true" class="pi pi-arrow-up-right"></i>
+        <i aria-hidden="true" class="fa-solid fa-arrow-trend-up"></i>
       </a>
     }
   `,

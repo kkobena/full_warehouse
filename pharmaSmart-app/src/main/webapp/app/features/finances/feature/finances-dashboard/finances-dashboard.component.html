@@ -23,19 +23,19 @@
               }
               @if ((summary()?.nbEcheancesEnRetard ?? 0) > 0) {
                 <span class="badge bg-danger mt-2">
-                  <i class="pi pi-exclamation-triangle me-1"></i>
+                  <i class="fa-solid fa-triangle-exclamation me-1"></i>
                   {{ summary()?.nbEcheancesEnRetard }} échéance(s) dépassée(s)
                 </span>
               }
             </div>
             <div class="kpi-icon">
-              <i class="pi pi-truck" style="color: #e99002"></i>
+              <i class="fa-solid fa-truck" style="color: #e99002"></i>
             </div>
           </div>
         </div>
         <div class="card-footer">
           <span class="footer-label">Voir comptes fournisseurs</span>
-          <i class="pi pi-arrow-right text-warning"></i>
+          <i class="fa-solid fa-arrow-right text-warning"></i>
         </div>
       </div>
     </div>
@@ -56,19 +56,19 @@
               }
               @if ((summary()?.nbFacturesImpayees ?? 0) > 0) {
                 <span class="badge bg-warning text-white mt-2">
-                  <i class="pi pi-clock me-1"></i>
+                  <i class="fa-solid fa-clock me-1"></i>
                   {{ summary()?.nbFacturesImpayees }} facture(s) en retard
                 </span>
               }
             </div>
             <div class="kpi-icon">
-              <i class="pi pi-receipt" style="color: #17a2b8"></i>
+              <i class="fa-solid fa-receipt" style="color: #17a2b8"></i>
             </div>
           </div>
         </div>
         <div class="card-footer">
           <span class="footer-label">Voir facturation</span>
-          <i class="pi pi-arrow-right text-info"></i>
+          <i class="fa-solid fa-arrow-right text-info"></i>
         </div>
       </div>
     </div>

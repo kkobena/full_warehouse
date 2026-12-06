@@ -1,8 +1,14 @@
 <div class="pharma-smart-content p-2">
   <!-- Toolbar Header -->
-  <app-toolbar icon="pi pi-cog" title="Configuration SEMOIS en Masse">
+  <app-toolbar icon="fa-solid fa-gear" title="Configuration SEMOIS en Masse">
     <ng-container ngProjectAs="[toolbarActions]">
-      <app-button icon="pi pi-arrow-left" label="Retour aux suggestions" severity="secondary" [text]="true" (clicked)="previousState()">
+      <app-button
+        icon="fa-solid fa-arrow-left"
+        label="Retour aux suggestions"
+        severity="secondary"
+        [text]="true"
+        (clicked)="previousState()"
+      >
       </app-button>
     </ng-container>
   </app-toolbar>
@@ -14,14 +20,14 @@
         <!-- Onglet 1: Classification Automatique ABC -->
         <ng-container ngbNavItem="classification-abc">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-sparkles me-2"></i>
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>
             <span>Classification Auto (ABC)</span>
           </a>
           <ng-template ngbNavContent>
             <div class="card">
               <div class="card-body">
                 <h6 class="text-primary mb-3">
-                  <i class="pi pi-info-circle me-2"></i>
+                  <i class="fa-solid fa-circle-info me-2"></i>
                   Stratégie de Classification Automatique
                 </h6>
 
@@ -60,14 +66,14 @@
                 <div class="d-flex gap-2">
                   <app-button
                     label="Prévisualiser la classification"
-                    icon="pi pi-eye"
+                    icon="fa-solid fa-eye"
                     severity="secondary"
                     (clicked)="previewAutoClassification()"
                     [loading]="isPreviewLoading()"
                   />
                   <app-button
                     label="Appliquer la classification ABC"
-                    icon="pi pi-check"
+                    icon="fa-solid fa-check"
                     severity="primary"
                     [disabled]="!previewData() || previewData()!.length === 0"
                     (clicked)="confirmAutoClassification()"
@@ -165,14 +171,14 @@
         <!-- Onglet 2: Configuration Manuelle en Masse -->
         <ng-container ngbNavItem="config-manuelle">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-sliders-h me-2"></i>
+            <i class="fa-solid fa-sliders me-2"></i>
             <span>Configuration Manuelle</span>
           </a>
           <ng-template ngbNavContent>
             <div class="card">
               <div class="card-body">
                 <h6 class="text-primary mb-3">
-                  <i class="pi pi-info-circle me-2"></i>
+                  <i class="fa-solid fa-circle-info me-2"></i>
                   Initialisation Globale des Produits
                 </h6>
 
@@ -195,7 +201,7 @@
 
                 <app-button
                   label="Initialiser tous les produits actifs"
-                  icon="pi pi-plus-circle"
+                  icon="fa-solid fa-circle-plus"
                   severity="primary"
                   (clicked)="confirmInitAll()"
                   [loading]="isProcessing()"
@@ -214,14 +220,14 @@
         <!-- Onglet 3: Import Historique -->
         <ng-container ngbNavItem="import-historique">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-history me-2"></i>
+            <i class="fa-solid fa-clock-rotate-left me-2"></i>
             <span>Import Historique</span>
           </a>
           <ng-template ngbNavContent>
             <div class="card">
               <div class="card-body">
                 <h6 class="text-primary mb-3">
-                  <i class="pi pi-info-circle me-2"></i>
+                  <i class="fa-solid fa-circle-info me-2"></i>
                   Import des Données Historiques de Ventes
                 </h6>
 
@@ -248,7 +254,7 @@
 
                 <app-button
                   [label]="'Importer ' + importNbMois + ' mois de ventes'"
-                  icon="pi pi-download"
+                  icon="fa-solid fa-download"
                   severity="primary"
                   (clicked)="confirmImportHistorique()"
                   [loading]="isProcessing()"
@@ -265,14 +271,14 @@
         <!-- Onglet 4: Statut Système -->
         <ng-container ngbNavItem="statut-systeme">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-chart-line me-2"></i>
+            <i class="fa-solid fa-chart-line me-2"></i>
             <span>Statut Système</span>
           </a>
           <ng-template ngbNavContent>
             <div class="card">
               <div class="card-body">
                 <h6 class="text-primary mb-3">
-                  <i class="pi pi-info-circle me-2"></i>
+                  <i class="fa-solid fa-circle-info me-2"></i>
                   Statut de l'Agrégation Mensuelle
                 </h6>
 
@@ -321,10 +327,15 @@
                     </ul>
                   </div>
 
-                  <app-button label="Rafraîchir le statut" icon="pi pi-refresh" severity="secondary" (clicked)="loadAggregationStatus()" />
+                  <app-button
+                    label="Rafraîchir le statut"
+                    icon="fa-solid fa-arrows-rotate"
+                    severity="secondary"
+                    (clicked)="loadAggregationStatus()"
+                  />
                 } @else {
                   <div class="text-center p-4">
-                    <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+                    <i class="fa-solid fa-spin fa-spinner" style="font-size: 2rem"></i>
                     <p class="mt-3">Chargement du statut...</p>
                   </div>
                 }

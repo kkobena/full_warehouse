@@ -54,7 +54,7 @@
           [label]="filtre.libelle"
           [outlined]="true"
           class="annees-filtre"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           iconPos="right"
           size="small"
         />
@@ -62,7 +62,7 @@
     </div>
 
     <p class="annees-note">
-      <i aria-hidden="true" class="pi pi-info-circle"></i>
+      <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
       Années civiles, l'année en cours arrêtée à aujourd'hui ; la période de la barre ne s'applique pas ici.
       @if (donnees.value() && jourOuvreSansObjet()) {
         <br />« Par jour ouvré » ne s'applique pas à un taux ou à un ratio.
@@ -76,18 +76,18 @@
 
   @if (donnees.value(); as comparaison) {
     @if (lecture()) {
-      <p class="annees-lecture" role="status"><i aria-hidden="true" class="pi pi-lightbulb"></i>{{ lecture() }}</p>
+      <p class="annees-lecture" role="status"><i aria-hidden="true" class="fa-solid fa-lightbulb"></i>{{ lecture() }}</p>
     }
 
-    <app-card [header]="comparaison.indicateur.libelle + ' : une courbe par année'" icon="pi pi-chart-line">
+    <app-card [header]="comparaison.indicateur.libelle + ' : une courbe par année'" icon="fa-solid fa-chart-line">
       <app-graphique-annees [comparaison]="comparaison" graphique="COURBES" />
     </app-card>
 
     <div class="annees-grille">
-      <app-card header="Par trimestre" icon="pi pi-chart-bar">
+      <app-card header="Par trimestre" icon="fa-solid fa-chart-bar">
         <app-graphique-annees [comparaison]="comparaison" graphique="TRIMESTRES" />
       </app-card>
-      <app-card header="Saisonnalité moyenne des années closes" icon="pi pi-calendar">
+      <app-card header="Saisonnalité moyenne des années closes" icon="fa-solid fa-calendar">
         @if (comparaison.saisonnalite.length) {
           <app-graphique-annees [comparaison]="comparaison" graphique="SAISONNALITE" />
         } @else {
@@ -97,7 +97,7 @@
     </div>
 
     @if (parMois(); as mois) {
-      <app-card header="Mois × années" icon="pi pi-table">
+      <app-card header="Mois × années" icon="fa-solid fa-table">
         @if (peutExporter()) {
           <app-export-button (exporter)="exporter(comparaison)" [formats]="['CSV']" cardActions size="small" />
         }
@@ -105,7 +105,7 @@
       </app-card>
     }
 
-    <app-card header="Synthèse annuelle" icon="pi pi-list">
+    <app-card header="Synthèse annuelle" icon="fa-solid fa-list">
       <app-data-table [scrollable]="true" [stripedRows]="true" [value]="comparaison.synthese" size="small">
         <ng-template #header>
           <tr class="pharma-table-head">
@@ -138,7 +138,7 @@
 
     <div class="annees-grille">
       @if (comparaison.parFamille; as familles) {
-        <app-card header="Familles × années" icon="pi pi-sitemap">
+        <app-card header="Familles × années" icon="fa-solid fa-sitemap">
           <app-croise-analyse
             (ligneChoisie)="filtrerFamille($event)"
             [croise]="familles"
@@ -149,7 +149,7 @@
         </app-card>
       }
       @if (comparaison.parNatureVente; as natures) {
-        <app-card header="Types de vente × années" icon="pi pi-tags">
+        <app-card header="Types de vente × années" icon="fa-solid fa-tags">
           <app-croise-analyse
             (ligneChoisie)="filtrerNatureVente($event)"
             [croise]="natures"

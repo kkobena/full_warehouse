@@ -16,7 +16,7 @@ import { ButtonComponent } from '../../../shared/ui';
           [text]="true"
           [rounded]="true"
           (clicked)="onEditLigneInfo()"
-          icon="pi pi-pencil"
+          icon="fa-solid fa-pencil"
           class="mr-1"
           severity="success"
           ngbTooltip="Modifier le produit"
@@ -28,7 +28,7 @@ import { ButtonComponent } from '../../../shared/ui';
           [rounded]="true"
           (clicked)="onAddLot()"
           severity="info"
-          icon="pi pi-plus-circle"
+          icon="fa-solid fa-circle-plus"
           ngbTooltip="Gérer le lot"
         />
       }

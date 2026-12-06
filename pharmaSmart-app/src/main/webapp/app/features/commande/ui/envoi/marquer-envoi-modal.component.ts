@@ -26,10 +26,10 @@ export class MarquerEnvoiModalComponent {
   // EDI n'est pas proposé : ce canal s'horodate tout seul lors de l'envoi PharmaML, et le
   // choisir à la main laisserait croire à une transmission dont l'application n'a aucune trace.
   protected readonly canaux: AppPillOption[] = [
-    { label: 'Téléphone', value: 'TELEPHONE', icon: 'pi pi-phone' },
-    { label: 'Mail', value: 'MAIL', icon: 'pi pi-envelope' },
-    { label: 'Bon imprimé', value: 'PDF', icon: 'pi pi-print' },
-    { label: 'Autre', value: 'AUTRE', icon: 'pi pi-ellipsis-h' },
+    { label: 'Téléphone', value: 'TELEPHONE', icon: 'fa-solid fa-phone' },
+    { label: 'Mail', value: 'MAIL', icon: 'fa-solid fa-envelope' },
+    { label: 'Bon imprimé', value: 'PDF', icon: 'fa-solid fa-print' },
+    { label: 'Autre', value: 'AUTRE', icon: 'fa-solid fa-ellipsis' },
   ];
 
   protected readonly canal = signal<CanalEnvoi>('TELEPHONE');

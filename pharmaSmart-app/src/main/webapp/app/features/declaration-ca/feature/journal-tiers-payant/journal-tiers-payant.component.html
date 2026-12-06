@@ -1,5 +1,5 @@
 <!-- ── Toolbar : titre et barre de filtres ──────────────────────────────────── -->
-<app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-building" title="Ventes tiers-payant exclues">
+<app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-building" title="Ventes tiers-payant exclues">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters flex-wrap gap-2">
       <pharma-date-picker
@@ -33,7 +33,7 @@
         placeholder="Tous les tiers-payants exclus"
       />
 
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input
           (keyup.enter)="charger()"
           (ngModelChange)="recherche.set($event)"
@@ -51,7 +51,13 @@
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="pharma-toolbar-actions">
       <div class="pharma-button-group">
-        <app-button (clicked)="charger()" [disabled]="chargement()" icon="pi pi-search" label="Rechercher" severity="info" />
+        <app-button
+          (clicked)="charger()"
+          [disabled]="chargement()"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+        />
       </div>
     </div>
   </ng-container>
@@ -62,7 +68,7 @@
   <app-kpi-item
     [accent]="'primary'"
     [value]="kpi()?.nombreVentes | number"
-    icon="pi pi-shopping-cart"
+    icon="fa-solid fa-cart-shopping"
     iconClass="text-primary"
     label="Ventes exclues"
     info="Ventes rattachées à un tiers payant exclu, sur la période et les filtres en vigueur. Elles sortent entièrement du CA à déclarer. Compté sur tout l'ensemble filtré, même quand le tableau est tronqué."
@@ -74,7 +80,7 @@
   <app-kpi-item
     [accent]="'secondary'"
     [value]="kpi()?.valeurTtc | number: '1.0-0'"
-    icon="pi pi-tag"
+    icon="fa-solid fa-tag"
     iconClass="text-secondary"
     label="Valeur TTC"
     info="Quantités sorties au prix de vente unitaire, avant remise."
@@ -84,7 +90,7 @@
   <app-kpi-item
     [accent]="'danger'"
     [value]="kpi()?.montantExclu | number: '1.0-0'"
-    icon="pi pi-minus-circle"
+    icon="fa-solid fa-circle-minus"
     iconClass="text-danger"
     label="Retiré du CA déclaré"
     info="Ce que l'exclusion ôte au CA déclaré. La vente sortant en entier, ce montant rejoint sa valeur TTC."
@@ -95,7 +101,7 @@
   <app-kpi-item
     [accent]="'success'"
     [value]="kpi()?.marge | number: '1.0-0'"
-    icon="pi pi-percentage"
+    icon="fa-solid fa-percent"
     iconClass="text-success"
     label="Marge brute"
     info="Montant encaissé sur ces ventes moins le coût d'achat des quantités sorties. Le taux rapporte cette marge à la valeur TTC affichée ci-contre."
@@ -108,7 +114,7 @@
 
 @if (tronque()) {
   <div class="alert alert-warning py-2 small">
-    <i class="pi pi-exclamation-triangle me-1"></i>
+    <i class="fa-solid fa-triangle-exclamation me-1"></i>
     La période dépasse le nombre de ventes affichables. Le tableau montre les plus récentes ;
     <strong>les indicateurs ci-dessus restent complets</strong>.
   </div>
@@ -174,9 +180,16 @@
 
   @if (panelOpen()) {
     <div class="detail-column">
-      <app-card [withHeader]="true" class="d-block" header="Produits de la vente" icon="pi pi-list">
+      <app-card [withHeader]="true" class="d-block" header="Produits de la vente" icon="fa-solid fa-list">
         <div cardActions>
-          <app-button (clicked)="fermerDetail()" [iconOnly]="true" [text]="true" icon="pi pi-times" label="Fermer" severity="secondary" />
+          <app-button
+            (clicked)="fermerDetail()"
+            [iconOnly]="true"
+            [text]="true"
+            icon="fa-solid fa-xmark"
+            label="Fermer"
+            severity="secondary"
+          />
         </div>
 
         <p class="text-muted small">

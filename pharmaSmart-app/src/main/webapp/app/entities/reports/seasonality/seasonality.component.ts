@@ -127,12 +127,12 @@ export default class SeasonalityComponent implements OnInit {
 
   protected evoIcon(pct: number): string {
     if (pct > 0) {
-      return 'pi pi-arrow-up';
+      return 'fa-solid fa-arrow-up';
     }
     if (pct < 0) {
-      return 'pi pi-arrow-down';
+      return 'fa-solid fa-arrow-down';
     }
-    return 'pi pi-minus';
+    return 'fa-solid fa-minus';
   }
 
   private buildChart(evo: IDashboardCAEvolution | null): void {

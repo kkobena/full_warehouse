@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-lightbulb me-2"></i>Importer depuis une suggestion</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-lightbulb me-2"></i>Importer depuis une suggestion</h5>
   <button (click)="dismiss()" aria-label="Fermer" class="btn-close" type="button"></button>
 </div>
 
@@ -8,7 +8,7 @@
     <app-data-table [loading]="loading()" [value]="suggestions()" class="p-datatable-sm p-datatable-striped" dataKey="id">
       <ng-template #caption>
         <div class="d-flex align-items-center gap-2 py-0 flex-wrap">
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input
               appChampRechercheTableau
               (input)="onSearchChange($any($event.target).value)"
@@ -55,7 +55,7 @@
             <app-button
               (clicked)="onRowExpand(s)"
               [appRowToggler]="s"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [rounded]="true"
               [text]="true"
               size="small"
@@ -95,7 +95,7 @@
                 [label]="'Importer (' + selectedLineCount(s) + ')'"
                 [loading]="importingId() === s.id"
                 [size]="'small'"
-                icon="pi pi-check-square"
+                icon="fa-solid fa-square-check"
                 ngbTooltip="Importer uniquement les lignes sélectionnées"
                 severity="success"
               />
@@ -105,7 +105,7 @@
                 [disabled]="importingId() !== null"
                 [loading]="importingId() === s.id"
                 [text]="true"
-                icon="pi pi-download"
+                icon="fa-solid fa-download"
                 ngbTooltip="Fusionner toutes les lignes de cette suggestion dans la commande en cours"
                 placement="left"
                 severity="primary"
@@ -121,12 +121,12 @@
           <td class="p-0" colspan="10">
             <div class="suggestion-lines-panel">
               @if (isLoadingLines(s)) {
-                <div class="text-center py-3 text-muted"><i class="pi pi-spin pi-spinner me-2"></i>Chargement des lignes…</div>
+                <div class="text-center py-3 text-muted"><i class="fa-solid fa-spin fa-spinner me-2"></i>Chargement des lignes…</div>
               } @else if (linesOf(s).length === 0) {
-                <div class="text-center py-3 text-muted"><i class="pi pi-info-circle me-2"></i>Aucune ligne disponible</div>
+                <div class="text-center py-3 text-muted"><i class="fa-solid fa-circle-info me-2"></i>Aucune ligne disponible</div>
               } @else {
                 <div class="d-flex align-items-center px-2 py-1 gap-2">
-                  <app-icon-field [overlay]="true" icon="pi pi-search">
+                  <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
                     <input
                       (input)="onDetailSearch(s.id, $any($event.target).value)"
                       [value]="detailSearchTerms()[s.id] ?? ''"
@@ -185,7 +185,9 @@
 
       <ng-template #emptymessage>
         <tr>
-          <td class="text-center text-muted py-4" colspan="8"><i class="pi pi-info-circle me-2"></i>Aucune suggestion active disponible</td>
+          <td class="text-center text-muted py-4" colspan="8">
+            <i class="fa-solid fa-circle-info me-2"></i>Aucune suggestion active disponible
+          </td>
         </tr>
       </ng-template>
     </app-data-table>
@@ -193,5 +195,5 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="dismiss()" icon="pi pi-times" label="Annuler" severity="secondary" />
+  <app-button (clicked)="dismiss()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
 </div>

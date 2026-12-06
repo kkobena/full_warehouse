@@ -168,12 +168,12 @@ export class AvoirComponent implements OnInit {
   protected readonly exportMenuItems: AppSplitButtonItem[] = [
     {
       label: 'Excel',
-      icon: 'pi pi-file-excel',
+      icon: 'fa-solid fa-file-excel',
       command: () => this.onExportExcel(),
     },
     {
       label: 'PDF',
-      icon: 'pi pi-file-pdf',
+      icon: 'fa-solid fa-file-pdf',
       command: () => this.onExportListPdf(),
     },
   ];
@@ -256,17 +256,17 @@ export class AvoirComponent implements OnInit {
     const items: IMenuEntry[] = [
       {
         label: 'Télécharger PDF',
-        icon: 'pi pi-file-pdf',
+        icon: 'fa-solid fa-file-pdf',
         color: 'text-warning',
         action: 'pdf',
         disabled: this.exportingPdf() === avoir.id,
       },
-      { label: 'Créer un avoir sur cette facture', icon: 'pi pi-plus', color: 'text-secondary', action: 'nouvel-avoir' },
+      { label: 'Créer un avoir sur cette facture', icon: 'fa-solid fa-plus', color: 'text-secondary', action: 'nouvel-avoir' },
     ];
     if (avoir.statut === 'DRAFT' || avoir.statut === 'EMIS') {
       items.push({
         label: "Annuler l'avoir",
-        icon: 'pi pi-ban',
+        icon: 'fa-solid fa-ban',
         color: 'text-danger',
         action: 'annuler',
         danger: true,

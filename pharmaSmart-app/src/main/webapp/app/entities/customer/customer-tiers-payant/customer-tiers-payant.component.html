@@ -7,7 +7,7 @@
     <div class="card-grid-2col">
       <app-card [variant]="'form'" [withHeader]="true">
         <div class="section-header section-header-required" ngProjectAs="[cardHeader]">
-          <i class="pi pi-exclamation-circle"></i>
+          <i class="fa-solid fa-circle-exclamation"></i>
           <span>Champs Obligatoires</span>
         </div>
         <div class="form-grid-compact">
@@ -79,7 +79,7 @@
           </div>
           <!-- Les plafonds sont portés par le tiers payant et communs à tous ses adhérents. -->
           <p class="form-field form-field-full text-muted small mb-0">
-            <i class="pi pi-info-circle me-1"></i>
+            <i class="fa-solid fa-circle-info me-1"></i>
             Les plafonds de vente et de consommation se règlent sur la fiche du tiers payant : ils s'appliquent à tous ses adhérents.
           </p>
         </div>
@@ -92,7 +92,7 @@
       (clicked)="cancel()"
       [raised]="true"
       class="mr-2"
-      icon="pi pi-times"
+      icon="fa-solid fa-xmark"
       label="Annuler"
       severity="secondary"
       type="button"
@@ -100,7 +100,7 @@
     <app-button
       [disabled]="editForm.invalid || isSaving() || !isValid"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

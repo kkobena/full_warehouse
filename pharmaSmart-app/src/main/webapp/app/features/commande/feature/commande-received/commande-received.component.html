@@ -1,11 +1,11 @@
 <div class="cr-wrapper">
   <!-- HEADER -->
   <div class="view-panel__header view-panel__header--detail">
-    <app-button (clicked)="previousState()" [text]="true" icon="pi pi-arrow-left" label="Retour à la liste" size="small" />
+    <app-button (clicked)="previousState()" [text]="true" icon="fa-solid fa-arrow-left" label="Retour à la liste" size="small" />
     @if (currentCommande()) {
       <span class="view-panel__title">{{ currentCommande().fournisseur?.libelle }}</span>
       <span class="view-panel__meta">
-        <i class="pi pi-file"></i>&nbsp;{{ currentCommande().receiptReference ?? currentCommande().orderReference }}
+        <i class="fa-solid fa-file"></i>&nbsp;{{ currentCommande().receiptReference ?? currentCommande().orderReference }}
         &nbsp;·&nbsp;
         {{ currentCommande().receiptDate | date: 'dd/MM/yyyy' }}
       </span>
@@ -20,7 +20,7 @@
       @if (lignesPcbAlert > 0) {
         <app-badge
           [label]="lignesPcbAlert + ' alerte(s) colisage'"
-          icon="pi pi-box"
+          icon="fa-solid fa-box"
           ngbTooltip="Des quantités ne sont pas multiples du conditionnement fournisseur (PCB)"
           placement="bottom"
           severity="danger"
@@ -30,7 +30,7 @@
         <app-badge
           [hidden]="true"
           [label]="lignesSansLot + ' lot(s) manquant(s)'"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           ngbTooltip="Des lignes n'ont pas de numéro de lot renseigné"
           placement="bottom"
           severity="warn"
@@ -38,7 +38,7 @@
       }
       <app-button
         (clicked)="onImporterReponseCommande()"
-        icon="pi pi-download"
+        icon="fa-solid fa-download"
         label="Importer réponse"
         ngbTooltip="Importer la réponse / fichier du grossiste"
         placement="bottom"
@@ -48,7 +48,7 @@
 
       <app-button
         (clicked)="onRapprocher()"
-        icon="pi pi-receipt"
+        icon="fa-solid fa-receipt"
         label="Rapprocher facture"
         ngbTooltip="Rapprocher la facture fournisseur avec ce bon de livraison"
         placement="bottom"
@@ -57,7 +57,7 @@
       />
       <app-button
         (clicked)="onRetourFournisseur()"
-        icon="pi pi-replay"
+        icon="fa-solid fa-rotate-left"
         label="Retourner"
         ngbTooltip="Générer un avoir / bon de retour fournisseur"
         placement="bottom"
@@ -71,7 +71,7 @@
   <!-- FILTRES -->
   <div class="su-action-bar">
     <div class="su-action-bar__filters">
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input
           (keyup.enter)="onFilterCommandeLines()"
           [(ngModel)]="search"
@@ -109,7 +109,7 @@
       <!-- Scan douchette -->
       <div class="cr-scan-field">
         @if (scannerMode() !== 'SERIAL') {
-          <app-icon-field [overlay]="true" icon="pi pi-qrcode">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-qrcode">
             <input
               #scanInputRef
               (keyup.enter)="onScanReception()"
@@ -123,7 +123,7 @@
           </app-icon-field>
         } @else {
           <span class="cr-serial-badge" ngbTooltip="Douchette USB série active — lecture automatique" placement="bottom">
-            <i class="pi pi-wifi"></i>
+            <i class="fa-solid fa-wifi"></i>
           </span>
         }
         @if (lastScanResult() !== null) {
@@ -134,7 +134,7 @@
             class="cr-scan-badge"
           >
             @if (lastScanResult()!.found) {
-              <i class="pi pi-check-circle"></i>
+              <i class="fa-solid fa-circle-check"></i>
               {{ lastScanResult()!.produitLibelle }}
               @if (lastScanResult()!.lotAutoCreated) {
                 <span class="ms-1">(lot {{ lastScanResult()!.lotNumero }})</span>
@@ -145,27 +145,27 @@
                   class="cr-fmd-badge cr-fmd-badge--ok"
                   placement="top"
                 >
-                  <i class="pi pi-shield"></i> FMD ✓
+                  <i class="fa-solid fa-shield"></i> FMD ✓
                 </span>
               }
               @if (lastScanResult()!.fmdStatus === 'DUPLICATE') {
                 <span [ngbTooltip]="lastScanResult()!.warningMessage ?? ''" class="cr-fmd-badge cr-fmd-badge--danger" placement="top">
-                  <i class="pi pi-shield"></i> DOUBLON !
+                  <i class="fa-solid fa-shield"></i> DOUBLON !
                 </span>
               }
               @if (lastScanResult()!.fmdStatus === 'ABSENT' && lastScanResult()!.barcodeType === 'DATAMATRIX') {
                 <span class="cr-fmd-badge cr-fmd-badge--warn" ngbTooltip="DataMatrix sans numéro de série (AI 21 absent)" placement="top">
-                  <i class="pi pi-shield"></i> FMD ?
+                  <i class="fa-solid fa-shield"></i> FMD ?
                 </span>
               }
             } @else if (lastScanResult()!.provisionalLines?.length) {
-              <i class="pi pi-exclamation-triangle"></i>
+              <i class="fa-solid fa-triangle-exclamation"></i>
               Code inconnu — {{ lastScanResult()!.provisionalLines!.length }} ligne(s) provisoire(s)
               <button (click)="onAssocierScanToProvisional()" class="cr-btn-associer" type="button">
-                <i class="pi pi-link"></i> Associer
+                <i class="fa-solid fa-link"></i> Associer
               </button>
             } @else {
-              <i class="pi pi-times-circle"></i>
+              <i class="fa-solid fa-circle-xmark"></i>
               {{ lastScanResult()!.warningMessage }}
             }
           </span>
@@ -179,7 +179,7 @@
         <app-button
           (clicked)="toggleLeftPanel()"
           [hidden]="viewMode() === 'sequential'"
-          [icon]="showLeftPanel() ? 'pi pi-angle-double-left' : 'pi pi-angle-double-right'"
+          [icon]="showLeftPanel() ? 'fa-solid fa-angles-left' : 'fa-solid fa-angles-right'"
           [label]="showLeftPanel() ? 'Fermer récap' : 'Récap BL'"
           [outlined]="true"
           ngbTooltip="Afficher / masquer le panneau concordance & récapitulatif BL"
@@ -188,11 +188,11 @@
           size="small"
         />
 
-        <app-button (clicked)="onConfirmFinalize()" icon="pi pi-check-circle" label="Finaliser" severity="primary" size="small" />
+        <app-button (clicked)="onConfirmFinalize()" icon="fa-solid fa-circle-check" label="Finaliser" severity="primary" size="small" />
 
         <app-button
           (clicked)="onToutValider()"
-          icon="pi pi-check-square"
+          icon="fa-solid fa-square-check"
           label="Tout valider"
           ngbTooltip="Marquer toutes les lignes comme entièrement reçues (Qté reçue = Qté commandée)"
           placement="bottom"
@@ -202,7 +202,7 @@
         <app-button
           (clicked)="openHelp()"
           [outlined]="true"
-          icon="pi pi-question-circle"
+          icon="fa-solid fa-circle-question"
           label="Aide"
           ngbTooltip="Raccourcis clavier, scanner CIP, scanner DataMatrix"
           placement="bottom"
@@ -234,34 +234,34 @@
           <app-reception-concordance [orderLines]="orderLines()" [showLotInfo]="showLotBtn()" />
           <div class="reception-summary-card">
             <div class="summary-header">
-              <i class="pi pi-info-circle"></i>
+              <i class="fa-solid fa-circle-info"></i>
               <span>Détails de la réception</span>
             </div>
             <div class="summary-content">
               <div class="summary-row">
-                <span class="summary-key"><i class="pi pi-building"></i> Grossiste</span>
+                <span class="summary-key"><i class="fa-solid fa-building"></i> Grossiste</span>
                 <span class="summary-val">{{ currentCommande()?.fournisseurLibelle }}</span>
               </div>
               <div class="summary-row">
-                <span class="summary-key"><i class="pi pi-file"></i> N° BL</span>
+                <span class="summary-key"><i class="fa-solid fa-file"></i> N° BL</span>
                 <span class="summary-val">{{ currentCommande()?.receiptReference }}</span>
               </div>
               @if (currentCommande()?.orderReference) {
                 <div class="summary-row">
-                  <span class="summary-key"><i class="pi pi-hashtag"></i> N° Cmde</span>
+                  <span class="summary-key"><i class="fa-solid fa-hashtag"></i> N° Cmde</span>
                   <span class="summary-val po-ref">{{ currentCommande().orderReference }}</span>
                 </div>
               }
               <div class="summary-row">
-                <span class="summary-key"><i class="pi pi-calendar"></i> Date BL</span>
+                <span class="summary-key"><i class="fa-solid fa-calendar"></i> Date BL</span>
                 <span class="summary-val">{{ currentCommande()?.receiptDate | date: 'dd/MM/yyyy' }}</span>
               </div>
               <div class="summary-row highlight">
-                <span class="summary-key"><i class="pi pi-wallet"></i> Montant HT</span>
+                <span class="summary-key"><i class="fa-solid fa-wallet"></i> Montant HT</span>
                 <span class="summary-val amount">{{ currentCommande()?.receiptAmount | devise }}</span>
               </div>
               <div class="summary-row highlight">
-                <span class="summary-key"><i class="pi pi-percentage"></i> Taxe</span>
+                <span class="summary-key"><i class="fa-solid fa-percent"></i> Taxe</span>
                 <span class="summary-val amount">{{ currentCommande()?.taxAmount | devise }}</span>
               </div>
             </div>
@@ -295,7 +295,7 @@
             </span>
             @if (showLotBtn()) {
               <span class="cr-lot-progress ms-auto">
-                <i class="pi pi-box me-1"></i>
+                <i class="fa-solid fa-box me-1"></i>
                 Lots&nbsp;:
                 <strong [class.text-success]="lignesSansLot === 0" [class.text-warning]="lignesSansLot > 0">
                   {{ orderLines().length - lignesSansLot }} / {{ orderLines().length }}
@@ -341,7 +341,13 @@
 <jhi-spinner #spinner />
 
 <!-- Résolution manuelle d'un code que le catalogue ne connaît pas (marché ivoirien) -->
-<app-modal #codeResolutionModal header="Code non reconnu — désignez l'article" icon="pi pi-question-circle" size="lg" [scrollable]="true">
+<app-modal
+  #codeResolutionModal
+  header="Code non reconnu — désignez l'article"
+  icon="fa-solid fa-circle-question"
+  size="lg"
+  [scrollable]="true"
+>
   <app-code-resolution
     #codeResolutionForm
     [hint]="hintAResoudre()"

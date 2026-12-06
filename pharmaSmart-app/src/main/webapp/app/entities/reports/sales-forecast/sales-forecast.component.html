@@ -1,6 +1,6 @@
 <div class="pharma-smart-content p-1">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" icon="pi pi-chart-line" title="Prévisions de Ventes">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-chart-line" title="Prévisions de Ventes">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <!-- Signal : [ngModel] + (ngModelChange) au lieu de [(ngModel)] -->
@@ -36,12 +36,12 @@
           (clicked)="toggleHelpDrawer()"
           [text]="true"
           class="mr-1"
-          icon="pi pi-question-circle"
+          icon="fa-solid fa-circle-question"
           label="Aide"
           severity="secondary"
           size="small"
         />
-        <app-button (clicked)="loadData()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
+        <app-button (clicked)="loadData()" [text]="true" icon="fa-solid fa-arrows-rotate" label="Actualiser" severity="info" size="small" />
       </div>
     </ng-container>
   </app-toolbar>
@@ -49,7 +49,7 @@
   <!-- Loading spinner -->
   @if (isLoading()) {
     <div class="flex justify-content-center align-items-center" style="min-height: 400px">
-      <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
     </div>
   } @else {
     <!-- Summary Cards -->
@@ -65,11 +65,11 @@
               <div class="card-body py-2">
                 <div class="d-flex align-items-center gap-2">
                   <i
-                    [class.pi-exclamation-triangle]="sum.dataQuality === 'INSUFFICIENT'"
-                    [class.pi-info-circle]="sum.dataQuality === 'LOW'"
+                    [class.fa-triangle-exclamation]="sum.dataQuality === 'INSUFFICIENT'"
+                    [class.fa-circle-info]="sum.dataQuality === 'LOW'"
                     [class.text-danger]="sum.dataQuality === 'INSUFFICIENT'"
                     [class.text-warning]="sum.dataQuality === 'LOW'"
-                    class="pi"
+                    class="fa-solid"
                   ></i>
                   <div>
                     @if (sum.dataQuality === 'INSUFFICIENT') {
@@ -97,7 +97,7 @@
         <app-kpi-item
           [accent]="'primary'"
           [value]="formatCurrency(sum.totalForecastedCA3M)"
-          icon="pi pi-calendar"
+          icon="fa-solid fa-calendar"
           iconClass="text-primary"
           label="Prévision 3 Mois"
           info="Projection des trois prochains mois par régression linéaire sur les vingt-quatre derniers. Le taux de croissance mensuel n'est affiché qu'à partir de quatre mois d'historique : en deçà, il serait calculable mais trompeur."
@@ -115,7 +115,7 @@
         <app-kpi-item
           [accent]="'success'"
           [value]="formatCurrency(sum.totalForecastedCA6M)"
-          icon="pi pi-chart-bar"
+          icon="fa-solid fa-chart-bar"
           iconClass="text-success"
           label="Prévision 6 Mois"
           info="Même modèle prolongé à six mois. Une tendance linéaire ignore la saisonnalité : plus l'horizon s'éloigne, plus la projection est fragile."
@@ -127,7 +127,7 @@
         <app-kpi-item
           [accent]="'warning'"
           [value]="formatCurrency(sum.totalForecastedCA12M)"
-          icon="pi pi-chart-line"
+          icon="fa-solid fa-chart-line"
           iconClass="text-warning"
           label="Prévision 12 Mois"
           info="Projection à un an. La croissance annoncée est la croissance mensuelle moyenne composée sur douze mois, non une simple multiplication."
@@ -144,7 +144,7 @@
         </app-kpi-item>
         <app-kpi-item
           [accent]="'danger'"
-          icon="pi pi-check-circle"
+          icon="fa-solid fa-circle-check"
           iconClass="text-danger"
           label="Précision du Modèle"
           valueClass="text-danger"
@@ -168,7 +168,7 @@
             <div class="card data-card" style="border-left: 4px solid #ff9800">
               <div class="card-body">
                 <div class="d-flex align-items-center gap-2">
-                  <i class="pi pi-info-circle text-warning" style="font-size: 1.5rem"></i>
+                  <i class="fa-solid fa-circle-info text-warning" style="font-size: 1.5rem"></i>
                   <div>
                     <strong class="text-warning">Saisonnalité détectée !</strong>
                     <p class="m-0 mt-1 text-sm text-muted">
@@ -192,7 +192,7 @@
             <div class="card data-card" style="border-left: 4px solid #f44336">
               <div class="card-body py-2">
                 <div class="d-flex align-items-center gap-2">
-                  <i class="pi pi-exclamation-triangle text-danger"></i>
+                  <i class="fa-solid fa-triangle-exclamation text-danger"></i>
                   <p class="m-0 text-sm text-muted">
                     <strong class="text-danger">Fiabilité réduite</strong> — Au-delà de 6 mois, le niveau de confiance des prévisions est
                     dégradé automatiquement. Utilisez ces valeurs à titre indicatif uniquement.
@@ -211,7 +211,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-chart-line text-primary"></i>
+              <i class="fa-solid fa-chart-line text-primary"></i>
               Prévisions de CA
             </h5>
           </div>
@@ -225,7 +225,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-chart-bar text-success"></i>
+              <i class="fa-solid fa-chart-bar text-success"></i>
               Intervalles de Confiance (95%)
             </h5>
           </div>
@@ -242,14 +242,14 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-table text-info"></i>
+              <i class="fa-solid fa-table text-info"></i>
               Détails des Prévisions
             </h5>
           </div>
           <div class="card-body p-0">
             @if (forecasts().length === 0) {
               <div class="text-center p-4">
-                <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+                <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
                 <p class="mt-3 text-muted">Aucune prévision disponible</p>
               </div>
             } @else {
@@ -304,13 +304,13 @@
   <app-offcanvas [(visible)]="helpDrawerVisible" position="right" width="600px">
     <div appOffcanvasHeader>
       <div class="d-flex align-items-center gap-2">
-        <i class="pi pi-question-circle text-primary" style="font-size: 1.5rem"></i>
+        <i class="fa-solid fa-circle-question text-primary" style="font-size: 1.5rem"></i>
         <span class="fw-bold fs-5">Guide d'utilisation - Prévisions de Ventes</span>
       </div>
     </div>
     <div class="p-3">
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-2"><i class="pi pi-info-circle me-2"></i>Qu'est-ce que la prévision de ventes ?</h6>
+        <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-circle-info me-2"></i>Qu'est-ce que la prévision de ventes ?</h6>
         <p class="text-sm text-muted">
           La prévision de ventes utilise des <strong>modèles statistiques</strong> pour estimer le chiffre d'affaires futur en se basant sur
           l'historique des ventes. Cela permet d'<strong>anticiper les besoins</strong>, d'<strong>optimiser les stocks</strong> et de
@@ -321,7 +321,7 @@
       <hr />
 
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-chart-line me-2"></i>Méthodes de prévision disponibles</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-chart-line me-2"></i>Méthodes de prévision disponibles</h6>
 
         <div class="mb-3 p-3 rounded" style="background-color: #e3f2fd; border-left: 4px solid #2196f3">
           <p class="fw-bold mb-2">1. Régression Linéaire (par défaut)</p>
@@ -356,7 +356,7 @@
       <hr />
 
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-calculator me-2"></i>Comprendre les métriques</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-calculator me-2"></i>Comprendre les métriques</h6>
 
         <div class="mb-3">
           <p class="fw-semibold mb-1">Précision du Modèle (MAPE)</p>
@@ -399,9 +399,9 @@
       <hr />
 
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-calendar me-2"></i>Comprendre la saisonnalité</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-calendar me-2"></i>Comprendre la saisonnalité</h6>
         <div class="alert alert-warning">
-          <strong><i class="pi pi-info-circle me-2"></i>Détection automatique (η²)</strong>
+          <strong><i class="fa-solid fa-circle-info me-2"></i>Détection automatique (η²)</strong>
           <p class="text-sm mb-0 mt-2">
             Le système calcule le ratio variance inter-mois / variance totale (η²). Si η² &gt; 0.5, la variation mensuelle explique plus de
             50% de la variance totale → saisonnalité significative.
@@ -416,7 +416,7 @@
       <hr />
 
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-lightbulb me-2"></i>Comment exploiter ces prévisions</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-lightbulb me-2"></i>Comment exploiter ces prévisions</h6>
 
         <div class="card mb-2" style="border-left: 3px solid #4caf50">
           <div class="card-body p-2">
@@ -452,7 +452,7 @@
       <hr />
 
       <div class="mb-3">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-check-circle me-2"></i>Conseils d'utilisation</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-circle-check me-2"></i>Conseils d'utilisation</h6>
         <ul class="text-sm text-muted ps-3">
           <li>Comparez les 3 méthodes — choisissez celle avec la meilleure précision</li>
           <li>Horizon recommandé : <strong>3 mois</strong> (fiabilité maximale)</li>

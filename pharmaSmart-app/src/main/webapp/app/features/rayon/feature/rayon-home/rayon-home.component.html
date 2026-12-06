@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar icon="pi pi-tag" title="Rayons" [compact]="true">
+  <app-toolbar icon="fa-solid fa-tag" title="Rayons" [compact]="true">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-float-label label="Emplacement" inputId="rhStorage">
@@ -32,7 +32,7 @@
         </app-float-label>
 
         <div class="pharma-compact-search">
-          <app-icon-field icon="pi pi-search">
+          <app-icon-field icon="fa-solid fa-magnifying-glass">
             <input class="form-control" [(ngModel)]="search" (keyup.enter)="onSearch()" placeholder="Rechercher…" />
           </app-icon-field>
         </div>
@@ -48,7 +48,7 @@
             [items]="importMenuItems()"
             [outlined]="true"
             [raised]="true"
-            icon="pi pi-upload"
+            icon="fa-solid fa-upload"
             label="Importer rayons"
             menuAriaLabel="Autres imports"
             severity="secondary"
@@ -58,7 +58,7 @@
             [disabled]="!rayons().length"
             [outlined]="true"
             [raised]="true"
-            icon="pi pi-copy"
+            icon="fa-solid fa-copy"
             label="Cloner"
             ngbTooltip="Cloner"
             placement="left"
@@ -66,7 +66,7 @@
           />
           <app-button
             (clicked)="addNew()"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             label="Nouveau"
             severity="primary"
             [raised]="true"

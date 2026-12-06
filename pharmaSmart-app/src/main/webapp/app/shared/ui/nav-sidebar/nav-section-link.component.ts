@@ -23,7 +23,7 @@ import { NavStore } from 'app/core/store/nav.store';
  * @example
  * <a class="pharma-nav-vertical-link" ngbNavLink>
  *   <app-nav-section-link code="comptabilite.balance"
- *                         fallbackIcon="pi pi-calculator" fallbackLabel="Balance caisse" />
+ *                         fallbackIcon="fa-solid fa-calculator" fallbackLabel="Balance caisse" />
  * </a>
  */
 @Component({
@@ -51,7 +51,7 @@ export class NavSectionLinkComponent {
   /** Libellé servi tant que le code n'est pas trouvé dans l'arbre. */
   readonly fallbackLabel = input<string>('');
 
-  /** Icône servie tant que le code n'est pas trouvé, ex. `pi pi-calculator`. */
+  /** Icône servie tant que le code n'est pas trouvé, ex. `fa-solid fa-calculator`. */
   readonly fallbackIcon = input<string>('');
 
   /**

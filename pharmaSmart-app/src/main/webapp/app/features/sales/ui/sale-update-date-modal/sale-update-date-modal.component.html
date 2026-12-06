@@ -25,12 +25,12 @@
   </div>
 
   <div class="modal-footer">
-    <app-button [raised]="true" type="button" severity="secondary" icon="pi pi-times" label="Annuler" (clicked)="cancel()" />
+    <app-button [raised]="true" type="button" severity="secondary" icon="fa-solid fa-xmark" label="Annuler" (clicked)="cancel()" />
 
     <app-button
       [raised]="true"
       severity="primary"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       [disabled]="editForm.invalid || isSaving()"
       id="save-entity"

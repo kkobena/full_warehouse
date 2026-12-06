@@ -1,13 +1,13 @@
 <app-card>
   @if (state.loadingFne()) {
     <div class="d-flex justify-content-center">
-      <i class="pi pi-spin pi-spinner fs-1 text-muted"></i>
+      <i class="fa-solid fa-spin fa-spinner fs-1 text-muted"></i>
     </div>
   } @else if (!state.planificationFne()) {
     <div class="text-center text-muted">
-      <i class="pi pi-shield d-block fs-1 mb-3"></i>
+      <i class="fa-solid fa-shield d-block fs-1 mb-3"></i>
       <p>Aucune planification FNE configurée.</p>
-      <app-button (clicked)="state.loadFne()" icon="pi pi-refresh" label="Charger" severity="secondary" />
+      <app-button (clicked)="state.loadFne()" icon="fa-solid fa-arrows-rotate" label="Charger" severity="secondary" />
     </div>
   } @else {
     <div class="fne-config-panel">
@@ -15,7 +15,7 @@
       <div class="fne-card">
         <div class="fne-card-header">
           <div class="d-flex align-items-center gap-3">
-            <i class="pi pi-shield fs-3 text-primary"></i>
+            <i class="fa-solid fa-shield fs-3 text-primary"></i>
             <div>
               <div class="fw-semibold fs-6">{{ state.planificationFne()!.libelle }}</div>
               <div class="small text-muted">Heure de déclenchement : {{ state.planificationFne()!.heureDeclenchement ?? '02:00' }}</div>
@@ -35,7 +35,7 @@
             @if (state.planificationFne()!.actif) {
               <app-button
                 (clicked)="state.onExecuterFne()"
-                icon="pi pi-play"
+                icon="fa-solid fa-play"
                 label="Exécuter maintenant"
                 severity="success"
                 [outlined]="true"
@@ -45,7 +45,7 @@
 
             <app-button
               (clicked)="state.loadFne()"
-              icon="pi pi-refresh"
+              icon="fa-solid fa-arrows-rotate"
               [text]="true"
               size="small"
               ngbTooltip="Actualiser"
@@ -92,10 +92,10 @@
 
       <!-- Historique FNE -->
       <div>
-        <h6 class="text-muted mb-2"><i class="pi pi-history me-2"></i>Historique des certifications</h6>
+        <h6 class="text-muted mb-2"><i class="fa-solid fa-clock-rotate-left me-2"></i>Historique des certifications</h6>
         @if (state.loadingHistoriqueFne()) {
           <div class="d-flex justify-content-center p-3">
-            <i class="pi pi-spin pi-spinner fs-2 text-muted"></i>
+            <i class="fa-solid fa-spin fa-spinner fs-2 text-muted"></i>
           </div>
         } @else {
           <app-data-table [value]="state.historiquesFne()" [scrollable]="true" [size]="'small'" [stripedRows]="true">

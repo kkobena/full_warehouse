@@ -80,12 +80,12 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+    <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
     <app-button
       [disabled]="editForm.invalid || isSaving()"
       [loading]="isSaving()"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

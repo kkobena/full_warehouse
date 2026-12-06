@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Modern Pharma Toolbar (Standard) -->
-  <app-toolbar [code]="navCode()" icon="pi pi-clock" title="Ventes en cours">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-clock" title="Ventes en cours">
     <ng-container ngProjectAs="[toolbarFilters]">
       <app-select
         (selectionChange)="load()"
@@ -13,7 +13,7 @@
       />
 
       <div class="pharma-search-input">
-        <app-icon-field icon="pi pi-search">
+        <app-icon-field icon="fa-solid fa-magnifying-glass">
           <input (keyup.enter)="load()" class="form-control" placeholder="Rechercher..." type="text" />
         </app-icon-field>
       </div>
@@ -21,7 +21,13 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div>
-        <app-button (clicked)="openNewSalesHome()" [raised]="true" icon="pi pi-shopping-bag" label="Nouvelle vente" severity="primary" />
+        <app-button
+          (clicked)="openNewSalesHome()"
+          [raised]="true"
+          icon="fa-solid fa-bag-shopping"
+          label="Nouvelle vente"
+          severity="primary"
+        />
       </div>
     </ng-container>
   </app-toolbar>
@@ -57,7 +63,7 @@
           <td>
             <app-button
               [appRowToggler]="sale"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [rounded]="true"
               [text]="true"
               type="button"
@@ -86,7 +92,7 @@
                 (clicked)="navigateToSale(sale)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-file-edit"
+                icon="fa-solid fa-file-pen"
                 ngbTooltip="Editer"
                 severity="success"
               />
@@ -95,7 +101,7 @@
                   (clicked)="confirmDelete(sale)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ngbTooltip="Supprimer"
                   severity="danger"
                 />
@@ -111,7 +117,7 @@
               <div class="activity-card activity-card-products">
                 <div class="activity-card-header">
                   <div class="activity-card-icon activity-card-icon-small">
-                    <i class="pi pi-list"></i>
+                    <i class="fa-solid fa-list"></i>
                   </div>
                   <div class="activity-card-header-content">
                     <h3 class="activity-card-title">Liste des produits</h3>

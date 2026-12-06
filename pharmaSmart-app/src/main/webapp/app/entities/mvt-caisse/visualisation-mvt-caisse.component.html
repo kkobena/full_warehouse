@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-wallet" title="Mouvements de caisse">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-wallet" title="Mouvements de caisse">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker
@@ -63,7 +63,7 @@
             (clicked)="onSearch()"
             [loading]="btnLoading()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="Rechercher"
             ngbTooltip="Rechercher"
             severity="info"
@@ -74,7 +74,7 @@
           <app-button
             (clicked)="addNew()"
             [raised]="true"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             label="Nouveau"
             ngbTooltip="Nouveau mouvement"
             severity="primary"
@@ -89,7 +89,7 @@
         <div class="card data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-list text-primary"></i>
+              <i class="fa-solid fa-list text-primary"></i>
               Liste des mouvements
             </h5>
           </div>
@@ -147,7 +147,7 @@
           <div class="card data-card mb-2">
             <div class="card-header">
               <h5 class="card-title">
-                <i class="pi pi-money-bill text-primary"></i>
+                <i class="fa-solid fa-money-bill text-primary"></i>
                 Totaux
               </h5>
             </div>
@@ -186,7 +186,7 @@
             <div class="card data-card mb-2">
               <div class="card-header">
                 <h5 class="card-title">
-                  <i class="pi pi-wallet text-info"></i>
+                  <i class="fa-solid fa-wallet text-info"></i>
                   Modes règlements
                 </h5>
               </div>
@@ -208,7 +208,7 @@
             <div class="card data-card mb-2">
               <div class="card-header">
                 <h5 class="card-title">
-                  <i class="pi pi-info-circle text-secondary"></i>
+                  <i class="fa-solid fa-circle-info text-secondary"></i>
                   Types mouvements
                 </h5>
               </div>

@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-shopping-cart" title="Achats dépôts">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-cart-shopping" title="Achats dépôts">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-select
@@ -22,12 +22,19 @@
     </ng-container>
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
-        <app-button (clicked)="loadPage()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+        <app-button
+          (clicked)="loadPage()"
+          [raised]="true"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+          size="small"
+        />
         <app-button
           [outlined]="true"
           [raised]="true"
           [routerLink]="['/depot', 'new-return']"
-          icon="pi pi-undo"
+          icon="fa-solid fa-arrow-rotate-left"
           label="Retour dépôt"
           severity="secondary"
           size="small"
@@ -35,7 +42,7 @@
         <app-button
           [raised]="true"
           [routerLink]="['/sales-home', 'vente-depot']"
-          icon="pi pi-shopping-cart"
+          icon="fa-solid fa-cart-shopping"
           label="Nouvelle vente"
           severity="primary"
           size="small"
@@ -80,7 +87,7 @@
           <td>
             <app-button
               (clicked)="onRowToggle(sale, salesTable)"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [rounded]="true"
               [text]="true"
               type="button"
@@ -107,19 +114,21 @@
                 placement="left"
                 type="button"
               >
-                <i aria-hidden="true" class="pi pi-ellipsis-v"></i>
+                <i aria-hidden="true" class="fa-solid fa-ellipsis-vertical"></i>
               </button>
               <div ngbDropdownMenu>
-                <button (click)="printSale(sale)" ngbDropdownItem type="button"><i class="pi pi-print me-2"></i>Imprimer le ticket</button>
+                <button (click)="printSale(sale)" ngbDropdownItem type="button">
+                  <i class="fa-solid fa-print me-2"></i>Imprimer le ticket
+                </button>
                 <div class="dropdown-divider"></div>
                 <button (click)="exportWithFormat('csv', sale)" ngbDropdownItem type="button">
-                  <i class="pi pi-file me-2"></i>Exporter en CSV
+                  <i class="fa-solid fa-file me-2"></i>Exporter en CSV
                 </button>
                 <button (click)="exportWithFormat('excel', sale)" ngbDropdownItem type="button">
-                  <i class="pi pi-file-excel me-2"></i>Exporter en Excel
+                  <i class="fa-solid fa-file-excel me-2"></i>Exporter en Excel
                 </button>
                 <button (click)="printInvoice(sale)" ngbDropdownItem type="button">
-                  <i class="pi pi-file-pdf me-2"></i>Exporter en PDF
+                  <i class="fa-solid fa-file-pdf me-2"></i>Exporter en PDF
                 </button>
               </div>
             </div>
@@ -133,7 +142,7 @@
               <div class="activity-card activity-card-products">
                 <div class="activity-card-header">
                   <div class="activity-card-icon activity-card-icon-small">
-                    <i class="pi pi-list"></i>
+                    <i class="fa-solid fa-list"></i>
                   </div>
                   <div class="activity-card-header-content">
                     <h3 class="activity-card-title">Liste des produits</h3>

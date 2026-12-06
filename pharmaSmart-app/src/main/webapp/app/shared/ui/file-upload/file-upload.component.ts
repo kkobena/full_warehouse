@@ -50,7 +50,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output
 export class FileUploadComponent {
   readonly label = input<string>('Choisir un fichier');
 
-  readonly icon = input<string>('pi pi-upload');
+  readonly icon = input<string>('fa-solid fa-upload');
 
   /** Filtre du sélecteur natif, ex. `.csv,.xlsx` ou `image/*`. */
   readonly accept = input<string>('');

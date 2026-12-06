@@ -95,7 +95,7 @@ export class TicketingComponent implements OnInit {
       () => this.doTicketing(),
       'BILLETAGE',
       message,
-      'pi pi-exclamation-triangle',
+      'fa-solid fa-triangle-exclamation',
       () => this.numberOf10ThousandInput()?.nativeElement.querySelector('input')?.focus(),
     );
   }

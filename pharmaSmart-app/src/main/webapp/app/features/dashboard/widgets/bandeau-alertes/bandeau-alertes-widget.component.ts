@@ -49,7 +49,7 @@ import { DashboardItem, WidgetComponent } from '../../models/dashboard.model';
       @if (alertes.alertesATraiter().length === 0) {
         @if (alertes.disponible() && alertes.charge()) {
           <p class="bandeau-vide">
-            <i aria-hidden="true" class="pi pi-check-circle"></i>
+            <i aria-hidden="true" class="fa-solid fa-circle-check"></i>
             <span><strong>Rien d'urgent</strong> — aucune alerte à traiter pour le moment.</span>
           </p>
         } @else if (!alertes.disponible()) {
@@ -63,7 +63,7 @@ import { DashboardItem, WidgetComponent } from '../../models/dashboard.model';
           @if (alertes.alertes().length > 0) {
             <span class="tout-voir-nombre">({{ alertes.alertes().length }})</span>
           }
-          <i aria-hidden="true" class="pi pi-angle-right"></i>
+          <i aria-hidden="true" class="fa-solid fa-angle-right"></i>
         </button>
       }
     </div>
@@ -77,7 +77,7 @@ import { DashboardItem, WidgetComponent } from '../../models/dashboard.model';
           [title]="infobulle(alerte)"
         >
           <ng-container [ngTemplateOutlet]="contenu" [ngTemplateOutletContext]="{ $implicit: alerte }" />
-          <i aria-hidden="true" class="pi pi-angle-right carte-chevron"></i>
+          <i aria-hidden="true" class="fa-solid fa-angle-right carte-chevron"></i>
         </a>
       } @else {
         <span

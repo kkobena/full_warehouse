@@ -18,25 +18,27 @@ describe('verifierGabarit', () => {
     expect(
       regles(
         barre(`
-          <app-button icon="pi pi-search" label="Rechercher" severity="info" />
+          <app-button icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" />
           <app-export-button (exporter)="exporter($event)" [formats]="['PDF', 'Excel']" />
-          <app-button icon="pi pi-plus" label="Nouveau client" />`),
+          <app-button icon="fa-solid fa-plus" label="Nouveau client" />`),
       ),
     ).toEqual([]);
   });
 
   it('refuse deux principaux pleins visibles ensemble', () => {
-    expect(regles(barre(`<app-button label="Nouveau" icon="pi pi-plus" /><app-button label="Enregistrer" icon="pi pi-save" />`))).toContain(
-      'principal-unique',
-    );
+    expect(
+      regles(
+        barre(`<app-button label="Nouveau" icon="fa-solid fa-plus" /><app-button label="Enregistrer" icon="fa-solid fa-floppy-disk" />`),
+      ),
+    ).toContain('principal-unique');
   });
 
   it('ne compte pas ensemble deux boutons de branches opposées', () => {
     const html = barre(`
       @if (lecture) {
-        <app-button icon="pi pi-pencil" label="Modifier" />
+        <app-button icon="fa-solid fa-pencil" label="Modifier" />
       } @else {
-        <app-button icon="pi pi-save" label="Enregistrer" />
+        <app-button icon="fa-solid fa-floppy-disk" label="Enregistrer" />
       }`);
     expect(regles(html)).toEqual([]);
   });
@@ -44,8 +46,8 @@ describe('verifierGabarit', () => {
   it('traite les @case d’un @switch comme des branches', () => {
     const html = barre(`
       @switch (mode) {
-        @case ('a') { <app-button icon="pi pi-plus" label="Nouveau" /> }
-        @case ('b') { <app-button icon="pi pi-save" label="Enregistrer" /> }
+        @case ('a') { <app-button icon="fa-solid fa-plus" label="Nouveau" /> }
+        @case ('b') { <app-button icon="fa-solid fa-floppy-disk" label="Enregistrer" /> }
       }`);
     expect(regles(html)).toEqual([]);
   });
@@ -54,7 +56,7 @@ describe('verifierGabarit', () => {
     expect(
       regles(
         barre(
-          `<app-button icon="pi pi-plus" label="Nouveau" /><app-button [text]="true" icon="pi pi-arrow-left" label="Retour" severity="secondary" />`,
+          `<app-button icon="fa-solid fa-plus" label="Nouveau" /><app-button [text]="true" icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" />`,
         ),
       ),
     ).toContain('position');
@@ -62,26 +64,28 @@ describe('verifierGabarit', () => {
 
   it('signale un synonyme, une sévérité d’état et une icône contraire au geste', () => {
     const html = barre(`
-      <app-button [outlined]="true" icon="pi pi-file-pdf" label="Exporter PDF" severity="secondary" />
+      <app-button [outlined]="true" icon="fa-solid fa-file-pdf" label="Exporter PDF" severity="secondary" />
       <app-button [outlined]="true" label="Top 50" severity="info" />
-      <app-button icon="pi pi-check" label="Nouveau" />`);
+      <app-button icon="fa-solid fa-check" label="Nouveau" />`);
     expect(regles(html)).toEqual(expect.arrayContaining(['synonyme', 'severite', 'icone']));
   });
 
   it('refuse un bouton icône sans nom, et reconnaît l’action par son ariaLabel', () => {
-    expect(regles(barre(`<app-button [text]="true" icon="pi pi-refresh" severity="info" />`))).toContain('nom');
-    expect(regles(barre(`<app-button [text]="true" ariaLabel="Actualiser" icon="pi pi-refresh" severity="info" />`))).toEqual([]);
+    expect(regles(barre(`<app-button [text]="true" icon="fa-solid fa-arrows-rotate" severity="info" />`))).toContain('nom');
+    expect(regles(barre(`<app-button [text]="true" ariaLabel="Actualiser" icon="fa-solid fa-arrows-rotate" severity="info" />`))).toEqual(
+      [],
+    );
   });
 
   it('impose le rang du registre : Retour en texte, export en contour', () => {
-    expect(regles(barre(`<app-button icon="pi pi-arrow-left" label="Retour" severity="secondary" />`))).toContain('rang');
-    expect(regles(barre(`<app-button icon="pi pi-print" label="Imprimer" severity="secondary" />`))).toContain('rang');
+    expect(regles(barre(`<app-button icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" />`))).toContain('rang');
+    expect(regles(barre(`<app-button icon="fa-solid fa-print" label="Imprimer" severity="secondary" />`))).toContain('rang');
   });
 
   it('regroupe les exports et plafonne la zone d’actions à quatre contrôles', () => {
     const exports = barre(`
-      <app-button [outlined]="true" icon="pi pi-file-pdf" label="PDF" severity="secondary" />
-      <app-button [outlined]="true" icon="pi pi-file-excel" label="Excel" severity="secondary" />`);
+      <app-button [outlined]="true" icon="fa-solid fa-file-pdf" label="PDF" severity="secondary" />
+      <app-button [outlined]="true" icon="fa-solid fa-file-excel" label="Excel" severity="secondary" />`);
     expect(regles(exports)).toContain('export-unique');
 
     const cinq = barre(
@@ -92,8 +96,8 @@ describe('verifierGabarit', () => {
 
   it('ignore la variante mobile, sauf pour le nom', () => {
     const html = barre(`
-      <div class="pharma-hide-mobile"><app-button icon="pi pi-plus" label="Nouveau" /></div>
-      <div class="pharma-show-mobile"><app-button icon="pi pi-plus" ariaLabel="Nouveau" /></div>`);
+      <div class="pharma-hide-mobile"><app-button icon="fa-solid fa-plus" label="Nouveau" /></div>
+      <div class="pharma-show-mobile"><app-button icon="fa-solid fa-plus" ariaLabel="Nouveau" /></div>`);
     expect(regles(html)).toEqual([]);
   });
 
@@ -105,49 +109,49 @@ describe('verifierGabarit', () => {
   it('barre de lot : destructif en contour et en dernier, avant Désélectionner', () => {
     const conforme = `
       <app-bulk-action-bar [count]="2">
-        <app-button [outlined]="true" icon="pi pi-pause" label="Mettre en veille" severity="secondary" />
-        <app-button [outlined]="true" icon="pi pi-trash" label="Supprimer" severity="danger" />
-        <app-button [text]="true" ariaLabel="Désélectionner tout" icon="pi pi-times" severity="secondary" />
+        <app-button [outlined]="true" icon="fa-solid fa-pause" label="Mettre en veille" severity="secondary" />
+        <app-button [outlined]="true" icon="fa-solid fa-trash" label="Supprimer" severity="danger" />
+        <app-button [text]="true" ariaLabel="Désélectionner tout" icon="fa-solid fa-xmark" severity="secondary" />
       </app-bulk-action-bar>`;
     expect(regles(conforme)).toEqual([]);
 
     const destructifPlein = `
       <app-bulk-action-bar [count]="2">
-        <app-button icon="pi pi-trash" label="Supprimer" severity="danger" />
+        <app-button icon="fa-solid fa-trash" label="Supprimer" severity="danger" />
         <app-button [outlined]="true" label="Fusionner" severity="secondary" />
       </app-bulk-action-bar>`;
     expect(regles(destructifPlein)).toEqual(expect.arrayContaining(['destructif', 'position']));
   });
 
   it('impose app-export-button pour tout export, et le compte comme l’export de la barre', () => {
-    expect(regles(barre(`<app-button [outlined]="true" icon="pi pi-file-pdf" label="PDF" severity="secondary" />`))).toContain(
+    expect(regles(barre(`<app-button [outlined]="true" icon="fa-solid fa-file-pdf" label="PDF" severity="secondary" />`))).toContain(
       'export-composant',
     );
     // Hors barre aussi : une carte, un panneau.
-    expect(regles(`<div class="carte"><app-button icon="pi pi-download" label="Exporter (CSV)" size="small" /></div>`)).toContain(
+    expect(regles(`<div class="carte"><app-button icon="fa-solid fa-download" label="Exporter (CSV)" size="small" /></div>`)).toContain(
       'export-composant',
     );
     expect(
-      regles(barre(`<app-export-button (exporter)="pdf()" [formats]="['PDF']" /><app-button icon="pi pi-plus" label="Nouveau" />`)),
+      regles(barre(`<app-export-button (exporter)="pdf()" [formats]="['PDF']" /><app-button icon="fa-solid fa-plus" label="Nouveau" />`)),
     ).toEqual([]);
     expect(regles(barre(`<app-export-button [formats]="a" /><app-export-button [formats]="b" />`))).toContain('export-unique');
   });
 
   it('« Imprimer » n’est un export que dans une barre d’outils ; un pied de modale garde sa validation', () => {
-    expect(regles(`<app-button icon="pi pi-print" label="Imprimer" />`)).toEqual([]);
-    expect(regles(barre(`<app-button [outlined]="true" icon="pi pi-print" label="Imprimer" severity="secondary" />`))).toContain(
+    expect(regles(`<app-button icon="fa-solid fa-print" label="Imprimer" />`)).toEqual([]);
+    expect(regles(barre(`<app-button [outlined]="true" icon="fa-solid fa-print" label="Imprimer" severity="secondary" />`))).toContain(
       'export-composant',
     );
-    expect(regles(`<div class="modal-footer"><app-button icon="pi pi-download" label="Exporter" /></div>`)).toEqual([]);
+    expect(regles(`<div class="modal-footer"><app-button icon="fa-solid fa-download" label="Exporter" /></div>`)).toEqual([]);
   });
 
   it('reconnaît un export icône seule à son infobulle, sauf dans une ligne de tableau', () => {
-    expect(regles(`<div><app-button [text]="true" icon="pi pi-file-pdf" ngbTooltip="Exporter en PDF" /></div>`)).toContain(
+    expect(regles(`<div><app-button [text]="true" icon="fa-solid fa-file-pdf" ngbTooltip="Exporter en PDF" /></div>`)).toContain(
       'export-composant',
     );
-    expect(regles(`<table><tr><td><app-button [text]="true" ariaLabel="Exporter PDF" icon="pi pi-file-pdf" /></td></tr></table>`)).toEqual(
-      [],
-    );
+    expect(
+      regles(`<table><tr><td><app-button [text]="true" ariaLabel="Exporter PDF" icon="fa-solid fa-file-pdf" /></td></tr></table>`),
+    ).toEqual([]);
     expect(regles(`<app-modal><ng-container ngProjectAs="[footer]"><app-button label="Exporter" /></ng-container></app-modal>`)).toEqual(
       [],
     );
@@ -172,7 +176,7 @@ describe('verifierGabarit', () => {
       <div [ngClass]="{ actif: n > 2 }">
         <app-export-button [disabled]="n > 3" [formats]="['PDF']" />
       </div>
-      <app-button icon="pi pi-plus" label="Nouveau" />`);
+      <app-button icon="fa-solid fa-plus" label="Nouveau" />`);
     expect(regles(html)).toEqual([]);
   });
 });

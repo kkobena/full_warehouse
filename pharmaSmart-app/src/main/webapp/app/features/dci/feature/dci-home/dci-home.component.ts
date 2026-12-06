@@ -187,7 +187,7 @@ export class DciHomeComponent {
       },
       'Supprimer la DCI',
       `Confirmez-vous la suppression de « ${dci.libelle} » ?`,
-      'pi pi-exclamation-triangle',
+      'fa-solid fa-triangle-exclamation',
     );
   }
 

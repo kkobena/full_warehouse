@@ -107,7 +107,7 @@ import { BackendManagerService } from '../services/backend-manager.service';
       <app-button
         class="mr-2"
         (clicked)="dismiss()"
-        icon="pi pi-times"
+        icon="fa-solid fa-xmark"
         label="Annuler"
         [raised]="true"
         severity="secondary"
@@ -117,7 +117,7 @@ import { BackendManagerService } from '../services/backend-manager.service';
         [disabled]="!apiServerUrl() || testing() || isRestarting()"
         [loading]="isRestarting()"
         class="mr-1"
-        icon="pi pi-check-lg"
+        icon="fa-solid fa-check"
         label="Enregistrer et Redémarrer"
         [raised]="true"
         severity="primary"

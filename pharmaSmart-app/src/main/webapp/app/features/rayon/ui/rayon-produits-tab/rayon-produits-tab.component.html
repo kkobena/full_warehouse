@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Produits du rayon"
-    icon="pi pi-box"
+    icon="fa-solid fa-box"
     [accent]="'blue'"
     [width]="'full'"
     [layout]="'block'"
@@ -48,7 +48,7 @@
       >
         <ng-template #caption>
           <div class="rpt-caption">
-            <app-icon-field [overlay]="true" icon="pi pi-search">
+            <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
               <input
                 appChampRechercheTableau
                 (input)="onFilterChange($any($event.target).value)"
@@ -61,7 +61,7 @@
               <app-button
                 (clicked)="onMoveSelected()"
                 [label]="'Déplacer (' + selectedProduits().length + ')'"
-                icon="pi pi-arrows-h"
+                icon="fa-solid fa-arrows-left-right"
                 severity="info"
                 size="small"
               />
@@ -95,7 +95,7 @@
                 @if (produit.otherStorageLabels?.length) {
                   <i
                     [ngbTooltip]="'Aussi dans : ' + produit.otherStorageLabels!.join(', ')"
-                    class="pi pi-warehouse rpt-multi-storage-icon"
+                    class="fa-solid fa-warehouse rpt-multi-storage-icon"
                   ></i>
                 }
               </div>
@@ -110,7 +110,7 @@
                     (clicked)="onMove(produit)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-arrows-h"
+                    icon="fa-solid fa-arrows-left-right"
                     ngbTooltip="Assigner à un emplacement réel"
                     placement="left"
                     severity="info"
@@ -120,7 +120,7 @@
                     (clicked)="onClone(produit)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-copy"
+                    icon="fa-solid fa-copy"
                     ngbTooltip="Cloner vers un autre stockage"
                     placement="left"
                     severity="info"
@@ -130,7 +130,7 @@
                       (clicked)="onRetirer(produit)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-times"
+                      icon="fa-solid fa-xmark"
                       ngbTooltip="Retirer du rayon (choisir un remplacement)"
                       placement="left"
                       severity="danger"

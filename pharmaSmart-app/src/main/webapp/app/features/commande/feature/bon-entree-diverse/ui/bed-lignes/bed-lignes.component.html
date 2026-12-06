@@ -48,7 +48,7 @@
           </div>
         </div>
         <app-button
-          icon="pi pi-plus"
+          icon="fa-solid fa-plus"
           label="Ajouter"
           severity="primary"
           size="small"
@@ -89,7 +89,7 @@
               [text]="true"
               [rounded]="true"
               severity="danger"
-              icon="pi pi-trash"
+              icon="fa-solid fa-trash"
               size="small"
               ngbTooltip="Supprimer"
               placement="top"
@@ -104,7 +104,7 @@
       <tr>
         <td colspan="6" class="pharma-empty-message">
           <div class="pharma-empty-content">
-            <i class="pi pi-inbox"></i>
+            <i class="fa-solid fa-inbox"></i>
             <p>Aucune ligne — ajoutez un produit ci-dessus</p>
           </div>
         </td>
@@ -124,9 +124,9 @@
 
   @if (isBrouillon()) {
     <div class="bed-detail-actions">
-      <app-button icon="pi pi-times" label="Annuler" severity="secondary" size="small" (clicked)="retour.emit()" />
+      <app-button icon="fa-solid fa-xmark" label="Annuler" severity="secondary" size="small" (clicked)="retour.emit()" />
       <app-button
-        icon="pi pi-check-circle"
+        icon="fa-solid fa-circle-check"
         label="Valider le BED"
         severity="success"
         size="small"

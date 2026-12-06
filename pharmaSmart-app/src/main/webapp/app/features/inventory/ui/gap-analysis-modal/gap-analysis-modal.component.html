@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-chart-bar me-2"></i>Analyse des écarts</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-chart-bar me-2"></i>Analyse des écarts</h5>
   <button type="button" class="btn-close" (click)="skip()"></button>
 </div>
 
@@ -25,7 +25,7 @@
           </div>
         }
         <div class="gap-banner-hint">
-          <i class="pi pi-info-circle me-1"></i>
+          <i class="fa-solid fa-circle-info me-1"></i>
           Cette étape est facultative. Vos saisies sont conservées d'une page à l'autre.
         </div>
       </div>
@@ -103,7 +103,7 @@
             <td colspan="6">
               <div class="pharma-empty-message">
                 <div class="pharma-empty-content">
-                  <i class="pi pi-check-circle"></i>
+                  <i class="fa-solid fa-circle-check"></i>
                   <p>Aucun écart détecté</p>
                   <small>Toutes les lignes saisies correspondent au stock théorique.</small>
                 </div>
@@ -120,7 +120,7 @@
   <div class="d-flex justify-content-end gap-2 w-100">
     <app-button
       label="Passer"
-      icon="pi pi-times"
+      icon="fa-solid fa-xmark"
       severity="secondary"
       [raised]="true"
       [disabled]="saving()"
@@ -129,7 +129,7 @@
     />
     <app-button
       label="Enregistrer"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       severity="primary"
       [raised]="true"
       [loading]="saving()"

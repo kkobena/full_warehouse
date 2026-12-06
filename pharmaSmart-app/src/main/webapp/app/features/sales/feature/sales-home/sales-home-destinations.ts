@@ -15,9 +15,9 @@ export interface HabilitationsDestinations {
 }
 
 const DESTINATIONS: Destination[] = [
-  { id: 'comptoir', libelle: 'Comptoir', icone: 'pi pi-shopping-cart', url: '/sales-home' },
-  { id: 'prevente', libelle: 'Pré-vente', icone: 'pi pi-bookmark', url: '/sales-home/prevente' },
-  { id: 'proforma', libelle: 'Proforma', icone: 'pi pi-file-edit', url: '/sales-home/devis' },
+  { id: 'comptoir', libelle: 'Comptoir', icone: 'fa-solid fa-cart-shopping', url: '/sales-home' },
+  { id: 'prevente', libelle: 'Pré-vente', icone: 'fa-solid fa-bookmark', url: '/sales-home/prevente' },
+  { id: 'proforma', libelle: 'Proforma', icone: 'fa-solid fa-file-pen', url: '/sales-home/devis' },
 ];
 
 /**

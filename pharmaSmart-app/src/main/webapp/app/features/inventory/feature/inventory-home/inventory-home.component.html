@@ -19,7 +19,7 @@
     @if (showEnCours()) {
       <ng-container ngbNavItem="en-cours">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="inventaire.en-cours" fallbackIcon="pi pi-refresh" fallbackLabel="En cours" />
+          <app-nav-section-link code="inventaire.en-cours" fallbackIcon="fa-solid fa-arrows-rotate" fallbackLabel="En cours" />
         </a>
         <ng-template ngbNavContent>
           <ng-container *ngTemplateOutlet="enCoursTable" />
@@ -29,7 +29,7 @@
     @if (showTournant()) {
       <ng-container ngbNavItem="tournant">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="inventaire.tournant" fallbackIcon="pi pi-sync" fallbackLabel="Tournant" />
+          <app-nav-section-link code="inventaire.tournant" fallbackIcon="fa-solid fa-arrows-rotate" fallbackLabel="Tournant" />
         </a>
         <ng-template ngbNavContent>
           <app-planning-tournant-list />
@@ -39,7 +39,7 @@
     @if (showClotures()) {
       <ng-container ngbNavItem="clotures">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="inventaire.clotures" fallbackIcon="pi pi-lock" fallbackLabel="Clôturés" />
+          <app-nav-section-link code="inventaire.clotures" fallbackIcon="fa-solid fa-lock" fallbackLabel="Clôturés" />
         </a>
         <ng-template ngbNavContent>
           <ng-container *ngTemplateOutlet="cloturesTable" />
@@ -57,7 +57,7 @@
               <app-button
                 (clicked)="openCreatePlanningModal()"
                 [raised]="true"
-                icon="pi pi-plus"
+                icon="fa-solid fa-plus"
                 label="Nouveau planning"
                 ngbTooltip="Nouveau planning tournant"
                 [severity]="'primary'"
@@ -67,7 +67,7 @@
               <app-button
                 (clicked)="loadList()"
                 [text]="true"
-                icon="pi pi-refresh"
+                icon="fa-solid fa-arrows-rotate"
                 label="Actualiser"
                 ngbTooltip="Actualiser la liste"
                 [severity]="'info'"
@@ -78,7 +78,7 @@
                   [size]="'small'"
                   (clicked)="openCreateModal()"
                   [raised]="true"
-                  icon="pi pi-plus"
+                  icon="fa-solid fa-plus"
                   label="Nouveau"
                   ngbTooltip="Nouvel inventaire"
                   severity="primary"
@@ -130,7 +130,7 @@
                 (clicked)="openEditor(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 ariaLabel="Ouvrir"
                 ngbTooltip="Ouvrir"
                 severity="primary"
@@ -141,7 +141,7 @@
                 [loading]="isExporting(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-file-pdf"
+                icon="fa-solid fa-file-pdf"
                 ariaLabel="Exporter PDF"
                 ngbTooltip="Exporter PDF"
                 severity="secondary"
@@ -151,7 +151,7 @@
                 (clicked)="closeInventory(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-lock"
+                icon="fa-solid fa-lock"
                 ariaLabel="Clôturer"
                 ngbTooltip="Clôturer"
                 severity="warn"
@@ -161,7 +161,7 @@
                 (clicked)="deleteInventory(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ariaLabel="Supprimer"
                 ngbTooltip="Supprimer"
                 severity="danger"
@@ -176,7 +176,7 @@
         <tr>
           <td colspan="7">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox"></i>
+              <i class="fa-solid fa-inbox"></i>
               <p>Aucun inventaire en cours</p>
             </div>
           </td>
@@ -211,7 +211,7 @@
         <tr>
           <td>
             <app-button
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [ariaLabel]="expanded ? 'Replier le détail' : 'Déplier le détail'"
               [appRowToggler]="inv"
               [rounded]="true"
@@ -240,7 +240,7 @@
                 (clicked)="openReadOnly(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-eye"
+                icon="fa-solid fa-eye"
                 ariaLabel="Consulter"
                 ngbTooltip="Consulter"
                 severity="secondary"
@@ -250,7 +250,7 @@
                 (clicked)="openGapAnalysisFor(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-chart-bar"
+                icon="fa-solid fa-chart-bar"
                 ariaLabel="Analyser les écarts"
                 ngbTooltip="Analyser les écarts"
                 severity="danger"
@@ -260,7 +260,7 @@
                 (clicked)="exportPdf(inv)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-file-pdf"
+                icon="fa-solid fa-file-pdf"
                 ariaLabel="Exporter PDF"
                 ngbTooltip="Exporter PDF"
                 severity="secondary"
@@ -280,7 +280,7 @@
                 <div class="activity-card activity-card-primary">
                   <div class="activity-card-header">
                     <div class="activity-card-icon activity-card-icon-small">
-                      <i class="pi pi-chart-bar"></i>
+                      <i class="fa-solid fa-chart-bar"></i>
                     </div>
                     <div class="activity-card-header-content">
                       <h3 class="activity-card-title">Démarque inconnue</h3>
@@ -294,7 +294,7 @@
                     <app-button
                       (clicked)="openGapAnalysisFor(inv)"
                       [raised]="true"
-                      icon="pi pi-chart-bar"
+                      icon="fa-solid fa-chart-bar"
                       label="Analyser les écarts"
                       severity="danger"
                       size="small"
@@ -302,7 +302,7 @@
                     <app-button
                       (clicked)="openReadOnly(inv)"
                       [raised]="true"
-                      icon="pi pi-eye"
+                      icon="fa-solid fa-eye"
                       label="Consulter"
                       severity="secondary"
                       size="small"
@@ -314,7 +314,7 @@
                 <div class="activity-card activity-card-primary">
                   <div class="activity-card-header">
                     <div class="activity-card-icon activity-card-icon-small">
-                      <i class="pi pi-calculator"></i>
+                      <i class="fa-solid fa-calculator"></i>
                     </div>
                     <div class="activity-card-header-content">
                       <h3 class="activity-card-title">Valorisation ventilée</h3>
@@ -335,7 +335,7 @@
         <tr>
           <td colspan="8">
             <div class="pharma-empty-content">
-              <i class="pi pi-lock"></i>
+              <i class="fa-solid fa-lock"></i>
               <p>Aucun inventaire clôturé</p>
             </div>
           </td>

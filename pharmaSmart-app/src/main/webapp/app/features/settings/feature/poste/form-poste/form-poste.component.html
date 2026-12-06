@@ -13,7 +13,7 @@
       <app-card [variant]="'form'">
         <ng-container ngProjectAs="[cardHeader]">
           <div class="section-header section-header-required">
-            <i class="pi pi-exclamation-circle"></i>
+            <i class="fa-solid fa-circle-exclamation"></i>
             <span>Champs Obligatoires</span>
           </div>
         </ng-container>
@@ -81,14 +81,14 @@
         <app-card [variant]="'form'">
           <ng-container ngProjectAs="[cardHeader]">
             <div class="section-header">
-              <i class="pi pi-usb"></i>
+              <i class="fa-brands fa-usb"></i>
               <span>Périphériques Série</span>
               <app-button
                 (clicked)="refreshPorts()"
                 [loading]="portsLoading()"
                 [text]="true"
                 [rounded]="true"
-                icon="pi pi-refresh"
+                icon="fa-solid fa-arrows-rotate"
                 ngbTooltip="Actualiser la liste des ports"
                 size="small"
               />
@@ -106,11 +106,11 @@
                     <span class="font-mono text-sm">{{ device.portName }}</span>
                     <span class="text-sm text-secondary">{{ device.label ?? device.productName ?? '' }}</span>
                     @if (device.active) {
-                      <i class="pi pi-check-circle text-green-500 ml-auto" ngbTooltip="Actif"></i>
+                      <i class="fa-solid fa-circle-check text-green-500 ml-auto" ngbTooltip="Actif"></i>
                     } @else {
                       <app-button
                         class="ml-auto"
-                        icon="pi pi-bolt"
+                        icon="fa-solid fa-bolt"
                         severity="secondary"
                         size="small"
                         [text]="true"
@@ -121,7 +121,7 @@
                     }
                     @if (device.deviceType === 'SCANNER') {
                       <app-button
-                        icon="pi pi-qrcode"
+                        icon="fa-solid fa-qrcode"
                         severity="info"
                         size="small"
                         [text]="true"
@@ -132,7 +132,7 @@
                     }
                     @if (device.deviceType === 'DISPLAY') {
                       <app-button
-                        icon="pi pi-desktop"
+                        icon="fa-solid fa-desktop"
                         severity="info"
                         size="small"
                         [text]="true"
@@ -142,7 +142,7 @@
                       />
                     }
                     <app-button
-                      icon="pi pi-trash"
+                      icon="fa-solid fa-trash"
                       severity="danger"
                       size="small"
                       [text]="true"
@@ -210,7 +210,7 @@
           @if (!portsLoading() && detectedPorts().length === 0) {
             <div class="p-3 border-round" style="background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.15)">
               <p class="mb-1" style="font-size: 0.82rem; font-weight: 600; color: #1e40af">
-                <i class="pi pi-info-circle mr-1"></i>Aucun port série détecté
+                <i class="fa-solid fa-circle-info mr-1"></i>Aucun port série détecté
               </p>
               <p class="mb-1 text-sm text-secondary">Votre douchette est probablement en mode clavier (HID).</p>
               <p class="mb-0 text-sm text-secondary">
@@ -225,7 +225,7 @@
   </div>
 
   <div class="form-actions-compact">
-    <app-button icon="pi pi-times" label="Annuler" severity="secondary" type="button" (clicked)="cancel()" />
+    <app-button icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" (clicked)="cancel()" />
     <app-button label="Enregistrer" severity="primary" type="submit" [disabled]="editForm.invalid" [loading]="isSaving()" />
   </div>
 </form>

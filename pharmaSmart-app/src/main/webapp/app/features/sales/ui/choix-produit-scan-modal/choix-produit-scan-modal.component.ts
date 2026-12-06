@@ -16,7 +16,7 @@ import { formatCurrencyWithUnit } from '../../../../shared/utils/format-utils';
   selector: 'app-choix-produit-scan-modal',
   template: `
     <div class="modal-header">
-      <h5 class="modal-title"><i class="pi pi-question-circle me-2"></i>Plusieurs produits pour ce code</h5>
+      <h5 class="modal-title"><i class="fa-solid fa-circle-question me-2"></i>Plusieurs produits pour ce code</h5>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="annuler()"></button>
     </div>
     <div class="modal-body">
@@ -56,7 +56,7 @@ import { formatCurrencyWithUnit } from '../../../../shared/utils/format-utils';
     <div class="modal-footer">
       <app-button
         data-action="annuler"
-        icon="pi pi-times"
+        icon="fa-solid fa-xmark"
         label="Annuler (Échap)"
         severity="secondary"
         [outlined]="true"

@@ -20,7 +20,7 @@ export interface CatalogueEntry {
   template: `
     <app-offcanvas [visible]="visible()" (visibleChange)="visible.set($event)" width="420px">
       <div appOffcanvasHeader class="d-flex align-items-center gap-2">
-        <i class="pi pi-plus-circle text-primary" aria-hidden="true"></i>
+        <i class="fa-solid fa-circle-plus text-primary" aria-hidden="true"></i>
         <span class="fw-bold fs-5">Ajouter une tuile</span>
       </div>
 
@@ -54,7 +54,7 @@ export interface CatalogueEntry {
                 <div class="catalogue-entry-label">
                   {{ entry.definition.label }}
                   @if (entry.alreadyAdded) {
-                    <i class="pi pi-check-circle catalogue-added-mark" aria-label="Déjà sur le tableau de bord"></i>
+                    <i class="fa-solid fa-circle-check catalogue-added-mark" aria-label="Déjà sur le tableau de bord"></i>
                   }
                 </div>
                 <div class="small text-body-secondary">
@@ -65,7 +65,7 @@ export interface CatalogueEntry {
                 @if (entry.alreadyAdded) {
                   <app-button
                     label="Ajouter en double"
-                    icon="pi pi-clone"
+                    icon="fa-solid fa-clone"
                     size="small"
                     severity="secondary"
                     [outlined]="true"
@@ -81,7 +81,7 @@ export interface CatalogueEntry {
                   />
                 }
               } @else {
-                <i class="pi pi-lock text-body-secondary" aria-label="Non inclus dans votre abonnement"></i>
+                <i class="fa-solid fa-lock text-body-secondary" aria-label="Non inclus dans votre abonnement"></i>
               }
             </li>
           }
@@ -107,7 +107,7 @@ export interface CatalogueEntry {
           >
           <div class="d-flex gap-2">
             <app-button label="Annuler" severity="secondary" [text]="true" size="small" (clicked)="clearPending()" />
-            <app-button [label]="'Ajouter ' + pendingCount()" icon="pi pi-check" size="small" (clicked)="confirmBatch()" />
+            <app-button [label]="'Ajouter ' + pendingCount()" icon="fa-solid fa-check" size="small" (clicked)="confirmBatch()" />
           </div>
         </div>
       }

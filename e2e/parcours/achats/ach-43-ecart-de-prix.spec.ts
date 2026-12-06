@@ -30,7 +30,7 @@ scenario('ACH-43', async ({ etape, page }) => {
   await etape(2, async () => {
     // La ligne en écart porte l'avertissement DANS sa cellule de prix d'achat, avec le
     // tarif catalogue à côté : la comparaison est faite pour l'œil, pas à faire de tête.
-    const alerte = page.locator('[col-id="orderCostAmount"] .pi-exclamation-triangle').first();
+    const alerte = page.locator('[col-id="orderCostAmount"] .fa-triangle-exclamation').first();
     await expect(alerte).toBeVisible();
     // Le panneau de concordance en tient le compte, pour ne pas avoir à parcourir la grille.
     const concordance = page.locator('app-reception-concordance');

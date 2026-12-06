@@ -1,12 +1,12 @@
 <div class="pharma-smart-content">
-  <app-toolbar icon="pi pi-lightbulb" title="Gestion des approvisionnements" toolbarClass="su-parent-toolbar">
+  <app-toolbar icon="fa-solid fa-lightbulb" title="Gestion des approvisionnements" toolbarClass="su-parent-toolbar">
     <ng-container ngProjectAs="[toolbarHeaderExtra]">
       <div class="su-header-end ms-auto">
         @if (semoisFraicheur()) {
           <app-badge
             [label]="semoisFraicheurLabel"
             [severity]="semoisFraicheurSeverity"
-            icon="pi pi-clock"
+            icon="fa-solid fa-clock"
             ngbTooltip="Fraîcheur du calcul VMM (Vente Mensuelle Moyenne). Mise à jour automatique quotidienne selon le planning configuré."
             placement="bottom"
           />
@@ -16,7 +16,7 @@
             (clicked)="ouvrirConfigCriticite()"
             [outlined]="false"
             [severity]="'primary'"
-            icon="pi pi-sliders-h"
+            icon="fa-solid fa-sliders"
             label="Classes produits"
             ngbTooltip="Paramétrage des classes A/B/C/D et des règles de réapprovisionnement automatique par classe"
             placement="bottom"

@@ -1,6 +1,6 @@
 <app-offcanvas [(visible)]="visible" width="560px">
   <div appOffcanvasHeader class="d-flex align-items-center gap-2">
-    <i class="pi pi-id-card text-primary"></i>
+    <i class="fa-solid fa-id-card text-primary"></i>
     <span class="fw-bold fs-5">{{ fiche()?.customer?.fullName ?? 'Fiche client' }}</span>
   </div>
 
@@ -12,20 +12,20 @@
       @for (allergie of f.sante?.allergies ?? []; track allergie.id) {
         <app-badge
           [label]="'Allergie : ' + (allergie.dciLibelle ?? allergie.libelle)"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           severity="danger"
         />
       }
       @if (grossesseEnCours()) {
-        <app-badge label="Grossesse en cours" icon="pi pi-heart" severity="warn" />
+        <app-badge label="Grossesse en cours" icon="fa-solid fa-heart" severity="warn" />
       }
       @if (f.sante?.allaitement) {
-        <app-badge label="Allaitement" icon="pi pi-heart" severity="warn" />
+        <app-badge label="Allaitement" icon="fa-solid fa-heart" severity="warn" />
       }
       @for (tp of cartesExpirees(); track tp.id) {
         <app-badge
           [label]="'Carte ' + tp.tiersPayantFullName + ' expirée le ' + (tp.dateFinValidite | date: 'dd/MM/yyyy')"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           severity="danger"
         />
       }
@@ -38,12 +38,16 @@
             devise +
             (f.credit.limite > 0 ? ' / limite ' + (f.credit.limite | number) : '')
           "
-          icon="pi pi-credit-card"
+          icon="fa-solid fa-credit-card"
           [severity]="creditDepasse() ? 'danger' : 'warn'"
         />
       }
       @if (avoirsOuverts().length > 0) {
-        <app-badge [label]="'Avoirs disponibles : ' + (soldeAvoirs() | number) + ' ' + devise" icon="pi pi-wallet" severity="success" />
+        <app-badge
+          [label]="'Avoirs disponibles : ' + (soldeAvoirs() | number) + ' ' + devise"
+          icon="fa-solid fa-wallet"
+          severity="success"
+        />
       }
       @if (
         !f.sante?.allergies?.length &&
@@ -114,7 +118,7 @@
               @if (t.produitId || t.dernierProduitId) {
                 <app-button
                   (clicked)="renouveler(t)"
-                  icon="pi pi-replay"
+                  icon="fa-solid fa-rotate-left"
                   severity="primary"
                   size="small"
                   [text]="true"
@@ -149,7 +153,7 @@
           <td class="text-end">
             <app-button
               (clicked)="choisir(produit)"
-              icon="pi pi-replay"
+              icon="fa-solid fa-rotate-left"
               severity="primary"
               size="small"
               [text]="true"
@@ -163,7 +167,13 @@
 
     @if (peutOuvrirFiche()) {
       <div class="text-end mt-3">
-        <app-button (clicked)="ouvrirFicheComplete()" icon="pi pi-external-link" label="Fiche complète" severity="secondary" size="small" />
+        <app-button
+          (clicked)="ouvrirFicheComplete()"
+          icon="fa-solid fa-arrow-up-right-from-square"
+          label="Fiche complète"
+          severity="secondary"
+          size="small"
+        />
       </div>
     }
   }

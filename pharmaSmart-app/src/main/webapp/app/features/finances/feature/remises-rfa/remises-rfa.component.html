@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-tag" title="Remises & RFA" [compact]="true">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-tag" title="Remises & RFA" [compact]="true">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
         <app-button
@@ -8,7 +8,7 @@
           [rounded]="true"
           [text]="true"
           ariaLabel="Actualiser"
-          icon="pi pi-refresh"
+          icon="fa-solid fa-arrows-rotate"
           ngbTooltip="Actualiser"
           severity="info"
         />
@@ -29,7 +29,7 @@
         <!-- ── Paliers RFA ── -->
         <ng-container ngbNavItem="rfa">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-percentage"></i>
+            <i class="fa-solid fa-percent"></i>
             <span>Paliers RFA</span>
           </a>
           <ng-template ngbNavContent>
@@ -64,7 +64,7 @@
                       destinée au pharmacien n'a pas sa place dans une couche métier.
                     -->
                     @if (conseil(r); as message) {
-                      <div class="alerte-rfa mt-1"><i class="pi pi-bell me-1"></i>{{ message }}</div>
+                      <div class="alerte-rfa mt-1"><i class="fa-solid fa-bell me-1"></i>{{ message }}</div>
                     }
                   </td>
                   <td class="text-end">{{ r.palierRfa ? (r.palierRfa | devise) : '—' }}</td>
@@ -96,7 +96,7 @@
               <ng-template #emptymessage>
                 <tr>
                   <td colspan="6" class="text-center py-4 text-secondary">
-                    <i class="pi pi-info-circle me-2"></i>Aucune donnée de remise/RFA disponible.
+                    <i class="fa-solid fa-circle-info me-2"></i>Aucune donnée de remise/RFA disponible.
                   </td>
                 </tr>
               </ng-template>
@@ -107,7 +107,7 @@
         <!-- ── Avoirs reçus ── -->
         <ng-container ngbNavItem="avoirs">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-file-check"></i>
+            <i class="fa-solid fa-file-circle-check"></i>
             <span>Avoirs reçus ({{ avoirs().length }})</span>
           </a>
           <ng-template ngbNavContent>

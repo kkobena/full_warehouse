@@ -9,7 +9,7 @@
     <div class="pharma-card-modern">
       <div class="pharma-card-header">
         <div class="pharma-card-icon bg-success">
-          <i class="pi pi-wallet"></i>
+          <i class="fa-solid fa-wallet"></i>
         </div>
         <div class="pharma-card-title-section">
           <h3 class="pharma-card-title">Ouverture de caisse</h3>
@@ -20,7 +20,7 @@
       <div class="pharma-card-body">
         <div class="pharma-form-group">
           <label class="pharma-label" for="cashFundAmount">
-            <i class="pi pi-money-bill"></i>
+            <i class="fa-solid fa-money-bill"></i>
             Fonds de caisse (<span appDevise></span>)
           </label>
 
@@ -33,7 +33,7 @@
           />
           @if (editForm.get('cashFundAmount')?.invalid && editForm.get('cashFundAmount')?.touched) {
             <small class="pharma-error-text">
-              <i class="pi pi-exclamation-circle"></i>
+              <i class="fa-solid fa-circle-exclamation"></i>
               Veuillez saisir un montant valide
             </small>
           }
@@ -43,12 +43,20 @@
   </div>
 
   <div class="form-actions-compact">
-    <app-button (clicked)="cancel()" [raised]="true" class="mr-1" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+    <app-button
+      (clicked)="cancel()"
+      [raised]="true"
+      class="mr-1"
+      icon="fa-solid fa-xmark"
+      label="Annuler"
+      severity="secondary"
+      type="button"
+    />
     <app-button
       [disabled]="editForm.invalid || isSaving"
       [loading]="isSaving"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

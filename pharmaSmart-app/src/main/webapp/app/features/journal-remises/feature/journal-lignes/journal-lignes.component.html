@@ -7,7 +7,13 @@
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="pharma-toolbar-actions">
       <div class="pharma-button-group">
-        <app-button (clicked)="afficher()" [disabled]="chargement()" icon="pi pi-search" label="Rechercher" severity="info" />
+        <app-button
+          (clicked)="afficher()"
+          [disabled]="chargement()"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+        />
         @if (peutExporter()) {
           <app-export-button [disabled]="telechargement.enCours()" [formats]="formats()" />
         }
@@ -24,7 +30,7 @@
     <app-kpi-item
       [accent]="'info'"
       [value]="synthese()?.ug?.unites | number"
-      icon="pi pi-gift"
+      icon="fa-solid fa-gift"
       iconClass="text-info"
       label="UG vendues"
       info="Unités gratuites du fournisseur sorties sur la période, et nombre de tickets où elles apparaissent."
@@ -35,7 +41,7 @@
     <app-kpi-item
       [accent]="'secondary'"
       [value]="synthese()?.ug?.valeur | number: '1.0-0'"
-      icon="pi pi-tag"
+      icon="fa-solid fa-tag"
       iconClass="text-secondary"
       label="Valeur au tarif"
       info="UG au prix de vente unitaire, avant remise. La remise de la ligne leur est imputée au prorata des unités."
@@ -46,7 +52,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="synthese()?.ug?.marge | number: '1.0-0'"
-      icon="pi pi-percentage"
+      icon="fa-solid fa-percent"
       iconClass="text-success"
       label="Marge des UG"
       info="HT net des UG : elles n'ont rien coûté, tout leur prix est marge."
@@ -56,7 +62,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="synthese()?.ug?.coutEvite | number: '1.0-0'"
-      icon="pi pi-wallet"
+      icon="fa-solid fa-wallet"
       iconClass="text-warning"
       label="Coût d'achat évité"
       info="Ce que ces unités auraient coûté au prix d'achat. Elles n'ont rien coûté : les états de marge n'en comptent pas le coût."
@@ -68,7 +74,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="totaux()?.lignes | number"
-      icon="pi pi-list"
+      icon="fa-solid fa-list"
       iconClass="text-primary"
       label="Lignes remisées"
       info="Lignes de vente portant cette remise sur la période et les filtres appliqués, et nombre de tickets où elles apparaissent."
@@ -79,7 +85,7 @@
     <app-kpi-item
       [accent]="'secondary'"
       [value]="totaux()?.montantBrut | number: '1.0-0'"
-      icon="pi pi-tag"
+      icon="fa-solid fa-tag"
       iconClass="text-secondary"
       label="Montant brut"
       info="Ces lignes au prix de vente, avant toute remise."
@@ -98,7 +104,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="totaux()?.montantNet | number: '1.0-0'"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Montant net"
       info="Ce que ces lignes ont rapporté, toutes remises déduites."

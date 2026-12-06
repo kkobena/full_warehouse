@@ -86,8 +86,8 @@ export class ExclusionReferentielComponent implements OnInit {
 
   protected readonly filtreOptions: AppPillOption[] = [
     { label: 'Tous', value: 'tous' },
-    { label: 'Exclus', value: 'exclus', icon: 'pi pi-eye-slash' },
-    { label: 'Non exclus', value: 'non-exclus', icon: 'pi pi-eye' },
+    { label: 'Exclus', value: 'exclus', icon: 'fa-solid fa-eye-slash' },
+    { label: 'Non exclus', value: 'non-exclus', icon: 'fa-solid fa-eye' },
   ];
   protected readonly selection = signal<Set<number>>(new Set());
 

@@ -95,7 +95,7 @@ export class PlanningTournantListComponent implements OnInit {
       () => this.doDelete(planning),
       'Supprimer le planning',
       `Supprimer "${planning.libelle}" ?`,
-      'pi pi-trash',
+      'fa-solid fa-trash',
     );
   }
 
@@ -104,7 +104,7 @@ export class PlanningTournantListComponent implements OnInit {
       () => this.doExecuter(planning),
       'Exécuter le planning',
       `Créer maintenant l'inventaire tournant pour "${planning.libelle}" ?`,
-      'pi pi-play',
+      'fa-solid fa-play',
     );
   }
 

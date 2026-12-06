@@ -197,7 +197,7 @@ export class PonctionHistoriqueComponent implements OnInit {
        d'affaires à déclarer seront <strong>rétablis</strong> sur les
        ${ponction.nombreVentes} vente(s) de la période ${ponction.dateDebut} → ${ponction.dateFin}.</p>
        <p class="mb-0">La période redeviendra disponible pour une nouvelle ponction.</p>`,
-      'pi pi-undo',
+      'fa-solid fa-arrow-rotate-left',
     );
   }
 

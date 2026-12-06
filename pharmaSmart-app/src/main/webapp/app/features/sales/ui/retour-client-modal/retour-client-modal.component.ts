@@ -70,9 +70,9 @@ export class RetourClientModalComponent {
   ];
 
   protected readonly modeReglementOptions: { label: string; value: ModeReglementRetour; icon: string }[] = [
-    { label: 'Remboursement espèces', value: 'REMBOURSEMENT_ESPECES', icon: 'pi pi-money-bill' },
-    { label: 'Remboursement CB', value: 'REMBOURSEMENT_CB', icon: 'pi pi-credit-card' },
-    { label: 'Avoir client', value: 'AVOIR_CLIENT', icon: 'pi pi-ticket' },
+    { label: 'Remboursement espèces', value: 'REMBOURSEMENT_ESPECES', icon: 'fa-solid fa-money-bill' },
+    { label: 'Remboursement CB', value: 'REMBOURSEMENT_CB', icon: 'fa-solid fa-credit-card' },
+    { label: 'Avoir client', value: 'AVOIR_CLIENT', icon: 'fa-solid fa-ticket' },
   ];
 
   protected readonly montantTotal = computed(() => this.selectedLines().reduce((s, l) => s + montantRetour(l), 0));

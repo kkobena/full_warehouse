@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-file-pdf me-2"></i>Export PDF
+    <i class="fa-solid fa-file-pdf me-2"></i>Export PDF
     @if (inventoryDescription) {
       <span class="modal-title-sub">— {{ inventoryDescription }}</span>
     }
@@ -12,7 +12,7 @@
   <app-card [variant]="'form'">
     @if (errorMessage()) {
       <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
-        <i class="pi pi-times-circle"></i>
+        <i class="fa-solid fa-circle-xmark"></i>
         <span>{{ errorMessage() }}</span>
       </div>
     }
@@ -71,15 +71,15 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+  <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
   <app-button
     (clicked)="skip()"
     [raised]="true"
-    icon="pi pi-forward"
+    icon="fa-solid fa-forward"
     label="Continuer sans exporter"
     [outlined]="true"
     severity="secondary"
     type="button"
   />
-  <app-button (clicked)="export()" [loading]="exporting()" [raised]="true" icon="pi pi-download" label="Exporter" type="button" />
+  <app-button (clicked)="export()" [loading]="exporting()" [raised]="true" icon="fa-solid fa-download" label="Exporter" type="button" />
 </div>

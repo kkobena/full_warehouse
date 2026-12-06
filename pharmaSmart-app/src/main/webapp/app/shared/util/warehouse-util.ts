@@ -110,8 +110,8 @@ export const FORMAT_DD_MM_YYYY = (date: Date): string | null => {
   return '';
 };
 export const TYPE_AFFICHAGE = [
-  { icon: 'pi pi-align-justify', value: 'table', label: 'Tableau' },
-  { icon: 'pi pi-chart-bar', value: 'graphe', label: 'Graphique' },
+  { icon: 'fa-solid fa-align-justify', value: 'table', label: 'Tableau' },
+  { icon: 'fa-solid fa-chart-bar', value: 'graphe', label: 'Graphique' },
 ];
 export const retriveMonthLabel = (date: Date): string | null => {
   if (date !== null && date !== undefined) {

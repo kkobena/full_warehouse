@@ -49,8 +49,8 @@ export interface ResultatRechercheTiersPayant {
       }
     </div>
     <div class="modal-footer">
-      <app-button (clicked)="annuler()" [text]="true" icon="pi pi-times" label="Annuler" severity="secondary" />
-      <app-button (clicked)="creer()" icon="pi pi-plus" label="Créer un nouveau" severity="primary" />
+      <app-button (clicked)="annuler()" [text]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
+      <app-button (clicked)="creer()" icon="fa-solid fa-plus" label="Créer un nouveau" severity="primary" />
     </div>
   `,
 })

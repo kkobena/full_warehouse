@@ -1,6 +1,6 @@
 <div class="container-fluid">
   <div class="pharma-smart-content p-1">
-    <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-replay" title="Avoirs clients">
+    <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-rotate-left" title="Avoirs clients">
       <ng-container ngProjectAs="[toolbarFilters]">
         <app-select
           (ngModelChange)="onStatutChange($event)"
@@ -11,7 +11,7 @@
           bindValue="value"
         />
 
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input
             (keyup.enter)="onSearch()"
             [ngModel]="search()"
@@ -28,19 +28,19 @@
       </ng-container>
 
       <ng-container ngProjectAs="[toolbarActions]">
-        <app-button (clicked)="onSearch()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
+        <app-button (clicked)="onSearch()" [raised]="true" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" />
       </ng-container>
     </app-toolbar>
 
     <app-card>
       <div class="journal-summary-bar">
         <div class="summary-item">
-          <i class="pi pi-list"></i>
+          <i class="fa-solid fa-list"></i>
           <span class="summary-label">Nombre total :</span>
           <span class="summary-value">{{ documentsTotal() | number }}</span>
         </div>
         <div class="summary-item">
-          <i class="pi pi-wallet"></i>
+          <i class="fa-solid fa-wallet"></i>
           <span class="summary-label">Montant total :</span>
           <span class="summary-value avoir-amount">{{ totalMontantDocuments | number: '1.0-0' }} <span appDevise></span></span>
         </div>
@@ -159,7 +159,7 @@
                   <app-button
                     (clicked)="openCloturerDialog(doc)"
                     [raised]="true"
-                    icon="pi pi-check-circle"
+                    icon="fa-solid fa-circle-check"
                     label="Clôturer"
                     ngbTooltip="Clôturer cet avoir"
                     placement="left"

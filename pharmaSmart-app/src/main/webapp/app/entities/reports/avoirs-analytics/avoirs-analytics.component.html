@@ -1,5 +1,5 @@
 <!-- Toolbar -->
-<app-toolbar [code]="navCode()" icon="pi pi-undo" title="Analyse des Avoirs Tiers-Payants">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-arrow-rotate-left" title="Analyse des Avoirs Tiers-Payants">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters">
       <pharma-date-picker label="Du" id="av-from" [ngModel]="fromStruct()" (ngModelChange)="fromDate.set(structToDate($event))" />
@@ -11,7 +11,7 @@
     <div>
       <app-button
         type="button"
-        icon="pi pi-search"
+        icon="fa-solid fa-magnifying-glass"
         label="Rechercher"
         [loading]="isLoading()"
         [raised]="true"
@@ -26,7 +26,7 @@
 <!-- Loading -->
 @if (isLoading()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+    <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
   </div>
 }
 
@@ -35,7 +35,7 @@
   <app-kpi-strip stripClass="mt-2 mb-3">
     <app-kpi-item
       [accent]="'primary'"
-      icon="pi pi-undo"
+      icon="fa-solid fa-arrow-rotate-left"
       iconClass="text-primary"
       label="Avoirs actifs"
       info="Montant des avoirs émis ou déjà imputés : ceux qui engagent l'officine. Les brouillons et les annulés sont exclus du montant, mais comptés dans le total de lignes affiché à côté."
@@ -47,7 +47,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'success'"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       iconClass="text-success"
       label="Montant imputé"
       info="Part des avoirs actifs déjà rattachée à une facture. Le taux les rapporte au montant actif ci-contre."
@@ -104,7 +104,7 @@
         <tr>
           <td colspan="6" class="pharma-empty-message">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox" style="font-size: 2rem"></i>
+              <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
               <p class="mt-2 mb-0">Aucun avoir sur cette période</p>
             </div>
           </td>

@@ -1,14 +1,14 @@
 @if (error(); as message) {
   <div class="widget-state">
-    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
     <span>{{ message }}</span>
-    <app-button label="Réessayer" icon="pi pi-refresh" size="small" [text]="true" (clicked)="resource.reload()" />
+    <app-button label="Réessayer" icon="fa-solid fa-arrows-rotate" size="small" [text]="true" (clicked)="resource.reload()" />
   </div>
 } @else if (!data()) {
   <app-skeleton height="100%" width="100%" />
 } @else if (empty()) {
   <div class="widget-state" [class.is-bonne-nouvelle]="estBonneNouvelle()">
-    <i [class]="estBonneNouvelle() ? 'pi pi-check-circle' : 'pi pi-inbox'" aria-hidden="true"></i>
+    <i [class]="estBonneNouvelle() ? 'fa-solid fa-circle-check' : 'fa-solid fa-inbox'" aria-hidden="true"></i>
     <span>{{ emptyLabel() }}</span>
   </div>
 } @else {
@@ -20,7 +20,7 @@
         <div class="kpi-principal">
           @if (k.alert) {
             <div class="kpi-alert">
-              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
               {{ k.alert }}
             </div>
           }
@@ -44,30 +44,30 @@
                 [ngbTooltip]="tip"
                 [attr.aria-label]="'Règle de calcul : ' + tip"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             }
           </div>
           @if (k.pctLabel) {
             <div [class]="evolutionClass()">
-              <i [class]="k.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
+              <i [class]="k.pct! >= 0 ? 'fa-solid fa-arrow-trend-up' : 'fa-solid fa-arrow-trend-down'" aria-hidden="true"></i>
               {{ k.pctLabel }} <span class="kpi-evolution-ref">{{ k.data.previousLabel || 'vs période précédente' }}</span>
             </div>
           } @else if (k.referenceSeule; as reference) {
             <div class="kpi-evolution is-neutre">
-              <i class="pi pi-minus" aria-hidden="true"></i>
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
               <span class="kpi-evolution-ref">{{ reference }}</span>
             </div>
           }
           @for (c of k.comparaisons; track c.libelle) {
             @if (c.pctLabel) {
               <div [class]="c.classe">
-                <i [class]="c.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
+                <i [class]="c.pct! >= 0 ? 'fa-solid fa-arrow-trend-up' : 'fa-solid fa-arrow-trend-down'" aria-hidden="true"></i>
                 {{ c.pctLabel }} <span class="kpi-evolution-ref">{{ c.libelle }}</span>
               </div>
             } @else {
               <div class="kpi-evolution is-neutre">
-                <i class="pi pi-minus" aria-hidden="true"></i>
+                <i class="fa-solid fa-minus" aria-hidden="true"></i>
                 <span class="kpi-evolution-ref">{{ c.libelle }} : rien à comparer</span>
               </div>
             }
@@ -96,14 +96,14 @@
                           [ngbTooltip]="description"
                           [attr.aria-label]="'Règle de calcul : ' + description"
                         >
-                          <i class="pi pi-info-circle" aria-hidden="true"></i>
+                          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                         </button>
                       }
                     </span>
                     <span class="kpi-secondary-value">{{ formatSecondaryValue(sec.s) }}</span>
                     @if (sec.pctLabel) {
                       <span class="kpi-secondary-evolution" [class]="sec.classe" [title]="k.data.previousLabel || 'vs période précédente'">
-                        <i [class]="sec.pct! >= 0 ? 'pi pi-arrow-up-right' : 'pi pi-arrow-down-right'" aria-hidden="true"></i>
+                        <i [class]="sec.pct! >= 0 ? 'fa-solid fa-arrow-trend-up' : 'fa-solid fa-arrow-trend-down'" aria-hidden="true"></i>
                         {{ sec.pctLabel }}
                       </span>
                     }

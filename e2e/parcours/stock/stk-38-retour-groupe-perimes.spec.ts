@@ -22,7 +22,7 @@ scenario('STK-38', async ({ etape, page }) => {
     await page.goto('/gestion-peremption');
     await expect(lignes.first()).toBeVisible();
     // Deux lots mono-emplacement : le groupé n'a pas à choisir d'emplacement pour eux.
-    const candidats = lignes.filter({ has: page.locator('.pharma-badge-info .pi-map-marker') });
+    const candidats = lignes.filter({ has: page.locator('.pharma-badge-info .fa-location-pin') });
     await candidats.nth(0).locator('input[type="checkbox"]').first().check();
     await candidats.nth(1).locator('input[type="checkbox"]').first().check();
     await page.getByRole('button', { name: /Retour fournisseur groupé/ }).click();

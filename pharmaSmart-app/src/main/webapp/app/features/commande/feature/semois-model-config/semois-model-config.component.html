@@ -1,22 +1,22 @@
 <div class="pharma-smart-content p-2">
   <!-- Toolbar Header -->
-  <app-toolbar icon="pi pi-cog" title="Configuration du Modèle de Réapprovisionnement">
+  <app-toolbar icon="fa-solid fa-gear" title="Configuration du Modèle de Réapprovisionnement">
     <ng-container ngProjectAs="[toolbarActions]">
-      <app-button icon="pi pi-arrow-left" label="Retour" severity="secondary" [text]="true" (clicked)="goBack()" />
+      <app-button icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" [text]="true" (clicked)="goBack()" />
     </ng-container>
   </app-toolbar>
 
   <!-- Messages -->
   @if (saveSuccess()) {
     <div class="alert alert-success mt-3">
-      <i class="pi pi-check-circle me-2"></i>
+      <i class="fa-solid fa-circle-check me-2"></i>
       <strong>Succès !</strong> La configuration a été enregistrée avec succès.
     </div>
   }
 
   @if (errorMessage()) {
     <div class="alert alert-danger mt-3">
-      <i class="pi pi-times-circle me-2"></i>
+      <i class="fa-solid fa-circle-xmark me-2"></i>
       <strong>Erreur !</strong> {{ errorMessage() }}
     </div>
   }
@@ -25,12 +25,12 @@
   <div class="card mt-3">
     <div class="card-body">
       <h5 class="card-title mb-4">
-        <i class="pi pi-sliders-h me-2 text-primary"></i>
+        <i class="fa-solid fa-sliders me-2 text-primary"></i>
         Choix du Modèle de Calcul
       </h5>
 
       <div class="alert alert-info mb-4">
-        <strong><i class="pi pi-info-circle me-2"></i>Information :</strong>
+        <strong><i class="fa-solid fa-circle-info me-2"></i>Information :</strong>
         <p class="mb-0 mt-2">
           Le modèle de réapprovisionnement détermine comment sont calculés les seuils de stock minimum (<strong>qtySeuilMini</strong>) et
           les quantités de réapprovisionnement (<strong>qtyAppro</strong>) pour vos produits.
@@ -42,7 +42,7 @@
 
       @if (isLoading()) {
         <div class="text-center p-5">
-          <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+          <i class="fa-solid fa-spin fa-spinner" style="font-size: 2rem"></i>
           <p class="mt-3 text-muted">Chargement de la configuration...</p>
         </div>
       } @else {
@@ -100,7 +100,7 @@
         <div class="d-flex justify-content-end gap-2">
           <app-button
             label="Annuler"
-            icon="pi pi-times"
+            icon="fa-solid fa-xmark"
             severity="secondary"
             [outlined]="true"
             (clicked)="goBack()"
@@ -108,7 +108,7 @@
           />
           <app-button
             label="Enregistrer"
-            icon="pi pi-save"
+            icon="fa-solid fa-floppy-disk"
             severity="primary"
             (clicked)="saveConfiguration()"
             [loading]="isSaving()"
@@ -123,7 +123,7 @@
   <div class="card mt-3">
     <div class="card-body">
       <h6 class="text-primary mb-3">
-        <i class="pi pi-question-circle me-2"></i>
+        <i class="fa-solid fa-circle-question me-2"></i>
         Quand utiliser chaque modèle ?
       </h6>
 
@@ -164,7 +164,7 @@
       </div>
 
       <div class="alert alert-secondary mb-0">
-        <strong><i class="pi pi-calendar me-2"></i>Calcul automatique :</strong>
+        <strong><i class="fa-solid fa-calendar me-2"></i>Calcul automatique :</strong>
         Le réapprovisionnement est recalculé automatiquement tous les jours entre 9h et 11h. Le modèle sélectionné sera appliqué lors du
         prochain calcul.
       </div>

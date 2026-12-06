@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-box" title="Produits">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-box" title="Produits">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-select
@@ -16,7 +16,7 @@
         />
 
         <div class="pharma-compact-search">
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input (keyup.enter)="onSearch($event)" class="form-control" placeholder="Rechercher..." type="text" />
           </app-icon-field>
         </div>
@@ -28,7 +28,7 @@
         <app-button
           (clicked)="onOpenImportDialog()"
           [outlined]="true"
-          icon="pi pi-upload"
+          icon="fa-solid fa-upload"
           label="Importer"
           severity="secondary"
           size="small"
@@ -37,7 +37,7 @@
         <app-button
           [outlined]="true"
           [routerLink]="['/depot', 'new-return']"
-          icon="pi pi-undo"
+          icon="fa-solid fa-arrow-rotate-left"
           label="Retour dépôt"
           severity="secondary"
           size="small"
@@ -45,7 +45,7 @@
         <app-button
           [raised]="true"
           [routerLink]="['/sales-home', 'vente-depot']"
-          icon="pi pi-shopping-cart"
+          icon="fa-solid fa-cart-shopping"
           label="Nouvelle vente"
           severity="primary"
           size="small"
@@ -102,7 +102,7 @@
           <tr>
             <td class="pharma-empty-message" colspan="10">
               <div class="pharma-empty-content">
-                <i class="pi pi-inbox"></i>
+                <i class="fa-solid fa-inbox"></i>
                 <p>Aucune donnée trouvée</p>
                 <small>Sélectionner un dépôt pour afficher ses produits()</small>
               </div>

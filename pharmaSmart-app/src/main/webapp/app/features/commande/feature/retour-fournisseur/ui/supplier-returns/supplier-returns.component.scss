@@ -190,7 +190,7 @@
 
 // Badge numéro de lot
 .pharma-code {
-  i.pi-tag {
+  i.fa-tag {
     font-size: 0.875rem;
   }
 }
@@ -198,7 +198,7 @@
 // Mise en évidence des lignes avec lot
 tr {
   transition: background-color 0.2s ease;
-  &:has(.pi-tag) {
+  &:has(.fa-tag) {
     background-color: rgba(91, 137, 166, 0.02);
   }
 }

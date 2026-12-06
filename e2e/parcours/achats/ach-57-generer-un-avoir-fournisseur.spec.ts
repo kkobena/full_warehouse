@@ -34,7 +34,7 @@ scenario('ACH-57', async ({ etape, page }) => {
     await expect(modale).toContainText('Qté acceptée');
     await expect(modale).toContainText('Prix achat');
     // Le sort de chaque ligne se lit d'un coup d'œil — accepté, partiel, refusé.
-    await expect(modale.locator('.pi-check-circle, .pi-times-circle, .pi-exclamation-triangle').first()).toBeVisible();
+    await expect(modale.locator('.fa-circle-check, .fa-circle-xmark, .fa-triangle-exclamation').first()).toBeVisible();
   });
 
   await etape(3, async () => {

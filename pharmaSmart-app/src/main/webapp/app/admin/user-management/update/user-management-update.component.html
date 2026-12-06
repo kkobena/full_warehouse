@@ -1,8 +1,8 @@
 <div class="pharma-smart-content">
-  <app-toolbar icon="pi pi-user" title="Créer ou éditer un utilisateur">
+  <app-toolbar icon="fa-solid fa-user" title="Créer ou éditer un utilisateur">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
-        <app-button (clicked)="previousState()" [text]="true" icon="pi pi-arrow-left" label="Retour" severity="secondary" />
+        <app-button (clicked)="previousState()" [text]="true" icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" />
       </div>
     </ng-container>
   </app-toolbar>
@@ -19,7 +19,7 @@
       <app-card [variant]="'form'" [withHeader]="true">
         <ng-container ngProjectAs="[cardHeader]">
           <div class="section-header section-header-required">
-            <i class="pi pi-exclamation-circle"></i>
+            <i class="fa-solid fa-circle-exclamation"></i>
             <span>Champs Obligatoires</span>
           </div>
         </ng-container>
@@ -125,7 +125,7 @@
       <app-card [variant]="'form'" [withHeader]="true">
         <ng-container ngProjectAs="[cardHeader]">
           <div class="section-header">
-            <i class="pi pi-user"></i>
+            <i class="fa-solid fa-user"></i>
             <span>Informations Complémentaires</span>
           </div>
         </ng-container>
@@ -152,12 +152,19 @@
     </div>
 
     <div class="form-actions-compact">
-      <app-button (clicked)="previousState()" [severity]="'secondary'" [text]="true" icon="pi pi-times" label="Annuler" type="button" />
+      <app-button
+        (clicked)="previousState()"
+        [severity]="'secondary'"
+        [text]="true"
+        icon="fa-solid fa-xmark"
+        label="Annuler"
+        type="button"
+      />
       <app-button
         [disabled]="editForm.invalid || isSaving()"
         [loading]="isSaving()"
         [severity]="'primary'"
-        icon="pi pi-check"
+        icon="fa-solid fa-check"
         label="Enregistrer"
         type="submit"
       />

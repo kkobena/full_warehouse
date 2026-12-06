@@ -1,6 +1,6 @@
 <app-offcanvas (visibleChange)="visible.set($event)" [visible]="visible()" width="480px">
   <div appOffcanvasHeader class="d-flex align-items-center gap-2">
-    <i aria-hidden="true" class="pi pi-question-circle"></i>
+    <i aria-hidden="true" class="fa-solid fa-circle-question"></i>
     <h2 class="fs-5 fw-bold mb-0">Pourquoi « {{ libelleElement() }} » bouge</h2>
   </div>
 
@@ -43,7 +43,7 @@
           [label]="'Ventiler par ' + axe.axe.libelle.toLowerCase()"
           [outlined]="premier"
           [text]="!premier"
-          icon="pi pi-sitemap"
+          icon="fa-solid fa-sitemap"
           size="small"
         />
       </section>

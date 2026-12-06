@@ -1,6 +1,6 @@
 <div class="pharma-smart-content p-1">
   <!-- Header -->
-  <app-toolbar [compact]="true" icon="pi pi-file-edit" title="Édition de Factures"> </app-toolbar>
+  <app-toolbar [compact]="true" icon="fa-solid fa-file-pen" title="Édition de Factures"> </app-toolbar>
 
   <!-- Layout sidebar + contenu -->
   <div class="edition-layout">
@@ -9,7 +9,7 @@
       <div class="card data-card h-100">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-filter text-primary"></i>
+            <i class="fa-solid fa-filter text-primary"></i>
             Critères de recherche
           </h5>
         </div>
@@ -18,7 +18,7 @@
             <!-- Provisoires -->
             <div class="filter-row">
               <label class="filter-label">
-                <i class="pi pi-question-circle"></i>
+                <i class="fa-solid fa-circle-question"></i>
                 Factures provisoires
               </label>
               <div class="toggle-wrap">
@@ -99,7 +99,7 @@
               (clicked)="onSearch()"
               [loading]="searching()"
               [raised]="true"
-              icon="pi pi-search"
+              icon="fa-solid fa-magnifying-glass"
               label="Rechercher"
               severity="info"
             />
@@ -108,7 +108,7 @@
               [disabled]="!modeEdition"
               [loading]="editing()"
               [raised]="true"
-              icon="pi pi-check"
+              icon="fa-solid fa-check"
               label="Valider"
               severity="primary"
             />
@@ -122,11 +122,11 @@
       <div class="card data-card h-100">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-table text-primary"></i>
+            <i class="fa-solid fa-table text-primary"></i>
             Résultats
           </h5>
           @if (exporting()) {
-            <span class="small text-muted ms-auto"> <i class="pi pi-spin pi-spinner"></i> Téléchargement… </span>
+            <span class="small text-muted ms-auto"> <i class="fa-solid fa-spin fa-spinner"></i> Téléchargement… </span>
           }
 
           <app-button
@@ -134,7 +134,7 @@
             [disabled]="!modeEdition"
             [loading]="editing()"
             [raised]="true"
-            icon="pi pi-check"
+            icon="fa-solid fa-check"
             label="Valider"
             severity="primary"
             size="small"
@@ -227,7 +227,7 @@
             >
               <ng-template #caption>
                 <div class="d-flex justify-content-between align-items-center">
-                  <app-icon-field [overlay]="true" icon="pi pi-search">
+                  <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
                     <input
                       appChampRechercheTableau
                       (input)="bonTable.filterGlobal($any($event.target).value)"

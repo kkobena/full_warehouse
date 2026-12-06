@@ -3,7 +3,7 @@
   [collapsed]="menuReplie()"
   [collapsible]="true"
   [nav]="nav"
-  icon="pi pi-book"
+  icon="fa-solid fa-book"
   title="Comptabilité"
 >
   <div
@@ -17,7 +17,7 @@
     @if (showBalance()) {
       <ng-container ngbNavItem="balance">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="comptabilite.balance" fallbackIcon="pi pi-calculator" fallbackLabel="Balance caisse" />
+          <app-nav-section-link code="comptabilite.balance" fallbackIcon="fa-solid fa-calculator" fallbackLabel="Balance caisse" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -32,7 +32,7 @@
     @if (showTaxeReport()) {
       <ng-container ngbNavItem="taxe-report">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="comptabilite.taxe-report" fallbackIcon="pi pi-file-pdf" fallbackLabel="Rapport TVA" />
+          <app-nav-section-link code="comptabilite.taxe-report" fallbackIcon="fa-solid fa-file-pdf" fallbackLabel="Rapport TVA" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -47,7 +47,11 @@
     @if (showTableauPharmacien()) {
       <ng-container ngbNavItem="tableau-pharmacien">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="comptabilite.tableau-pharmacien" fallbackIcon="pi pi-table" fallbackLabel="Tableau pharmacien" />
+          <app-nav-section-link
+            code="comptabilite.tableau-pharmacien"
+            fallbackIcon="fa-solid fa-table"
+            fallbackLabel="Tableau pharmacien"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -64,7 +68,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="comptabilite.recapitulatif-caisse"
-            fallbackIcon="pi pi-chart-bar"
+            fallbackIcon="fa-solid fa-chart-bar"
             fallbackLabel="Récapitulatif de caisse"
           />
         </a>
@@ -81,7 +85,11 @@
     @if (showRaportActivite()) {
       <ng-container ngbNavItem="raport-activite">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="comptabilite.raport-activite" fallbackIcon="pi pi-chart-line" fallbackLabel="Rapport d'activité" />
+          <app-nav-section-link
+            code="comptabilite.raport-activite"
+            fallbackIcon="fa-solid fa-chart-line"
+            fallbackLabel="Rapport d'activité"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {

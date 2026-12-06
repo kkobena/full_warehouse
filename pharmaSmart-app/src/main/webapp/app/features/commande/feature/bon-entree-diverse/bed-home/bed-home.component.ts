@@ -73,12 +73,12 @@ export class BedHomeComponent implements OnInit {
     {
       id: 'BROUILLON',
       label: 'En attente',
-      icon: 'pi pi-file-edit',
+      icon: 'fa-solid fa-file-pen',
       tooltip: 'BED en cours de saisie',
       badge: this.countBrouillon() > 0 ? this.countBrouillon() : null,
       badgeSeverity: 'warn',
     },
-    { id: 'HISTORIQUE', label: 'Historique', icon: 'pi pi-history', tooltip: 'BED validés — stock crédité' },
+    { id: 'HISTORIQUE', label: 'Historique', icon: 'fa-solid fa-clock-rotate-left', tooltip: 'BED validés — stock crédité' },
   ]);
 
   protected readonly search = signal('');
@@ -97,8 +97,8 @@ export class BedHomeComponent implements OnInit {
   private readonly modalService = inject(NgbModal);
   private readonly destroyRef = inject(DestroyRef);
   protected importMenuItems: AppSplitButtonItem[] = [
-    { label: 'Basculement', icon: 'pi pi-filter', command: () => this.onImport('BASCULEMENT') },
-    { label: 'Basculement prestige', icon: 'pi pi-file', command: () => this.onImport('BASCULEMENT_PRESTIGE') },
+    { label: 'Basculement', icon: 'fa-solid fa-filter', command: () => this.onImport('BASCULEMENT') },
+    { label: 'Basculement prestige', icon: 'fa-solid fa-file', command: () => this.onImport('BASCULEMENT_PRESTIGE') },
   ];
 
   ngOnInit(): void {

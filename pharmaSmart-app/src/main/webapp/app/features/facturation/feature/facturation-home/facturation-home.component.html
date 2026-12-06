@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-receipt" title="Factures tiers payants">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-receipt" title="Factures tiers payants">
     <ng-container ngProjectAs="[toolbarFilters]">
       <app-pill-selector (selectionChange)="onTypeFactureChange()" [(ngModel)]="typeFacture" [items]="typeFactureOptions" />
 
@@ -65,7 +65,7 @@
           (clicked)="onSearch()"
           [loading]="store.loading()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           severity="info"
         />
@@ -92,7 +92,7 @@
           (clicked)="onDeleteSelected()"
           [loading]="deleteAllSpinner()"
           [outlined]="true"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           label="Supprimer la sélection"
           severity="danger"
           size="small"

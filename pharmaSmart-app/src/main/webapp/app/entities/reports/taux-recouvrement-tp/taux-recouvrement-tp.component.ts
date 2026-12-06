@@ -57,9 +57,9 @@ export default class TauxRecouvrementTpComponent implements OnInit {
 
   protected readonly tauxIcon = computed(() => {
     const t = this.kpi()?.tauxRecouvrement ?? 0;
-    if (t >= 80) return 'pi pi-check-circle text-success';
-    if (t >= 50) return 'pi pi-exclamation-triangle text-warning';
-    return 'pi pi-times-circle text-danger';
+    if (t >= 80) return 'fa-solid fa-circle-check text-success';
+    if (t >= 50) return 'fa-solid fa-triangle-exclamation text-warning';
+    return 'fa-solid fa-circle-xmark text-danger';
   });
 
   protected readonly formatCurrency = formatCurrency;

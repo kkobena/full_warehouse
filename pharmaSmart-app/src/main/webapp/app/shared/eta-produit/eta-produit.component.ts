@@ -115,21 +115,21 @@ export class EtaProduitComponent {
     // ── Stock (mutuellement exclusif) ──
     if (etat.stockPositif) {
       result.push({
-        icon: 'pi pi-check-circle',
+        icon: 'fa-solid fa-circle-check',
         label: 'En stock',
         tooltip: 'Produit disponible en stock',
         cssClass: 'etat-stock-positif',
       });
     } else if (etat.sockZero) {
       result.push({
-        icon: 'pi pi-minus-circle',
+        icon: 'fa-solid fa-circle-minus',
         label: 'Rupture',
         tooltip: 'Stock épuisé',
         cssClass: 'etat-stock-negatif',
       });
     } else if (etat.stockNegatif) {
       result.push({
-        icon: 'pi pi-exclamation-circle',
+        icon: 'fa-solid fa-circle-exclamation',
         label: 'Stock négatif',
         tooltip: 'Quantité en stock inférieure à zéro',
         cssClass: 'etat-stock-negatif',
@@ -140,7 +140,7 @@ export class EtaProduitComponent {
     const showSuggestion = this.isSuggestion() ? etat.otherSuggestion : etat.enSuggestion;
     if (showSuggestion) {
       result.push({
-        icon: 'pi pi-lightbulb',
+        icon: 'fa-solid fa-lightbulb',
         label: this.isSuggestion() ? 'Autre sugg.' : 'En sugg.',
         tooltip: this.isSuggestion() ? 'Déjà présent dans une autre suggestion' : 'Produit inscrit dans une suggestion',
         cssClass: 'etat-suggestion',
@@ -150,7 +150,7 @@ export class EtaProduitComponent {
     // ── Commande ──
     if (!this.isCommande() && etat.enCommande) {
       result.push({
-        icon: 'pi pi-shopping-cart',
+        icon: 'fa-solid fa-cart-shopping',
         label: 'En commande',
         tooltip: 'Une commande en cours contient ce produit',
         cssClass: 'etat-commande',
@@ -160,7 +160,7 @@ export class EtaProduitComponent {
     // ── Entrée ──
     if (etat.entree) {
       result.push({
-        icon: 'pi pi-download',
+        icon: 'fa-solid fa-download',
         label: 'Reçu',
         tooltip: 'Produit réceptionné récemment',
         cssClass: 'etat-entree',

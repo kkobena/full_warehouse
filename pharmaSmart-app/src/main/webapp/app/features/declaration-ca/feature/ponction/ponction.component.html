@@ -1,4 +1,4 @@
-<app-toolbar [code]="navCode()" icon="pi pi-percentage" title="Ponction du chiffre d'affaires" />
+<app-toolbar [code]="navCode()" icon="fa-solid fa-percent" title="Ponction du chiffre d'affaires" />
 
 <!-- 1. Saisie à gauche, ce que la période autorise à droite : on lit le plafond en saisissant -->
 <div class="row g-3 mb-3">
@@ -85,14 +85,14 @@
           (clicked)="afficherAssiette()"
           [disabled]="!periodeComplete() || chargementAssiette()"
           [outlined]="true"
-          icon="pi pi-calculator"
+          icon="fa-solid fa-calculator"
           label="Afficher le CA"
           severity="info"
         />
         <app-button
           (clicked)="simuler()"
           [disabled]="!saisieComplete() || chargement()"
-          icon="pi pi-play"
+          icon="fa-solid fa-play"
           label="Simuler"
           severity="primary"
         />
@@ -102,12 +102,12 @@
 
   <div class="col-12 col-xl-7">
     @if (assiette(); as base) {
-      <app-card [withHeader]="true" class="d-block h-100" header="CA ponctionnable sur la période" icon="pi pi-wallet">
+      <app-card [withHeader]="true" class="d-block h-100" header="CA ponctionnable sur la période" icon="fa-solid fa-wallet">
         <app-kpi-strip [loading]="chargementAssiette()" [skeletonCount]="4">
           <app-kpi-item
             [accent]="'secondary'"
             [value]="base.caReel | number: '1.0-0'"
-            icon="pi pi-shopping-cart"
+            icon="fa-solid fa-cart-shopping"
             iconClass="text-secondary"
             label="CA réel (Sans ordonnance)"
             info="Ce que la période a vraiment produit en ventes comptant clôturées : quantités sorties au prix de vente, avant toute exclusion. Les ventes à crédit, les tiers payants et les ventes importées n'y sont pas."
@@ -117,7 +117,7 @@
           <app-kpi-item
             [accent]="'primary'"
             [value]="base.caEspece | number: '1.0-0'"
-            icon="pi pi-money-bill"
+            icon="fa-solid fa-money-bill"
             iconClass="text-primary"
             label="CA espèce"
             info="Part réglée en espèces sur les seules ventes éligibles. Elle borne le prélèvement : on ne peut pas retirer du chiffre d'affaires ce que la caisse a encaissé par un autre moyen."
@@ -128,7 +128,7 @@
           <app-kpi-item
             [accent]="'info'"
             [value]="base.caAssietteTva0 | number: '1.0-0'"
-            icon="pi pi-percentage"
+            icon="fa-solid fa-percent"
             iconClass="text-info"
             label="Assiette TVA 0"
             info="Part exonérée de TVA des ventes éligibles — la seule qui soit ponctionnable. Une vente dont aucune ligne n'est à taux zéro est écartée d'office."
@@ -138,7 +138,7 @@
           <app-kpi-item
             [accent]="'success'"
             [value]="base.montantPonctionnable | number: '1.0-0'"
-            icon="pi pi-arrow-down"
+            icon="fa-solid fa-arrow-down"
             iconClass="text-success"
             label="Ponctionnable au maximum"
             info="Ce que l'assiette permet de retirer au mieux. Chaque vente est plafonnée au plus petit des trois : le pourcentage autorisé de son montant, sa part exonérée, et ce qu'elle a encaissé en espèces."
@@ -154,7 +154,7 @@
 
 <!-- 2. Résultat -->
 @if (simulation(); as sim) {
-  <app-card [withHeader]="true" class="d-block mb-3" header="Résultat de la simulation" icon="pi pi-chart-bar">
+  <app-card [withHeader]="true" class="d-block mb-3" header="Résultat de la simulation" icon="fa-solid fa-chart-bar">
     <app-hint storageKey="ponction-tva-exoneree"> Seuls les produits exonérés de TVA sont ponctionnables. </app-hint>
 
     @for (avertissement of sim.avertissements; track avertissement) {
@@ -166,7 +166,7 @@
         <app-kpi-item
           [accent]="'secondary'"
           [value]="sim.montantObjectif | number: '1.0-0'"
-          icon="pi pi-flag"
+          icon="fa-solid fa-flag"
           iconClass="text-secondary"
           label="Objectif"
           info="Montant visé par la simulation. Demandé en taux, il est appliqué au CA après exclusions ; s'il dépasse le maximum ponctionnable, il est ramené à ce maximum, arrondi au multiple de 5 inférieur."
@@ -174,7 +174,7 @@
         <app-kpi-item
           [accent]="'primary'"
           [value]="sim.montantPonctionne | number: '1.0-0'"
-          icon="pi pi-arrow-down"
+          icon="fa-solid fa-arrow-down"
           iconClass="text-primary"
           label="Ponctionné"
           info="Ce que la répartition a effectivement pu retirer, vente par vente, en respectant le plafond de chacune. Il peut rester en dessous de l'objectif quand l'assiette ne suit pas."
@@ -183,7 +183,7 @@
         <app-kpi-item
           [accent]="'success'"
           [value]="sim.caDeclare | number: '1.0-0'"
-          icon="pi pi-file-edit"
+          icon="fa-solid fa-file-pen"
           iconClass="text-success"
           label="CA déclaré"
           info="CA après exclusions moins le montant ponctionné : le chiffre que la déclaration portera."
@@ -192,7 +192,7 @@
         <app-kpi-item
           [accent]="'info'"
           [value]="sim.tauxMoyenApplique"
-          icon="pi pi-percentage"
+          icon="fa-solid fa-percent"
           iconClass="text-info"
           label="Taux moyen"
           info="Montant ponctionné rapporté au CA après exclusions. « Max » est le taux de la vente la plus sollicitée ; « plafond retenu » est la limite par vente que la simulation s'est donnée."
@@ -229,7 +229,7 @@
               <app-button
                 (clicked)="demanderConfirmation()"
                 [disabled]="!peutValider() || chargement()"
-                icon="pi pi-check"
+                icon="fa-solid fa-check"
                 label="Valider la ponction"
                 severity="warn"
               />

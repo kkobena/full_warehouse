@@ -36,8 +36,8 @@ export class DciAssignationModalComponent {
   protected readonly enCours = signal(false);
   protected readonly mode = signal<ModeRattachementDci>('AJOUTER');
   protected readonly modes: AppPillOption[] = [
-    { label: 'Ajouter cette molécule', value: 'AJOUTER', icon: 'pi pi-plus' },
-    { label: 'Remplacer les molécules', value: 'REMPLACER', icon: 'pi pi-sync' },
+    { label: 'Ajouter cette molécule', value: 'AJOUTER', icon: 'fa-solid fa-plus' },
+    { label: 'Remplacer les molécules', value: 'REMPLACER', icon: 'fa-solid fa-arrows-rotate' },
   ];
   /** Produits qui portent déjà au moins une molécule : c'est pour eux que le mode compte. */
   protected readonly dejaPourvus = computed(

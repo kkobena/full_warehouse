@@ -28,7 +28,7 @@ scenario('FAC-24', async ({ etape, page }) => {
 
   await etape(2, async () => {
     // Le détail d'une périodicité s'ouvre à la loupe ; ses sous-onglets disent QUI elle couvre.
-    await lignes.first().locator('button:has(.pi-eye)').first().click();
+    await lignes.first().locator('button:has(.fa-eye)').first().click();
     // Le sous-onglet voisin s'appelle « Groupes Tiers payants » : une correspondance par
     // sous-chaîne ouvre celui-là. On filtre donc sur le libellé ENTIER.
     await page

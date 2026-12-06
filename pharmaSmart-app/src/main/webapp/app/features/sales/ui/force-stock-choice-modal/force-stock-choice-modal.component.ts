@@ -11,7 +11,7 @@ export type ChoixStockInsuffisant = MotifForcageStock | 'SUBSTITUER';
   selector: 'app-force-stock-choice-modal',
   template: `
     <div class="modal-header">
-      <h5 class="modal-title"><i class="pi pi-exclamation-triangle me-2"></i>Stock insuffisant</h5>
+      <h5 class="modal-title"><i class="fa-solid fa-triangle-exclamation me-2"></i>Stock insuffisant</h5>
       <!-- Premier élément focalisable, donc focus initial : un Entrée résiduel annule au lieu de forcer. -->
       <button type="button" class="btn-close" aria-label="Fermer" (click)="annuler()"></button>
     </div>
@@ -33,7 +33,7 @@ export type ChoixStockInsuffisant = MotifForcageStock | 'SUBSTITUER';
             <app-button
               class="d-block"
               buttonClass="w-100 text-start"
-              icon="pi pi-clock"
+              icon="fa-solid fa-clock"
               label="Le client sera livré plus tard"
               severity="primary"
               [outlined]="true"
@@ -47,7 +47,7 @@ export type ChoixStockInsuffisant = MotifForcageStock | 'SUBSTITUER';
             <app-button
               class="d-block"
               buttonClass="w-100 text-start"
-              icon="pi pi-box"
+              icon="fa-solid fa-box"
               label="Le produit est en rayon, la machine se trompe"
               severity="success"
               [outlined]="true"
@@ -64,7 +64,7 @@ export type ChoixStockInsuffisant = MotifForcageStock | 'SUBSTITUER';
           <app-button
             class="d-block"
             buttonClass="w-100 text-start"
-            icon="pi pi-sync"
+            icon="fa-solid fa-arrows-rotate"
             label="Proposer un équivalent disponible"
             severity="secondary"
             [outlined]="true"
@@ -75,7 +75,14 @@ export type ChoixStockInsuffisant = MotifForcageStock | 'SUBSTITUER';
       }
     </div>
     <div class="modal-footer">
-      <app-button data-action="annuler" icon="pi pi-times" label="Annuler" severity="secondary" [outlined]="true" (clicked)="annuler()" />
+      <app-button
+        data-action="annuler"
+        icon="fa-solid fa-xmark"
+        label="Annuler"
+        severity="secondary"
+        [outlined]="true"
+        (clicked)="annuler()"
+      />
     </div>
   `,
   styleUrl: './force-stock-choice-modal.component.scss',

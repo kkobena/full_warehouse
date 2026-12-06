@@ -1,5 +1,5 @@
 <div #page [style.--pilotage-hauteur]="hauteur()" class="pharma-smart-content pilotage-page">
-  <app-toolbar [compact]="true" code="pilotage" icon="pi pi-gauge" title="Pilotage de l'officine">
+  <app-toolbar [compact]="true" code="pilotage" icon="fa-solid fa-gauge" title="Pilotage de l'officine">
     <ng-container ngProjectAs="[toolbarFilters]">
       <app-barre-periode (requeteChange)="changerRequete($event)" [avecObjectifs]="avecObjectifs()" [requete]="requete()" />
     </ng-container>

@@ -10,7 +10,7 @@ describe('IconFieldComponent', () => {
   @Component({
     imports: [IconFieldComponent],
     template: `
-      <app-icon-field [icon]="'pi pi-search'" [iconPos]="pos">
+      <app-icon-field [icon]="'fa-solid fa-magnifying-glass'" [iconPos]="pos">
         <input class="form-control" />
       </app-icon-field>
     `,

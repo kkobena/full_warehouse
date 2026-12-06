@@ -90,8 +90,8 @@ export class FacturationHomeComponent implements OnInit {
    * jointures côté serveur, il n'y a donc pas de « Toutes » ici. */
   protected typeFacture: TypeFacture = 'INDIVIDUAL';
   protected readonly typeFactureOptions: AppPillOption[] = [
-    { label: 'Individuelles', value: 'INDIVIDUAL', icon: 'pi pi-file' },
-    { label: 'Groupées', value: 'GROUPED', icon: 'pi pi-copy' },
+    { label: 'Individuelles', value: 'INDIVIDUAL', icon: 'fa-solid fa-file' },
+    { label: 'Groupées', value: 'GROUPED', icon: 'fa-solid fa-copy' },
   ];
 
   /** `null` = définitives ET provisoires : le paramètre n'est alors pas envoyé. */

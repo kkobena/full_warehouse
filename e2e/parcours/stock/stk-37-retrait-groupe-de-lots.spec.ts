@@ -24,7 +24,7 @@ scenario('STK-37', async ({ etape, page }) => {
     await page.goto('/gestion-peremption');
     await expect(lignes.first()).toBeVisible();
     // Deux lots mono-emplacement : le retrait groupé n'a pas à choisir pour eux.
-    const candidats = lignes.filter({ has: page.locator('.pharma-badge-info .pi-map-marker') });
+    const candidats = lignes.filter({ has: page.locator('.pharma-badge-info .fa-location-pin') });
     await candidats.nth(0).locator('input[type="checkbox"]').first().check();
     await candidats.nth(1).locator('input[type="checkbox"]').first().check();
   });

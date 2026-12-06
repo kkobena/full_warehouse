@@ -19,10 +19,10 @@ export interface AppSplitButtonItem {
  * @example
  * <app-split-button
  *   label="Enregistrer"
- *   icon="pi pi-save"
+ *   icon="fa-solid fa-floppy-disk"
  *   [items]="[
- *     { label: 'Enregistrer et fermer', icon: 'pi pi-check', command: saveAndClose },
- *     { label: 'Supprimer', icon: 'pi pi-trash', separatorBefore: true, command: remove },
+ *     { label: 'Enregistrer et fermer', icon: 'fa-solid fa-check', command: saveAndClose },
+ *     { label: 'Supprimer', icon: 'fa-solid fa-trash', separatorBefore: true, command: remove },
  *   ]"
  *   (clicked)="save()"
  * />

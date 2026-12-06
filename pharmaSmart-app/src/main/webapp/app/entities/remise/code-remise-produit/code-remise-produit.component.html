@@ -1,5 +1,5 @@
 <app-page-layout ariaLabel="Codes de remise" class="pharma-smart-content py-1" density="compact">
-  <app-toolbar [compact]="true" icon="pi pi-tag" ngProjectAs="[pageHeader]" title="Codes remise" />
+  <app-toolbar [compact]="true" icon="fa-solid fa-tag" ngProjectAs="[pageHeader]" title="Codes remise" />
 
   <!-- Masqué dès qu'un détail est ouvert : le conseil n'a alors plus d'objet. -->
   <app-hint [visible]="!panelOpen()" ngProjectAs="[pageGuidance]" storageKey="code-remise-produit">
@@ -52,7 +52,7 @@
                   (clicked)="voirDetail(code, $event)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-eye"
+                  icon="fa-solid fa-eye"
                   ngbTooltip="Voir les produits rattachés"
                   severity="info"
                   size="small"
@@ -61,7 +61,7 @@
                   (clicked)="onOpenModal(code, $event)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-link"
+                  icon="fa-solid fa-link"
                   ngbTooltip="Associer des produits"
                   severity="success"
                   size="small"
@@ -75,9 +75,16 @@
 
     @if (panelOpen()) {
       <div class="detail-column">
-        <app-card [withHeader]="true" class="d-block" header="Produits rattachés" icon="pi pi-box">
+        <app-card [withHeader]="true" class="d-block" header="Produits rattachés" icon="fa-solid fa-box">
           <div cardActions>
-            <app-button (clicked)="fermerDetail()" [iconOnly]="true" [text]="true" icon="pi pi-times" label="Fermer" severity="secondary" />
+            <app-button
+              (clicked)="fermerDetail()"
+              [iconOnly]="true"
+              [text]="true"
+              icon="fa-solid fa-xmark"
+              label="Fermer"
+              severity="secondary"
+            />
           </div>
 
           <p class="text-muted small">

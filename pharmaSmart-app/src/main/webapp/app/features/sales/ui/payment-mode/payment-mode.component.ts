@@ -351,20 +351,20 @@ export class PaymentModeComponent {
   modeIcon(code: string | undefined): string {
     switch (code) {
       case PaymentModeCode.CASH:
-        return 'pi pi-money-bill';
+        return 'fa-solid fa-money-bill';
       case PaymentModeCode.CB:
-        return 'pi pi-credit-card';
+        return 'fa-solid fa-credit-card';
       case PaymentModeCode.OM:
       case PaymentModeCode.WAVE:
       case PaymentModeCode.MOOV:
       case PaymentModeCode.MTN:
-        return 'pi pi-mobile';
+        return 'fa-solid fa-mobile';
       case PaymentModeCode.VIREMENT:
-        return 'pi pi-building';
+        return 'fa-solid fa-building';
       case PaymentModeCode.CH:
-        return 'pi pi-file';
+        return 'fa-solid fa-file';
       default:
-        return 'pi pi-wallet';
+        return 'fa-solid fa-wallet';
     }
   }
 

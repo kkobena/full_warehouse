@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- ── Toolbar ──────────────────────────────────────────────────────────── -->
-  <app-toolbar icon="pi pi-sliders-h" title="Historique des ajustements">
+  <app-toolbar icon="fa-solid fa-sliders" title="Historique des ajustements">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters flex-wrap gap-2">
         <!-- Période -->
@@ -39,7 +39,7 @@
         <app-pill-selector (selectionChange)="onSearch()" [(ngModel)]="typeFilter" [items]="typeOptions" />
 
         <!-- Recherche texte -->
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input
             (keyup.enter)="onSearch()"
             [(ngModel)]="search"
@@ -58,7 +58,7 @@
           <app-button
             (clicked)="goToEcarts()"
             [outlined]="true"
-            icon="pi pi-exclamation-circle"
+            icon="fa-solid fa-circle-exclamation"
             label="Écarts à régulariser"
             ngbTooltip="Stocks négatifs non couverts par les avoirs clients"
             severity="secondary"
@@ -66,7 +66,7 @@
           <app-button
             (clicked)="goToNew()"
             [raised]="true"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             label="Nouvel ajustement"
             ngbTooltip="Créer un ajustement de stock"
             severity="primary"
@@ -109,7 +109,7 @@
           <td>
             <app-button
               [appRowToggler]="ajust"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [rounded]="true"
               [text]="true"
               ngbTooltip="Détail des lignes"
@@ -129,10 +129,10 @@
           <td>
             <div class="d-flex flex-column gap-1">
               @if (hasEntrees(ajust.ajustements ?? [])) {
-                <app-badge icon="pi pi-arrow-up" label="Entrée" severity="success" />
+                <app-badge icon="fa-solid fa-arrow-up" label="Entrée" severity="success" />
               }
               @if (hasSorties(ajust.ajustements ?? [])) {
-                <app-badge icon="pi pi-arrow-down" label="Sortie" severity="danger" />
+                <app-badge icon="fa-solid fa-arrow-down" label="Sortie" severity="danger" />
               }
             </div>
           </td>
@@ -157,7 +157,7 @@
                 (clicked)="exportPdf(ajust)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-file-pdf"
+                icon="fa-solid fa-file-pdf"
                 ngbTooltip="Exporter PDF"
                 severity="secondary"
                 size="small"
@@ -171,7 +171,7 @@
         <tr class="pharma-expanded-row">
           <td colspan="9">
             <div class="app-table__expanded-content">
-              <app-card header="Détail des lignes" icon="pi pi-list">
+              <app-card header="Détail des lignes" icon="fa-solid fa-list">
                 @if ((ajust.ajustements ?? []).length) {
                   <table class="table table-sm ajust-detail-table mb-0">
                     <thead>
@@ -218,7 +218,7 @@
         <tr>
           <td colspan="9">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox"></i>
+              <i class="fa-solid fa-inbox"></i>
               <p>Aucun ajustement pour cette période</p>
             </div>
           </td>

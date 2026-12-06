@@ -85,7 +85,7 @@ import { FrenchDateParserFormatter } from '../../config/french-date-parser-forma
           [disabled]="isDisabled() || disabled()"
           [attr.aria-label]="'Ouvrir le calendrier pour ' + label()"
         >
-          <i class="pi pi-calendar"></i>
+          <i class="fa-solid fa-calendar"></i>
         </button>
       </div>
     </div>
@@ -93,10 +93,10 @@ import { FrenchDateParserFormatter } from '../../config/french-date-parser-forma
     <ng-template #dpFooter>
       <div class="pharma-dp-footer">
         <button class="btn btn-sm pharma-dp-footer-today" type="button" (click)="selectToday()">
-          <i class="pi pi-calendar-clock"></i> Aujourd'hui
+          <i class="fa-solid fa-calendar-days"></i> Aujourd'hui
         </button>
         <button class="btn btn-sm pharma-dp-footer-close" type="button" (click)="closeCalendar()">
-          <i class="pi pi-times"></i> Fermer
+          <i class="fa-solid fa-xmark"></i> Fermer
         </button>
       </div>
     </ng-template>

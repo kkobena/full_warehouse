@@ -169,7 +169,7 @@ export class PharmamlHomeComponent implements OnInit, OnDestroy {
   private readonly utilsMenuItems = (): AppSplitButtonItem[] => [
     {
       label: 'Comparer multi-grossistes',
-      icon: 'pi pi-chart-bar',
+      icon: 'fa-solid fa-chart-bar',
       command: () => this.ouvrirComparaison(),
     },
   ];

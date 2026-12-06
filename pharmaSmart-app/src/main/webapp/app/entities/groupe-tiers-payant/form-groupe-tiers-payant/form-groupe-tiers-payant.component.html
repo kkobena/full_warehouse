@@ -11,7 +11,7 @@
       <!-- Section 1: Champs Obligatoires -->
       <app-card [withHeader]="true" [variant]="'form'">
         <div ngProjectAs="[cardHeader]" class="section-header section-header-required">
-          <i class="pi pi-exclamation-circle"></i>
+          <i class="fa-solid fa-circle-exclamation"></i>
           <span>Champs Obligatoires</span>
         </div>
 
@@ -80,7 +80,7 @@
       <!-- Section 2: Informations Générales -->
       <app-card [withHeader]="true" [variant]="'form'">
         <div ngProjectAs="[cardHeader]" class="section-header">
-          <i class="pi pi-info-circle"></i>
+          <i class="fa-solid fa-circle-info"></i>
           <span>Informations Générales</span>
         </div>
 
@@ -193,11 +193,11 @@
   </div>
 
   <div class="form-actions-compact">
-    <app-button (clicked)="cancel()" [text]="true" icon="pi pi-times" label="Annuler" severity="secondary" />
+    <app-button (clicked)="cancel()" [text]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
     <app-button
       [disabled]="editForm.invalid || isSaving()"
       [loading]="isSaving()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

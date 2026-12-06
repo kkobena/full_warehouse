@@ -86,8 +86,8 @@ export class HistoriqueReglementsComponent implements OnInit {
   protected readonly loadingExcel = signal(false);
   /** Second format du menu « Imprimer ▾ » : une seule entrée d'export dans la barre. */
   protected readonly exportMenuItems: AppSplitButtonItem[] = [
-    { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.onPrintPdf() },
-    { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.onExportExcel() },
+    { label: 'PDF', icon: 'fa-solid fa-file-pdf', command: () => this.onPrintPdf() },
+    { label: 'Excel', icon: 'fa-solid fa-file-excel', command: () => this.onExportExcel() },
   ];
   protected factureGroup = false;
   protected search: string | null = null;

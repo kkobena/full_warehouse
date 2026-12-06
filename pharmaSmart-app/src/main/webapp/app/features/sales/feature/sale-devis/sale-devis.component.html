@@ -5,7 +5,7 @@
   <div class="customer-search-wrapper">
     <!-- Search Section -->
     <div appPastilleAlt="C" class="search-section">
-      <app-icon-field icon="pi pi-search" [overlay]="true" class="search-input-wrapper">
+      <app-icon-field icon="fa-solid fa-magnifying-glass" [overlay]="true" class="search-input-wrapper">
         <input
           #searchInput
           (keydown.enter)="onSearchCustomer()"
@@ -21,7 +21,7 @@
         (clicked)="onOpenCustomerList()"
         [rounded]="true"
         ariaLabel="Liste des clients"
-        icon="pi pi-list"
+        icon="fa-solid fa-list"
         ngbTooltip="Liste des clients"
         severity="secondary"
         size="small"
@@ -30,7 +30,7 @@
         (clicked)="onAddCustomer()"
         [rounded]="true"
         ariaLabel="Nouveau client"
-        icon="pi pi-user-plus"
+        icon="fa-solid fa-user-plus"
         ngbTooltip="Nouveau client"
         severity="primary"
         size="small"
@@ -48,7 +48,7 @@
               (clicked)="ouvrirFicheClient()"
               ariaLabel="Voir la fiche client"
               ngbTooltip="Voir la fiche client (Alt+V)"
-              icon="pi pi-id-card"
+              icon="fa-solid fa-id-card"
               severity="primary"
               size="small"
               [rounded]="true"
@@ -58,7 +58,7 @@
               (clicked)="onOpenCustomerList()"
               [rounded]="true"
               [text]="true"
-              icon="pi pi-times"
+              icon="fa-solid fa-xmark"
               ngbTooltip="Changer le client"
               severity="danger"
               size="small"
@@ -68,7 +68,7 @@
               (clicked)="onEditCustomer()"
               [rounded]="true"
               [text]="true"
-              icon="pi pi-user-edit"
+              icon="fa-solid fa-user-pen"
               ngbTooltip="Modifier le client"
               severity="info"
               size="small"
@@ -80,13 +80,13 @@
           <div class="customer-info-display">
             <div class="customer-info-row">
               <div class="info-item name-info">
-                <i class="pi pi-user"></i>
+                <i class="fa-solid fa-user"></i>
                 <span class="info-value">{{ selectedCustomer().firstName }} {{ selectedCustomer().lastName }}</span>
               </div>
 
               @if (selectedCustomer().phone) {
                 <div class="info-item phone-info">
-                  <i class="pi pi-phone"></i>
+                  <i class="fa-solid fa-phone"></i>
                   <span class="info-value">{{ selectedCustomer().phone }}</span>
                 </div>
               }
@@ -183,7 +183,7 @@
 } @else {
   <div class="empty-cart-state">
     <div class="empty-cart-icon">
-      <i class="pi pi-file-edit"></i>
+      <i class="fa-solid fa-file-pen"></i>
     </div>
     <h3>Panier vide</h3>
     <p>Sélectionnez un client et ajoutez des produits pour créer une proforma</p>

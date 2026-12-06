@@ -12,11 +12,17 @@
             <span></span>
           }
           <div class="quick-actions d-flex gap-2 flex-wrap align-items-center">
-            <app-button (clicked)="nouvelleVente()" icon="pi pi-shopping-cart" label="Nouvelle Vente" severity="primary" size="small" />
+            <app-button
+              (clicked)="nouvelleVente()"
+              icon="fa-solid fa-cart-shopping"
+              label="Nouvelle Vente"
+              severity="primary"
+              size="small"
+            />
 
             <app-button
               (clicked)="ouvrirMouvementCaisse()"
-              icon="pi pi-arrows-h"
+              icon="fa-solid fa-arrows-left-right"
               label="Mvt Caisse"
               ngbTooltip="Entrée / Sortie de caisse"
               severity="info"
@@ -27,7 +33,7 @@
               (clicked)="imprimerTicketZ()"
               [loading]="isPrintingZ()"
               [outlined]="true"
-              icon="pi pi-print"
+              icon="fa-solid fa-print"
               label="Ticket Z"
               ngbTooltip="Imprimer mon point de caisse"
               severity="warn"
@@ -35,16 +41,16 @@
               placement="left"
             />
             @if (!isCaisseOuverte()) {
-              <app-button (clicked)="gereCaisse()" icon="pi pi-unlock" label="Ouvrir Caisse" severity="warn" size="small" />
+              <app-button (clicked)="gereCaisse()" icon="fa-solid fa-unlock" label="Ouvrir Caisse" severity="warn" size="small" />
             } @else {
-              <app-button (clicked)="gereCaisse()" icon="pi pi-lock" label="Fermer Caisse" severity="danger" size="small" />
+              <app-button (clicked)="gereCaisse()" icon="fa-solid fa-lock" label="Fermer Caisse" severity="danger" size="small" />
             }
             <app-button
               (clicked)="refreshDashboard()"
               [loading]="isLoading()"
               [rounded]="true"
               [text]="true"
-              icon="pi pi-refresh"
+              icon="fa-solid fa-arrows-rotate"
               ngbTooltip="Actualiser"
               severity="secondary"
               size="small"
@@ -64,7 +70,7 @@
           <div [class.caisse-fermee]="!isCaisseOuverte()" [class.caisse-ouverte]="isCaisseOuverte()" class="caisse-banner">
             <div class="caisse-banner-left">
               <span class="caisse-etat-icon">
-                <i [class]="isCaisseOuverte() ? 'pi pi-unlock' : 'pi pi-lock'"></i>
+                <i [class]="isCaisseOuverte() ? 'fa-solid fa-unlock' : 'fa-solid fa-lock'"></i>
               </span>
               <div class="caisse-etat-text">
                 <strong>{{ isCaisseOuverte() ? 'Caisse Ouverte' : 'Caisse Fermée' }}</strong>
@@ -108,7 +114,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-wallet text-success"></i>
+              <i class="fa-solid fa-wallet text-success"></i>
               Encaissements — Ma Session
             </h5>
           </div>
@@ -135,7 +141,7 @@
                 @if (sessionEncaissements()!.carnet > 0) {
                   <div class="encaissement-row encaissement-divider">
                     <div class="encaissement-mode">
-                      <i class="pi pi-book text-warning"></i>
+                      <i class="fa-solid fa-book text-warning"></i>
                       <span>Carnet</span>
                     </div>
                     <span class="text-warning">{{ formatCurrency(sessionEncaissements()!.carnet) }}</span>
@@ -146,7 +152,7 @@
                 @if (sessionEncaissements()!.differe > 0) {
                   <div class="encaissement-row">
                     <div class="encaissement-mode">
-                      <i class="pi pi-clock text-secondary"></i>
+                      <i class="fa-solid fa-clock text-secondary"></i>
                       <span>Différé</span>
                     </div>
                     <span class="text-secondary">{{ formatCurrency(sessionEncaissements()!.differe) }}</span>
@@ -156,7 +162,7 @@
                 <!-- Total encaissé -->
                 <div class="encaissement-row encaissement-total">
                   <div class="encaissement-mode">
-                    <i class="pi pi-check-circle text-success"></i>
+                    <i class="fa-solid fa-circle-check text-success"></i>
                     <strong>Total encaissé</strong>
                   </div>
                   <strong class="text-success fs-6">{{ formatCurrency(sessionEncaissements()!.totalEncaisse) }}</strong>
@@ -166,7 +172,7 @@
                 @if (sessionEncaissements()!.totalARecouvrer > 0) {
                   <div class="encaissement-row encaissement-recouvrer">
                     <div class="encaissement-mode">
-                      <i class="pi pi-exclamation-circle text-warning"></i>
+                      <i class="fa-solid fa-circle-exclamation text-warning"></i>
                       <span>À recouvrer</span>
                     </div>
                     <span class="text-warning fw-bold">{{ formatCurrency(sessionEncaissements()!.totalARecouvrer) }}</span>
@@ -179,7 +185,7 @@
               </div>
             } @else {
               <div class="text-center text-muted py-4">
-                <i class="pi pi-wallet" style="font-size: 2rem"></i>
+                <i class="fa-solid fa-wallet" style="font-size: 2rem"></i>
                 <p class="mt-2">Aucune donnée de session</p>
               </div>
             }
@@ -192,7 +198,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-credit-card text-warning"></i>
+              <i class="fa-solid fa-credit-card text-warning"></i>
               Différés à Relancer
             </h5>
             @if (nombreDifferesUrgents() > 0) {
@@ -213,7 +219,7 @@
                     <div class="differe-info">
                       <span class="differe-client fw-semibold">{{ d.clientNom }}</span>
                       @if (d.clientTelephone) {
-                        <span class="differe-tel text-muted small"> <i class="pi pi-phone"></i> {{ d.clientTelephone }} </span>
+                        <span class="differe-tel text-muted small"> <i class="fa-solid fa-phone"></i> {{ d.clientTelephone }} </span>
                       }
                     </div>
                     <div class="differe-meta">
@@ -225,7 +231,7 @@
               </div>
             } @else {
               <div class="text-center text-muted py-4">
-                <i class="pi pi-check-circle text-success" style="font-size: 2rem"></i>
+                <i class="fa-solid fa-circle-check text-success" style="font-size: 2rem"></i>
                 <p class="mt-2">Aucun différé à relancer aujourd'hui</p>
               </div>
             }
@@ -243,7 +249,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-truck text-primary"></i>
+              <i class="fa-solid fa-truck text-primary"></i>
               Livraisons du Jour
             </h5>
             @if (livraisonsAttendues().length > 0) {
@@ -256,12 +262,12 @@
                 @for (liv of livraisonsAttendues(); track liv.commandeId) {
                   <div class="livraison-item">
                     <div class="livraison-fournisseur">
-                      <i class="pi pi-box text-primary me-2"></i>
+                      <i class="fa-solid fa-box text-primary me-2"></i>
                       <strong>{{ liv.fournisseurNom }}</strong>
                     </div>
                     <div class="livraison-details">
                       @if (liv.heureAttendue) {
-                        <span class="badge bg-info-subtle text-info me-1"> <i class="pi pi-clock"></i> {{ liv.heureAttendue }} </span>
+                        <span class="badge bg-info-subtle text-info me-1"> <i class="fa-solid fa-clock"></i> {{ liv.heureAttendue }} </span>
                       }
                       <span class="badge bg-primary-subtle text-primary"> {{ liv.nombreReferences }} réf. </span>
                     </div>
@@ -270,7 +276,7 @@
               </div>
             } @else {
               <div class="text-center text-muted py-4">
-                <i class="pi pi-truck" style="font-size: 2rem"></i>
+                <i class="fa-solid fa-truck" style="font-size: 2rem"></i>
                 <p class="mt-2">Aucune livraison prévue aujourd'hui</p>
               </div>
             }
@@ -283,7 +289,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-list text-secondary"></i>
+              <i class="fa-solid fa-list text-secondary"></i>
               Mes Dernières Transactions
             </h5>
             @if (ventesRecentes().length > 0) {
@@ -320,7 +326,7 @@
                         (clicked)="voirDetailVente(vente)"
                         [rounded]="true"
                         [text]="true"
-                        icon="pi pi-eye"
+                        icon="fa-solid fa-eye"
                         ngbTooltip="Voir détail"
                         severity="info"
                         size="small"
@@ -331,7 +337,7 @@
               </app-data-table>
             } @else {
               <div class="text-center text-muted py-4">
-                <i class="pi pi-inbox" style="font-size: 2rem"></i>
+                <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
                 <p class="mt-2">Aucune transaction dans cette session</p>
               </div>
             }

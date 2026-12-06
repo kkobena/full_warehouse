@@ -101,11 +101,11 @@ export class CustomerComponent implements OnInit, OnDestroy {
     return customers.length > 0 && customers.every(c => this.selectedIds().has(c.id));
   });
   protected readonly newCustomerbuttons = computed<AppSplitButtonItem[]>(() => [
-    { label: 'Assuré', icon: 'pi pi-user-plus', command: () => this.addAssureCustomer('ASSURANCE') },
-    { label: 'Carnet', icon: 'pi pi-user-plus', command: () => this.addCarnet('CARNET') },
-    { label: 'Dépôt', icon: 'pi pi-user-plus', command: () => this.addCarnet('DEPOT') },
-    { label: 'Standard', icon: 'pi pi-user-plus', command: () => this.addUninsuredCustomer() },
-    { label: 'Importer (JSON)', icon: 'pi pi-upload', command: () => this.openJsonImport() },
+    { label: 'Assuré', icon: 'fa-solid fa-user-plus', command: () => this.addAssureCustomer('ASSURANCE') },
+    { label: 'Carnet', icon: 'fa-solid fa-user-plus', command: () => this.addCarnet('CARNET') },
+    { label: 'Dépôt', icon: 'fa-solid fa-user-plus', command: () => this.addCarnet('DEPOT') },
+    { label: 'Standard', icon: 'fa-solid fa-user-plus', command: () => this.addUninsuredCustomer() },
+    { label: 'Importer (JSON)', icon: 'fa-solid fa-upload', command: () => this.openJsonImport() },
   ]);
   responseDialog = false;
   protected customerService = inject(CustomerService);

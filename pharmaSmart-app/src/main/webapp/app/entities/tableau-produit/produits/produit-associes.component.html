@@ -1,10 +1,10 @@
 <div class="container-fluid">
   <div class="pharma-smart-content p-1">
     <div class="justify-content-center">
-      <app-toolbar icon="pi pi-list" title="Produits associés au tableau()">
+      <app-toolbar icon="fa-solid fa-list" title="Produits associés au tableau()">
         <ng-container ngProjectAs="[toolbarActions]">
           <div class="py-1">
-            <app-button (clicked)="previousState()" [text]="true" icon="pi pi-arrow-left" label="Retour" severity="secondary" />
+            <app-button (clicked)="previousState()" [text]="true" icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" />
           </div>
         </ng-container>
       </app-toolbar>
@@ -15,7 +15,7 @@
               <app-button
                 (clicked)="moveAllToTarget()"
                 [disabled]="!produitsSource().length"
-                icon="pi pi-angle-double-right"
+                icon="fa-solid fa-angles-right"
                 label="Tout associer"
                 severity="secondary"
                 size="small"
@@ -51,7 +51,7 @@
                       (clicked)="moveToTarget(item)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-angle-right"
+                      icon="fa-solid fa-angle-right"
                       severity="secondary"
                       size="small"
                     />
@@ -73,7 +73,7 @@
               <app-button
                 (clicked)="moveAllToSource()"
                 [disabled]="!produitsTarget().length"
-                icon="pi pi-angle-double-left"
+                icon="fa-solid fa-angles-left"
                 label="Tout retirer"
                 severity="secondary"
                 size="small"
@@ -104,7 +104,7 @@
                       (clicked)="moveToSource(item)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-angle-left"
+                      icon="fa-solid fa-angle-left"
                       severity="secondary"
                       size="small"
                     />

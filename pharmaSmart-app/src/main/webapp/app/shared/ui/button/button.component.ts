@@ -17,8 +17,8 @@ export type AppButtonSize = 'small' | 'normal' | 'large';
  * sans que l'app devienne bicolore.
  *
  * @example
- * <app-button label="Enregistrer" icon="pi pi-save" (clicked)="save()" />
- * <app-button icon="pi pi-trash" [iconOnly]="true" severity="danger" ariaLabel="Supprimer" />
+ * <app-button label="Enregistrer" icon="fa-solid fa-floppy-disk" (clicked)="save()" />
+ * <app-button icon="fa-solid fa-trash" [iconOnly]="true" severity="danger" ariaLabel="Supprimer" />
  * <app-button label="Annuler" severity="secondary" [text]="true" />
  */
 @Component({
@@ -165,7 +165,7 @@ export class ButtonComponent {
   };
   /** Libellé affiché. Ignoré si `iconOnly` est actif (mais sert alors de `aria-label` de repli). */
   readonly label = input<string>('');
-  /** Classe d'icône, ex. `pi pi-save`. */
+  /** Classe d'icône, ex. `fa-solid fa-floppy-disk`. */
   readonly icon = input<string>('');
   /** Position de l'icône par rapport au libellé. */
   readonly iconPos = input<'left' | 'right'>('left');

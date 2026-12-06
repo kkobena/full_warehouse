@@ -5,7 +5,7 @@
     [collapsible]="true"
     [nav]="nav"
     contentColumnClass="col-lg-10 col-xl-10 col-md-10 col-sm-8 pharma-smart-content p-2"
-    icon="pi pi-chart-line"
+    icon="fa-solid fa-chart-line"
     menuColumnClass="col-lg-2 col-xl-2 col-md-2 col-sm-4"
     title="Finance &amp; Rentabilité"
   >
@@ -20,7 +20,11 @@
       @if (showPnlAnalytique()) {
         <ng-container ngbNavItem="pnl-analytique">
           <a class="pharma-nav-vertical-link" ngbNavLink>
-            <app-nav-section-link code="rapport-finance.pnl-analytique" fallbackIcon="pi pi-wallet" fallbackLabel="Marges &amp; Résultat" />
+            <app-nav-section-link
+              code="rapport-finance.pnl-analytique"
+              fallbackIcon="fa-solid fa-wallet"
+              fallbackLabel="Marges &amp; Résultat"
+            />
           </a>
           <ng-template ngbNavContent>
             @defer (on immediate) {
@@ -37,7 +41,7 @@
           <a class="pharma-nav-vertical-link" ngbNavLink>
             <app-nav-section-link
               code="rapport-finance.profitability"
-              fallbackIcon="pi pi-chart-line"
+              fallbackIcon="fa-solid fa-chart-line"
               fallbackLabel="Analyse de Rentabilité"
             />
           </a>
@@ -54,7 +58,7 @@
       @if (showCreances()) {
         <ng-container ngbNavItem="creances">
           <a class="pharma-nav-vertical-link" ngbNavLink>
-            <app-nav-section-link code="rapport-finance.creances" fallbackIcon="pi pi-clock" fallbackLabel="Créances TP" />
+            <app-nav-section-link code="rapport-finance.creances" fallbackIcon="fa-solid fa-clock" fallbackLabel="Créances TP" />
           </a>
           <ng-template ngbNavContent>
             @defer (on immediate) {
@@ -72,7 +76,7 @@
           <a class="pharma-nav-vertical-link" ngbNavLink>
             <app-nav-section-link
               code="rapport-finance.vieillissement-creances"
-              fallbackIcon="pi pi-clock"
+              fallbackIcon="fa-solid fa-clock"
               fallbackLabel="Vieillissement Créances"
             />
           </a>
@@ -88,7 +92,7 @@
           <a class="pharma-nav-vertical-link" ngbNavLink>
             <app-nav-section-link
               code="rapport-finance.concentration-payers"
-              fallbackIcon="pi pi-sitemap"
+              fallbackIcon="fa-solid fa-sitemap"
               fallbackLabel="Concentration Payeurs"
             />
           </a>
@@ -103,7 +107,7 @@
           <a class="pharma-nav-vertical-link" ngbNavLink>
             <app-nav-section-link
               code="rapport-finance.cash-flow-bfr"
-              fallbackIcon="pi pi-money-bill"
+              fallbackIcon="fa-solid fa-money-bill"
               fallbackLabel="BFR & Cycle d'exploitation"
             />
           </a>
@@ -120,7 +124,11 @@
       @if (showSituationCreances()) {
         <ng-container ngbNavItem="situation-creances">
           <a class="pharma-nav-vertical-link" ngbNavLink>
-            <app-nav-section-link code="rapport-finance.situation-creances" fallbackIcon="pi pi-table" fallbackLabel="Situation Créances" />
+            <app-nav-section-link
+              code="rapport-finance.situation-creances"
+              fallbackIcon="fa-solid fa-table"
+              fallbackLabel="Situation Créances"
+            />
           </a>
           <ng-template ngbNavContent>
             @defer (on immediate) {
@@ -137,7 +145,7 @@
           <a class="pharma-nav-vertical-link" ngbNavLink>
             <app-nav-section-link
               code="rapport-finance.vieillissement-differes"
-              fallbackIcon="pi pi-users"
+              fallbackIcon="fa-solid fa-users"
               fallbackLabel="Différés Clients"
             />
           </a>
@@ -154,7 +162,11 @@
       @if (showAvoirsAnalytics()) {
         <ng-container ngbNavItem="avoirs-analytics">
           <a class="pharma-nav-vertical-link" ngbNavLink>
-            <app-nav-section-link code="rapport-finance.avoirs-analytics" fallbackIcon="pi pi-undo" fallbackLabel="Avoirs TP" />
+            <app-nav-section-link
+              code="rapport-finance.avoirs-analytics"
+              fallbackIcon="fa-solid fa-arrow-rotate-left"
+              fallbackLabel="Avoirs TP"
+            />
           </a>
           <ng-template ngbNavContent>
             @defer (on immediate) {
@@ -171,7 +183,7 @@
           <a class="pharma-nav-vertical-link" ngbNavLink>
             <app-nav-section-link
               code="rapport-finance.taux-recouvrement-tp"
-              fallbackIcon="pi pi-percentage"
+              fallbackIcon="fa-solid fa-percent"
               fallbackLabel="Taux Recouvrement"
             />
           </a>

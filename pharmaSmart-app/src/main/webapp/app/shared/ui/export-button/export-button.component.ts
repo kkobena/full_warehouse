@@ -25,10 +25,10 @@ export interface AppExportFormat {
 }
 
 const ICONES_PAR_FORMAT: Readonly<Record<string, string>> = {
-  pdf: 'pi pi-file-pdf',
-  excel: 'pi pi-file-excel',
-  csv: 'pi pi-file',
-  imprimer: 'pi pi-print',
+  pdf: 'fa-solid fa-file-pdf',
+  excel: 'fa-solid fa-file-excel',
+  csv: 'fa-solid fa-file',
+  imprimer: 'fa-solid fa-print',
 };
 
 /**
@@ -108,7 +108,7 @@ const ICONES_PAR_FORMAT: Readonly<Record<string, string>> = {
       @if (loading()) {
         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
       } @else {
-        <i class="app-btn-icon pi pi-download" aria-hidden="true"></i>
+        <i class="app-btn-icon fa-solid fa-download" aria-hidden="true"></i>
       }
       <span class="app-btn-label">Exporter</span>
     </ng-template>
@@ -166,6 +166,6 @@ export class ExportButtonComponent {
 
   protected iconeDe(format: AppExportFormat): string {
     // Le format connu impose son icône : un même format ne s'affiche pas de deux façons d'un écran à l'autre.
-    return ICONES_PAR_FORMAT[format.label.trim().toLowerCase()] ?? format.icon ?? 'pi pi-download';
+    return ICONES_PAR_FORMAT[format.label.trim().toLowerCase()] ?? format.icon ?? 'fa-solid fa-download';
   }
 }

@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1 customer-home-layout">
-  <app-toolbar icon="pi pi-users" title="Liste des clients">
+  <app-toolbar icon="fa-solid fa-users" title="Liste des clients">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-float-label inputId="typeFilter" label="Filtrer par type">
@@ -37,7 +37,7 @@
         </app-float-label>
 
         <div class="pharma-search-input">
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input (keyup.enter)="onSearch()" [(ngModel)]="search" class="form-control" placeholder="Taper pour rechercher" type="text" />
           </app-icon-field>
         </div>
@@ -47,12 +47,18 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
-          <app-button (clicked)="loadPage()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info"></app-button>
+          <app-button
+            (clicked)="loadPage()"
+            [raised]="true"
+            icon="fa-solid fa-magnifying-glass"
+            label="Rechercher"
+            severity="info"
+          ></app-button>
 
           <app-button
             (clicked)="openRenouvellements()"
             [raised]="true"
-            icon="pi pi-replay"
+            icon="fa-solid fa-rotate-left"
             label="Renouvellements"
             ngbTooltip="Patients dont un traitement chronique arrive à échéance"
             severity="secondary"
@@ -64,7 +70,7 @@
               (clicked)="addAssureCustomer('ASSURANCE')"
               [items]="newCustomerbuttons()"
               [raised]="true"
-              icon="pi pi-user-plus"
+              icon="fa-solid fa-user-plus"
               label="Nouveau client"
               severity="primary"
             ></app-split-button>
@@ -82,7 +88,7 @@
           <app-button
             (clicked)="onBulkMerge()"
             [outlined]="true"
-            icon="pi pi-sitemap"
+            icon="fa-solid fa-sitemap"
             label="Fusionner"
             severity="secondary"
             size="small"
@@ -92,7 +98,7 @@
           (clicked)="onClearSelection()"
           [text]="true"
           ariaLabel="Désélectionner tout"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           ngbTooltip="Désélectionner tout"
           severity="secondary"
           size="small"
@@ -143,7 +149,7 @@
                     container="body"
                     (click)="$event.stopPropagation()"
                   >
-                    <i class="pi pi-info-circle" aria-hidden="true"></i>
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                   </button>
                 </th>
 
@@ -186,7 +192,7 @@
                       (clicked)="onCustomerSelected(customer)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-eye"
+                      icon="fa-solid fa-eye"
                       ngbTooltip="Voir la fiche"
                       severity="info"
                       type="button"
@@ -199,7 +205,7 @@
                         [rounded]="true"
                         [text]="true"
                         data-placement="left"
-                        icon="pi pi-pencil"
+                        icon="fa-solid fa-pencil"
                         ngbTooltip="Editer"
                         severity="primary"
                         type="button"
@@ -213,7 +219,7 @@
                         [rounded]="true"
                         [text]="true"
                         data-placement="left"
-                        icon="pi pi-pencil"
+                        icon="fa-solid fa-pencil"
                         ngbTooltip="Editer"
                         severity="primary"
                         type="button"
@@ -226,7 +232,7 @@
                         (clicked)="confirmRemove(customer)"
                         [rounded]="true"
                         [text]="true"
-                        icon="pi pi-trash"
+                        icon="fa-solid fa-trash"
                         ngbTooltip="Supprimer"
                         severity="danger"
                         type="button"
@@ -239,7 +245,7 @@
                           (clicked)="confirmReactivation(customer)"
                           [rounded]="true"
                           [text]="true"
-                          icon="pi pi-lock-open"
+                          icon="fa-solid fa-lock-open"
                           ngbTooltip="Réactiver"
                           severity="success"
                           type="button"
@@ -250,7 +256,7 @@
                           (clicked)="confirmDesactivation(customer)"
                           [rounded]="true"
                           [text]="true"
-                          icon="pi pi-lock"
+                          icon="fa-solid fa-lock"
                           ngbTooltip="Désactiver"
                           severity="warn"
                           type="button"

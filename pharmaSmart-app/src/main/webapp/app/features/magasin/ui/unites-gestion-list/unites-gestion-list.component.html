@@ -1,8 +1,8 @@
-<app-card header="Unités de gestion" icon="pi pi-sitemap">
+<app-card header="Unités de gestion" icon="fa-solid fa-sitemap">
   <!-- Libellé distinct de « Modifier » : ce bouton-là reste celui de la fiche de l'officine. -->
   <app-button
     (clicked)="creer.emit()"
-    icon="pi pi-plus"
+    icon="fa-solid fa-plus"
     label="Nouvelle unité de gestion"
     ngProjectAs="[cardActions]"
     severity="primary"
@@ -40,7 +40,7 @@
             [ariaLabel]="'Éditer l’unité ' + unite.name"
             [rounded]="true"
             [text]="true"
-            icon="pi pi-pencil"
+            icon="fa-solid fa-pencil"
             ngbTooltip="Éditer"
             severity="info"
             size="small"

@@ -35,6 +35,9 @@ planifiés), `pharmaSmart-license-cli` (outil éditeur, non livré au client).
 - Design System maison dans `app/shared/ui/` (rend du Bootstrap 5 natif) — **PrimeNG a été retiré
   des dépendances** ; ne plus introduire de composant `p-*`
 - ng-bootstrap 21 for Bootstrap components
+- Icônes : police **Font Awesome Free 7** (`@fortawesome/fontawesome-free`), style plein —
+  `icon="fa-solid fa-trash"`, `fa-brands` pour les marques. **primeicons a été retiré** (plus libre
+  depuis sa v8) ; `<fa-icon>` (SVG) reste en place là où il était
 - AG Grid 36 for advanced data tables
 - Chart.js for data visualization
 - ngx-translate for internationalization (utilisé par ~30 gabarits sur 350 ; le reste est en
@@ -314,7 +317,7 @@ const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./entity.component').then(m => m.EntityComponent),
-    data: {authorities: [Authority.ADMIN]},
+    data: { authorities: [Authority.ADMIN] },
     canActivate: [UserRouteAccessService],
   },
 ];
@@ -599,6 +602,8 @@ gabarit qui les emploie est silencieusement sans effet.
 - Boîte de dialogue : `NgbModal` ou `app-modal`, **jamais** `p-dialog`
 - Sélecteur de date : ng-bootstrap ou `app-month-picker`, **jamais** `p-calendar`
 - Zone de texte : `<textarea>` natif ou `app-input` (`InputTextareaModule` n'existe pas)
+- Icônes : **jamais** `pi pi-…` (primeicons retiré, la classe ne s'affiche plus) — `fa-solid fa-…`.
+  Les icônes du menu dynamique (`nav_item.icon`) suivent la même forme
 
 ## sales-android
 

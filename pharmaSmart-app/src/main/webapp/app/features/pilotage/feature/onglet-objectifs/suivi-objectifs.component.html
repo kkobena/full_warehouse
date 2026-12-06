@@ -29,13 +29,13 @@
       }
     </app-kpi-strip>
     <p class="section-note">
-      Survolez l'icône <i aria-hidden="true" class="pi pi-info-circle"></i> d'une tuile pour savoir comment la fin de mois est projetée ; un
-      taux garde sa valeur à date.
+      Survolez l'icône <i aria-hidden="true" class="fa-solid fa-circle-info"></i> d'une tuile pour savoir comment la fin de mois est
+      projetée ; un taux garde sa valeur à date.
     </p>
   }
 
   @if (choisi(); as suivi) {
-    <app-card header="Mois par mois" icon="pi pi-flag">
+    <app-card header="Mois par mois" icon="fa-solid fa-flag">
       <app-pill-selector
         [items]="choixIndicateurs()"
         [ngModel]="code()"

@@ -37,7 +37,7 @@ const LIBELLES_NIVEAU: Record<NiveauControle, string> = {
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         Contrôle de l'ordonnance
       </h4>
     </div>
@@ -78,11 +78,11 @@ const LIBELLES_NIVEAU: Record<NiveauControle, string> = {
       }
     </div>
     <div class="modal-footer">
-      <app-button (clicked)="annuler()" icon="pi pi-times" label="Ne pas ajouter" severity="secondary" />
+      <app-button (clicked)="annuler()" icon="fa-solid fa-xmark" label="Ne pas ajouter" severity="secondary" />
       <app-button
         (clicked)="confirmer()"
         [disabled]="enCours()"
-        icon="pi pi-check"
+        icon="fa-solid fa-check"
         [label]="exigeMotif() ? 'Ajouter malgré l\\'alerte' : 'J\\'ai pris connaissance'"
         [severity]="exigeMotif() ? 'danger' : 'primary'"
       />

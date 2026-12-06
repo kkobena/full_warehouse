@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, contentChi
  * (`editMode="cell"`/`"row"`), l'état d'édition appartient à la cellule elle-même — il n'y a
  * pas de suivi centralisé du champ en cours d'édition à câbler côté écran.
  *
- * Un crayon (`pi-pencil`) apparaît au survol du template `#output` — signal visuel qu'une
+ * Un crayon (`fa-pencil`) apparaît au survol du template `#output` — signal visuel qu'une
  * colonne est éditable, sans rien à ajouter côté appelant.
  *
  * Le champ du template `#input` reçoit le focus et sa valeur y est sélectionnée dès le
@@ -45,7 +45,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, contentChi
     } @else {
       <span class="app-editable-cell__output">
         <ng-container [ngTemplateOutlet]="outputTemplate() ?? null" />
-        <i class="pi pi-pencil app-editable-cell__hint" aria-hidden="true"></i>
+        <i class="fa-solid fa-pencil app-editable-cell__hint" aria-hidden="true"></i>
       </span>
     }
   `,

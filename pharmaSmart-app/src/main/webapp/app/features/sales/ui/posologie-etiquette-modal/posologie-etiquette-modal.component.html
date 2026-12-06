@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-tag me-2"></i>Étiquettes de posologie</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-tag me-2"></i>Étiquettes de posologie</h5>
   <button type="button" class="btn-close" (click)="annuler()" aria-label="Fermer"></button>
 </div>
 
@@ -103,7 +103,7 @@
   <app-button
     severity="primary"
     [label]="estZpl() ? 'Envoyer à l’imprimante' : 'Imprimer'"
-    [icon]="estZpl() ? 'pi pi-print' : 'pi pi-download'"
+    [icon]="estZpl() ? 'fa-solid fa-print' : 'fa-solid fa-download'"
     size="small"
     [loading]="loading()"
     [disabled]="!peutImprimer()"

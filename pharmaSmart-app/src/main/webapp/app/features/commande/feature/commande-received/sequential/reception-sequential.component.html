@@ -43,9 +43,9 @@
         >
           <span class="rh-seq__nav-icon">
             @if (isComplete(line)) {
-              <i class="pi pi-check-circle" style="color: #16a34a"></i>
+              <i class="fa-solid fa-circle-check" style="color: #16a34a"></i>
             } @else {
-              <i class="pi pi-circle" style="color: #d1d5db"></i>
+              <i class="fa-regular fa-circle" style="color: #d1d5db"></i>
             }
           </span>
 
@@ -55,7 +55,7 @@
               <span class="rh-seq__nav-cip">{{ line.produitCip }}</span>
               @if (showLotBtn() && line.gestionLot !== false) {
                 <span class="rh-seq__nav-lot-badge" [class.rh-seq__nav-lot-badge--ok]="(line.lots?.length ?? 0) > 0">
-                  <i class="pi pi-box"></i>{{ line.lots?.length ?? 0 }}
+                  <i class="fa-solid fa-box"></i>{{ line.lots?.length ?? 0 }}
                 </span>
               }
             </span>
@@ -73,7 +73,7 @@
 
       @if (visibleLines().length === 0) {
         <div class="rh-seq__nav-all-done">
-          <i class="pi pi-check-circle"></i>
+          <i class="fa-solid fa-circle-check"></i>
           Toutes les lignes traitées
         </div>
       }
@@ -83,7 +83,7 @@
       <app-button
         (clicked)="goPrev()"
         [disabled]="!hasPrev()"
-        icon="pi pi-arrow-left"
+        icon="fa-solid fa-arrow-left"
         label="Précédent"
         severity="info"
         size="small"
@@ -94,7 +94,7 @@
       <app-button
         (clicked)="goNext()"
         [disabled]="!hasNext()"
-        icon="pi pi-arrow-right"
+        icon="fa-solid fa-arrow-right"
         iconPos="right"
         label="Suivant"
         severity="warn"
@@ -118,26 +118,26 @@
         <div class="rh-seq__product-meta">
           <span class="pharma-code">{{ line.produitCip }}</span>
           <span class="rh-seq__meta-chip">
-            <i class="pi pi-database"></i>&nbsp;Stock&nbsp;<strong>{{ line.initStock ?? 0 }}</strong>
+            <i class="fa-solid fa-database"></i>&nbsp;Stock&nbsp;<strong>{{ line.initStock ?? 0 }}</strong>
           </span>
           @if (line.costAmount) {
             <span class="rh-seq__meta-chip rh-seq__meta-chip--pmp">
-              <i class="pi pi-chart-line"></i>&nbsp;PMP&nbsp;<strong>{{ line.costAmount | number: '1.0-0' }}</strong>
+              <i class="fa-solid fa-chart-line"></i>&nbsp;PMP&nbsp;<strong>{{ line.costAmount | number: '1.0-0' }}</strong>
             </span>
           }
           @if (line.orderCostAmount != null) {
             <span class="rh-seq__meta-chip" [class.rh-seq__meta-chip--pa-diff]="line.orderCostAmount !== line.costAmount">
-              <i class="pi pi-tag"></i>&nbsp;PA&nbsp;<strong>{{ line.orderCostAmount | number: '1.0-0' }}</strong>
+              <i class="fa-solid fa-tag"></i>&nbsp;PA&nbsp;<strong>{{ line.orderCostAmount | number: '1.0-0' }}</strong>
             </span>
           }
           @if (line.orderUnitPrice != null) {
             <span class="rh-seq__meta-chip">
-              <i class="pi pi-shopping-cart"></i>&nbsp;PV&nbsp;<strong>{{ line.orderUnitPrice | number: '1.0-0' }}</strong>
+              <i class="fa-solid fa-cart-shopping"></i>&nbsp;PV&nbsp;<strong>{{ line.orderUnitPrice | number: '1.0-0' }}</strong>
             </span>
           }
           @if (line.qteColis && line.qteColis > 1) {
             <span class="rh-seq__meta-chip rh-seq__meta-chip--pcb">
-              <i class="pi pi-th-large"></i>&nbsp;PCB&nbsp;<strong>{{ line.qteColis }}</strong>
+              <i class="fa-solid fa-table-cells-large"></i>&nbsp;PCB&nbsp;<strong>{{ line.qteColis }}</strong>
             </span>
           }
           @if (line.thermosensible) {
@@ -146,7 +146,7 @@
               ngbTooltip="Produit thermosensible — conserver entre 2°C et 8°C"
               placement="top"
             >
-              <i class="pi pi-snowflake"></i>&nbsp;2–8°C
+              <i class="fa-solid fa-snowflake"></i>&nbsp;2–8°C
             </span>
           }
         </div>
@@ -155,16 +155,16 @@
       <!-- AX-15 — Feedback scan visible en mode séquentiel -->
       @if (lastScanResult(); as scan) {
         <div class="rh-seq__scan-feedback" [class.rh-seq__scan-feedback--ok]="scan.found" [class.rh-seq__scan-feedback--err]="!scan.found">
-          <i [class]="scan.found ? 'pi pi-check-circle' : 'pi pi-times-circle'"></i>
+          <i [class]="scan.found ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'"></i>
           <span>{{ scan.found ? scan.produitLibelle : (scan.warningMessage ?? 'Produit non trouvé') }}</span>
           @if (scan.found && scan.lotNumero) {
-            <span class="rh-seq__scan-chip rh-seq__scan-chip--lot"> <i class="pi pi-box"></i>{{ scan.lotNumero }} </span>
+            <span class="rh-seq__scan-chip rh-seq__scan-chip--lot"> <i class="fa-solid fa-box"></i>{{ scan.lotNumero }} </span>
           }
           @if (scan.found && scan.fmdStatus === 'PRESENT') {
-            <span class="rh-seq__scan-chip rh-seq__scan-chip--fmd-ok"> <i class="pi pi-shield"></i>FMD ✓ </span>
+            <span class="rh-seq__scan-chip rh-seq__scan-chip--fmd-ok"> <i class="fa-solid fa-shield"></i>FMD ✓ </span>
           }
           @if (scan.found && scan.fmdStatus === 'DUPLICATE') {
-            <span class="rh-seq__scan-chip rh-seq__scan-chip--fmd-dup"> <i class="pi pi-shield"></i>DOUBLON ! </span>
+            <span class="rh-seq__scan-chip rh-seq__scan-chip--fmd-dup"> <i class="fa-solid fa-shield"></i>DOUBLON ! </span>
           }
         </div>
       }
@@ -175,11 +175,11 @@
         <div class="rh-seq__code-banner">
           <div class="rh-seq__code-banner-head">
             @if (scanInconnu(); as inconnu) {
-              <i class="pi pi-question-circle"></i>
+              <i class="fa-solid fa-circle-question"></i>
               <span>Code inconnu</span>
               <code class="rh-seq__code-banner-code">{{ inconnu.code }}</code>
             } @else {
-              <i class="pi pi-exclamation-triangle"></i>
+              <i class="fa-solid fa-triangle-exclamation"></i>
               <span>Code CIP provisoire — à mettre à jour</span>
             }
           </div>
@@ -208,16 +208,28 @@
             @if (scanInconnu()) {
               <app-button
                 [label]="associationEcraseLeCip() ? 'Associer (devient le CIP)' : 'Associer à cet article'"
-                icon="pi pi-link"
+                icon="fa-solid fa-link"
                 severity="warn"
                 size="small"
                 (clicked)="onAssocierCodeALaLigneCourante()"
               />
-              <app-button icon="pi pi-search" label="Autre ligne…" severity="secondary" size="small" (clicked)="onDemanderAutreLigne()" />
+              <app-button
+                icon="fa-solid fa-magnifying-glass"
+                label="Autre ligne…"
+                severity="secondary"
+                size="small"
+                (clicked)="onDemanderAutreLigne()"
+              />
               <app-button label="Ignorer" severity="secondary" size="small" [text]="true" (clicked)="scanInconnu.set(null)" />
               <span class="rh-seq__code-banner-touches">Entrée · A · Échap</span>
             } @else if (!isEditingCip()) {
-              <app-button icon="pi pi-pencil" label="Modifier CIP" severity="secondary" size="small" (clicked)="isEditingCip.set(true)" />
+              <app-button
+                icon="fa-solid fa-pencil"
+                label="Modifier CIP"
+                severity="secondary"
+                size="small"
+                (clicked)="isEditingCip.set(true)"
+              />
             } @else {
               <input
                 type="text"
@@ -228,8 +240,8 @@
                 (keydown.enter)="onSaveDraftCip()"
                 (keydown.escape)="isEditingCip.set(false)"
               />
-              <app-button icon="pi pi-check" label="Sauver" severity="success" size="small" (clicked)="onSaveDraftCip()" />
-              <app-button icon="pi pi-times" severity="secondary" size="small" (clicked)="isEditingCip.set(false)" />
+              <app-button icon="fa-solid fa-check" label="Sauver" severity="success" size="small" (clicked)="onSaveDraftCip()" />
+              <app-button icon="fa-solid fa-xmark" severity="secondary" size="small" (clicked)="isEditingCip.set(false)" />
             }
           </div>
         </div>
@@ -297,7 +309,7 @@
           @if (pmpPreview() !== null) {
             @if (pmpVariation() === 'stable') {
               <div class="rh-seq__pmp-stable">
-                <i class="pi pi-check-circle"></i>
+                <i class="fa-solid fa-circle-check"></i>
                 PMP inchangé&nbsp;<span class="rh-seq__pmp-stable-val">{{ pmpPreview() | number: '1.0-0' }}</span>
               </div>
             } @else {
@@ -310,9 +322,9 @@
                 <span class="rh-seq__row-value">
                   {{ pmpPreview() | number: '1.0-0' }}
                   @if (pmpVariation() === 'up') {
-                    <i class="pi pi-arrow-up ms-1"></i>
+                    <i class="fa-solid fa-arrow-up ms-1"></i>
                   } @else if (pmpVariation() === 'down') {
-                    <i class="pi pi-arrow-down ms-1"></i>
+                    <i class="fa-solid fa-arrow-down ms-1"></i>
                   }
                   <span class="rh-seq__pmp-actuel">(actuel : {{ currentLine()?.costAmount ?? 0 | number: '1.0-0' }})</span>
                 </span>
@@ -323,7 +335,7 @@
           <!-- Alerte PCB -->
           @if (isPcbAlert()) {
             <div class="rh-seq__pcb-warn">
-              <i class="pi pi-exclamation-triangle"></i>
+              <i class="fa-solid fa-triangle-exclamation"></i>
               Qté non multiple du colisage (PCB = {{ line.qteColis }})
             </div>
           }
@@ -331,7 +343,7 @@
           <!-- Info lots à saisir -->
           @if (showLotBtn() && line.gestionLot !== false) {
             <div class="rh-seq__lot-hint">
-              <i class="pi pi-info-circle"></i>
+              <i class="fa-solid fa-circle-info"></i>
               @if (lineLots().length > 0) {
                 <span>
                   <strong>{{ lineLots().length }} lot(s) saisi(s).</strong>
@@ -350,7 +362,7 @@
             (clicked)="onValidateQty()"
             [disabled]="saving()"
             [loading]="saving()"
-            icon="pi pi-check"
+            icon="fa-solid fa-check"
             [label]="showLotBtn() && line.gestionLot !== false ? 'Valider et saisir les lots  (F12)' : 'Valider et continuer  (F12)'"
             severity="primary"
             [style]="{ width: '100%' }"
@@ -366,36 +378,36 @@
           <!-- Bandeau état -->
           <div class="rh-seq__lot-state" [class.rh-seq__lot-state--complete]="lotsComplete()">
             @if (lotsComplete()) {
-              <i class="pi pi-check-circle"></i>
+              <i class="fa-solid fa-circle-check"></i>
               <span>Tous les lots sont couverts — passage à la ligne suivante…</span>
             } @else if (lotJustAdded()) {
-              <i class="pi pi-check"></i>
+              <i class="fa-solid fa-check"></i>
               <span>Lot enregistré ✓</span>
               <span class="rh-seq__lot-state-counters">
                 <span class="rh-seq__lot-counter">
-                  <i class="pi pi-box"></i>&thinsp;<strong>{{ remainingLotQty() }}</strong
+                  <i class="fa-solid fa-box"></i>&thinsp;<strong>{{ remainingLotQty() }}</strong
                   >&thinsp;unité(s) restante(s)
                 </span>
                 @if (remainingLotUg() > 0) {
                   <span class="rh-seq__lot-counter rh-seq__lot-counter--ug">
-                    <i class="pi pi-gift"></i>&thinsp;<strong>{{ remainingLotUg() }}</strong
+                    <i class="fa-solid fa-gift"></i>&thinsp;<strong>{{ remainingLotUg() }}</strong
                     >&thinsp;UG restante(s)
                   </span>
                 }
               </span>
             } @else {
-              <i class="pi pi-box"></i>
+              <i class="fa-solid fa-box"></i>
               <span
                 >Lots — <strong>{{ line.produitLibelle }}</strong></span
               >
               <span class="rh-seq__lot-state-counters">
                 <span class="rh-seq__lot-counter">
-                  <i class="pi pi-box"></i>&thinsp;<strong>{{ remainingLotQty() }}</strong
+                  <i class="fa-solid fa-box"></i>&thinsp;<strong>{{ remainingLotQty() }}</strong
                   >&thinsp;unité(s) restante(s)
                 </span>
                 @if (remainingLotUg() > 0) {
                   <span class="rh-seq__lot-counter rh-seq__lot-counter--ug">
-                    <i class="pi pi-gift"></i>&thinsp;<strong>{{ remainingLotUg() }}</strong
+                    <i class="fa-solid fa-gift"></i>&thinsp;<strong>{{ remainingLotUg() }}</strong
                     >&thinsp;UG restante(s)
                   </span>
                 }
@@ -409,7 +421,7 @@
             <div class="rh-seq__lots-list">
               @for (lot of lineLots(); track lot.id) {
                 <div class="rh-seq__lot-row">
-                  <i class="pi pi-check-circle rh-seq__lot-row-ok"></i>
+                  <i class="fa-solid fa-circle-check rh-seq__lot-row-ok"></i>
                   <span class="rh-seq__lot-num">{{ lot.numLot }}</span>
                   <span class="rh-seq__lot-exp">{{ formatLotExpiry(lot) }}</span>
                   <span class="rh-seq__lot-qty">×&thinsp;{{ lot.quantityReceived }}</span>
@@ -417,7 +429,7 @@
                     <span class="rh-seq__lot-ug">+{{ lot.ugQuantityReceived }}&thinsp;UG</span>
                   }
                   <button type="button" class="rh-seq__lot-del" title="Supprimer ce lot" (click)="onDeleteLot(lot)">
-                    <i class="pi pi-times"></i>
+                    <i class="fa-solid fa-xmark"></i>
                   </button>
                 </div>
               }
@@ -512,11 +524,11 @@
               <!-- Alerte péremption -->
               @if (expiryWarning() === 'critical') {
                 <div class="rh-seq__expiry-alert rh-seq__expiry-alert--critical">
-                  <i class="pi pi-exclamation-triangle"></i> Péremption très proche (&lt;&thinsp;3 mois)
+                  <i class="fa-solid fa-triangle-exclamation"></i> Péremption très proche (&lt;&thinsp;3 mois)
                 </div>
               } @else if (expiryWarning() === 'soon') {
                 <div class="rh-seq__expiry-alert rh-seq__expiry-alert--soon">
-                  <i class="pi pi-clock"></i> Péremption proche (&lt;&thinsp;6 mois)
+                  <i class="fa-solid fa-clock"></i> Péremption proche (&lt;&thinsp;6 mois)
                 </div>
               }
             </div>
@@ -530,14 +542,14 @@
               (clicked)="onSaveLot()"
               [disabled]="!canSaveLot()"
               [loading]="lotSaving()"
-              icon="pi pi-plus"
+              icon="fa-solid fa-plus"
               label="Ajouter ce lot  (F12)"
               severity="success"
               [style]="{ flex: '1' }"
             />
             <app-button
               (clicked)="onSkipLots()"
-              icon="pi pi-forward"
+              icon="fa-solid fa-forward"
               label="Passer"
               severity="secondary"
               size="small"
@@ -546,7 +558,7 @@
             />
           } @else {
             <app-button
-              icon="pi pi-check-circle"
+              icon="fa-solid fa-circle-check"
               label="Lots complets — ligne suivante…"
               severity="success"
               [disabled]="true"
@@ -558,13 +570,13 @@
         <!-- Lot commun : visible dès qu'il y a des lignes éligibles et un lot valide saisi -->
         @if (linesForBatch().length > 0 && draftLotNum() && formatExpiryForSave(draftLotExpiry())) {
           <div class="rh-seq__batch-bar">
-            <i class="pi pi-clone rh-seq__batch-icon"></i>
+            <i class="fa-solid fa-clone rh-seq__batch-icon"></i>
             <span class="rh-seq__batch-label"> {{ linesForBatch().length }} autre(s) ligne(s) sans lot </span>
             <app-button
               (clicked)="onApplyLotToAll()"
               [disabled]="!canApplyToAll()"
               [loading]="lotSaving()"
-              icon="pi pi-send"
+              icon="fa-solid fa-paper-plane"
               label="Appliquer à toutes"
               severity="info"
               size="small"
@@ -577,7 +589,7 @@
     } @else {
       <!-- Toutes les lignes traitées -->
       <div class="rh-seq__all-done">
-        <i class="pi pi-check-circle rh-seq__all-done-icon"></i>
+        <i class="fa-solid fa-circle-check rh-seq__all-done-icon"></i>
         <p class="rh-seq__all-done-title">Toutes les lignes sont traitées !</p>
         <p class="rh-seq__all-done-hint">
           Décochez « Masquer traitées » pour revoir une ligne, ou cliquez <strong>Valider</strong> dans la barre d'en-tête pour finaliser la

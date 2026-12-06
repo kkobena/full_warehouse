@@ -18,7 +18,7 @@ let nextId = 0;
  * l'application plutôt qu'imposer le format `"YYYY-MM"` de l'attribut HTML.
  *
  * @example
- * <app-month-picker label="Mois" icon="pi pi-calendar" [(ngModel)]="selectedMonth" />
+ * <app-month-picker label="Mois" icon="fa-solid fa-calendar" [(ngModel)]="selectedMonth" />
  */
 @Component({
   selector: 'app-month-picker',

@@ -68,7 +68,7 @@
                     (clicked)="onSelectPlan(plan)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-eye"
+                    icon="fa-solid fa-eye"
                     ngbTooltip="Voir détail"
                     placement="left"
                     severity="secondary"
@@ -77,7 +77,7 @@
                   @if (plan.actif) {
                     <app-button
                       (clicked)="state.onExecuterMaintenant(plan)"
-                      icon="pi pi-play"
+                      icon="fa-solid fa-play"
                       [text]="true"
                       size="small"
                       [rounded]="true"
@@ -95,7 +95,7 @@
         <ng-template #emptymessage>
           <tr>
             <td colspan="7" class="text-center text-muted py-5">
-              <i class="pi pi-inbox d-block fs-1 mb-2"></i>
+              <i class="fa-solid fa-inbox d-block fs-1 mb-2"></i>
               @if (mode() === 'def') {
                 Aucune planification définitive
               } @else {

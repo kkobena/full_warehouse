@@ -134,17 +134,17 @@ export default class RecapProduitVenduComponent implements OnInit {
   protected exportMenuItems = signal<AppSplitButtonItem[]>([
     {
       label: 'PDF',
-      icon: 'pi pi-file-pdf',
+      icon: 'fa-solid fa-file-pdf',
       command: () => this.exportToPdf(),
     },
     {
       label: 'Excel',
-      icon: 'pi pi-file-excel',
+      icon: 'fa-solid fa-file-excel',
       command: () => this.exportToExcel(),
     },
     {
       label: 'CSV',
-      icon: 'pi pi-file',
+      icon: 'fa-solid fa-file',
       command: () => this.exportToCsv(),
     },
   ]);
@@ -164,12 +164,12 @@ export default class RecapProduitVenduComponent implements OnInit {
   protected actionsMenuItems = signal<AppSplitButtonItem[]>([
     {
       label: 'Créer Inventaire',
-      icon: 'pi pi-warehouse',
+      icon: 'fa-solid fa-warehouse',
       command: () => this.createInventory(),
     },
     {
       label: 'Créer suggestion des quantité vendues',
-      icon: 'pi pi-lightbulb',
+      icon: 'fa-solid fa-lightbulb',
       command: () => {
         if (this.activeTab() === 'vendus') {
           this.suggerQuantitySold.set(true);
@@ -182,7 +182,7 @@ export default class RecapProduitVenduComponent implements OnInit {
     },
     {
       label: 'Créer suggestion des quantité reappro',
-      icon: 'pi pi-lightbulb',
+      icon: 'fa-solid fa-lightbulb',
       command: () => this.createSuggestion(),
     },
   ]);

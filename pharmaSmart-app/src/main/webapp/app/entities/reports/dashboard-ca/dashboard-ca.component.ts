@@ -112,9 +112,9 @@ export default class DashboardCAComponent implements OnInit, OnDestroy {
    */
   /** Formats de données du menu « PDF ▾ » : une seule entrée d'export dans la barre. */
   protected readonly exportMenuItems: AppSplitButtonItem[] = [
-    { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.exportToPdf() },
-    { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.exportDailySummaryToExcel() },
-    { label: 'CSV', icon: 'pi pi-file', command: () => this.exportDailySummaryToCsv() },
+    { label: 'PDF', icon: 'fa-solid fa-file-pdf', command: () => this.exportToPdf() },
+    { label: 'Excel', icon: 'fa-solid fa-file-excel', command: () => this.exportDailySummaryToExcel() },
+    { label: 'CSV', icon: 'fa-solid fa-file', command: () => this.exportDailySummaryToCsv() },
   ];
   protected readonly typeVenteData = signal<{ typeVente: string; libelle: string; nbVentes: number; caNet: number; part: number }[]>([]);
   // Charts

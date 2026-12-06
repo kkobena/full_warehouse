@@ -1,10 +1,10 @@
 <div class="pharma-smart-content p-2">
-  <app-toolbar [compact]="true" icon="pi pi-download" title="Export expert-comptable"> </app-toolbar>
+  <app-toolbar [compact]="true" icon="fa-solid fa-download" title="Export expert-comptable"> </app-toolbar>
 
   <div class="export-card">
     <!-- Période -->
     <section class="export-section">
-      <h6 class="section-title"><i class="pi pi-calendar me-2"></i>Période</h6>
+      <h6 class="section-title"><i class="fa-solid fa-calendar me-2"></i>Période</h6>
       <div class="d-flex gap-3 flex-wrap">
         <pharma-date-picker (ngModelChange)="startDate.set($event)" [ngModel]="startDate()" id="exp-start" label="Du" />
         <pharma-date-picker (ngModelChange)="endDate.set($event)" [ngModel]="endDate()" id="exp-end" label="Au" />
@@ -13,7 +13,7 @@
 
     <!-- Contenu -->
     <section class="export-section">
-      <h6 class="section-title"><i class="pi pi-list me-2"></i>Contenu à inclure</h6>
+      <h6 class="section-title"><i class="fa-solid fa-list me-2"></i>Contenu à inclure</h6>
       <div class="row g-2">
         <div class="col-md-6 d-flex align-items-center gap-2">
           <app-checkbox [(ngModel)]="includeVentes" label="Ventes par famille (CA + TVA)" />
@@ -37,7 +37,7 @@
     </section>
     <!-- Format + export direct -->
     <section class="export-section">
-      <h6 class="section-title"><i class="pi pi-file me-2"></i>Exporter au format</h6>
+      <h6 class="section-title"><i class="fa-solid fa-file me-2"></i>Exporter au format</h6>
       <div class="d-flex gap-3 flex-wrap">
         @for (f of formatOptions; track f.value) {
           <button
@@ -49,7 +49,7 @@
             class="format-btn"
             type="button"
           >
-            <i [class]="isLoading() ? 'pi pi-spin pi-spinner' : f.icon"></i>
+            <i [class]="isLoading() ? 'fa-solid fa-spin fa-spinner' : f.icon"></i>
             <span>{{ f.label }}</span>
           </button>
         }

@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h4 class="modal-title">
-    <i class="pi pi-check-circle me-2"></i>
+    <i class="fa-solid fa-circle-check me-2"></i>
     {{ title }}
   </h4>
   <button (click)="cancel()" aria-label="Close" class="btn-close" type="button"></button>
@@ -95,13 +95,13 @@
         }
         <td class="text-center">
           @if (line.alreadyProcessed) {
-            <i class="pi pi-check-circle text-success" ngbTooltip="Déjà traité" placement="top"></i>
+            <i class="fa-solid fa-circle-check text-success" ngbTooltip="Déjà traité" placement="top"></i>
           } @else if (line.qtyAcceptee === 0) {
-            <i class="pi pi-times-circle text-danger" ngbTooltip="Refusé" placement="top"></i>
+            <i class="fa-solid fa-circle-xmark text-danger" ngbTooltip="Refusé" placement="top"></i>
           } @else if (line.item.qtyMvt && line.qtyAcceptee < line.item.qtyMvt) {
-            <i class="pi pi-exclamation-triangle text-warning" ngbTooltip="Partiel" placement="top"></i>
+            <i class="fa-solid fa-triangle-exclamation text-warning" ngbTooltip="Partiel" placement="top"></i>
           } @else {
-            <i class="pi pi-check-circle text-success" ngbTooltip="Accepté" placement="top"></i>
+            <i class="fa-solid fa-circle-check text-success" ngbTooltip="Accepté" placement="top"></i>
           }
         </td>
       </tr>
@@ -110,12 +110,12 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" icon="pi pi-times" label="Annuler" severity="secondary" [outlined]="true" />
+  <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" [outlined]="true" />
   <app-button
     (clicked)="save()"
     [disabled]="!canSave()"
     [loading]="isSaving()"
-    icon="pi pi-save"
+    icon="fa-solid fa-floppy-disk"
     label="Créer l'avoir"
     severity="primary"
   />

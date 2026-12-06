@@ -5,12 +5,12 @@
     [layout]="'block'"
     [width]="'full'"
     header="Avoirs"
-    icon="pi pi-wallet"
+    icon="fa-solid fa-wallet"
     storageKey="customer.avoirs.liste"
   >
     @if (avoirsOuverts().length > 0) {
       <div class="alert alert-success d-flex align-items-center gap-2 mb-3">
-        <i class="pi pi-wallet"></i>
+        <i class="fa-solid fa-wallet"></i>
         <strong>Solde disponible : {{ soldeTotalAvoirs() | number }} <span appDevise></span></strong>
         <span class="ms-2 text-muted"
           >({{ avoirsOuverts().length }} avoir{{ avoirsOuverts().length > 1 ? 's' : '' }} ouvert{{
@@ -47,7 +47,7 @@
                 <span [class.fw-bold]="avoir.procheExpiration" [class.text-danger]="avoir.procheExpiration">
                   {{ avoir.dateExpiration | date: 'dd/MM/yyyy' }}
                   @if (avoir.procheExpiration) {
-                    <i class="pi pi-exclamation-triangle ms-1"></i>
+                    <i class="fa-solid fa-triangle-exclamation ms-1"></i>
                   }
                 </span>
               } @else {
@@ -77,7 +77,7 @@
                   (clicked)="openAvoirPdf(avoir.id)"
                   [text]="true"
                   ariaLabel="Bon d'avoir PDF"
-                  icon="pi pi-file-pdf"
+                  icon="fa-solid fa-file-pdf"
                   severity="secondary"
                   size="small"
                   title="Bon d'avoir PDF"

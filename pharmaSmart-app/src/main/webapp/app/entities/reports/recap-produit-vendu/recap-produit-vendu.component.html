@@ -1,5 +1,5 @@
 <!-- Modern Pharma Toolbar -->
-<app-toolbar [code]="navCode()" icon="pi pi-chart-bar" title="Récapitulatif Produits Vendus/Invendus">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-chart-bar" title="Récapitulatif Produits Vendus/Invendus">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters py-1">
       <input
@@ -23,7 +23,7 @@
       <app-button
         (clicked)="toggleFiltersDrawer()"
         [outlined]="true"
-        icon="pi pi-filter"
+        icon="fa-solid fa-filter"
         label="Filtres avancés"
         severity="secondary"
         size="small"
@@ -31,7 +31,7 @@
       <app-button
         (clicked)="onClearFilters()"
         [text]="true"
-        icon="pi pi-filter-slash"
+        icon="fa-solid fa-filter-circle-xmark"
         label="Effacer les filtres"
         severity="secondary"
         size="small"
@@ -41,13 +41,13 @@
 
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="flex gap-1">
-      <app-button (clicked)="loadCurrentTabData()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+      <app-button (clicked)="loadCurrentTabData()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
 
       <app-split-button
         (clicked)="createInventory()"
         [items]="actionsMenuItems()"
         [outlined]="true"
-        icon="pi pi-cog"
+        icon="fa-solid fa-gear"
         label="Actions"
         severity="secondary"
         size="small"
@@ -63,7 +63,7 @@
   <div #nav="ngbNav" (navChange)="onTabChange($event)" [(activeId)]="activeTab" class="nav pharma-nav-tabs" ngbNav orientation="horizontal">
     <ng-container ngbNavItem="vendus">
       <a class="pharma-nav-tab-link" ngbNavLink>
-        <i class="pi pi-shopping-cart"></i>
+        <i class="fa-solid fa-cart-shopping"></i>
         <span>Produits Vendus</span>
       </a>
       <ng-template ngbNavContent>
@@ -74,7 +74,7 @@
               [accent]="'primary'"
               [value]="summary()!.quantitySold || 0 | number"
               info="Unités sorties sur la période, gratuités comprises, pour les ventes clôturées non annulées du périmètre filtré."
-              icon="pi pi-shopping-cart"
+              icon="fa-solid fa-cart-shopping"
               iconClass="text-primary"
               label="Quantité vendue"
               valueClass="text-primary"
@@ -85,7 +85,7 @@
               [accent]="'danger'"
               [value]="summary()!.quantityAvoir || 0 | number"
               info="Unités reprises au client par avoir sur ces mêmes lignes de vente. Elles ne sont pas retranchées de la quantité vendue affichée à côté."
-              icon="pi pi-replay"
+              icon="fa-solid fa-rotate-left"
               iconClass="text-danger"
               label="Quantité avoir"
               valueClass="text-danger"
@@ -96,7 +96,7 @@
               [accent]="'success'"
               [value]="formatCurrency(summary()!.totalSalesAmount)"
               info="Montant des lignes de vente, remise de ligne déduite."
-              icon="pi pi-money-bill"
+              icon="fa-solid fa-money-bill"
               iconClass="text-success"
               label="CA Total"
               valueClass="text-success"
@@ -108,7 +108,7 @@
               [accent]="'warning'"
               [value]="formatCurrency(summary()!.totalPurchaseAmount)"
               info="Coût d'achat des quantités sorties : prix de revient de la ligne multiplié par la quantité. L'écart avec le CA est la marge brute."
-              icon="pi pi-dollar"
+              icon="fa-solid fa-dollar-sign"
               iconClass="text-warning"
               label="Coût d'achat"
               valueClass="text-warning"
@@ -123,7 +123,7 @@
         <div class="card h-100 data-card mt-1">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-table text-info"></i>
+              <i class="fa-solid fa-table text-info"></i>
               Produits Vendus
             </h5>
           </div>
@@ -196,7 +196,7 @@
               <ng-template #emptymessage>
                 <tr>
                   <td class="text-center p-4" colspan="10">
-                    <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+                    <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
                     <p class="mt-3 text-muted">Aucun produit trouvé</p>
                   </td>
                 </tr>
@@ -209,7 +209,7 @@
 
     <ng-container ngbNavItem="invendus">
       <a class="pharma-nav-tab-link" ngbNavLink>
-        <i class="pi pi-times-circle"></i>
+        <i class="fa-solid fa-circle-xmark"></i>
         <span>Produits Invendus</span>
       </a>
       <ng-template ngbNavContent>
@@ -220,7 +220,7 @@
               [accent]="'primary'"
               [value]="unsoldSummary()?.totalProducts | number"
               info="Produits actifs du périmètre filtré qui n'ont fait aucune vente clôturée sur la période."
-              icon="pi pi-box"
+              icon="fa-solid fa-box"
               iconClass="text-primary"
               label="Nb produits"
               valueClass="text-primary"
@@ -231,7 +231,7 @@
               [accent]="'warning'"
               [value]="unsoldSummary()?.totalStock | number"
               info="Unités immobilisées par ces invendus, gratuités comprises."
-              icon="pi pi-database"
+              icon="fa-solid fa-database"
               iconClass="text-warning"
               label="Stock total"
               valueClass="text-warning"
@@ -242,7 +242,7 @@
               [accent]="'success'"
               [value]="formatCurrency(unsoldSummary()?.totalSalesAmount || 0)"
               info="Ce stock dormant valorisé au prix de vente en vigueur."
-              icon="pi pi-money-bill"
+              icon="fa-solid fa-money-bill"
               iconClass="text-success"
               label="Valeur vente"
               valueClass="text-success"
@@ -254,7 +254,7 @@
               [accent]="'danger'"
               [value]="formatCurrency(unsoldSummary()?.totalPurchaseAmount || 0)"
               info="Le même stock valorisé au prix de revient : la trésorerie qu'il retient."
-              icon="pi pi-dollar"
+              icon="fa-solid fa-dollar-sign"
               iconClass="text-danger"
               label="Coût d'achat"
               valueClass="text-danger"
@@ -269,7 +269,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-table text-warning"></i>
+              <i class="fa-solid fa-table text-warning"></i>
               Produits Invendus
             </h5>
           </div>
@@ -332,7 +332,7 @@
               <ng-template #emptymessage>
                 <tr>
                   <td class="text-center p-4" colspan="8">
-                    <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+                    <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
                     <p class="mt-3 text-muted">Aucun produit invendu trouvé</p>
                   </td>
                 </tr>
@@ -349,7 +349,7 @@
 <app-offcanvas [(visible)]="filtersDrawerVisible" position="right" width="580px">
   <div appOffcanvasHeader>
     <div class="d-flex align-items-center gap-2">
-      <i class="pi pi-filter text-primary" style="font-size: 1.5rem"></i>
+      <i class="fa-solid fa-filter text-primary" style="font-size: 1.5rem"></i>
       <span class="fw-bold fs-5">Filtres Avancés</span>
     </div>
   </div>
@@ -357,7 +357,7 @@
   <div class="p-1">
     <!-- Time Range Section -->
     <div class="mb-2">
-      <h6 class="text-primary fw-bold mb-2"><i class="pi pi-clock me-2"></i>Période de temps</h6>
+      <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-clock me-2"></i>Période de temps</h6>
       <div class="row g-2">
         <div class="col-6">
           <label class="form-label text-sm">Heure début</label>
@@ -374,7 +374,7 @@
 
     <!-- Selection Filters Section -->
     <div class="mb-2">
-      <h6 class="text-primary fw-bold mb-2"><i class="pi pi-filter-fill me-2"></i>Filtres de sélection</h6>
+      <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-filter me-2"></i>Filtres de sélection</h6>
       <div class="row g-2">
         <div class="col-12">
           <label class="form-label text-sm">Utilisateur</label>
@@ -418,7 +418,7 @@
     <hr />
 
     <div class="mb-2">
-      <h6 class="text-primary fw-bold mb-2"><i class="pi pi-sliders-h me-2"></i>Filtres de seuil</h6>
+      <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-sliders me-2"></i>Filtres de seuil</h6>
       <div class="row g-2">
         <div class="col-6">
           <label class="form-label text-sm">Filtre de seuil</label>
@@ -446,7 +446,7 @@
 
     <!-- Stock Filters Section -->
     <div class="mb-2">
-      <h6 class="text-primary fw-bold mb-2"><i class="pi pi-box me-2"></i>Filtres de stock</h6>
+      <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-box me-2"></i>Filtres de stock</h6>
       <div class="row g-2">
         <div class="col-6">
           <label class="form-label text-sm">Filtre de stock</label>
@@ -474,7 +474,7 @@
 
     <!-- Quantity & Price Filters Section -->
     <div class="mb-2">
-      <h6 class="text-primary fw-bold mb-2"><i class="pi pi-shopping-cart me-2"></i>Filtres de quantité et prix</h6>
+      <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-cart-shopping me-2"></i>Filtres de quantité et prix</h6>
       <div class="row g-2">
         @if (activeTab() === 'vendus') {
           <div class="col-6">
@@ -493,12 +493,12 @@
 
     <!-- Action Buttons -->
     <div class="d-flex gap-1">
-      <app-button (clicked)="toggleFiltersDrawer()" class="flex-fill" icon="pi pi-refresh" label="Rechercher" severity="info" />
+      <app-button (clicked)="toggleFiltersDrawer()" class="flex-fill" icon="fa-solid fa-arrows-rotate" label="Rechercher" severity="info" />
       <app-split-button
         (clicked)="createInventory()"
         [items]="actionsMenuItems()"
         [outlined]="true"
-        icon="pi pi-cog"
+        icon="fa-solid fa-gear"
         label="Actions"
         severity="info"
         size="small"
@@ -508,7 +508,7 @@
         (clicked)="onClearFilters()"
         [outlined]="true"
         class="flex-fill"
-        icon="pi pi-filter-slash"
+        icon="fa-solid fa-filter-circle-xmark"
         label="Réinitialiser"
         severity="secondary"
       />

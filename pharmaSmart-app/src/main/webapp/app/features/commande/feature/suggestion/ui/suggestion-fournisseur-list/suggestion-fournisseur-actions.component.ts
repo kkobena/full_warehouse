@@ -27,7 +27,7 @@ interface MenuEntry {
         placement="left"
         aria-label="Actions"
       >
-        <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
       </button>
       <div ngbDropdownMenu>
         @for (item of menuItems; track item.action) {
@@ -55,28 +55,28 @@ export class SuggestionFournisseurActionsComponent {
   readonly menuAction = output<SuggestionFournisseurAction>();
 
   protected readonly menuItems: MenuEntry[] = [
-    { label: 'Éditer', icon: 'pi pi-pencil', action: 'editer' },
+    { label: 'Éditer', icon: 'fa-solid fa-pencil', action: 'editer' },
     {
       label: 'Valider',
-      icon: 'pi pi-check',
+      icon: 'fa-solid fa-check',
       action: 'valider',
       separatorBefore: true,
       hidden: f => f.statut === 'VALIDEE',
     },
     {
       label: 'Commander',
-      icon: 'pi pi-shopping-cart',
+      icon: 'fa-solid fa-cart-shopping',
       action: 'commander',
       separatorBefore: f => f.statut === 'VALIDEE',
     },
     {
       label: 'Vérifier la disponibilité',
-      icon: 'pi pi-search',
+      icon: 'fa-solid fa-magnifying-glass',
       action: 'dispo' as const,
       separatorBefore: true,
     },
-    { label: 'Export PDF', icon: 'pi pi-file-pdf', action: 'exportPdf', separatorBefore: true },
-    { label: 'Export CSV', icon: 'pi pi-file-excel', action: 'exportCsv' },
-    { label: 'Supprimer', icon: 'pi pi-trash', action: 'supprimer', separatorBefore: true },
+    { label: 'Export PDF', icon: 'fa-solid fa-file-pdf', action: 'exportPdf', separatorBefore: true },
+    { label: 'Export CSV', icon: 'fa-solid fa-file-excel', action: 'exportCsv' },
+    { label: 'Supprimer', icon: 'fa-solid fa-trash', action: 'supprimer', separatorBefore: true },
   ];
 }

@@ -30,7 +30,7 @@ export const DROIT_FORCER_ALERTE_SANTE = 'pr-forcer-alerte-sante';
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         Alerte santé
       </h4>
     </div>
@@ -67,8 +67,14 @@ export const DROIT_FORCER_ALERTE_SANTE = 'pr-forcer-alerte-sante';
       }
     </div>
     <div class="modal-footer">
-      <app-button (clicked)="annuler()" icon="pi pi-times" label="Ne pas délivrer" severity="secondary" />
-      <app-button (clicked)="deroger()" [disabled]="enCours()" icon="pi pi-check" label="Délivrer malgré l'alerte" severity="danger" />
+      <app-button (clicked)="annuler()" icon="fa-solid fa-xmark" label="Ne pas délivrer" severity="secondary" />
+      <app-button
+        (clicked)="deroger()"
+        [disabled]="enCours()"
+        icon="fa-solid fa-check"
+        label="Délivrer malgré l'alerte"
+        severity="danger"
+      />
     </div>
   `,
 })

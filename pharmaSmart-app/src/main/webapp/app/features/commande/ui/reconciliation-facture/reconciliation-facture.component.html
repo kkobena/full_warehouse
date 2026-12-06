@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-file-check me-2"></i>{{ header }}</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-file-circle-check me-2"></i>{{ header }}</h5>
   <button type="button" class="btn-close" aria-label="Fermer" (click)="onCancel()"></button>
 </div>
 
@@ -8,9 +8,9 @@
   <div class="rf-compare">
     <div class="rf-compare__header">
       <span></span>
-      <span class="rf-col-label"><i class="pi pi-calculator"></i> BL calculé</span>
-      <span class="rf-col-label"><i class="pi pi-file"></i> Facture fournisseur</span>
-      <span class="rf-col-label"><i class="pi pi-arrows-h"></i> Écart</span>
+      <span class="rf-col-label"><i class="fa-solid fa-calculator"></i> BL calculé</span>
+      <span class="rf-col-label"><i class="fa-solid fa-file"></i> Facture fournisseur</span>
+      <span class="rf-col-label"><i class="fa-solid fa-arrows-left-right"></i> Écart</span>
     </div>
 
     <!-- Ligne HT -->
@@ -28,9 +28,9 @@
       </span>
       <span class="rf-val rf-ecart" [class.rf-ecart--ok]="ecartHT === 0" [class.rf-ecart--err]="ecartHT !== 0">
         @if (ecartHT === 0) {
-          <i class="pi pi-check-circle"></i>
+          <i class="fa-solid fa-circle-check"></i>
         } @else {
-          <i class="pi pi-exclamation-triangle"></i>
+          <i class="fa-solid fa-triangle-exclamation"></i>
         }
         {{ ecartHT | devise }}
       </span>
@@ -51,9 +51,9 @@
       </span>
       <span class="rf-val rf-ecart" [class.rf-ecart--ok]="ecartTVA === 0" [class.rf-ecart--err]="ecartTVA !== 0">
         @if (ecartTVA === 0) {
-          <i class="pi pi-check-circle"></i>
+          <i class="fa-solid fa-circle-check"></i>
         } @else {
-          <i class="pi pi-exclamation-triangle"></i>
+          <i class="fa-solid fa-triangle-exclamation"></i>
         }
         {{ ecartTVA | devise }}
       </span>
@@ -77,10 +77,10 @@
   <!-- Statut de réconciliation -->
   <div class="rf-status mt-3" [class.rf-status--ok]="isReconcilie" [class.rf-status--warn]="!isReconcilie">
     @if (isReconcilie) {
-      <i class="pi pi-check-circle"></i>
+      <i class="fa-solid fa-circle-check"></i>
       <span>Facture concordante — pas d'écart avec le bon de livraison</span>
     } @else {
-      <i class="pi pi-exclamation-triangle"></i>
+      <i class="fa-solid fa-triangle-exclamation"></i>
       <span>Écart détecté — vérifiez les montants avant validation</span>
     }
   </div>
@@ -123,7 +123,7 @@
   <app-button (clicked)="onCancel()" label="Annuler" severity="secondary" size="small" [text]="true" />
   <app-button
     (clicked)="onSubmit()"
-    icon="pi pi-save"
+    icon="fa-solid fa-floppy-disk"
     [label]="isReconcilie ? 'Valider — Rapproché' : 'Enregistrer avec écart'"
     [severity]="isReconcilie ? 'primary' : 'warn'"
     size="small"

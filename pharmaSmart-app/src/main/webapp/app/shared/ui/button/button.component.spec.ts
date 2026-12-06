@@ -128,7 +128,7 @@ describe('ButtonComponent', () => {
       expect(button().hasAttribute('aria-keyshortcuts')).toBe(false);
 
       fixture.componentRef.setInput('raccourci', 'F9');
-      fixture.componentRef.setInput('icon', 'pi pi-check');
+      fixture.componentRef.setInput('icon', 'fa-solid fa-check');
       fixture.componentRef.setInput('iconOnly', true);
       expect(button().querySelector('kbd')).toBeNull();
       expect(button().getAttribute('aria-keyshortcuts')).toBe('F9');
@@ -136,14 +136,14 @@ describe('ButtonComponent', () => {
 
     it("affiche l'icône avant le libellé par défaut", () => {
       fixture.componentRef.setInput('label', 'Enregistrer');
-      fixture.componentRef.setInput('icon', 'pi pi-save');
+      fixture.componentRef.setInput('icon', 'fa-solid fa-floppy-disk');
       const children = [...button().children].map(el => el.tagName);
       expect(children).toEqual(['I', 'SPAN']);
     });
 
     it('place l\'icône après le libellé quand iconPos vaut "right"', () => {
       fixture.componentRef.setInput('label', 'Suivant');
-      fixture.componentRef.setInput('icon', 'pi pi-arrow-right');
+      fixture.componentRef.setInput('icon', 'fa-solid fa-arrow-right');
       fixture.componentRef.setInput('iconPos', 'right');
       const children = [...button().children].map(el => el.tagName);
       expect(children).toEqual(['SPAN', 'I']);
@@ -151,7 +151,7 @@ describe('ButtonComponent', () => {
 
     it('iconOnly masque le libellé et ajoute la classe carrée', () => {
       fixture.componentRef.setInput('label', 'Supprimer');
-      fixture.componentRef.setInput('icon', 'pi pi-trash');
+      fixture.componentRef.setInput('icon', 'fa-solid fa-trash');
       fixture.componentRef.setInput('iconOnly', true);
       expect(button().querySelector('span')).toBeNull();
       expect(classes()).toContain('app-btn-icon-only');
@@ -160,7 +160,7 @@ describe('ButtonComponent', () => {
 
   describe('états', () => {
     it("loading remplace l'icône par un spinner et désactive", () => {
-      fixture.componentRef.setInput('icon', 'pi pi-save');
+      fixture.componentRef.setInput('icon', 'fa-solid fa-floppy-disk');
       fixture.componentRef.setInput('loading', true);
       expect(button().querySelector('.spinner-border')).not.toBeNull();
       expect(button().querySelector('i')).toBeNull();

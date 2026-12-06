@@ -39,7 +39,7 @@ function sauvegarderSelection(selection: ReadonlySet<string>): void {
     @if (ongletsExportables().length) {
       <app-export-button (exporter)="ouvrir()" [formats]="['PDF']" size="small" />
     }
-    <app-modal #fenetre [hasFooter]="true" header="Exporter le pilotage en PDF" icon="pi pi-file-pdf" size="lg">
+    <app-modal #fenetre [hasFooter]="true" header="Exporter le pilotage en PDF" icon="fa-solid fa-file-pdf" size="lg">
       <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
         <span class="text-muted small">Onglets à inclure sur la période de la barre :</span>
         <app-checkbox (ngModelChange)="basculerTout($event)" [ngModel]="toutCoche()" label="Tout sélectionner" />
@@ -51,7 +51,13 @@ function sauvegarderSelection(selection: ReadonlySet<string>): void {
       </div>
       <ng-container ngProjectAs="[footer]">
         <app-button (clicked)="fenetre.dismiss()" [text]="true" label="Annuler" severity="secondary" />
-        <app-button (clicked)="imprimer()" [disabled]="!selection().size" [loading]="enCours()" icon="pi pi-download" label="Exporter" />
+        <app-button
+          (clicked)="imprimer()"
+          [disabled]="!selection().size"
+          [loading]="enCours()"
+          icon="fa-solid fa-download"
+          label="Exporter"
+        />
       </ng-container>
     </app-modal>
   `,

@@ -124,7 +124,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'VTE',
     nom: 'Ventes & Point de vente',
-    icone: 'pi pi-shopping-cart',
+    icone: 'fa-solid fa-cart-shopping',
     description:
       "Un point de vente rapide, sécurisé et connecté au stock : PharmaSmart fluidifie l'encaissement, prend en charge les ventes comptant, assurance et à crédit, protège les opérations sensibles et offre une traçabilité complète jusqu'aux retours, avoirs et clôtures de caisse.",
     fonctionnalites: [
@@ -1330,7 +1330,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'FAC',
     nom: 'Facturation & Tiers payants',
-    icone: 'pi pi-receipt',
+    icone: 'fa-solid fa-receipt',
     description:
       'Un cycle tiers payant maîtrisé de bout en bout : PharmaSmart transforme les dossiers de vente en factures, accélère le recouvrement, détecte les retards et sécurise les règlements, avoirs, rapprochements et obligations FNE.',
     fonctionnalites: [
@@ -1977,7 +1977,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'ACH',
     nom: 'Achats, Commandes & Fournisseurs',
-    icone: 'pi pi-truck',
+    icone: 'fa-solid fa-truck',
     description:
       'Une chaîne d’approvisionnement maîtrisée de bout en bout : PharmaSmart transforme les besoins réels du stock en commandes, automatise les échanges fournisseur, fiabilise chaque réception, détecte les écarts et sécurise les retours, avoirs et règlements.',
     fonctionnalites: [
@@ -3206,7 +3206,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'REF',
     nom: 'Produits',
-    icone: 'pi pi-database',
+    icone: 'fa-solid fa-database',
     description:
       'Un catalogue vivant au service de la marge et de la disponibilité : chaque produit réunit tarifs, fournisseurs, emplacements, lots, ventes, achats et mouvements pour décider plus vite et agir sans quitter sa fiche.',
     fonctionnalites: [
@@ -3900,7 +3900,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'RFD',
     nom: 'Référentiel',
-    icone: 'pi pi-sitemap',
+    icone: 'fa-solid fa-sitemap',
     description:
       'Données de référence transversales : familles, formes, gammes, laboratoires, TVA, tableaux (suppléments de prix), remises catalogue, rayons, officines et fournisseurs.',
     fonctionnalites: [
@@ -4319,7 +4319,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'STK',
     nom: 'Stock & Inventaire',
-    icone: 'pi pi-box',
+    icone: 'fa-solid fa-box',
     description:
       'Une maîtrise physique et financière du stock : PharmaSmart trace chaque correction, accélère les inventaires, sécurise les lots et les péremptions, organise les destructions et rééquilibre les quantités entre rayon, réserve, officines et dépôts.',
     fonctionnalites: [
@@ -4980,7 +4980,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'CLI',
     nom: 'Clients & Différés',
-    icone: 'pi pi-users',
+    icone: 'fa-solid fa-users',
     description:
       'Une relation client suivie sans perdre de vue la trésorerie : PharmaSmart centralise les achats, avoirs et ventes à crédit, mesure l’encours, facilite les encaissements et conserve une preuve claire de chaque règlement.',
     fonctionnalites: [
@@ -5238,7 +5238,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'CPT',
     nom: 'Comptabilité & Finances',
-    icone: 'pi pi-wallet',
+    icone: 'fa-solid fa-wallet',
     description:
       'Une lecture financière directement exploitable : PharmaSmart rapproche chiffre d’affaires, créances, dettes, TVA, caisse et achats, puis produit les états et exports nécessaires au pilotage de l’officine et aux échanges avec l’expert-comptable.',
     fonctionnalites: [
@@ -5478,7 +5478,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'RPT',
     nom: 'Rapports & Analytique',
-    icone: 'pi pi-chart-bar',
+    icone: 'fa-solid fa-chart-bar',
     description:
       'Une véritable tour de contrôle de l’officine : PharmaSmart transforme ventes, stocks, clients, fournisseurs et créances en indicateurs visuels, comparaisons et analyses actionnables pour protéger la marge, réduire l’immobilisation et anticiper les décisions.',
     fonctionnalites: [
@@ -6108,7 +6108,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'MOB',
     nom: 'Web, Desktop & Applications mobiles',
-    icone: 'pi pi-mobile',
+    icone: 'fa-solid fa-mobile',
     description:
       "PharmaSmart accompagne chaque métier sur le support le plus efficace : l'application Web centralise toute la gestion depuis un navigateur, tandis que le client Desktop transforme les postes Windows de vente, commande, réception ou stock en espaces de travail dédiés, stables et connectés aux périphériques locaux. Les applications Android spécialisées prolongent enfin la vente et le pilotage en mobilité — autour des mêmes données serveur.",
     fonctionnalites: [
@@ -6480,7 +6480,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'HOME',
     nom: 'Tableaux de bord d’accueil',
-    icone: 'pi pi-home',
+    icone: 'fa-solid fa-house',
     description:
       'Écran affiché à la connexion : résolution du tableau de bord selon le profil, puis son contenu (Pharmacien, Caissier, Achats).',
     fonctionnalites: [
@@ -6852,7 +6852,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'ADM',
     nom: 'Administration & Sécurité',
-    icone: 'pi pi-cog',
+    icone: 'fa-solid fa-gear',
     description: 'Utilisateurs, rôles, droits d’accès, navigation et paramétrage général.',
     fonctionnalites: [
       {
@@ -7192,7 +7192,7 @@ export const CAHIER_RECETTE: ModuleRecette[] = [
   {
     id: 'DCA',
     nom: 'Retraitement du chiffre d’affaires',
-    icone: 'pi pi-percentage',
+    icone: 'fa-solid fa-percent',
     description:
       'Le chiffre d’affaires encaissé et le chiffre d’affaires à déclarer ne sont pas le même nombre. PharmaSmart rend l’écart EXPLICITE : ce qui sort de l’assiette est décidé par des règles nommées, journalisé ligne à ligne, et contrôlé avant transmission.',
     fonctionnalites: [

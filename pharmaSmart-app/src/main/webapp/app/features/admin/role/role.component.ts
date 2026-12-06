@@ -120,7 +120,7 @@ export class RoleComponent implements OnInit {
       },
       'Supprimer le rôle',
       `Confirmer la suppression du rôle <strong>${role.libelle ?? role.name}</strong> ? Cette action est irréversible.`,
-      'pi pi-trash',
+      'fa-solid fa-trash',
     );
   }
 }

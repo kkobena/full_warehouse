@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-replay me-2"></i>
+    <i class="fa-solid fa-rotate-left me-2"></i>
     Retour complet du bon
   </h5>
   <button type="button" class="btn-close" (click)="dismiss()"></button>
@@ -8,7 +8,7 @@
 
 <div class="modal-body">
   <div class="rc-info-banner">
-    <i class="pi pi-info-circle"></i>
+    <i class="fa-solid fa-circle-info"></i>
     <span>
       Toutes les lignes reçues du bon
       <strong>{{ delivery?.receiptReference ?? delivery?.orderReference ?? '—' }}</strong>
@@ -38,10 +38,10 @@
 </div>
 
 <div class="modal-footer">
-  <app-button label="Annuler" severity="secondary" size="small" icon="pi pi-times" (clicked)="dismiss()" />
+  <app-button label="Annuler" severity="secondary" size="small" icon="fa-solid fa-xmark" (clicked)="dismiss()" />
   <app-button
     label="Créer le retour complet"
-    icon="pi pi-replay"
+    icon="fa-solid fa-rotate-left"
     severity="danger"
     size="small"
     [disabled]="!selectedMotifId"

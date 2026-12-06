@@ -2,7 +2,7 @@
 @if (!isDevisMode()) {
   <app-offcanvas (visibleChange)="onDrawerHide()" [visible]="pendingSalesSidebar()" position="right" width="70vw">
     <div appOffcanvasHeader class="drawer-header-content">
-      <i class="pi pi-clock text-xl"></i>
+      <i class="fa-solid fa-clock text-xl"></i>
       <div class="drawer-header-text">
         <h3>Ventes en attente</h3>
         <span class="drawer-subtitle">Reprendre une vente en cours</span>
@@ -20,7 +20,7 @@
 
 <app-offcanvas [(visible)]="aideOuverte" position="left" width="480px">
   <div appOffcanvasHeader class="drawer-header-content">
-    <i aria-hidden="true" class="pi pi-question-circle text-xl"></i>
+    <i aria-hidden="true" class="fa-solid fa-circle-question text-xl"></i>
     <div class="drawer-header-text">
       <h3>Aide et raccourcis</h3>
       <span class="drawer-subtitle">Clavier et navigation de l'espace de vente</span>
@@ -48,7 +48,7 @@
         [rounded]="true"
         [text]="true"
         class="back-button"
-        icon="pi pi-arrow-left"
+        icon="fa-solid fa-arrow-left"
         ngbTooltip="Retour"
       ></app-button>
 
@@ -57,7 +57,7 @@
         <h1>
           <!-- Icône du mode ; celle du type de vente est dans la pastille. -->
           <i
-            [class]="isDevisMode() ? 'pi pi-file-edit' : isPresaleMode() ? 'pi pi-bookmark' : 'pi pi-shopping-cart'"
+            [class]="isDevisMode() ? 'fa-solid fa-file-pen' : isPresaleMode() ? 'fa-solid fa-bookmark' : 'fa-solid fa-cart-shopping'"
             aria-hidden="true"
             class="presale-icon"
           ></i>
@@ -92,7 +92,7 @@
             white-space: nowrap !important;
           "
         >
-          <i class="pi pi-user"></i>
+          <i class="fa-solid fa-user"></i>
           <span>Vendeur</span>
         </label>
         <app-select-search
@@ -146,7 +146,7 @@
           [outlined]="true"
           class="mvt-caisse-btn"
           container="body"
-          icon="pi pi-arrows-h"
+          icon="fa-solid fa-arrows-left-right"
           label="Mvt caisse"
           ngbTooltip="Entrée / sortie de caisse"
           placement="left"
@@ -165,7 +165,7 @@
           placement="left"
           type="button"
         >
-          <i aria-hidden="true" class="app-btn-icon pi pi-replay"></i>
+          <i aria-hidden="true" class="app-btn-icon fa-solid fa-rotate-left"></i>
           <span class="app-btn-label">Après-vente</span>
         </button>
       }
@@ -181,7 +181,7 @@
           placement="left"
           type="button"
         >
-          <i aria-hidden="true" class="app-btn-icon pi pi-clock"></i>
+          <i aria-hidden="true" class="app-btn-icon fa-solid fa-clock"></i>
           <span class="app-btn-label">En attente</span>
           <kbd aria-hidden="true" class="pending-sales-raccourci">F11</kbd>
           @if (countPendingSales() !== '0') {
@@ -193,7 +193,7 @@
       <!-- Badge mode scanner SERIAL -->
       @if (scannerMode() === 'SERIAL') {
         <span class="sales-serial-badge" ngbTooltip="Douchette USB série active — lecture automatique" placement="bottom">
-          <i class="pi pi-wifi"></i>
+          <i class="fa-solid fa-wifi"></i>
         </span>
       }
     </div>
@@ -212,7 +212,9 @@
         @if (!navHorizontale()) {
           <div class="sidebar-header pharma-nav-sidebar-header">
             @if (!sidebarCollapsed()) {
-              <i [class]="isDevisMode() ? 'pi pi-file-edit' : isPresaleMode() ? 'pi pi-bookmark' : 'pi pi-shopping-cart'"></i>
+              <i
+                [class]="isDevisMode() ? 'fa-solid fa-file-pen' : isPresaleMode() ? 'fa-solid fa-bookmark' : 'fa-solid fa-cart-shopping'"
+              ></i>
               <span class="sidebar-title">
                 @if (isDevisMode()) {
                   Types de Proforma
@@ -225,7 +227,7 @@
             }
             <app-button
               (clicked)="toggleSidebar()"
-              [icon]="sidebarCollapsed() ? 'pi pi-angle-right' : 'pi pi-angle-left'"
+              [icon]="sidebarCollapsed() ? 'fa-solid fa-angle-right' : 'fa-solid fa-angle-left'"
               [ngbTooltip]="sidebarCollapsed() ? 'Afficher le menu' : 'Masquer le menu'"
               [rounded]="true"
               [text]="true"
@@ -253,7 +255,7 @@
             <!-- Tab COMPTANT -->
             <ng-container ngbNavItem="comptant">
               <a appPastilleAlt="1" class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
-                <i aria-hidden="true" class="pi pi-wallet sale-tab-icon"></i>
+                <i aria-hidden="true" class="fa-solid fa-wallet sale-tab-icon"></i>
                 <span class="sale-tab-content">
                   <span class="sale-tab-label">Comptant</span>
                   <span class="sale-tab-subtitle">Sans ordonnance</span>
@@ -287,7 +289,7 @@
             @if (!isDevisMode() && canSaleAssurance()) {
               <ng-container ngbNavItem="assurance">
                 <a appPastilleAlt="2" class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
-                  <i aria-hidden="true" class="pi pi-shield sale-tab-icon"></i>
+                  <i aria-hidden="true" class="fa-solid fa-shield sale-tab-icon"></i>
                   <span class="sale-tab-content">
                     <span class="sale-tab-label">Assurance</span>
                     <span class="sale-tab-subtitle">Tiers payant</span>
@@ -313,7 +315,7 @@
             @if (canSaleCarnet()) {
               <ng-container ngbNavItem="carnet">
                 <a appPastilleAlt="3" class="sale-type-link pharma-nav-vertical-link" ngbNavLink>
-                  <i aria-hidden="true" class="pi pi-book sale-tab-icon"></i>
+                  <i aria-hidden="true" class="fa-solid fa-book sale-tab-icon"></i>
                   <span class="sale-tab-content">
                     <span class="sale-tab-label">Carnet</span>
                     <span class="sale-tab-subtitle">Vente à crédit</span>
@@ -345,7 +347,7 @@
             [iconOnly]="sidebarCollapsed() && !navHorizontale()"
             [outlined]="true"
             ariaLabel="Aide : raccourcis clavier et navigation"
-            icon="pi pi-question-circle"
+            icon="fa-solid fa-circle-question"
             label="Aide et raccourcis"
             placement="right"
             raccourci="F1"

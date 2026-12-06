@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Traitements chroniques"
-    icon="pi pi-replay"
+    icon="fa-solid fa-rotate-left"
     [accent]="'warning'"
     [width]="'full'"
     [layout]="'block'"
@@ -13,7 +13,7 @@
         ngProjectAs="[sectionActions]"
         (clicked)="declarer()"
         [outlined]="true"
-        icon="pi pi-plus"
+        icon="fa-solid fa-plus"
         label="Déclarer"
         severity="info"
         size="small"
@@ -82,13 +82,13 @@
                   (clicked)="modifier(t)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   ngbTooltip="Modifier"
                   severity="success"
                 />
                 <app-button
                   (clicked)="basculer(t)"
-                  [icon]="t.actif ? 'pi pi-pause' : 'pi pi-play'"
+                  [icon]="t.actif ? 'fa-solid fa-pause' : 'fa-solid fa-play'"
                   [ngbTooltip]="t.actif ? 'Arrêter le suivi' : 'Reprendre le suivi'"
                   [rounded]="true"
                   [text]="true"

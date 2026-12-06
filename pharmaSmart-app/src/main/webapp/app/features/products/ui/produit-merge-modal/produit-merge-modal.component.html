@@ -66,7 +66,7 @@
       </div>
 
       @if (loadingPreview()) {
-        <div class="form-field form-field-full"><i class="pi pi-spin pi-spinner me-2"></i>Analyse des données à fusionner…</div>
+        <div class="form-field form-field-full"><i class="fa-solid fa-spin fa-spinner me-2"></i>Analyse des données à fusionner…</div>
       }
 
       @if (targetId() === null) {
@@ -190,13 +190,13 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+  <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
   <app-button
     (clicked)="confirm()"
     [disabled]="!canConfirm()"
     [loading]="isConfirming()"
     [raised]="true"
-    icon="pi pi-check"
+    icon="fa-solid fa-check"
     label="Confirmer la fusion"
     severity="primary"
     type="button"

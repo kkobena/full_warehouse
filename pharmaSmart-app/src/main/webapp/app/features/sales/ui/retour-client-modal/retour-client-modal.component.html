@@ -1,5 +1,5 @@
 <div appModalDeplacable class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-undo me-2"></i>Retour client</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-arrow-rotate-left me-2"></i>Retour client</h5>
   <button (click)="cancel()" class="btn-close" data-dismiss="modal" type="button"></button>
 </div>
 
@@ -8,20 +8,20 @@
     <!-- ===== CHARGEMENT ===== -->
     @if (saleLoading()) {
       <div class="d-flex align-items-center justify-content-center py-4 gap-2 text-muted">
-        <i class="pi pi-spin pi-spinner"></i>
+        <i class="fa-solid fa-spin fa-spinner"></i>
         <span>Chargement de la vente…</span>
       </div>
     }
 
     @if (saleError()) {
-      <div class="alert alert-danger py-2 px-3 mt-2"><i class="pi pi-times-circle me-1"></i>{{ saleError() }}</div>
+      <div class="alert alert-danger py-2 px-3 mt-2"><i class="fa-solid fa-circle-xmark me-1"></i>{{ saleError() }}</div>
     }
 
     <!-- ===== RÉSULTAT PARTIEL ===== -->
     @if (retourResult(); as result) {
       <div class="result-panel">
         <div class="result-success-bar">
-          <i class="pi pi-check-circle"></i>
+          <i class="fa-solid fa-circle-check"></i>
           <span
             >Retour enregistré : <strong>{{ result.retour?.reference }}</strong> — {{ result.retour?.montantTotal | devise }}</span
           >
@@ -29,7 +29,7 @@
 
         @if (result.lignesRejetees && result.lignesRejetees.length > 0) {
           <div class="result-section">
-            <div class="result-section-title text-danger"><i class="pi pi-ban me-1"></i>Lignes non traitées — retour interdit</div>
+            <div class="result-section-title text-danger"><i class="fa-solid fa-ban me-1"></i>Lignes non traitées — retour interdit</div>
             <ul class="result-lines-list">
               @for (l of result.lignesRejetees; track l.codeCip) {
                 <li>
@@ -45,7 +45,7 @@
         @if (result.lignesNonRestockees && result.lignesNonRestockees.length > 0) {
           <div class="result-section">
             <div class="result-section-title text-warning">
-              <i class="pi pi-exclamation-triangle me-1"></i>Lignes remboursées, non remises en stock
+              <i class="fa-solid fa-triangle-exclamation me-1"></i>Lignes remboursées, non remises en stock
             </div>
             <ul class="result-lines-list">
               @for (l of result.lignesNonRestockees; track l.codeCip) {
@@ -60,7 +60,7 @@
 
         @if (result.echangeContext) {
           <div class="result-section">
-            <div class="result-section-title text-primary"><i class="pi pi-ticket me-1"></i>Avoir généré pour échange</div>
+            <div class="result-section-title text-primary"><i class="fa-solid fa-ticket me-1"></i>Avoir généré pour échange</div>
             <p class="mb-0">
               Montant disponible : <strong>{{ result.echangeContext.montantCredit | devise }}</strong>
               @if (result.echangeContext.avoirReferences?.length) {
@@ -76,20 +76,20 @@
     @if (!retourResult() && !saleLoading() && currentSale(); as sale) {
       <div class="sale-info-bar mt-2">
         <span
-          ><i class="pi pi-receipt me-1"></i><strong>{{ sale.numberTransaction }}</strong></span
+          ><i class="fa-solid fa-receipt me-1"></i><strong>{{ sale.numberTransaction }}</strong></span
         >
         @if (sale.customerName) {
-          <span><i class="pi pi-user me-1"></i>{{ sale.customerName }}</span>
+          <span><i class="fa-solid fa-user me-1"></i>{{ sale.customerName }}</span>
         }
-        <span><i class="pi pi-calendar me-1"></i>{{ sale.saleDate | date: 'dd/MM/yyyy' }}</span>
+        <span><i class="fa-solid fa-calendar me-1"></i>{{ sale.saleDate | date: 'dd/MM/yyyy' }}</span>
         @if (sale.ancienneteJours != null) {
-          <span class="text-muted small"><i class="pi pi-clock me-1"></i>{{ sale.ancienneteJours }} j</span>
+          <span class="text-muted small"><i class="fa-solid fa-clock me-1"></i>{{ sale.ancienneteJours }} j</span>
         }
       </div>
 
       @if (sale.depasseDelai) {
         <div class="alert alert-warning py-1 px-2 mt-2 mb-1" style="font-size: 0.8125rem">
-          <i class="pi pi-exclamation-triangle me-1"></i>
+          <i class="fa-solid fa-triangle-exclamation me-1"></i>
           <strong>Hors délai</strong> — cette vente a {{ sale.ancienneteJours }} jours. Le délai de retour autorisé est dépassé.
         </div>
       }
@@ -114,15 +114,17 @@
                 <td>
                   {{ line.produitLibelle }}
                   @if (line.retourInterdit) {
-                    <span class="badge bg-danger ms-1" style="font-size: 0.65rem"> <i class="pi pi-ban"></i> {{ line.statutLegal }} </span>
+                    <span class="badge bg-danger ms-1" style="font-size: 0.65rem">
+                      <i class="fa-solid fa-ban"></i> {{ line.statutLegal }}
+                    </span>
                   } @else if (line.thermosensible) {
                     <span class="badge bg-warning text-white ms-1" style="font-size: 0.65rem" title="Ne sera pas remis en stock">
-                      <i class="pi pi-exclamation-triangle"></i> Thermosensible
+                      <i class="fa-solid fa-triangle-exclamation"></i> Thermosensible
                     </span>
                   }
                   @if (line.promotionLibelle) {
                     <span class="badge bg-success ms-1" style="font-size: 0.65rem">
-                      <i class="pi pi-tag"></i> {{ line.pack ? 'Pack' : 'Promo' }} : {{ line.promotionLibelle }}
+                      <i class="fa-solid fa-tag"></i> {{ line.pack ? 'Pack' : 'Promo' }} : {{ line.promotionLibelle }}
                     </span>
                   }
                   @if (line.motifRefus) {
@@ -141,9 +143,9 @@
                 </td>
                 <td>
                   @if (line.retourInterdit) {
-                    <span class="text-danger small"><i class="pi pi-lock me-1"></i>Interdit</span>
+                    <span class="text-danger small"><i class="fa-solid fa-lock me-1"></i>Interdit</span>
                   } @else if (line.motifRefus) {
-                    <span class="text-danger small"><i class="pi pi-lock me-1"></i>Non repris</span>
+                    <span class="text-danger small"><i class="fa-solid fa-lock me-1"></i>Non repris</span>
                   } @else if (line.promotionId) {
                     <!-- En promotion : la ligne en entier, ou rien ; un pack, avec tous ses articles. -->
                     <app-checkbox
@@ -220,7 +222,7 @@
           (ngModelChange)="onAvecEchangeChange($event)"
         />
         <label class="form-check-label fw-semibold" for="avecEchangeCheck">
-          &nbsp;&nbsp; <i class="pi pi-arrow-right-arrow-left me-1"></i>&nbsp;&nbsp; Retour avec échange — générer un avoir pour la
+          &nbsp;&nbsp; <i class="fa-solid fa-arrow-right-arrow-left me-1"></i>&nbsp;&nbsp; Retour avec échange — générer un avoir pour la
           prochaine vente
         </label>
       </div>
@@ -263,7 +265,7 @@
         } @else {
           <div class="form-group">
             <label class="form-label-sm">Mode de règlement</label>
-            <div class="echange-mode-badge"><i class="pi pi-ticket me-1"></i>Avoir client (automatique)</div>
+            <div class="echange-mode-badge"><i class="fa-solid fa-ticket me-1"></i>Avoir client (automatique)</div>
           </div>
         }
       </div>
@@ -281,7 +283,7 @@
 
       @if (submitError()) {
         <div class="alert alert-danger py-1 px-2 mt-2" style="font-size: 0.8125rem">
-          <i class="pi pi-exclamation-triangle me-1"></i>{{ submitError() }}
+          <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ submitError() }}
         </div>
       }
     }
@@ -290,12 +292,12 @@
 
 <div class="modal-footer">
   @if (retourResult()) {
-    <app-button label="Fermer" icon="pi pi-check" size="small" severity="secondary" (clicked)="fermerApresResultat()" />
+    <app-button label="Fermer" icon="fa-solid fa-check" size="small" severity="secondary" (clicked)="fermerApresResultat()" />
   } @else {
     <app-button label="Annuler" severity="secondary" size="small" [disabled]="submitLoading()" (clicked)="cancel()" />
     <app-button
       label="Valider le retour"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       size="small"
       [disabled]="!canSubmit()"
       [loading]="submitLoading()"

@@ -1,9 +1,9 @@
 <div class="pharma-smart-content p-2">
-  <app-toolbar [code]="navCode()" icon="pi pi-building" title="Menu groupe de tiers payant">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-building" title="Menu groupe de tiers payant">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <div class="pharma-search-input">
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input
               (keyup.enter)="onSearch()"
               (ngModelChange)="search.set($event)"
@@ -22,7 +22,7 @@
         <div class="pharma-button-group">
           <app-button
             (clicked)="showFileDialog()"
-            icon="pi pi-upload"
+            icon="fa-solid fa-upload"
             label="Importer"
             [raised]="true"
             severity="secondary"
@@ -31,7 +31,7 @@
           ></app-button>
           <app-button
             (clicked)="addGroupeTiersPayant()"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             label="Nouveau"
             [raised]="true"
             severity="primary"
@@ -69,7 +69,7 @@
                   severity="success"
                   (clicked)="editGroupeTiersPayant(groupeTiersPayant)"
                   class="p-mr-2"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   [rounded]="true"
                   [text]="true"
                   ngbTooltip="Modifier"
@@ -78,7 +78,7 @@
                 <app-button
                   (clicked)="onConfirmDelete(groupeTiersPayant)"
                   severity="danger"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   [text]="true"
                   [rounded]="true"
                   ngbTooltip="Supprimer"

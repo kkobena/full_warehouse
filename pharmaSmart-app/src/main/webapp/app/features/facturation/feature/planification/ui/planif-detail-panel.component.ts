@@ -34,7 +34,9 @@ export class PlanifDetailPanelComponent {
 
   protected readonly badgeClass = computed(() => (this.mode() === 'def' ? 'badge bg-info text-dark' : 'badge bg-warning text-dark'));
 
-  protected readonly iconClass = computed(() => (this.mode() === 'def' ? 'pi pi-calendar text-primary' : 'pi pi-calendar text-warning'));
+  protected readonly iconClass = computed(() =>
+    this.mode() === 'def' ? 'fa-solid fa-calendar text-primary' : 'fa-solid fa-calendar text-warning',
+  );
 
   protected onSubTabChange(tab: string): void {
     if (this.mode() === 'def') this.state.onSubTabChangeDef(tab);

@@ -60,9 +60,9 @@ export interface GroupeAlertes {
 }
 
 export const GROUPES_ALERTES: readonly Omit<GroupeAlertes, 'alertes'>[] = [
-  { gravite: 'CRITIQUE', titre: 'Critique', icone: 'pi pi-times-circle' },
-  { gravite: 'A_TRAITER', titre: 'À traiter', icone: 'pi pi-exclamation-triangle' },
-  { gravite: 'ACTIVITE', titre: 'Activité des dernières 24 h', icone: 'pi pi-info-circle' },
+  { gravite: 'CRITIQUE', titre: 'Critique', icone: 'fa-solid fa-circle-xmark' },
+  { gravite: 'A_TRAITER', titre: 'À traiter', icone: 'fa-solid fa-triangle-exclamation' },
+  { gravite: 'ACTIVITE', titre: 'Activité des dernières 24 h', icone: 'fa-solid fa-circle-info' },
 ];
 
 const acces = (sujet: string): DroitRequis => ({ action: 'access', sujet });
@@ -93,7 +93,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'ruptures',
     libelle: 'Ruptures de stock',
     detail: 'Produits dont le stock est épuisé',
-    icone: 'pi pi-exclamation-triangle',
+    icone: 'fa-solid fa-triangle-exclamation',
     gravite: 'CRITIQUE',
     compter: b => b.ruptureCount(),
     // Le même service compte l'alerte et alimente ce rapport : la liste correspond au chiffre.
@@ -104,7 +104,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'perimes',
     libelle: 'Périmés en stock',
     detail: 'Produits dont un lot est périmé : à retirer du rayon',
-    icone: 'pi pi-ban',
+    icone: 'fa-solid fa-ban',
     gravite: 'CRITIQUE',
     compter: b => b.perimeCount(),
     contexte: b => contextePeremption(b.valeurPerimes(), b.perimesClasseA()),
@@ -116,7 +116,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'peremptions-proches',
     libelle: 'Péremptions proches',
     detail: 'Produits qui périment dans moins de 3 mois : à écouler en priorité',
-    icone: 'pi pi-clock',
+    icone: 'fa-solid fa-clock',
     gravite: 'A_TRAITER',
     // Le serveur compte les périmés parmi les alertes de péremption : on les retire.
     compter: b => Math.max(0, b.peremptionCount() - b.perimeCount()),
@@ -128,7 +128,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'a-commander',
     libelle: 'À commander',
     detail: 'Stock insuffisant au regard des ventes',
-    icone: 'pi pi-shopping-bag',
+    icone: 'fa-solid fa-bag-shopping',
     gravite: 'A_TRAITER',
     compter: b => b.urgentCount(),
     lien: { route: ['/commande'], queryParams: { tab: 'SUGGESTIONS' } },
@@ -138,7 +138,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'factures-tp-echues',
     libelle: 'Factures tiers payant échues',
     detail: 'Échéance de règlement dépassée',
-    icone: 'pi pi-receipt',
+    icone: 'fa-solid fa-receipt',
     gravite: 'A_TRAITER',
     compter: b => b.facturationOverdueCount(),
     lien: { route: ['/facturation'], queryParams: { onglet: 'factures' } },
@@ -148,7 +148,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'factures-fournisseurs-echues',
     libelle: 'Factures fournisseurs échues',
     detail: "Non réglées à l'échéance",
-    icone: 'pi pi-truck',
+    icone: 'fa-solid fa-truck',
     gravite: 'A_TRAITER',
     compter: b => b.comptesFournisseursOverdueCount(),
     lien: { route: ['/facturation'], queryParams: { onglet: 'comptes-fournisseurs' } },
@@ -159,7 +159,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'ajustements',
     libelle: 'Ajustements de stock',
     detail: 'Produits ajustés',
-    icone: 'pi pi-sliders-h',
+    icone: 'fa-solid fa-sliders',
     gravite: 'ACTIVITE',
     compter: b => b.ajustementCount(),
     lien: { route: ['/features-ajustement'] },
@@ -170,7 +170,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     libelle: 'Prix modifiés en caisse',
     // Tracés dans le journal technique, qu'aucun écran ne liste : l'alerte informe sans lien.
     detail: 'Prix de vente changés au moment de la vente',
-    icone: 'pi pi-dollar',
+    icone: 'fa-solid fa-dollar-sign',
     gravite: 'ACTIVITE',
     compter: b => b.prixModifCount(),
     // Sans écran à elle, l'alerte suit l'audience des rapports de ventes.
@@ -180,7 +180,7 @@ export const DEFINITIONS_ALERTES: readonly DefinitionAlerte[] = [
     code: 'entrees-stock',
     libelle: 'Entrées en stock',
     detail: 'Produits entrés en stock',
-    icone: 'pi pi-download',
+    icone: 'fa-solid fa-download',
     gravite: 'ACTIVITE',
     compter: b => b.entreeCount(),
     droits: [acces('commande')],

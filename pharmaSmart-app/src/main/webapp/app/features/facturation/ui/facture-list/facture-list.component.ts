@@ -90,21 +90,28 @@ export class FactureListComponent {
   }
 
   protected menuItemsFor(facture: IFacture): MenuEntry[] {
-    const items: MenuEntry[] = [{ label: 'Voir détail', icon: 'pi pi-eye', action: 'view', color: 'text-success' }];
+    const items: MenuEntry[] = [{ label: 'Voir détail', icon: 'fa-solid fa-eye', action: 'view', color: 'text-success' }];
     if (!facture.fneResponse && !facture.factureProvisoire && facture.statut === 'NOT_PAID') {
-      items.push({ label: 'Certifier FNE', icon: 'pi pi-shield', action: 'certify', color: 'text-info' });
+      items.push({ label: 'Certifier FNE', icon: 'fa-solid fa-shield', action: 'certify', color: 'text-info' });
     }
     if (facture.fneResponse) {
-      items.push({ label: 'Voir certificat FNE', icon: 'pi pi-verified', action: 'view-fne', color: 'text-purple' });
+      items.push({ label: 'Voir certificat FNE', icon: 'fa-solid fa-certificate', action: 'view-fne', color: 'text-purple' });
     }
     if (facture.statut === 'PARTIALLY_PAID') {
-      items.push({ label: 'Créer un avoir', icon: 'pi pi-file-plus', action: 'avoir', color: 'text-primary' });
+      items.push({ label: 'Créer un avoir', icon: 'fa-solid fa-file-circle-plus', action: 'avoir', color: 'text-primary' });
     }
     if (this.canExport()) {
-      items.push({ label: 'Exporter en PDF', icon: 'pi pi-file-pdf', action: 'pdf', color: 'text-secondary' });
+      items.push({ label: 'Exporter en PDF', icon: 'fa-solid fa-file-pdf', action: 'pdf', color: 'text-secondary' });
     }
     if (this.canDelete() && facture.statut === 'NOT_PAID' && !facture.factureProvisoire) {
-      items.push({ label: 'Supprimer', icon: 'pi pi-trash', action: 'delete', color: 'text-danger', danger: true, separatorBefore: true });
+      items.push({
+        label: 'Supprimer',
+        icon: 'fa-solid fa-trash',
+        action: 'delete',
+        color: 'text-danger',
+        danger: true,
+        separatorBefore: true,
+      });
     }
     return items;
   }

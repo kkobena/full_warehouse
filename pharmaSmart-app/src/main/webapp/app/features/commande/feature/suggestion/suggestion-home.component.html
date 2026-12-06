@@ -7,7 +7,7 @@
         class="alert d-flex align-items-center gap-2 mx-0 mt-2 mb-0"
         role="alert"
       >
-        <i [class.pi-exclamation-circle]="budget.enDepassement" [class.pi-info-circle]="!budget.enDepassement" class="pi"></i>
+        <i [class.fa-circle-exclamation]="budget.enDepassement" [class.fa-circle-info]="!budget.enDepassement" class="fa-solid"></i>
         <div>
           <strong>{{ budget.enDepassement ? 'Dépassement du budget mensuel !' : 'Suivi du budget mensuel' }}</strong>
           Montant estimé :
@@ -25,7 +25,7 @@
   @if (!editingFournisseur()) {
     <div class="view-panel">
       <div class="view-panel__header view-panel__header--list">
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input
             (input)="onListSearchChange($any($event.target).value)"
             [value]="listSearch()"
@@ -47,20 +47,20 @@
         />
         <span class="ms-auto"></span>
         @if (childSelectionCount() >= 2) {
-          <span class="bulk-info"><i class="pi pi-check-square"></i> {{ childSelectionCount() }} sél.</span>
+          <span class="bulk-info"><i class="fa-solid fa-square-check"></i> {{ childSelectionCount() }} sél.</span>
           @if (childCanFusionner()) {
             <button (click)="onFusionnerBulk()" class="bulk-btn bulk-btn--info" title="Fusionner">
-              <i class="pi pi-sitemap"></i> Fusionner
+              <i class="fa-solid fa-sitemap"></i> Fusionner
             </button>
           }
           <button (click)="onSupprimerBulk()" class="bulk-btn bulk-btn--danger" title="Supprimer">
-            <i class="pi pi-trash"></i> Supprimer
+            <i class="fa-solid fa-trash"></i> Supprimer
           </button>
         }
         <app-button
           (clicked)="onRecalculer()"
           [loading]="facade.recalculEnCours()"
-          icon="pi pi-sync"
+          icon="fa-solid fa-arrows-rotate"
           label="Recalculer VMM"
           ngbTooltip="Déclencher un recalcul immédiat des ventes mensuelles moyennes — mise à jour automatique quotidienne selon la configuration"
           placement="bottom"
@@ -89,14 +89,14 @@
     <!-- MODE DÉTAIL -->
     <div class="view-panel">
       <div class="view-panel__header view-panel__header--detail">
-        <app-button (clicked)="onRetour()" [text]="true" icon="pi pi-arrow-left" label="Retour à la liste" size="small" />
+        <app-button (clicked)="onRetour()" [text]="true" icon="fa-solid fa-arrow-left" label="Retour à la liste" size="small" />
         <span class="view-panel__title">{{ editingFournisseur()!.libelle }}</span>
         <span class="view-panel__meta">
-          <i class="pi pi-tag"></i>&nbsp;{{ editingFournisseur()!.nbProduits }} produit(s) &nbsp;·&nbsp;
+          <i class="fa-solid fa-tag"></i>&nbsp;{{ editingFournisseur()!.nbProduits }} produit(s) &nbsp;·&nbsp;
           {{ editingFournisseur()!.montantEstime | number: '1.0-0' }} <span appDevise></span>
         </span>
         @if (editingFournisseur()!.nbUrgents > 0) {
-          <span class="view-panel__urgent"> <i class="pi pi-bolt"></i>&nbsp;{{ editingFournisseur()!.nbUrgents }} urgent(s) </span>
+          <span class="view-panel__urgent"> <i class="fa-solid fa-bolt"></i>&nbsp;{{ editingFournisseur()!.nbUrgents }} urgent(s) </span>
         }
       </div>
       @if (facade.selectedFournisseur()) {

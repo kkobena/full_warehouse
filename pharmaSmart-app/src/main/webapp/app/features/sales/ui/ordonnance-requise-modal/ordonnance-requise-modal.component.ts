@@ -27,7 +27,7 @@ export interface OrdonnanceRequise {
   imports: [DatePipe, FormsModule, ButtonComponent, FormFieldComponent, InputComponent, RadioComponent, SelectSearchComponent],
   template: `
     <div class="modal-header">
-      <h5 class="modal-title"><i class="pi pi-file-edit me-2"></i>Ordonnance requise</h5>
+      <h5 class="modal-title"><i class="fa-solid fa-file-pen me-2"></i>Ordonnance requise</h5>
     </div>
     <div class="modal-body">
       <div class="alert alert-warning py-2">
@@ -81,7 +81,7 @@ export interface OrdonnanceRequise {
         <app-button
           (clicked)="creer()"
           [disabled]="!nouveau.trim()"
-          icon="pi pi-user-plus"
+          icon="fa-solid fa-user-plus"
           label="Créer"
           severity="secondary"
           size="small"
@@ -92,11 +92,11 @@ export interface OrdonnanceRequise {
       }
     </div>
     <div class="modal-footer">
-      <app-button (clicked)="annuler()" icon="pi pi-times" label="Revenir à la vente" severity="secondary" />
+      <app-button (clicked)="annuler()" icon="fa-solid fa-xmark" label="Revenir à la vente" severity="secondary" />
       <app-button
         (clicked)="valider()"
         [disabled]="enCours() || (!ordonnanceId && !prescripteurId)"
-        icon="pi pi-check"
+        icon="fa-solid fa-check"
         label="Valider"
         severity="primary"
       />

@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-xl-10 col-lg-10 col-md-9 col-sm-8"
-  icon="pi pi-shield"
+  icon="fa-solid fa-shield"
   menuColumnClass="col-lg-2 col-xl-2 col-xxl-2 col-md-3 col-sm-4"
   title="Rôles &amp; Autorisations"
 >
@@ -18,7 +18,7 @@
   >
     <ng-container ngbNavItem="roles">
       <a class="pharma-nav-vertical-link" ngbNavLink>
-        <app-nav-section-link code="access-management.roles" fallbackIcon="pi pi-users" fallbackLabel="Rôles" />
+        <app-nav-section-link code="access-management.roles" fallbackIcon="fa-solid fa-users" fallbackLabel="Rôles" />
       </a>
       <ng-template ngbNavContent>
         <app-role navCode="access-management.roles" (managePermissions)="openPermissions($event)" />
@@ -27,7 +27,7 @@
 
     <ng-container ngbNavItem="autorisations" [destroyOnHide]="false">
       <a class="pharma-nav-vertical-link" ngbNavLink>
-        <app-nav-section-link code="access-management.autorisations" fallbackIcon="pi pi-lock" fallbackLabel="Autorisations" />
+        <app-nav-section-link code="access-management.autorisations" fallbackIcon="fa-solid fa-lock" fallbackLabel="Autorisations" />
       </a>
       <ng-template ngbNavContent>
         <app-nav-manager [triggerRole]="pendingRole()" />

@@ -55,7 +55,7 @@ import { VariationComponent } from '../variation/variation.component';
                 [iconOnly]="true"
                 [text]="true"
                 [title]="actionLibelle()"
-                icon="pi pi-filter"
+                icon="fa-solid fa-filter"
                 size="small"
               />
             </td>

@@ -20,12 +20,12 @@ import { ButtonComponent } from '../button/button.component';
  *
  * @example
  * <app-nav-sidebar [collapsed]="menuReplie()" (collapsedChange)="menuReplie.set($event)"
- *                  [collapsible]="true" [nav]="nav" icon="pi pi-book" title="Comptabilité">
+ *                  [collapsible]="true" [nav]="nav" icon="fa-solid fa-book" title="Comptabilité">
  *   <div #nav="ngbNav" ngbNav class="nav flex-column nav-pills" orientation="vertical"
  *        [activeId]="active()" (activeIdChange)="active.set($event)">
  *     <ng-container ngbNavItem="balance">
  *       <a class="pharma-nav-vertical-link" ngbNavLink>
- *         <i class="pi pi-calculator"></i><span>Balance caisse</span><span class="link-arrow">›</span>
+ *         <i class="fa-solid fa-calculator"></i><span>Balance caisse</span><span class="link-arrow">›</span>
  *       </a>
  *       <ng-template ngbNavContent><app-balance-mvt-caisse /></ng-template>
  *     </ng-container>
@@ -54,7 +54,7 @@ import { ButtonComponent } from '../button/button.component';
                   <app-button
                     (clicked)="collapsed.set(!collapsed())"
                     [ariaLabel]="collapsed() ? 'Afficher le menu' : 'Masquer le menu'"
-                    [icon]="collapsed() ? 'pi pi-angle-right' : 'pi pi-angle-left'"
+                    [icon]="collapsed() ? 'fa-solid fa-angle-right' : 'fa-solid fa-angle-left'"
                     [ngbTooltip]="collapsed() ? 'Afficher le menu' : 'Masquer le menu'"
                     [rounded]="true"
                     [text]="true"
@@ -92,7 +92,7 @@ export class NavSidebarComponent {
   /** Titre de l'en-tête coloré. */
   readonly title = input<string>('');
 
-  /** Classe d'icône précédant le titre, ex. `pi pi-book`. */
+  /** Classe d'icône précédant le titre, ex. `fa-solid fa-book`. */
   readonly icon = input<string>('');
 
   /**

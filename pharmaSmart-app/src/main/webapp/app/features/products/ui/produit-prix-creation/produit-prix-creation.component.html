@@ -6,7 +6,7 @@
     </div>
     <app-button
       [outlined]="true"
-      icon="pi pi-plus"
+      icon="fa-solid fa-plus"
       label="Ajouter un tarif"
       severity="primary"
       size="small"
@@ -68,7 +68,7 @@
         </div>
         <div class="prix-row-actions">
           <app-button
-            icon="pi pi-trash"
+            icon="fa-solid fa-trash"
             severity="danger"
             [text]="true"
             [rounded]="true"
@@ -83,7 +83,7 @@
 
   @if (rows.length === 0) {
     <div class="pharma-empty-content text-center py-3">
-      <i class="pi pi-building fs-2 text-muted d-block mb-2"></i>
+      <i class="fa-solid fa-building fs-2 text-muted d-block mb-2"></i>
       <p class="mb-0 text-muted">Aucun tarif configuré — cliquez sur <strong>Ajouter</strong> pour en créer un.</p>
     </div>
   }

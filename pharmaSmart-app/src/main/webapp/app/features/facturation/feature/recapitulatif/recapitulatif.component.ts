@@ -111,8 +111,8 @@ export class RecapitulatifComponent implements OnInit {
   protected readonly loadingPdf = signal(false);
   /** Second format du menu « PDF ▾ » : une seule entrée d'export dans la barre. */
   protected readonly exportMenuItems: AppSplitButtonItem[] = [
-    { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.onExportPdf() },
-    { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.onExportExcel() },
+    { label: 'PDF', icon: 'fa-solid fa-file-pdf', command: () => this.onExportPdf() },
+    { label: 'Excel', icon: 'fa-solid fa-file-excel', command: () => this.onExportExcel() },
   ];
 
   // Master/detail state

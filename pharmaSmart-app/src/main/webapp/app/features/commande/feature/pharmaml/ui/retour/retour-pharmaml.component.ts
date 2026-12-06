@@ -35,7 +35,7 @@ const MOTIFS: { value: MotifRetour; label: string }[] = [
     </div>
     <div class="modal-body">
       @if (loading()) {
-        <div class="text-center py-3"><i class="pi pi-spin pi-spinner me-2"></i>Chargement des lignes reçues...</div>
+        <div class="text-center py-3"><i class="fa-solid fa-spin fa-spinner me-2"></i>Chargement des lignes reçues...</div>
       } @else if (lignes().length === 0) {
         <div class="alert alert-info">Aucune ligne reçue trouvée pour cette commande.</div>
       } @else {
@@ -96,7 +96,7 @@ const MOTIFS: { value: MotifRetour; label: string }[] = [
       <app-button
         label="Envoyer le retour"
         severity="warn"
-        icon="pi pi-reply"
+        icon="fa-solid fa-reply"
         [loading]="sending()"
         [disabled]="!hasSelection()"
         (clicked)="confirmer()"

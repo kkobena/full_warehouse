@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-check-circle me-2"></i>
+    <i class="fa-solid fa-circle-check me-2"></i>
     Fin de saisie — Clôturer la réception
   </h5>
   <button type="button" class="btn-close" (click)="onContinue()"></button>
@@ -9,7 +9,7 @@
 <div class="modal-body">
   @if (hasSkipped) {
     <div class="rf-banner rf-banner--warning">
-      <i class="pi pi-exclamation-triangle"></i>
+      <i class="fa-solid fa-triangle-exclamation"></i>
       <span>
         <strong>{{ skippedLines }} ligne{{ skippedLines > 1 ? 's' : '' }} non traitée{{ skippedLines > 1 ? 's' : '' }}</strong>
         — ces lignes seront clôturées avec la quantité reçue actuelle (0 si non saisie). Vous pouvez continuer la saisie si nécessaire.
@@ -17,7 +17,7 @@
     </div>
   } @else {
     <div class="rf-banner rf-banner--success">
-      <i class="pi pi-check"></i>
+      <i class="fa-solid fa-check"></i>
       <span>Toutes les lignes ont été saisies. La réception est prête à être clôturée.</span>
     </div>
   }
@@ -25,7 +25,7 @@
   <!-- Récap commande -->
   <div class="rf-recap-header">
     <span class="rf-recap-ref">
-      <i class="pi pi-hashtag"></i>
+      <i class="fa-solid fa-hashtag"></i>
       {{ commandeRef || '—' }}
     </span>
     @if (fournisseurLibelle) {
@@ -54,7 +54,7 @@
     @if (ecartColisage > 0) {
       <div class="rf-stat rf-stat--warn" title="Lignes dont la quantité reçue n'est pas multiple du conditionnement fournisseur">
         <span class="rf-stat__value">{{ ecartColisage }}</span>
-        <span class="rf-stat__label"><i class="pi pi-box me-1"></i>Écart colisage</span>
+        <span class="rf-stat__label"><i class="fa-solid fa-box me-1"></i>Écart colisage</span>
       </div>
     }
   </div>
@@ -63,13 +63,13 @@
   @if (updatedCipLines.length > 0) {
     <div class="rf-cip-section">
       <div class="rf-cip-title">
-        <i class="pi pi-tag me-1"></i>
+        <i class="fa-solid fa-tag me-1"></i>
         {{ updatedCipLines.length }} CIP mis à jour
       </div>
       <div class="rf-cip-list">
         @for (l of updatedCipLines; track l.id) {
           <div class="rf-cip-row">
-            <i class="pi pi-check-circle rf-cip-ok"></i>
+            <i class="fa-solid fa-circle-check rf-cip-ok"></i>
             <span class="rf-cip-lib">{{ l.produitLibelle }}</span>
             <span class="rf-cip-code">{{ l.produitCip }}</span>
           </div>
@@ -81,7 +81,7 @@
   <!-- AX-20 — Récapitulatif TVA par taux -->
   @if (tvaGroups.length > 1 || (tvaGroups.length === 1 && tvaGroups[0].taux !== 0)) {
     <div class="rf-tva-section">
-      <div class="rf-tva-title"><i class="pi pi-percentage me-1"></i>Récapitulatif TVA</div>
+      <div class="rf-tva-title"><i class="fa-solid fa-percent me-1"></i>Récapitulatif TVA</div>
       <table class="rf-tva-table">
         <thead>
           <tr>
@@ -104,12 +104,12 @@
   }
 
   <p class="rf-irrev-note">
-    <i class="pi pi-lock me-1"></i>
+    <i class="fa-solid fa-lock me-1"></i>
     La clôture créditera le stock et est <strong>irréversible</strong>.
   </p>
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="onContinue()" icon="pi pi-pencil" label="Continuer la saisie" severity="secondary" size="small" />
-  <app-button (clicked)="onFinalize()" icon="pi pi-check" label="Clôturer la réception" severity="success" size="small" />
+  <app-button (clicked)="onContinue()" icon="fa-solid fa-pencil" label="Continuer la saisie" severity="secondary" size="small" />
+  <app-button (clicked)="onFinalize()" icon="fa-solid fa-check" label="Clôturer la réception" severity="success" size="small" />
 </div>

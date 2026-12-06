@@ -27,14 +27,14 @@ import { UtilisationCleSecurite } from '../../../../entities/action-autorisation
     <div class="authorization-modal">
       <div class="modal-header">
         <h4 class="modal-title">
-          <i class="pi pi-shield" aria-hidden="true"></i>
+          <i class="fa-solid fa-shield" aria-hidden="true"></i>
           Autorisation requise
         </h4>
       </div>
 
       <div class="modal-body">
         <div class="alert alert-warning">
-          <i class="pi pi-exclamation-triangle"></i>
+          <i class="fa-solid fa-triangle-exclamation"></i>
           <span>Cette action nécessite une autorisation.</span>
         </div>
 
@@ -63,7 +63,7 @@ import { UtilisationCleSecurite } from '../../../../entities/action-autorisation
 
           @if (errorMessage()) {
             <div class="alert alert-danger">
-              <i class="pi pi-times-circle"></i>
+              <i class="fa-solid fa-circle-xmark"></i>
               {{ errorMessage() }}
             </div>
           }
@@ -75,7 +75,7 @@ import { UtilisationCleSecurite } from '../../../../entities/action-autorisation
         <app-button
           label="Autoriser"
           severity="success"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           (clicked)="authorize()"
           [disabled]="!securityKey || isSaving()"
           [loading]="isSaving()"

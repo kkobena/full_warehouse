@@ -52,10 +52,10 @@ export class ToastHostComponent {
     error: 'danger',
   };
   private static readonly ICON: Record<NotificationSeverity, string> = {
-    success: 'pi pi-check-circle',
-    info: 'pi pi-info-circle',
-    warn: 'pi pi-exclamation-triangle',
-    error: 'pi pi-times-circle',
+    success: 'fa-solid fa-circle-check',
+    info: 'fa-solid fa-circle-info',
+    warn: 'fa-solid fa-triangle-exclamation',
+    error: 'fa-solid fa-circle-xmark',
   };
   protected readonly notifications = inject(NotificationService);
 

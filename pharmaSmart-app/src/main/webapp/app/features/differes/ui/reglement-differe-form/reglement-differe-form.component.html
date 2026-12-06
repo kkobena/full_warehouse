@@ -2,7 +2,7 @@
   <!-- Date -->
   <div class="form-field-full">
     <div class="input-group">
-      <span class="input-group-text"><i class="pi pi-calendar" aria-hidden="true"></i></span>
+      <span class="input-group-text"><i class="fa-solid fa-calendar" aria-hidden="true"></i></span>
       <pharma-date-picker [maxDate]="maxDate" formControlName="paymentDate" id="rdDatePaiement" />
     </div>
   </div>
@@ -10,7 +10,7 @@
   <!-- Mode de paiement -->
   <div class="form-field-full">
     <div class="input-group">
-      <span class="input-group-text"><i class="pi pi-credit-card" aria-hidden="true"></i></span>
+      <span class="input-group-text"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span>
 
       <app-select
         [clearable]="false"
@@ -28,7 +28,7 @@
   <!-- Montant -->
   <div class="form-field-full">
     <div class="input-group">
-      <span class="input-group-text"><i class="pi pi-money-bill" aria-hidden="true"></i></span>
+      <span class="input-group-text"><i class="fa-solid fa-money-bill" aria-hidden="true"></i></span>
       <app-input-number formControlName="amount" placeholder="Montant" />
     </div>
   </div>
@@ -42,7 +42,7 @@
       -->
       <div class="d-flex align-items-center gap-2 my-2">
         <div class="divider-content">
-          <i class="pi pi-building" aria-hidden="true"></i>
+          <i class="fa-solid fa-building" aria-hidden="true"></i>
           <span>Informations bancaires</span>
         </div>
         <hr class="flex-grow-1 my-0" />
@@ -52,7 +52,7 @@
         <div class="form-field-full">
           <div class="input-group">
             <span class="input-group-text">
-              <i class="pi pi-building" aria-hidden="true"></i>
+              <i class="fa-solid fa-building" aria-hidden="true"></i>
               <span class="addon-label">Nom</span>
             </span>
             <input class="form-control" formControlName="nom" placeholder="Nom de la banque" />
@@ -66,7 +66,7 @@
           <div class="form-field-full">
             <div class="input-group">
               <span class="input-group-text">
-                <i class="pi pi-hashtag" aria-hidden="true"></i>
+                <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
                 <span class="addon-label">N°</span>
               </span>
               <input class="form-control" formControlName="code" placeholder="Numéro de chèque" />
@@ -80,7 +80,7 @@
         <div class="form-field-full">
           <div class="input-group">
             <span class="input-group-text">
-              <i class="pi pi-user" aria-hidden="true"></i>
+              <i class="fa-solid fa-user" aria-hidden="true"></i>
               <span class="addon-label">Bénéf.</span>
             </span>
             <input class="form-control" formControlName="beneficiaire" placeholder="Bénéficiaire" />
@@ -94,7 +94,7 @@
     <app-button
       [disabled]="!valid || !validMontantSaisi() || isSaving()"
       [loading]="isSaving()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Valider"
       severity="primary"
       type="submit"

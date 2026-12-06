@@ -1,6 +1,6 @@
 /**
  * Teinte d'accent d'une surface : celles des familles d'icônes, pour qu'une section porte la
- * couleur de son icône (`pi-tag` → fuchsia, `pi-wallet` → amber…). Doit rester aligné sur
+ * couleur de son icône (`fa-tag` → fuchsia, `fa-wallet` → amber…). Doit rester aligné sur
  * `$pharma-surface-accents` dans `app/shared/scss/_surface.scss`.
  *
  * ⚠ Passer la valeur en liaison — `[accent]="'amber'"` — et non en attribut statique.

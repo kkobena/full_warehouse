@@ -12,7 +12,7 @@ export type AppBadgeSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'w
  *
  * @example
  * <app-badge label="Actif" severity="success" />
- * <app-badge label="Périmé" severity="danger" icon="pi pi-exclamation-triangle" />
+ * <app-badge label="Périmé" severity="danger" icon="fa-solid fa-triangle-exclamation" />
  * <app-badge label="Filtre" [dismissible]="true" (dismissed)="clearFilter()" />
  */
 @Component({
@@ -29,7 +29,7 @@ export type AppBadgeSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'w
     <ng-content />
     @if (dismissible()) {
       <button type="button" class="app-badge__close" [attr.aria-label]="dismissAriaLabel()" (click)="dismissed.emit()">
-        <i class="pi pi-times" aria-hidden="true"></i>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     }
   `,
@@ -88,7 +88,7 @@ export class BadgeComponent {
 
   readonly severity = input<AppBadgeSeverity>('primary');
 
-  /** Classe d'icône affichée avant le libellé, ex. `pi pi-check`. */
+  /** Classe d'icône affichée avant le libellé, ex. `fa-solid fa-check`. */
   readonly icon = input<string>('');
 
   /** Coins arrondis façon pilule (équivalent `p-chip`). */

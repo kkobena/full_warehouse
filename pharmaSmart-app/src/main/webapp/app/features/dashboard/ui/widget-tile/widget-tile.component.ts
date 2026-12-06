@@ -34,7 +34,7 @@ import { widgetLabel } from '../../data-access/store/dashboard.store';
       @if ((!frameless() || editMode()) && !inModal()) {
         <div class="widget-tile-header card-header" [class.is-draggable]="editMode()">
           @if (editMode()) {
-            <i class="pi pi-arrows-alt widget-tile-drag" aria-hidden="true"></i>
+            <i class="fa-solid fa-up-down-left-right widget-tile-drag" aria-hidden="true"></i>
           }
           <h5 class="widget-tile-title card-title">{{ title() }}</h5>
           @if (ownPeriod(); as period) {
@@ -42,7 +42,7 @@ import { widgetLabel } from '../../data-access/store/dashboard.store';
           }
           @if (editMode()) {
             <app-split-button
-              icon="pi pi-cog"
+              icon="fa-solid fa-gear"
               size="small"
               severity="secondary"
               [outlined]="true"
@@ -55,7 +55,7 @@ import { widgetLabel } from '../../data-access/store/dashboard.store';
               <app-lien-detail [cible]="cible" [periode]="periodeDetail()" [compact]="true" />
             }
             <app-button
-              icon="pi pi-window-maximize"
+              icon="fa-solid fa-expand"
               [iconOnly]="true"
               [text]="true"
               size="small"
@@ -73,19 +73,19 @@ import { widgetLabel } from '../../data-access/store/dashboard.store';
           }
           @case ('NON_AUTORISE') {
             <div class="widget-tile-state">
-              <i class="pi pi-lock" aria-hidden="true"></i>
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
               <span>Tuile non autorisée pour votre profil</span>
             </div>
           }
           @case ('NON_SOUSCRIT') {
             <div class="widget-tile-state">
-              <i class="pi pi-lock" aria-hidden="true"></i>
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
               <span>Non inclus dans votre abonnement</span>
             </div>
           }
           @default {
             <div class="widget-tile-state">
-              <i class="pi pi-question-circle" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
               <span>Tuile indisponible{{ editMode() ? ' — retirez-la du tableau de bord' : '' }}</span>
             </div>
           }
@@ -131,12 +131,12 @@ export class WidgetTileComponent {
   protected readonly menuItems = computed<AppSplitButtonItem[]>(() => {
     const data = this.availability() === 'OK' && this.definition()?.data;
     return [
-      { label: 'Dupliquer', icon: 'pi pi-copy', command: () => this.duplicate.emit() },
-      ...(data ? [{ label: 'Agrandir', icon: 'pi pi-window-maximize', command: () => this.expand.emit(false) }] : []),
+      { label: 'Dupliquer', icon: 'fa-solid fa-copy', command: () => this.duplicate.emit() },
+      ...(data ? [{ label: 'Agrandir', icon: 'fa-solid fa-expand', command: () => this.expand.emit(false) }] : []),
       ...(data && data.visualizations.includes('TABLE')
-        ? [{ label: 'Voir les données', icon: 'pi pi-table', command: () => this.expand.emit(true) }]
+        ? [{ label: 'Voir les données', icon: 'fa-solid fa-table', command: () => this.expand.emit(true) }]
         : []),
-      { label: 'Retirer', icon: 'pi pi-trash', separatorBefore: true, command: () => this.remove.emit() },
+      { label: 'Retirer', icon: 'fa-solid fa-trash', separatorBefore: true, command: () => this.remove.emit() },
     ];
   });
 

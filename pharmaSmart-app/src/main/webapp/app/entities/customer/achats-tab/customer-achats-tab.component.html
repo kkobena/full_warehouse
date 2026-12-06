@@ -3,7 +3,7 @@
     <div class="col-6">
       <app-detail-section
         header="Historique des achats"
-        icon="pi pi-shopping-cart"
+        icon="fa-solid fa-cart-shopping"
         [accent]="'blue'"
         [layout]="'block'"
         [count]="totalSales()"
@@ -12,7 +12,7 @@
         <div ngProjectAs="[sectionActions]">
           <app-button
             (clicked)="imprimerAttestation()"
-            icon="pi pi-file-pdf"
+            icon="fa-solid fa-file-pdf"
             label="Attestation de dépenses"
             severity="secondary"
             size="small"
@@ -37,7 +37,7 @@
             id="purchasesTo"
             label="Au"
           />
-          <app-button (clicked)="searchSales()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+          <app-button (clicked)="searchSales()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
         </div>
         @if (sales().length > 0) {
           <app-data-table [value]="sales()" [stripedRows]="true" size="small">
@@ -75,13 +75,13 @@
     <div class="col-6">
       <app-detail-section
         header="Détail de l'achat"
-        icon="pi pi-receipt"
+        icon="fa-solid fa-receipt"
         [accent]="'teal'"
         [layout]="'block'"
         storageKey="customer.achats.detail"
       >
         <div ngProjectAs="[sectionActions]">
-          <app-button (clicked)="print()" icon="pi pi-file-pdf" label="Imprimer" severity="warn" size="small" />
+          <app-button (clicked)="print()" icon="fa-solid fa-file-pdf" label="Imprimer" severity="warn" size="small" />
         </div>
         @if (saleSelected()) {
           <app-data-table [value]="selectedRowSaleLines()" dataKey="id" size="small">

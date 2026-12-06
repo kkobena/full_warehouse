@@ -220,7 +220,7 @@ export class AssureFormStepComponent implements OnInit, OnDestroy {
       },
       'Créer ce client ?',
       this.recapitulatif(customer),
-      'pi pi-question-circle',
+      'fa-solid fa-circle-question',
       () => (this.recapitulatifOuvert = false),
     );
   }

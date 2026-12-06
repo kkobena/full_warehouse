@@ -101,16 +101,16 @@ export class SaleActionsComponent {
 
   getSaveButtonIcon(): string {
     if (this.isSaving()) {
-      return 'pi pi-spin pi-spinner';
+      return 'fa-solid fa-spin fa-spinner';
     }
-    return this.isDevis() ? 'pi pi-file-edit' : 'pi pi-check';
+    return this.isDevis() ? 'fa-solid fa-file-pen' : 'fa-solid fa-check';
   }
 
   getSavePresaleIcon(): string {
     if (this.isSaving()) {
-      return 'pi pi-spin pi-spinner';
+      return 'fa-solid fa-spin fa-spinner';
     }
-    return 'pi pi-file-edit';
+    return 'fa-solid fa-file-pen';
   }
 
   getSavePresaleSeverity(): 'success' | 'info' | 'warn' {

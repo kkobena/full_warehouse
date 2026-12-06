@@ -30,7 +30,7 @@ export type AppDetailFieldTone = 'success' | 'warning' | 'danger' | 'none';
     <span class="detail-field-label">
       {{ label() }}
       @if (hint()) {
-        <i class="pi pi-info-circle detail-field-hint" [ngbTooltip]="hint()" container="body" aria-hidden="true"></i>
+        <i class="fa-solid fa-circle-info detail-field-hint" [ngbTooltip]="hint()" container="body" aria-hidden="true"></i>
       }
     </span>
     <span [class]="valueClasses()" [attr.title]="titre()">

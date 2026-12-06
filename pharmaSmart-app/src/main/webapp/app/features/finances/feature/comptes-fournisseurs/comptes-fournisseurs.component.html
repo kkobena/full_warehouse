@@ -1,9 +1,9 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-truck" title="Comptes fournisseurs">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-truck" title="Comptes fournisseurs">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input
             (input)="searchText.set($any($event.target).value)"
             [value]="searchText()"
@@ -38,7 +38,7 @@
           [rounded]="true"
           [text]="true"
           ariaLabel="Actualiser"
-          icon="pi pi-refresh"
+          icon="fa-solid fa-arrows-rotate"
           ngbTooltip="Actualiser"
           severity="info"
         />
@@ -50,7 +50,7 @@
   <app-kpi-strip [loading]="summary() === null" [skeletonCount]="4">
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-money-bill"
+      icon="fa-solid fa-money-bill"
       iconClass="text-danger"
       label="Total dû"
       info="Reste dû sur les commandes réceptionnées non soldées : montant de la commande moins les règlements déjà versés. Une commande trop payée n'est pas déduite du total."
@@ -61,7 +61,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-exclamation-circle"
+      icon="fa-solid fa-circle-exclamation"
       iconClass="text-danger"
       label="Échéances dépassées"
       info="Nombre de fournisseurs — non de commandes — ayant au moins une commande dont l'échéance est passée. L'échéance est la date de réception, à défaut la date de commande, plus le délai de crédit du fournisseur."
@@ -72,7 +72,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-clock"
+      icon="fa-solid fa-clock"
       iconClass="text-warning"
       label="Échéances J+7"
       info="Fournisseurs dont une échéance tombe dans les sept prochains jours. Un fournisseur déjà en retard est compté dans la tuile précédente, pas ici."
@@ -83,7 +83,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'primary'"
-      icon="pi pi-truck"
+      icon="fa-solid fa-truck"
       iconClass="text-primary"
       label="Fournisseurs actifs"
       info="Fournisseurs ayant au moins une commande réceptionnée non soldée, quelle que soit son échéance."
@@ -138,7 +138,7 @@
                 <span class="fw-semibold">{{ c.fournisseurName }}</span>
                 @if (c.phone) {
                   <div class="text-muted" style="font-size: 0.72rem">
-                    <i class="pi pi-phone me-1" style="font-size: 0.65rem"></i>{{ c.phone }}
+                    <i class="fa-solid fa-phone me-1" style="font-size: 0.65rem"></i>{{ c.phone }}
                   </div>
                 }
                 @if (c.nbCommandesEnAttente > 0) {
@@ -162,7 +162,7 @@
                 <app-button
                   (clicked)="selectFournisseur(c)"
                   [text]="true"
-                  icon="pi pi-eye"
+                  icon="fa-solid fa-eye"
                   ngbTooltip="Voir règlements"
                   severity="info"
                   size="small"
@@ -197,10 +197,12 @@
                       Solde : {{ formatCurrency(f.solde) }} <span appDevise></span>
                     </span>
                     @if (f.phone) {
-                      <span class="text-muted ms-2" style="font-size: 0.75rem"> <i class="pi pi-phone me-1"></i>{{ f.phone }} </span>
+                      <span class="text-muted ms-2" style="font-size: 0.75rem"> <i class="fa-solid fa-phone me-1"></i>{{ f.phone }} </span>
                     }
                     @if (f.mobile) {
-                      <span class="text-muted ms-2" style="font-size: 0.75rem"> <i class="pi pi-mobile me-1"></i>{{ f.mobile }} </span>
+                      <span class="text-muted ms-2" style="font-size: 0.75rem">
+                        <i class="fa-solid fa-mobile me-1"></i>{{ f.mobile }}
+                      </span>
                     }
                   </div>
                   <!-- Récapitulatif financier -->
@@ -220,7 +222,7 @@
                   @if (f.solde > 0) {
                     <app-button
                       (clicked)="regleTout()"
-                      icon="pi pi-check"
+                      icon="fa-solid fa-check"
                       label="Régler tout"
                       ngbTooltip="Solder ce fournisseur en un règlement"
                       severity="primary"
@@ -232,7 +234,7 @@
                     (clicked)="closeDetail()"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-times"
+                    icon="fa-solid fa-xmark"
                     ngbTooltip="Fermer"
                     severity="secondary"
                     size="small"
@@ -253,7 +255,7 @@
                   <!-- Onglet Commandes -->
                   <ng-container ngbNavItem="commandes">
                     <a class="pharma-nav-tab-link" ngbNavLink>
-                      <i class="pi pi-list"></i>
+                      <i class="fa-solid fa-list"></i>
                       <span>Commandes</span>
                       @if (totalLignes() > 0) {
                         <span class="badge bg-danger ms-1">{{ totalLignes() }}</span>
@@ -263,7 +265,7 @@
                       <app-detail-grid>
                         <app-detail-section
                           header="Commandes"
-                          icon="pi pi-list"
+                          icon="fa-solid fa-list"
                           [accent]="'blue'"
                           [width]="'full'"
                           [layout]="'block'"
@@ -356,7 +358,7 @@
                                     <app-button
                                       (clicked)="reglerLigne(l)"
                                       [text]="true"
-                                      icon="pi pi-money-bill"
+                                      icon="fa-solid fa-money-bill"
                                       ngbTooltip="Régler ce BL"
                                       severity="success"
                                       size="small"
@@ -368,7 +370,7 @@
                             <ng-template #emptymessage>
                               <tr>
                                 <td class="text-center text-muted py-3" colspan="7">
-                                  <i class="pi pi-filter-slash me-1"></i> Aucune commande pour ce filtre.
+                                  <i class="fa-solid fa-filter-circle-xmark me-1"></i> Aucune commande pour ce filtre.
                                 </td>
                               </tr>
                             </ng-template>
@@ -382,14 +384,14 @@
                   @if (lignes().length > 0) {
                     <ng-container ngbNavItem="regler">
                       <a class="pharma-nav-tab-link" ngbNavLink>
-                        <i class="pi pi-money-bill"></i>
+                        <i class="fa-solid fa-money-bill"></i>
                         <span>Régler</span>
                       </a>
                       <ng-template ngbNavContent>
                         <app-detail-grid>
                           <app-detail-section
                             header="Règlement"
-                            icon="pi pi-money-bill"
+                            icon="fa-solid fa-money-bill"
                             [accent]="'success'"
                             [width]="'full'"
                             [layout]="'block'"
@@ -465,7 +467,7 @@
                                 <app-button
                                   [disabled]="reglementForm.invalid || !validMontant()"
                                   [loading]="isSaving()"
-                                  icon="pi pi-save"
+                                  icon="fa-solid fa-floppy-disk"
                                   label="Enregistrer"
                                   type="submit"
                                 />

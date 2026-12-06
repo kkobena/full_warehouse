@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-tag me-2"></i>Saisir un lot — {{ produit?.libelle }}</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-tag me-2"></i>Saisir un lot — {{ produit?.libelle }}</h5>
   <button (click)="cancel()" aria-label="Fermer" class="btn-close" type="button"></button>
 </div>
 
@@ -7,11 +7,11 @@
   <app-card [variant]="'form'">
     <!-- Info stock -->
     <div class="lot-stock-info">
-      <i class="pi pi-box me-1"></i>
+      <i class="fa-solid fa-box me-1"></i>
       Stock disponible&nbsp;:
       <strong>{{ stockDisponible | number }} unité(s)</strong>
       @if (form.get('storageId')?.value) {
-        <span class="storage-badge"><i class="pi pi-map-marker me-1"></i>sur l'emplacement sélectionné</span>
+        <span class="storage-badge"><i class="fa-solid fa-location-pin me-1"></i>sur l'emplacement sélectionné</span>
       } @else {
         <span>&nbsp;— total tous emplacements</span>
       }
@@ -87,7 +87,7 @@
           />
           <ng-template #storageItemTpl let-s>
             <div class="storage-option">
-              <i class="pi pi-map-marker me-1 text-muted"></i>
+              <i class="fa-solid fa-location-pin me-1 text-muted"></i>
               <span>{{ s.name }}</span>
               @if (produit?.stockProduits) {
                 @for (sp of produit.stockProduits; track sp.storageId) {
@@ -123,12 +123,19 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" [disabled]="isSaving()" [outlined]="true" icon="pi pi-times" label="Annuler" severity="secondary" />
+  <app-button
+    (clicked)="cancel()"
+    [disabled]="isSaving()"
+    [outlined]="true"
+    icon="fa-solid fa-xmark"
+    label="Annuler"
+    severity="secondary"
+  />
   <app-button
     (clicked)="save()"
     [disabled]="form.invalid || !isQuantiteValide"
     [loading]="isSaving()"
-    icon="pi pi-check"
+    icon="fa-solid fa-check"
     label="Enregistrer le lot"
     severity="primary"
   />

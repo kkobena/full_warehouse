@@ -3,7 +3,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="summary().saleAmount | number"
-      icon="pi pi-credit-card"
+      icon="fa-solid fa-credit-card"
       iconClass="text-primary"
       label="Total différé"
       info="Montant des ventes à crédit encore non soldées — du client filtré, ou de tous les clients à défaut de filtre. Une vente entièrement réglée n'y figure plus."
@@ -14,7 +14,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="summary().paidAmount | number"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Total payé"
       info="Ce qui a déjà été remboursé sur ces mêmes ventes."
@@ -25,7 +25,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [value]="summary().rest | number"
-      icon="pi pi-exclamation-circle"
+      icon="fa-solid fa-circle-exclamation"
       iconClass="text-danger"
       label="Reste à payer"
       info="Encours à recouvrer : le reste dû porté par chaque vente. Il peut s'écarter du total différé moins le total payé, ces deux montants n'ayant pas la même assiette."

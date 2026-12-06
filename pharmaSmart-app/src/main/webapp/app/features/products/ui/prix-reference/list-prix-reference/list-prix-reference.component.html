@@ -20,7 +20,7 @@
             <app-button
               (clicked)="onAddNew()"
               [raised]="true"
-              icon="pi pi-plus-circle"
+              icon="fa-solid fa-circle-plus"
               label="Nouveau"
               severity="primary"
               type="button"
@@ -48,7 +48,7 @@
             <td class="text-right">
               <app-button
                 (clicked)="onEdit(prix)"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 ariaLabel="Modifier le tarif"
                 ngbTooltip="Éditer"
                 [rounded]="true"
@@ -59,7 +59,7 @@
 
               <app-button
                 (clicked)="onConfirmDelete(prix)"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ariaLabel="Supprimer le tarif"
                 ngbTooltip="Supprimer"
                 [rounded]="true"
@@ -70,7 +70,7 @@
               @if (prix.enabled) {
                 <app-button
                   (clicked)="onCancel(prix)"
-                  icon="pi pi-ban"
+                  icon="fa-solid fa-ban"
                   ariaLabel="Désactiver le tarif"
                   ngbTooltip="Désactiver"
                   [rounded]="true"
@@ -81,7 +81,7 @@
               } @else {
                 <app-button
                   (clicked)="onCancel(prix)"
-                  icon="pi pi-check"
+                  icon="fa-solid fa-check"
                   ariaLabel="Activer le tarif"
                   ngbTooltip="Activer"
                   [rounded]="true"
@@ -98,5 +98,5 @@
   </app-card>
 </div>
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" icon="pi pi-times" label="Fermer" [raised]="true" severity="secondary" type="button"></app-button>
+  <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Fermer" [raised]="true" severity="secondary" type="button"></app-button>
 </div>

@@ -2,7 +2,7 @@
   <h2 class="visually-hidden" id="titreTableauDeBord">Tableau de bord</h2>
 
   @if (contexte()) {
-    <p class="tableau-de-bord-contexte"><i aria-hidden="true" class="pi pi-calendar"></i>{{ contexte() }}</p>
+    <p class="tableau-de-bord-contexte"><i aria-hidden="true" class="fa-solid fa-calendar"></i>{{ contexte() }}</p>
   }
 
   <app-bandeau-alertes [alertes]="alertes.value() ?? []" />
@@ -50,13 +50,13 @@
   </app-kpi-strip>
 
   <div class="tableau-de-bord-grille">
-    <app-card [header]="'Chiffre d\'affaires TTC — ' + horizon()" icon="pi pi-chart-line">
+    <app-card [header]="'Chiffre d\'affaires TTC — ' + horizon()" icon="fa-solid fa-chart-line">
       @if (serieCa(); as serie) {
         <app-courbe-indicateur [contreObjectif]="contreObjectif()" [requete]="requete()" [serie]="serie" hauteur="280" />
       }
     </app-card>
 
-    <app-card header="Ce qui a bougé" icon="pi pi-bolt">
+    <app-card header="Ce qui a bougé" icon="fa-solid fa-bolt">
       @if (ecarts(); as e) {
         @if (effets().length) {
           <h3 class="tableau-de-bord-sous-titre">
@@ -118,7 +118,7 @@
     </app-card>
   </div>
 
-  <app-card header="Détail par période" icon="pi pi-table">
+  <app-card header="Détail par période" icon="fa-solid fa-table">
     @if (peutExporter()) {
       <app-export-button (exporter)="exporter()" [disabled]="!lignes().length" [formats]="['CSV']" cardActions size="small" />
     }

@@ -22,21 +22,21 @@ scenario('FAC-47', async ({ etape, page }) => {
     await page.goto('/facturation');
     await ouvrirOnglet(page, /Rapprochement/);
     await rechercher(page);
-    await lignes.first().locator('button:has(.pi-eye)').first().click();
+    await lignes.first().locator('button:has(.fa-eye)').first().click();
     await expect(contenu).toContainText('N° Facture');
   });
 
   await etape(2, async () => {
     // Le règlement erroné se repère dans le détail de la facture : date, référence, mode,
     // montant — de quoi le reconnaître parmi plusieurs.
-    const avecReglements = lignes.filter({ has: page.locator('button:has(.pi-chevron-right)') }).first();
-    await avecReglements.locator('button:has(.pi-chevron-right)').first().click();
+    const avecReglements = lignes.filter({ has: page.locator('button:has(.fa-chevron-right)') }).first();
+    await avecReglements.locator('button:has(.fa-chevron-right)').first().click();
     await expect(contenu).toContainText(/Référence/);
     await expect(contenu).toContainText(/Mode/);
   });
 
   await etape(3, async () => {
     // L'annulation est offerte sur chaque versement, là où l'erreur se constate.
-    await expect(page.locator('button:has(.pi-trash)').first()).toBeVisible();
+    await expect(page.locator('button:has(.fa-trash)').first()).toBeVisible();
   });
 });

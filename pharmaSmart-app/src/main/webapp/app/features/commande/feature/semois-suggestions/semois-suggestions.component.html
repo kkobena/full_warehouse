@@ -59,7 +59,7 @@
       <app-button
         (clicked)="recalculerVmm()"
         [loading]="recalculEnCours()"
-        icon="pi pi-sync"
+        icon="fa-solid fa-arrows-rotate"
         label="Recalculer VMM"
         ngbTooltip="Déclencher un recalcul immédiat des ventes mensuelles moyennes — mise à jour automatique quotidienne selon la configuration"
         placement="bottom"
@@ -74,7 +74,7 @@
         placement="bottom"
         type="button"
       >
-        <i class="pi pi-ban me-1"></i>
+        <i class="fa-solid fa-ban me-1"></i>
         Exclusions
         @if (exclusionCount() > 0) {
           <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-white">
@@ -83,13 +83,19 @@
         }
       </button>
 
-      <app-button (clicked)="onClearFilters()" icon="pi pi-filter-slash" label="Réinitialiser" severity="secondary" size="small" />
+      <app-button
+        (clicked)="onClearFilters()"
+        icon="fa-solid fa-filter-circle-xmark"
+        label="Réinitialiser"
+        severity="secondary"
+        size="small"
+      />
     </div>
   </div>
 
   <!-- Bandeau information lecture seule -->
   <div class="alert alert-info d-flex align-items-center gap-2 mx-0 mt-2 mb-1 py-2" role="alert">
-    <i class="pi pi-info-circle"></i>
+    <i class="fa-solid fa-circle-info"></i>
     <small>
       <strong>Analyse des niveaux de stock — consultation uniquement.</strong>
       Les quantités à commander sont calculées automatiquement d'après vos ventes mensuelles moyennes (VMM). Rendez-vous dans l'onglet
@@ -103,7 +109,7 @@
       <div class="card data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-shopping-cart text-primary"></i>
+            <i class="fa-solid fa-cart-shopping text-primary"></i>
             Articles en Situation de Criticité
           </h5>
           @if (selectedSuggestions().length > 0) {
@@ -186,7 +192,7 @@
                         "
                         placement="left"
                       >
-                        <i class="pi pi-user-plus"></i> −{{ suggestion.detteClient }} dû
+                        <i class="fa-solid fa-user-plus"></i> −{{ suggestion.detteClient }} dû
                       </div>
                     }
                   </td>
@@ -230,7 +236,7 @@
                     <app-button
                       (clicked)="ouvrirExclureProduit(suggestion)"
                       [text]="true"
-                      icon="pi pi-ban"
+                      icon="fa-solid fa-ban"
                       ngbTooltip="Suspendre temporairement ce produit du calcul automatique des besoins"
                       placement="left"
                       severity="warn"
@@ -242,7 +248,7 @@
               <ng-template #emptymessage>
                 <tr>
                   <td class="text-center p-4" colspan="15">
-                    <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+                    <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
                     <p class="mt-3 text-muted">Aucune suggestion disponible</p>
                   </td>
                 </tr>

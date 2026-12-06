@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [compact]="true" icon="pi pi-cog" title="Facturation automatisée">
+  <app-toolbar [compact]="true" icon="fa-solid fa-gear" title="Facturation automatisée">
     <ng-container ngProjectAs="[toolbarFilters]">
       <span class="text-muted small">Planifications automatiques de génération de factures</span></ng-container
     >
@@ -8,7 +8,7 @@
       <div class="pharma-button-group">
         <app-button
           (clicked)="state.guideVisible.set(!state.guideVisible())"
-          [icon]="state.guideVisible() ? 'pi pi-eye-slash' : 'pi pi-lightbulb'"
+          [icon]="state.guideVisible() ? 'fa-solid fa-eye-slash' : 'fa-solid fa-lightbulb'"
           [label]="state.guideVisible() ? 'Masquer le guide' : 'Guide'"
           [text]="true"
           severity="secondary"
@@ -18,7 +18,7 @@
           (clicked)="state.load()"
           [loading]="state.loading()"
           [text]="true"
-          icon="pi pi-refresh"
+          icon="fa-solid fa-arrows-rotate"
           label="Actualiser"
           severity="info"
         />
@@ -30,7 +30,7 @@
   @if (state.guideVisible()) {
     <div class="planification-guide">
       <div class="guide-header">
-        <i class="pi pi-lightbulb guide-icon"></i>
+        <i class="fa-solid fa-lightbulb guide-icon"></i>
         <div>
           <strong>Comment fonctionne la génération automatique de factures ?</strong>
           <p class="guide-subtitle mb-0">
@@ -85,7 +85,7 @@
       <!-- ━━━━━━━━━━━━━━━━━━ ONGLET 1 : FACTURES DÉFINITIVES ━━━━━━━━━━━ -->
       <ng-container ngbNavItem="def">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-file"></i>
+          <i class="fa-solid fa-file"></i>
           <span>Factures définitives</span>
         </a>
         <ng-template ngbNavContent>
@@ -96,7 +96,7 @@
       <!-- ━━━━━━━━━━━━━━━━━━ ONGLET 2 : FACTURES PROVISOIRES ━━━━━━━━━━ -->
       <ng-container ngbNavItem="prov">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-file-edit"></i>
+          <i class="fa-solid fa-file-pen"></i>
           <span>Factures provisoires</span>
         </a>
         <ng-template ngbNavContent>
@@ -107,7 +107,7 @@
       <!-- ━━━━━━━━━━━━━━━━━━ ONGLET 3 : CERTIFICATION FNE ━━━━━━━━━━━━━ -->
       <ng-container ngbNavItem="fne">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-shield"></i>
+          <i class="fa-solid fa-shield"></i>
           <span>Certification FNE</span>
         </a>
         <ng-template ngbNavContent>

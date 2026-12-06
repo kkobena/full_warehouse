@@ -26,7 +26,7 @@ import { errorMessage } from '../../data-access/error-message';
           ngbDropdownToggle
           type="button"
         >
-          <i aria-hidden="true" [class]="enCours() ? 'pi pi-spin pi-spinner' : iconeDe(actif())"></i>
+          <i aria-hidden="true" [class]="enCours() ? 'fa-solid fa-spin fa-spinner' : iconeDe(actif())"></i>
           <span class="d-none d-md-inline ms-1">{{ actif()?.libelle ?? 'Accueil' }}</span>
         </button>
         <div class="choix-accueil-menu" ngbDropdownMenu>
@@ -42,7 +42,7 @@ import { errorMessage } from '../../data-access/error-message';
                   }
                 </span>
                 @if (accueil.actif) {
-                  <i aria-hidden="true" class="pi pi-check text-success mt-1"></i>
+                  <i aria-hidden="true" class="fa-solid fa-check text-success mt-1"></i>
                 }
               </span>
             </button>
@@ -83,7 +83,7 @@ export class ChoixAccueilComponent {
   }
 
   protected iconeDe(accueil: Accueil | null): string {
-    return accueil?.componentKey === 'CUSTOM' ? 'pi pi-th-large' : 'pi pi-home';
+    return accueil?.componentKey === 'CUSTOM' ? 'fa-solid fa-table-cells-large' : 'fa-solid fa-house';
   }
 
   /** Enregistre le choix puis recharge l'accueil résolu : la page d'accueil bascule d'elle-même. */

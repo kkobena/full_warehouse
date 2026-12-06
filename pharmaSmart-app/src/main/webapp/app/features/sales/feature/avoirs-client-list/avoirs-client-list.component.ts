@@ -83,11 +83,11 @@ export class AvoirsClientListComponent implements OnInit {
   ];
 
   protected readonly modeClotureOptions: { label: string; value: ModeClotureAvoir; icon: string }[] = [
-    { label: 'Remboursement espèces', value: 'REMBOURSEMENT_ESPECES', icon: 'pi pi-money-bill' },
-    { label: 'Remboursement CB', value: 'REMBOURSEMENT_CB', icon: 'pi pi-credit-card' },
-    { label: "Bon d'avoir", value: 'BON_AVOIR', icon: 'pi pi-ticket' },
-    { label: 'Retour produit', value: 'RETOUR_PRODUIT', icon: 'pi pi-replay' },
-    { label: 'Compensation vente', value: 'COMPENSATION_VENTE', icon: 'pi pi-arrow-right-arrow-left' },
+    { label: 'Remboursement espèces', value: 'REMBOURSEMENT_ESPECES', icon: 'fa-solid fa-money-bill' },
+    { label: 'Remboursement CB', value: 'REMBOURSEMENT_CB', icon: 'fa-solid fa-credit-card' },
+    { label: "Bon d'avoir", value: 'BON_AVOIR', icon: 'fa-solid fa-ticket' },
+    { label: 'Retour produit', value: 'RETOUR_PRODUIT', icon: 'fa-solid fa-rotate-left' },
+    { label: 'Compensation vente', value: 'COMPENSATION_VENTE', icon: 'fa-solid fa-arrow-right-arrow-left' },
   ];
 
   get totalMontantDocuments(): number {
@@ -166,7 +166,7 @@ export class AvoirsClientListComponent implements OnInit {
   }
 
   protected modeClotureIconOf(mode?: string): string {
-    return this.modeClotureOptions.find(o => o.value === mode)?.icon ?? 'pi pi-check';
+    return this.modeClotureOptions.find(o => o.value === mode)?.icon ?? 'fa-solid fa-check';
   }
 
   private todayNgb(): NgbDateStruct {

@@ -54,28 +54,28 @@ export class SalesKpiDashboardComponent implements OnInit {
     label: 'CA du jour',
     value: 0,
     subtitle: '0 ventes',
-    icon: 'pi pi-sun',
+    icon: 'fa-solid fa-sun',
     colorClass: 'kpi-primary',
   });
   protected readonly kpiWeek = signal<KpiCard>({
     label: 'CA semaine',
     value: 0,
     subtitle: '0 ventes',
-    icon: 'pi pi-calendar-week',
+    icon: 'fa-solid fa-calendar-week',
     colorClass: 'kpi-success',
   });
   protected readonly kpiMonth = signal<KpiCard>({
     label: 'CA du mois',
     value: 0,
     subtitle: '0 ventes',
-    icon: 'pi pi-calendar',
+    icon: 'fa-solid fa-calendar',
     colorClass: 'kpi-info',
   });
   protected readonly kpiBasket = signal<KpiCard>({
     label: 'Panier moyen',
     value: 0,
     subtitle: "aujourd'hui",
-    icon: 'pi pi-shopping-cart',
+    icon: 'fa-solid fa-cart-shopping',
     colorClass: 'kpi-warning',
   });
 

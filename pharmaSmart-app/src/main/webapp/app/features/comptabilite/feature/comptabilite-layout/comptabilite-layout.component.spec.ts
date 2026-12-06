@@ -15,11 +15,11 @@ import { ComptabiliteLayoutComponent } from './comptabilite-layout.component';
  * moindre erreur de compilation. C'est ce cas que ces tests ferment.
  */
 const CODES = [
-  { code: 'comptabilite.balance', libelle: 'Balance caisse', icon: 'pi pi-calculator' },
-  { code: 'comptabilite.taxe-report', libelle: 'Rapport TVA', icon: 'pi pi-file-pdf' },
-  { code: 'comptabilite.tableau-pharmacien', libelle: 'Tableau pharmacien', icon: 'pi pi-table' },
-  { code: 'comptabilite.recapitulatif-caisse', libelle: 'Récapitulatif de caisse', icon: 'pi pi-chart-bar' },
-  { code: 'comptabilite.raport-activite', libelle: "Rapport d'activité", icon: 'pi pi-chart-line' },
+  { code: 'comptabilite.balance', libelle: 'Balance caisse', icon: 'fa-solid fa-calculator' },
+  { code: 'comptabilite.taxe-report', libelle: 'Rapport TVA', icon: 'fa-solid fa-file-pdf' },
+  { code: 'comptabilite.tableau-pharmacien', libelle: 'Tableau pharmacien', icon: 'fa-solid fa-table' },
+  { code: 'comptabilite.recapitulatif-caisse', libelle: 'Récapitulatif de caisse', icon: 'fa-solid fa-chart-bar' },
+  { code: 'comptabilite.raport-activite', libelle: "Rapport d'activité", icon: 'fa-solid fa-chart-line' },
 ];
 
 const PERMISSIONS = {
@@ -74,7 +74,7 @@ describe('ComptabiliteLayout — menu vertical', () => {
   it('rend l’en-tête du module', () => {
     const header = element.querySelector('.pharma-nav-sidebar-header');
     expect(header?.textContent).toContain('Comptabilité');
-    expect(header?.querySelector('i')?.className).toContain('pi-book');
+    expect(header?.querySelector('i')?.className).toContain('fa-book');
   });
 
   it('rend les cinq onglets, dans l’ordre du gabarit', () => {

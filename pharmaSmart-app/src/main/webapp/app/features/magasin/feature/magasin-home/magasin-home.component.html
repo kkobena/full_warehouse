@@ -1,8 +1,13 @@
 <div class="pharma-smart-content">
   @if (magasin(); as m) {
-    <app-toolbar [compact]="true" [subtitle]="m.typeLibelle || ''" [title]="m.fullName || 'Informations du Magasin'" icon="pi pi-building">
+    <app-toolbar
+      [compact]="true"
+      [subtitle]="m.typeLibelle || ''"
+      [title]="m.fullName || 'Informations du Magasin'"
+      icon="fa-solid fa-building"
+    >
       <ng-container ngProjectAs="[toolbarActions]">
-        <app-button [routerLink]="['/magasin', m.id, 'edit']" icon="pi pi-pencil" label="Modifier" severity="primary" />
+        <app-button [routerLink]="['/magasin', m.id, 'edit']" icon="fa-solid fa-pencil" label="Modifier" severity="primary" />
       </ng-container>
     </app-toolbar>
 

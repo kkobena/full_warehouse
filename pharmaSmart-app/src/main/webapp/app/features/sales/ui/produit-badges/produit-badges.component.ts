@@ -36,12 +36,12 @@ export function joursAvant(date: string): number {
     }
     @if (stock(); as s) {
       <span [class.badge-rupture]="s.rupture" [ngbTooltip]="s.infobulle" class="badge-produit badge-stock">
-        <i class="pi pi-arrow-down"></i>{{ s.rupture ? 'Rupture' : 'Stock faible' }}
+        <i class="fa-solid fa-arrow-down"></i>{{ s.rupture ? 'Rupture' : 'Stock faible' }}
       </span>
     }
     @if (peremption(); as p) {
       <span [class.badge-perime]="p.perime" [ngbTooltip]="p.infobulle" class="badge-produit badge-peremption">
-        <i class="pi pi-clock"></i>Lot {{ peremptionLot() }} · {{ p.jour }}
+        <i class="fa-solid fa-clock"></i>Lot {{ peremptionLot() }} · {{ p.jour }}
       </span>
     }
   `,

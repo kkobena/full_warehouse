@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Produits délivrés"
-    icon="pi pi-box"
+    icon="fa-solid fa-box"
     [accent]="'blue'"
     [width]="'full'"
     [layout]="'block'"
@@ -33,7 +33,7 @@
         placeholder="Rechercher un produit"
         type="text"
       />
-      <app-button (clicked)="searchProduits()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+      <app-button (clicked)="searchProduits()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
     </div>
     @if (produits().length > 0) {
       <app-data-table [value]="produits()" [stripedRows]="true" size="small">

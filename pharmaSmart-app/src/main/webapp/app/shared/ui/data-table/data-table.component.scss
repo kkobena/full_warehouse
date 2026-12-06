@@ -131,10 +131,12 @@
   user-select: none;
   white-space: nowrap;
 
-  // Codes relevés dans node_modules/primeicons/primeicons.css — ne pas deviner.
+  // Codes relevés dans node_modules/@fortawesome/fontawesome-free/metadata/icon-families.json —
+  // ne pas deviner. Glyphes du style plein : graisse 900.
   &::after {
-    content: '\e99e'; // pi-sort-alt
-    font-family: primeicons, sans-serif;
+    content: '\f0dc'; // fa-sort
+    font-family: 'Font Awesome 7 Free', sans-serif;
+    font-weight: 900;
     margin-left: 0.35rem;
     font-size: 0.75rem;
     opacity: 0.4;
@@ -145,12 +147,12 @@
   }
 
   &--asc::after {
-    content: '\e9a2'; // pi-sort-amount-up-alt
+    content: '\f885'; // fa-arrow-up-short-wide
     opacity: 1;
   }
 
   &--desc::after {
-    content: '\e9a0'; // pi-sort-amount-down
+    content: '\f160'; // fa-arrow-down-wide-short
     opacity: 1;
   }
 }

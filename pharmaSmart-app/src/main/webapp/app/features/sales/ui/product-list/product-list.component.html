@@ -10,7 +10,7 @@
   <div class="pharma-table-header-compact">
     <!-- Recherche produit -->
     <div class="pharma-filter-search">
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input
           #filterInput
           (input)="onFilterChange($event)"
@@ -44,7 +44,7 @@
         <!-- Badge Remise Info + boutons modifier/supprimer (quand remise appliquée) -->
         @if (currentRemise()) {
           <div class="pharma-remise-info">
-            <i class="pi pi-percentage"></i>
+            <i class="fa-solid fa-percent"></i>
             <span class="remise-label">Remise:</span>
             <strong class="remise-value">{{ getRemiseTaux() }}</strong>
 
@@ -65,7 +65,7 @@
                 [text]="true"
                 ariaLabel="Modifier la remise"
                 container="body"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 placement="bottom"
                 popoverClass="remise-popover"
                 severity="info"
@@ -78,7 +78,7 @@
               [rounded]="true"
               [text]="true"
               ariaLabel="Supprimer la remise"
-              icon="pi pi-times"
+              icon="fa-solid fa-xmark"
               ngbTooltip="Supprimer la remise"
               triggers="hover"
               severity="danger"
@@ -104,7 +104,7 @@
               [ngbPopover]="remisePopoverContent"
               [outlined]="true"
               container="body"
-              icon="pi pi-percentage"
+              icon="fa-solid fa-percent"
               label="Remise"
               [raccourci]="toucheRemise()"
               [raccourciEnCoin]="true"
@@ -120,7 +120,7 @@
         <ng-template #remisePopoverContent>
           <div class="remise-popover-content">
             <div class="remise-popover-header">
-              <i class="pi pi-percentage"></i>
+              <i class="fa-solid fa-percent"></i>
               <span>{{ isEditMode() ? 'Modifier la remise' : 'Choisir une remise' }}</span>
             </div>
             <div aria-label="Remises disponibles" class="remise-popover-list" role="listbox">
@@ -133,7 +133,7 @@
                   tabindex="0"
                 >
                   <div class="remise-item-icon">
-                    <i class="pi pi-tag"></i>
+                    <i class="fa-solid fa-tag"></i>
                   </div>
                   <div class="remise-item-content">
                     <span class="remise-item-name">{{ remise.valeur }}</span>
@@ -183,7 +183,7 @@
             container="body"
             (click)="$event.stopPropagation()"
           >
-            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
           </button>
         </th>
         <th style="width: 130px; text-align: right">PU</th>
@@ -201,7 +201,7 @@
               container="body"
               (click)="$event.stopPropagation()"
             >
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             </button>
           </th>
         }
@@ -257,7 +257,7 @@
           @if (line.lots?.length) {
             @let lots = lotsParLigne().get(line.id)!;
             <div [ngbTooltip]="lots.infobulle" class="lots-ligne" container="body" placement="bottom-start">
-              <i class="pi pi-tags"></i>
+              <i class="fa-solid fa-tags"></i>
               @for (lot of lots.visibles; track lot.numLot) {
                 <span [class.lot-perime]="lot.urgence === 'perime'" [class.lot-proche]="lot.urgence === 'proche'">
                   {{ lot.numLot }}
@@ -405,7 +405,7 @@
             <span class="pharma-total-barre">{{ line.salesAmount | number }}</span>
             <span class="pharma-total">{{ line.salesAmount - line.discountAmount | number }}</span>
             <span [ngbTooltip]="'Promotion appliquée automatiquement : - ' + (line.discountAmount | number)" class="promo-ligne">
-              <i aria-hidden="true" class="pi pi-tag"></i>{{ line.promotionLibelle }}
+              <i aria-hidden="true" class="fa-solid fa-tag"></i>{{ line.promotionLibelle }}
             </span>
           } @else {
             <span class="pharma-total">{{ line.salesAmount | number }}</span>
@@ -434,7 +434,7 @@
               [text]="true"
               ariaLabel="Supprimer"
               buttonClass="btn-action"
-              icon="pi pi-trash"
+              icon="fa-solid fa-trash"
               ngbTooltip="Supprimer (Suppr)"
               triggers="hover"
               severity="danger"
@@ -448,7 +448,7 @@
                 [text]="true"
                 ariaLabel="Autres actions sur la ligne"
                 buttonClass="btn-action"
-                icon="pi pi-ellipsis-v"
+                icon="fa-solid fa-ellipsis-vertical"
                 ngbDropdownToggle
                 ngbTooltip="Autres actions"
                 triggers="hover"
@@ -456,21 +456,21 @@
               />
               <div ngbDropdownMenu>
                 <button (click)="ouvrirDetailPrix(line.id)" ngbDropdownItem type="button">
-                  <i class="pi pi-eye me-2"></i>Détail du prix <kbd class="ms-2">Espace</kbd>
+                  <i class="fa-solid fa-eye me-2"></i>Détail du prix <kbd class="ms-2">Espace</kbd>
                 </button>
                 @if (nonRembourseDisponible()) {
                   <button (click)="ajouterPrixNegocie(line)" ngbDropdownItem type="button">
-                    <i class="pi pi-tag me-2"></i>Ajouter un prix négocié
+                    <i class="fa-solid fa-tag me-2"></i>Ajouter un prix négocié
                   </button>
                   <button (click)="basculerNonRembourse(line, !line.nonRembourse)" ngbDropdownItem type="button">
-                    <i class="pi pi-ban me-2"></i>{{ line.nonRembourse ? 'Rembourser à nouveau' : 'Exclure du remboursement' }}
+                    <i class="fa-solid fa-ban me-2"></i>{{ line.nonRembourse ? 'Rembourser à nouveau' : 'Exclure du remboursement' }}
                   </button>
                 }
                 <button (click)="ajouterUneUnite(line)" ngbDropdownItem type="button">
-                  <i class="pi pi-plus-circle me-2"></i>Ajouter une unité <kbd class="ms-2">Ctrl+D</kbd>
+                  <i class="fa-solid fa-circle-plus me-2"></i>Ajouter une unité <kbd class="ms-2">Ctrl+D</kbd>
                 </button>
                 <button (click)="equivalentsDemandes.emit(line)" ngbDropdownItem type="button">
-                  <i class="pi pi-sync me-2"></i>Équivalents…
+                  <i class="fa-solid fa-arrows-rotate me-2"></i>Équivalents…
                 </button>
               </div>
             </div>
@@ -481,7 +481,7 @@
     <ng-template #emptymessage>
       <tr>
         <td [attr.colspan]="nombreColonnes()" class="text-center text-muted p-4">
-          <i class="pi pi-shopping-cart" style="font-size: 2rem"></i>
+          <i class="fa-solid fa-cart-shopping" style="font-size: 2rem"></i>
           <p class="mt-2">Aucun produit dans la vente</p>
         </td>
       </tr>
@@ -490,7 +490,7 @@
       @if (salesLines().length > 0) {
         <tr class="pharma-table-footer">
           <td class="pharma-footer-label" colspan="3" style="text-align: left">
-            <i class="pi pi-calculator"></i>
+            <i class="fa-solid fa-calculator"></i>
             <span>TOTAUX</span>
           </td>
           <td class="text-center">

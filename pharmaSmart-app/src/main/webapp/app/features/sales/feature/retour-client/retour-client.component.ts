@@ -67,9 +67,9 @@ export class RetourClientComponent implements OnInit {
   ];
 
   protected readonly modeReglementOptions: { label: string; value: ModeReglementRetour; icon: string }[] = [
-    { label: 'Remboursement espèces', value: 'REMBOURSEMENT_ESPECES', icon: 'pi pi-money-bill' },
-    { label: 'Remboursement CB', value: 'REMBOURSEMENT_CB', icon: 'pi pi-credit-card' },
-    { label: 'Avoir client', value: 'AVOIR_CLIENT', icon: 'pi pi-ticket' },
+    { label: 'Remboursement espèces', value: 'REMBOURSEMENT_ESPECES', icon: 'fa-solid fa-money-bill' },
+    { label: 'Remboursement CB', value: 'REMBOURSEMENT_CB', icon: 'fa-solid fa-credit-card' },
+    { label: 'Avoir client', value: 'AVOIR_CLIENT', icon: 'fa-solid fa-ticket' },
   ];
 
   ngOnInit(): void {
@@ -120,7 +120,7 @@ export class RetourClientComponent implements OnInit {
   }
 
   protected modeIconOf(mode?: string): string {
-    return this.modeReglementOptions.find(o => o.value === mode)?.icon ?? 'pi pi-undo';
+    return this.modeReglementOptions.find(o => o.value === mode)?.icon ?? 'fa-solid fa-arrow-rotate-left';
   }
 
   private todayNgb(): NgbDateStruct {

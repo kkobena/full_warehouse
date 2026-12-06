@@ -7,7 +7,7 @@
         <div class="pharma-card-modern">
           <div class="pharma-card-header">
             <div class="pharma-card-icon bg-success">
-              <i class="pi pi-wallet"></i>
+              <i class="fa-solid fa-wallet"></i>
             </div>
             <div class="pharma-card-title-section">
               <h3 class="pharma-card-title">Ouverture de caisse</h3>
@@ -19,7 +19,7 @@
             <form (ngSubmit)="openCashRegister()" [formGroup]="editForm">
               <div class="pharma-form-group">
                 <label class="pharma-label" for="cashFundAmount">
-                  <i class="pi pi-money-bill"></i>
+                  <i class="fa-solid fa-money-bill"></i>
                   Fonds de caisse (<span appDevise></span>)
                 </label>
                 <input
@@ -34,7 +34,7 @@
                 />
                 @if (editForm.get('cashFundAmount')?.invalid && editForm.get( 'cashFundAmount')?.touched) {
                 <small class="pharma-error-text">
-                  <i class="pi pi-exclamation-circle"></i>
+                  <i class="fa-solid fa-circle-exclamation"></i>
                   Veuillez saisir un montant valide
                 </small>
                 }
@@ -46,7 +46,7 @@
                   [loading]="isSaving()"
                   [raised]="true"
                   class="w-full"
-                  icon="pi pi-check-circle"
+                  icon="fa-solid fa-circle-check"
                   label="Ouvrir la caisse"
                   severity="success"
                   type="submit"
@@ -63,7 +63,7 @@
         <div class="pharma-card-modern">
           <div class="pharma-card-header">
             <div class="pharma-card-icon bg-primary">
-              <i class="pi pi-wallet"></i>
+              <i class="fa-solid fa-wallet"></i>
             </div>
             <div class="pharma-card-title-section">
               <h3 class="pharma-card-title">Ma caisse en cours</h3>
@@ -77,7 +77,7 @@
               <!-- Cash Fund -->
               <div class="pharma-info-item">
                 <div class="pharma-info-icon bg-primary-light">
-                  <i class="pi pi-money-bill text-primary"></i>
+                  <i class="fa-solid fa-money-bill text-primary"></i>
                 </div>
                 <div class="pharma-info-content">
                   <span class="pharma-info-label">Fonds de caisse</span>
@@ -88,7 +88,7 @@
               <!-- Opening Date -->
               <div class="pharma-info-item">
                 <div class="pharma-info-icon bg-success-light">
-                  <i class="pi pi-calendar text-success"></i>
+                  <i class="fa-solid fa-calendar text-success"></i>
                 </div>
                 <div class="pharma-info-content">
                   <span class="pharma-info-label">Date d'ouverture</span>
@@ -108,23 +108,23 @@
                 >
                   <i
                     [ngClass]="{
-                         'pi-clock text-warning': cashRegisters()[0].statut === OPEN || cashRegisters()[0].statut === PENDING,
-                         'pi-lock text-secondary': cashRegisters()[0].statut === CLOSED,
-                         'pi-check-circle text-info': cashRegisters()[0].statut === VALIDATED
+                         'fa-clock text-warning': cashRegisters()[0].statut === OPEN || cashRegisters()[0].statut === PENDING,
+                         'fa-lock text-secondary': cashRegisters()[0].statut === CLOSED,
+                         'fa-circle-check text-info': cashRegisters()[0].statut === VALIDATED
                        }"
-                    class="pi"
+                    class="fa-solid"
                   ></i>
                 </div>
                 <div class="pharma-info-content">
                   <span class="pharma-info-label">Statut de la caisse</span>
                   @if (cashRegisters()[0].statut === OPEN) {
-                  <app-badge icon="pi pi-clock" label="En cours" severity="warn" />
+                  <app-badge icon="fa-solid fa-clock" label="En cours" severity="warn" />
                   } @else if (cashRegisters()[0].statut === CLOSED) {
-                  <app-badge icon="pi pi-lock" label="Fermée" severity="secondary" />
+                  <app-badge icon="fa-solid fa-lock" label="Fermée" severity="secondary" />
                   } @else if (cashRegisters()[0].statut === PENDING) {
-                  <app-badge icon="pi pi-hourglass" label="En attente" severity="warn" />
+                  <app-badge icon="fa-solid fa-hourglass" label="En attente" severity="warn" />
                   } @else if (cashRegisters()[0].statut === VALIDATED) {
-                  <app-badge icon="pi pi-check-circle" label="Validée" severity="success" />
+                  <app-badge icon="fa-solid fa-circle-check" label="Validée" severity="success" />
                   }
                 </div>
               </div>
@@ -133,19 +133,19 @@
 
           <div class="pharma-card-footer">
             <div class="pharma-button-group-flex">
-              <app-button (clicked)="previousState()" [outlined]="true" icon="pi pi-arrow-left" label="Retour" severity="secondary" />
+              <app-button (clicked)="previousState()" [outlined]="true" icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" />
               <app-button
                 (clicked)="onOpenCashRegister()"
                 [hidden]="hasOpingCashRegister()"
                 [raised]="true"
-                icon="pi pi-plus-circle"
+                icon="fa-solid fa-circle-plus"
                 label="Nouvelle caisse"
                 severity="info"
               />
               <app-button
                 [raised]="true"
                 [routerLink]="['/my-cash-register', cashRegisters()[0].id, 'billetage']"
-                icon="pi pi-wallet"
+                icon="fa-solid fa-wallet"
                 label="Fermer la caisse"
                 severity="primary"
               />
@@ -160,7 +160,7 @@
         <div class="pharma-card-modern">
           <div class="pharma-card-header">
             <div class="pharma-card-icon bg-primary">
-              <i class="pi pi-wallet"></i>
+              <i class="fa-solid fa-wallet"></i>
             </div>
             <div class="pharma-card-title-section">
               <h3 class="pharma-card-title">Mes caisses en cours</h3>
@@ -182,15 +182,15 @@
                 <ng-template #header>
                   <tr class="pharma-table-head">
                     <th>
-                      <i class="pi pi-calendar mr-2"></i>
+                      <i class="fa-solid fa-calendar mr-2"></i>
                       Date d'ouverture
                     </th>
                     <th class="text-end">
-                      <i class="pi pi-money-bill mr-2"></i>
+                      <i class="fa-solid fa-money-bill mr-2"></i>
                       Fonds de caisse
                     </th>
                     <th class="text-center">
-                      <i class="pi pi-info-circle mr-2"></i>
+                      <i class="fa-solid fa-circle-info mr-2"></i>
                       Statut
                     </th>
                     <th class="text-center" style="width: 150px">Actions</th>
@@ -201,7 +201,7 @@
                   <tr>
                     <td>
                       <div class="pharma-date-display">
-                        <i class="pi pi-calendar text-primary"></i>
+                        <i class="fa-solid fa-calendar text-primary"></i>
                         {{ cashRegister.created | date: 'dd/MM/yyyy HH:mm' }}
                       </div>
                     </td>
@@ -210,13 +210,13 @@
                     </td>
                     <td class="text-center">
                       @if (cashRegister.statut === 'OPEN' || cashRegister.statut === 'En cours') {
-                      <app-badge icon="pi pi-clock" label="En cours" severity="success" />
+                      <app-badge icon="fa-solid fa-clock" label="En cours" severity="success" />
                       } @else if (cashRegister.statut === 'CLOSED' || cashRegister.statut === 'Fermée') {
-                      <app-badge icon="pi pi-lock" label="Fermée" severity="secondary" />
+                      <app-badge icon="fa-solid fa-lock" label="Fermée" severity="secondary" />
                       } @else if (cashRegister.statut === 'PENDING' || cashRegister.statut === 'En attente') {
-                      <app-badge icon="pi pi-hourglass" label="En attente" severity="warn" />
+                      <app-badge icon="fa-solid fa-hourglass" label="En attente" severity="warn" />
                       } @else {
-                      <app-badge icon="pi pi-check-circle" label="Validée" severity="info" />
+                      <app-badge icon="fa-solid fa-circle-check" label="Validée" severity="info" />
                       }
                     </td>
                     <td class="text-center">
@@ -225,7 +225,7 @@
                       <app-button
                         [raised]="true"
                         [routerLink]="['/my-cash-register', cashRegister.id, 'billetage']"
-                        icon="pi pi-wallet"
+                        icon="fa-solid fa-wallet"
                         label="Fermer"
                         severity="secondary"
                         size="small"
@@ -239,7 +239,7 @@
                   <tr>
                     <td class="pharma-empty-message" colspan="4">
                       <div class="pharma-empty-content">
-                        <i class="pi pi-inbox"></i>
+                        <i class="fa-solid fa-inbox"></i>
                         <p>Aucune caisse trouvée</p>
                         <small>Ouvrez une nouvelle caisse pour commencer</small>
                       </div>

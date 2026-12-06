@@ -14,13 +14,13 @@ import { errorMessage } from '../../data-access/error-message';
   imports: [ButtonComponent, BadgeComponent],
   template: `
     <div class="modal-header">
-      <h2 class="modal-title fs-5"><i class="pi pi-folder-open me-2" aria-hidden="true"></i>Ouvrir un tableau de bord</h2>
+      <h2 class="modal-title fs-5"><i class="fa-solid fa-folder-open me-2" aria-hidden="true"></i>Ouvrir un tableau de bord</h2>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="activeModal.dismiss()"></button>
     </div>
 
     <div class="modal-body">
       @if (loading()) {
-        <p class="text-center text-body-secondary py-4"><i class="pi pi-spin pi-spinner me-2" aria-hidden="true"></i>Chargement…</p>
+        <p class="text-center text-body-secondary py-4"><i class="fa-solid fa-spin fa-spinner me-2" aria-hidden="true"></i>Chargement…</p>
       } @else {
         <ul class="list-group">
           @for (layout of layouts(); track layout.id) {
@@ -41,10 +41,16 @@ import { errorMessage } from '../../data-access/error-message';
                   }
                 </div>
               </div>
-              <app-button icon="pi pi-folder-open" label="Ouvrir" size="small" [outlined]="true" (clicked)="activeModal.close(layout)" />
+              <app-button
+                icon="fa-solid fa-folder-open"
+                label="Ouvrir"
+                size="small"
+                [outlined]="true"
+                (clicked)="activeModal.close(layout)"
+              />
               @if (isMine(layout)) {
                 <app-button
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   size="small"
                   severity="danger"
                   [outlined]="true"

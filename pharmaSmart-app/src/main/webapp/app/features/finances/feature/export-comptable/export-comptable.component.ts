@@ -34,9 +34,9 @@ export class ExportComptableComponent {
   includeTva = true;
 
   formatOptions: FormatOption[] = [
-    { label: 'Excel', value: 'excel', icon: 'pi pi-file-excel' },
-    { label: 'CSV SYSCOHADA', value: 'csv', icon: 'pi pi-file' },
-    { label: 'PDF récapitulatif', value: 'pdf', icon: 'pi pi-file-pdf' },
+    { label: 'Excel', value: 'excel', icon: 'fa-solid fa-file-excel' },
+    { label: 'CSV SYSCOHADA', value: 'csv', icon: 'fa-solid fa-file' },
+    { label: 'PDF récapitulatif', value: 'pdf', icon: 'fa-solid fa-file-pdf' },
   ];
 
   private readonly api = inject(ExportComptableApiService);

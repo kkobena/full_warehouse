@@ -4,7 +4,7 @@
     <div class="toolbar-content">
       <label>
         <!-- Seller Filter -->
-        <i class="pi pi-user"></i>
+        <i class="fa-solid fa-user"></i>
         <span>Vendeurs</span>
       </label>
       <app-select
@@ -21,7 +21,7 @@
 
       <!-- Search -->
       <div class="search-group flex-grow-1">
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input
             (keyup)="onSearch($event)"
             class="form-control w-100"
@@ -38,7 +38,7 @@
           [rounded]="true"
           [severity]="'secondary'"
           [text]="true"
-          icon="pi pi-refresh"
+          icon="fa-solid fa-arrows-rotate"
           ariaLabel="Actualiser"
           ngbTooltip="Actualiser"
           placement="left"
@@ -53,12 +53,12 @@
   <!-- Summary Bar -->
   <div class="summary-bar">
     <div class="summary-item">
-      <i class="pi pi-shopping-cart"></i>
+      <i class="fa-solid fa-cart-shopping"></i>
       <span class="summary-label">Nombre de ventes :</span>
       <span class="summary-value">{{ totalCount() }}</span>
     </div>
     <div class="summary-item">
-      <i class="pi pi-money-bill"></i>
+      <i class="fa-solid fa-money-bill"></i>
       <span class="summary-label">Montant total :</span>
       <span class="summary-value total-amount">{{ totalAmount() | devise }}</span>
     </div>
@@ -94,7 +94,7 @@
           <td>
             <app-button
               [appRowToggler]="sale"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [ariaLabel]="expanded ? 'Replier le détail' : 'Déplier le détail'"
               [rounded]="true"
               [text]="true"
@@ -133,7 +133,7 @@
                 (clicked)="onResumeSale(sale)"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-play"
+                icon="fa-solid fa-play"
                 ariaLabel="Reprendre la vente"
                 ngbTooltip="Reprendre la vente"
                 severity="success"
@@ -150,7 +150,7 @@
           <td colspan="9">
             <div class="products-detail-card">
               <div class="card-header">
-                <i class="pi pi-list me-2"></i>
+                <i class="fa-solid fa-list me-2"></i>
                 <span>Produits de la vente</span>
               </div>
               <div class="card-body">
@@ -209,7 +209,7 @@
         <tr>
           <td class="text-center empty-message" colspan="9">
             <div class="empty-state">
-              <i class="pi pi-inbox empty-icon"></i>
+              <i class="fa-solid fa-inbox empty-icon"></i>
               <p class="empty-text">Aucune vente en attente</p>
               <p class="empty-subtext">Les ventes mises en attente apparaîtront ici</p>
             </div>
@@ -221,7 +221,7 @@
 
   <!-- Help Text -->
   <div class="help-text">
-    <i class="pi pi-info-circle"></i>
+    <i class="fa-solid fa-circle-info"></i>
     <span>Double-cliquez sur une ligne pour reprendre la vente</span>
   </div>
 </div>

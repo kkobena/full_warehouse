@@ -38,7 +38,7 @@
 
 <ng-template #groupHeader let-grp>
   <div class="fournisseur-group-header" [class.fournisseur-group-header--standalone]="!grp.hasChildren">
-    <i [class]="grp.hasChildren ? 'pi pi-sitemap' : 'pi pi-building'"></i>
+    <i [class]="grp.hasChildren ? 'fa-solid fa-sitemap' : 'fa-solid fa-building'"></i>
     <span>{{ grp.label }}</span>
   </div>
 </ng-template>

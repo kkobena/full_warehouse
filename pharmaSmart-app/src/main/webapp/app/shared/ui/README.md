@@ -21,36 +21,36 @@ Les severities PrimeNG absentes de Bootstrap (`help`, `contrast`) sont ajoutées
 
 ## Mémo de substitution
 
-| PrimeNG                                                               | Design System                                                          | Notes                                                                                                                                                                                           |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<p-button label="X" (onClick)="f()">`                                | `<app-button label="X" (clicked)="f()">`                               | l'event est renommé `clicked`                                                                                                                                                                   |
-| `<p-tag value="X" severity="s">`                                      | `<app-badge label="X" severity="s">`                                   |                                                                                                                                                                                                 |
-| `<p-badge value="X">`                                                 | `<app-badge label="X">`                                                |                                                                                                                                                                                                 |
-| `<p-chip label="X" [removable]="true">`                               | `<app-badge label="X" [rounded]="true" [dismissible]="true">`          |                                                                                                                                                                                                 |
-| `<p-checkbox [(ngModel)]="v">`                                        | `<app-checkbox [(ngModel)]="v">`                                       |                                                                                                                                                                                                 |
-| `<p-radiobutton name="g" [value]="v">`                                | `<app-radio name="g" [value]="v">`                                     | `name` est requis                                                                                                                                                                               |
-| `<p-toggleswitch [(ngModel)]="v">`                                    | `<app-switch [(ngModel)]="v">`                                         |                                                                                                                                                                                                 |
-| `<input pInputText>`                                                  | `<app-input>`                                                          |                                                                                                                                                                                                 |
-| `<p-inputnumber [(ngModel)]="v">`                                     | `<app-input-number [(ngModel)]="v">`                                   | formatage FR                                                                                                                                                                                    |
-| `<p-password [(ngModel)]="v">`                                        | `<app-password [(ngModel)]="v">`                                       |                                                                                                                                                                                                 |
-| `<p-skeleton width="4rem">`                                           | `<app-skeleton width="4rem">`                                          |                                                                                                                                                                                                 |
-| `<p-select>` (sans recherche)                                         | `<app-select>`                                                         | wrappe `ng-select` en `[searchable]="false"`. Un `<select>` natif a été essayé puis abandonné : ses `<option>` sont dessinées par l'OS, surbrillance système impossible à aligner sur la charte |
-| `<p-select>` (recherche, lazy, ≥ 20 options)                          | `<app-select-search>`                                                  | wrappe `ng-select`                                                                                                                                                                              |
-| `<p-autocomplete>`                                                    | `<app-select-search>`                                                  | idem                                                                                                                                                                                            |
-| `<p-multiselect>`                                                     | `<app-multi-select>`                                                   | idem, en multiple                                                                                                                                                                               |
-| `<p-splitbutton [model]="items">`                                     | `<app-split-button [items]="items">`                                   | `NgbDropdown` + `.btn-group`                                                                                                                                                                    |
-| `<p-selectbutton>`                                                    | `<app-pill-selector [items]="opts">`                                   | style `.dashboard-periode-selector` du tableau de bord                                                                                                                                          |
-| onglets de section sous un en-tête (`.su-source-tabs-bar`, `.su-tab`) | `<app-subtab-bar [tabs]="onglets()" [active]="id" (activeChange)="…">` | `role="tablist"`, flèches / Début / Fin, pastilles de comptage thémées ; suit le thème de couleur                                                                                               |
-| `<p-fileupload>`                                                      | `<app-file-upload>`                                                    | choix des fichiers uniquement, l'envoi reste à l'appelant                                                                                                                                       |
-| `<p-table>`                                                           | `<app-data-table>`                                                     | + `[appSortableHeader]`, `[appSelectableRow]`, `[appRowToggler]`                                                                                                                                |
-| `pKeyFilter="alphanum"`                                               | `appKeyFilter="alphanum"`                                              | presets `alpha` / `alphanum` / `int` / `pint`, ou une `RegExp`                                                                                                                                  |
-| `<p-toast />`                                                         | **rien** — supprimer la balise                                         | un `<app-toast-host />` unique est monté dans le layout racine                                                                                                                                  |
-| `MessageService` (injection directe)                                  | `NotificationService`                                                  | API `success` / `info` / `warning` / `error`                                                                                                                                                    |
-| `<p-floatlabel>`                                                      | `<app-float-label label="X" [inputId]="'id'">`                         | le champ projeté doit porter le même `id` **et** un `placeholder`                                                                                                                               |
-| `<p-iconfield><p-inputicon>`                                          | `<app-icon-field icon="pi pi-search" [overlay]="true">`                | `overlay` superpose l'icône au champ comme le faisait PrimeNG ; sans lui, elle occupe une case `.input-group` à côté                                                                            |
-| `<p-card>`                                                            | `<div class="card data-card">`                                         | pas de composant : Bootstrap natif suffit                                                                                                                                                       |
-| `<p-divider>`                                                         | `<hr class="my-3">`                                                    | idem                                                                                                                                                                                            |
-| `<p-toolbar>`                                                         | `<div class="btn-toolbar">`                                            | idem                                                                                                                                                                                            |
+| PrimeNG                                                               | Design System                                                           | Notes                                                                                                                                                                                           |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<p-button label="X" (onClick)="f()">`                                | `<app-button label="X" (clicked)="f()">`                                | l'event est renommé `clicked`                                                                                                                                                                   |
+| `<p-tag value="X" severity="s">`                                      | `<app-badge label="X" severity="s">`                                    |                                                                                                                                                                                                 |
+| `<p-badge value="X">`                                                 | `<app-badge label="X">`                                                 |                                                                                                                                                                                                 |
+| `<p-chip label="X" [removable]="true">`                               | `<app-badge label="X" [rounded]="true" [dismissible]="true">`           |                                                                                                                                                                                                 |
+| `<p-checkbox [(ngModel)]="v">`                                        | `<app-checkbox [(ngModel)]="v">`                                        |                                                                                                                                                                                                 |
+| `<p-radiobutton name="g" [value]="v">`                                | `<app-radio name="g" [value]="v">`                                      | `name` est requis                                                                                                                                                                               |
+| `<p-toggleswitch [(ngModel)]="v">`                                    | `<app-switch [(ngModel)]="v">`                                          |                                                                                                                                                                                                 |
+| `<input pInputText>`                                                  | `<app-input>`                                                           |                                                                                                                                                                                                 |
+| `<p-inputnumber [(ngModel)]="v">`                                     | `<app-input-number [(ngModel)]="v">`                                    | formatage FR                                                                                                                                                                                    |
+| `<p-password [(ngModel)]="v">`                                        | `<app-password [(ngModel)]="v">`                                        |                                                                                                                                                                                                 |
+| `<p-skeleton width="4rem">`                                           | `<app-skeleton width="4rem">`                                           |                                                                                                                                                                                                 |
+| `<p-select>` (sans recherche)                                         | `<app-select>`                                                          | wrappe `ng-select` en `[searchable]="false"`. Un `<select>` natif a été essayé puis abandonné : ses `<option>` sont dessinées par l'OS, surbrillance système impossible à aligner sur la charte |
+| `<p-select>` (recherche, lazy, ≥ 20 options)                          | `<app-select-search>`                                                   | wrappe `ng-select`                                                                                                                                                                              |
+| `<p-autocomplete>`                                                    | `<app-select-search>`                                                   | idem                                                                                                                                                                                            |
+| `<p-multiselect>`                                                     | `<app-multi-select>`                                                    | idem, en multiple                                                                                                                                                                               |
+| `<p-splitbutton [model]="items">`                                     | `<app-split-button [items]="items">`                                    | `NgbDropdown` + `.btn-group`                                                                                                                                                                    |
+| `<p-selectbutton>`                                                    | `<app-pill-selector [items]="opts">`                                    | style `.dashboard-periode-selector` du tableau de bord                                                                                                                                          |
+| onglets de section sous un en-tête (`.su-source-tabs-bar`, `.su-tab`) | `<app-subtab-bar [tabs]="onglets()" [active]="id" (activeChange)="…">`  | `role="tablist"`, flèches / Début / Fin, pastilles de comptage thémées ; suit le thème de couleur                                                                                               |
+| `<p-fileupload>`                                                      | `<app-file-upload>`                                                     | choix des fichiers uniquement, l'envoi reste à l'appelant                                                                                                                                       |
+| `<p-table>`                                                           | `<app-data-table>`                                                      | + `[appSortableHeader]`, `[appSelectableRow]`, `[appRowToggler]`                                                                                                                                |
+| `pKeyFilter="alphanum"`                                               | `appKeyFilter="alphanum"`                                               | presets `alpha` / `alphanum` / `int` / `pint`, ou une `RegExp`                                                                                                                                  |
+| `<p-toast />`                                                         | **rien** — supprimer la balise                                          | un `<app-toast-host />` unique est monté dans le layout racine                                                                                                                                  |
+| `MessageService` (injection directe)                                  | `NotificationService`                                                   | API `success` / `info` / `warning` / `error`                                                                                                                                                    |
+| `<p-floatlabel>`                                                      | `<app-float-label label="X" [inputId]="'id'">`                          | le champ projeté doit porter le même `id` **et** un `placeholder`                                                                                                                               |
+| `<p-iconfield><p-inputicon>`                                          | `<app-icon-field icon="fa-solid fa-magnifying-glass" [overlay]="true">` | `overlay` superpose l'icône au champ comme le faisait PrimeNG ; sans lui, elle occupe une case `.input-group` à côté                                                                            |
+| `<p-card>`                                                            | `<div class="card data-card">`                                          | pas de composant : Bootstrap natif suffit                                                                                                                                                       |
+| `<p-divider>`                                                         | `<hr class="my-3">`                                                     | idem                                                                                                                                                                                            |
+| `<p-toolbar>`                                                         | `<div class="btn-toolbar">`                                             | idem                                                                                                                                                                                            |
 
 **Severities** — le vocabulaire PrimeNG est conservé (`primary`, `secondary`, `success`,
 `info`, `warn`, `danger`, `help`, `contrast`). Noter `warn`, pas `warning` : le composant
@@ -77,15 +77,15 @@ import { ButtonComponent, BadgeComponent, InputComponent } from 'app/shared/ui';
 
 ```html
 <!-- Boutons -->
-<app-button label="Enregistrer" icon="pi pi-save" (clicked)="save()" />
+<app-button label="Enregistrer" icon="fa-solid fa-floppy-disk" (clicked)="save()" />
 <app-button label="Supprimer" severity="danger" [outlined]="true" (clicked)="remove()" />
-<app-button icon="pi pi-trash" [iconOnly]="true" severity="danger" ariaLabel="Supprimer" />
+<app-button icon="fa-solid fa-trash" [iconOnly]="true" severity="danger" ariaLabel="Supprimer" />
 <app-button label="Annuler" severity="secondary" [text]="true" />
 <app-button label="Valider" [loading]="saving()" [disabled]="form.invalid" type="submit" />
 
 <!-- Badges -->
 <app-badge label="Actif" severity="success" />
-<app-badge label="Périmé" severity="danger" icon="pi pi-exclamation-triangle" />
+<app-badge label="Périmé" severity="danger" icon="fa-solid fa-triangle-exclamation" />
 <app-badge label="Filtre : Paracétamol" [rounded]="true" [dismissible]="true" (dismissed)="clear()" />
 
 <!-- Formulaire -->
@@ -98,7 +98,7 @@ import { ButtonComponent, BadgeComponent, InputComponent } from 'app/shared/ui';
 <app-radio name="paiement" [value]="'especes'" label="Espèces" [(ngModel)]="mode" />
 <app-switch label="Alerte de péremption" [(ngModel)]="alerte" />
 
-<app-icon-field icon="pi pi-search" [overlay]="true">
+<app-icon-field icon="fa-solid fa-magnifying-glass" [overlay]="true">
   <input class="form-control" placeholder="Rechercher" [(ngModel)]="recherche" />
 </app-icon-field>
 
@@ -118,8 +118,8 @@ import { ButtonComponent, BadgeComponent, InputComponent } from 'app/shared/ui';
 <!-- Bouton scindé -->
 <app-split-button
   label="Enregistrer"
-  icon="pi pi-save"
-  [items]="[{ label: 'Enregistrer et fermer', icon: 'pi pi-check', command: saveAndClose }]"
+  icon="fa-solid fa-floppy-disk"
+  [items]="[{ label: 'Enregistrer et fermer', icon: 'fa-solid fa-check', command: saveAndClose }]"
   (clicked)="save()"
 />
 
@@ -178,7 +178,7 @@ Base commune à toute carte posée sur un fond. Une seule source, trois points d
 - **Classes** pour le markup brut : `.pharma-surface`, `.pharma-surface--muted`, `.pharma-accent-amber`…
 
 Les teintes sont celles des familles d'icônes (`AppSurfaceAccent`) : une section s'accorde à son
-icône (`pi-wallet` → `amber`, `pi-tag` → `fuchsia`, `pi-chart-line` → `violet`). `raised` pour ce
+icône (`fa-wallet` → `amber`, `fa-tag` → `fuchsia`, `fa-chart-line` → `violet`). `raised` pour ce
 qu'on vient consulter, `muted` pour l'information de référence.
 | `app-card` | ⚠ wrappe encore PrimeNG — à supprimer (Bootstrap natif suffit) |
 | `app-modal` | ⚠ à ajuster (`NgbModal`) |
@@ -252,17 +252,17 @@ qui s'excluent en pratique, écrire `@else if` plutôt que deux blocs séparés.
 n'est contrôlée que pour le nom des boutons.
 
 ```html
-<app-toolbar icon="pi pi-users" title="Clients">
+<app-toolbar icon="fa-solid fa-users" title="Clients">
   <ng-container ngProjectAs="[toolbarActions]">
-    <app-button (clicked)="rechercher()" icon="pi pi-search" label="Rechercher" severity="info" />
+    <app-button (clicked)="rechercher()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" />
     <app-export-button (exporter)="exporter($event)" [formats]="['PDF', 'Excel']" />
-    <app-button (clicked)="creer()" icon="pi pi-plus" label="Nouveau client" />
+    <app-button (clicked)="creer()" icon="fa-solid fa-plus" label="Nouveau client" />
   </ng-container>
 </app-toolbar>
 
 <app-bulk-action-bar [count]="selection().length" label="client sélectionné" labelPlural="clients sélectionnés">
-  <app-button [outlined]="true" icon="pi pi-pause" label="Mettre en veille" severity="secondary" />
-  <app-button [outlined]="true" icon="pi pi-trash" label="Supprimer" severity="danger" />
-  <app-button [text]="true" ariaLabel="Désélectionner tout" icon="pi pi-times" severity="secondary" />
+  <app-button [outlined]="true" icon="fa-solid fa-pause" label="Mettre en veille" severity="secondary" />
+  <app-button [outlined]="true" icon="fa-solid fa-trash" label="Supprimer" severity="danger" />
+  <app-button [text]="true" ariaLabel="Désélectionner tout" icon="fa-solid fa-xmark" severity="secondary" />
 </app-bulk-action-bar>
 ```

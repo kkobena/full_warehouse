@@ -23,7 +23,7 @@ import { FavorisComptoirService } from '../../data-access/services/favoris-compt
         placement="top"
         type="button"
       >
-        <i [class]="estFavori() ? 'pi pi-star-fill' : 'pi pi-star'" aria-hidden="true"></i>
+        <i [class]="estFavori() ? 'fa-solid fa-star' : 'fa-regular fa-star'" aria-hidden="true"></i>
       </button>
     }
   `,

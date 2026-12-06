@@ -17,7 +17,7 @@ import { LicenseService } from 'app/core/license/license.service';
   template: `
     <div class="container py-5" style="max-width: 40rem">
       <div class="text-center mb-4">
-        <i class="pi pi-lock text-muted" style="font-size: 3rem" aria-hidden="true"></i>
+        <i class="fa-solid fa-lock text-muted" style="font-size: 3rem" aria-hidden="true"></i>
         <h2 class="mt-3">Module non souscrit</h2>
         <p class="text-muted mb-0">
           Le module <strong>{{ moduleLabel() }}</strong> n'est pas inclus dans votre abonnement.
@@ -33,12 +33,12 @@ import { LicenseService } from 'app/core/license/license.service';
               <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
                 @for (phone of contacts.phones; track phone) {
                   <li>
-                    <i class="pi pi-phone me-2" aria-hidden="true"></i><a [href]="'tel:' + phone">{{ phone }}</a>
+                    <i class="fa-solid fa-phone me-2" aria-hidden="true"></i><a [href]="'tel:' + phone">{{ phone }}</a>
                   </li>
                 }
                 @for (email of contacts.emails; track email) {
                   <li>
-                    <i class="pi pi-envelope me-2" aria-hidden="true"></i><a [href]="'mailto:' + email">{{ email }}</a>
+                    <i class="fa-solid fa-envelope me-2" aria-hidden="true"></i><a [href]="'mailto:' + email">{{ email }}</a>
                   </li>
                 }
               </ul>

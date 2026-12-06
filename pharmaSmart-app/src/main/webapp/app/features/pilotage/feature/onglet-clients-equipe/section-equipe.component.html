@@ -4,7 +4,7 @@
     <p class="text-danger" role="alert">L'équipe n'a pas pu être chargée.</p>
   }
   @if (equipe.value(); as e) {
-    <app-card header="Par vendeur" icon="pi pi-users">
+    <app-card header="Par vendeur" icon="fa-solid fa-users">
       <p class="section-note">Chaque mesure est comparée à la référence ; la dernière ligne situe l'équipe entière.</p>
       <app-data-table [scrollable]="true" [stripedRows]="true" [value]="e.vendeurs" emptyMessage="Aucune vente sur la période" size="small">
         <ng-template #header>
@@ -50,7 +50,7 @@
     </app-card>
   }
   @if (croise(); as c) {
-    <app-card header="CA par vendeur et par heure" icon="pi pi-clock">
+    <app-card header="CA par vendeur et par heure" icon="fa-solid fa-clock">
       <app-croise-analyse [avecReference]="false" [croise]="c" [indicateur]="indicateurCa()!" entete="Vendeur / Heure" />
     </app-card>
   }

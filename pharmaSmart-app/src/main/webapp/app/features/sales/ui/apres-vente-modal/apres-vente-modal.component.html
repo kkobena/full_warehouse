@@ -1,5 +1,5 @@
 <div appModalDeplacable class="modal-header">
-  <h2 class="modal-title h5 mb-0"><i class="pi pi-replay me-2"></i>Après-vente</h2>
+  <h2 class="modal-title h5 mb-0"><i class="fa-solid fa-rotate-left me-2"></i>Après-vente</h2>
   <button (click)="activeModal.dismiss()" aria-label="Fermer" class="btn-close" type="button"></button>
 </div>
 
@@ -11,7 +11,7 @@
       <div #nav="ngbNav" (activeIdChange)="choisir($event)" [activeId]="onglet()" class="nav pharma-nav-tabs" ngbNav>
         @if (canCloturer()) {
           <ng-container ngbNavItem="avoir">
-            <a class="pharma-nav-tab-link" ngbNavLink><i class="pi pi-wallet"></i><span>Avoir à clôturer</span></a>
+            <a class="pharma-nav-tab-link" ngbNavLink><i class="fa-solid fa-wallet"></i><span>Avoir à clôturer</span></a>
             <ng-template ngbNavContent>
               <form (ngSubmit)="chargerAvoirs()" class="d-flex gap-2 my-3">
                 <input
@@ -24,7 +24,13 @@
                   name="recherche"
                   placeholder="Numéro de vente, client, référence d'avoir…"
                 />
-                <app-button [loading]="chargementAvoirs()" icon="pi pi-search" label="Rechercher" severity="info" type="submit" />
+                <app-button
+                  [loading]="chargementAvoirs()"
+                  icon="fa-solid fa-magnifying-glass"
+                  label="Rechercher"
+                  severity="info"
+                  type="submit"
+                />
               </form>
               @if (erreurAvoirs(); as erreur) {
                 <div class="alert alert-danger py-2">{{ erreur }}</div>
@@ -58,7 +64,7 @@
               } @empty {
                 @if (!chargementAvoirs() && !erreurAvoirs()) {
                   <div class="etat-vide" role="status">
-                    <i aria-hidden="true" class="pi pi-inbox"></i>
+                    <i aria-hidden="true" class="fa-solid fa-inbox"></i>
                     <strong>Aucun avoir ouvert pour cette recherche.</strong>
                     <span>Vérifiez le numéro de vente ou le nom du client.</span>
                   </div>
@@ -70,7 +76,7 @@
 
         @if (canRetour()) {
           <ng-container ngbNavItem="retour">
-            <a class="pharma-nav-tab-link" ngbNavLink><i class="pi pi-replay"></i><span>Retour client</span></a>
+            <a class="pharma-nav-tab-link" ngbNavLink><i class="fa-solid fa-rotate-left"></i><span>Retour client</span></a>
             <ng-template ngbNavContent>
               <form (ngSubmit)="chercherVente()" class="d-flex gap-2 my-3">
                 <input
@@ -85,7 +91,7 @@
                 <app-button
                   [disabled]="!reference().trim()"
                   [loading]="rechercheVente()"
-                  icon="pi pi-search"
+                  icon="fa-solid fa-magnifying-glass"
                   label="Rechercher"
                   severity="info"
                   type="submit"
@@ -93,7 +99,7 @@
               </form>
               @if (venteIntrouvable(); as numero) {
                 <div class="etat-vide" role="status">
-                  <i aria-hidden="true" class="pi pi-search"></i>
+                  <i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
                   <strong>Aucune vente trouvée pour « {{ numero }} ».</strong>
                   <span>Vérifiez le numéro du ticket.</span>
                 </div>
@@ -116,7 +122,7 @@
                       }
                     </div>
                   </div>
-                  <app-button (clicked)="retourner()" icon="pi pi-replay" label="Retourner des produits" severity="success" />
+                  <app-button (clicked)="retourner()" icon="fa-solid fa-rotate-left" label="Retourner des produits" severity="success" />
                 </div>
               }
             </ng-template>

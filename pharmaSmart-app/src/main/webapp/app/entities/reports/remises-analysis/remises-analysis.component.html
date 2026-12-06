@@ -1,6 +1,6 @@
 <!-- Toolbar -->
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-tag" title="Analyse des Remises">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-tag" title="Analyse des Remises">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker (ngModelChange)="fromDate.set(structToDate($event))" [ngModel]="fromStruct()" id="ra-from" label="Du" />
@@ -14,7 +14,7 @@
           (clicked)="load()"
           [loading]="isLoading()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           severity="info"
           size="small"
@@ -27,7 +27,7 @@
   <!-- Loading -->
   @if (isLoading()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-      <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
     </div>
   }
 
@@ -37,7 +37,7 @@
       <app-kpi-item
         [accent]="'danger'"
         [value]="formatCurrency(kpi()?.totalRemise)"
-        icon="pi pi-tag"
+        icon="fa-solid fa-tag"
         iconClass="text-danger"
         label="Montant total remisé"
         info="Remises accordées ligne à ligne sur les ventes clôturées de la période. Le taux moyen rapporte ces remises au prix avant remise, non au CA encaissé."
@@ -52,7 +52,7 @@
       <app-kpi-item
         [accent]="'primary'"
         [value]="formatCurrency(kpi()?.caApresRemise)"
-        icon="pi pi-wallet"
+        icon="fa-solid fa-wallet"
         iconClass="text-primary"
         label="CA après remises"
         info="Montant des lignes de vente, remises déjà déduites. Ajouté aux remises, il redonne le prix au tarif."
@@ -64,7 +64,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="formatNumber(kpi()?.nbVentesAvecRemise)"
-        icon="pi pi-percentage"
+        icon="fa-solid fa-percent"
         iconClass="text-warning"
         label="Ventes avec remise"
         info="Ventes dont au moins une ligne a été remisée. Le pourcentage est leur part dans le total des ventes de la période."
@@ -74,7 +74,7 @@
       </app-kpi-item>
       <app-kpi-item
         [value]="formatNumber(kpi()?.nbVentesTotal)"
-        icon="pi pi-shopping-cart"
+        icon="fa-solid fa-cart-shopping"
         iconClass="text-secondary"
         label="Total ventes"
         info="Ventes clôturées non annulées de la période, remisées ou non."
@@ -90,7 +90,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-chart-bar text-primary"></i>
+              <i class="fa-solid fa-chart-bar text-primary"></i>
               Top 5 produits remisés
             </h5>
           </div>
@@ -107,7 +107,7 @@
         <div class="card data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-list text-danger"></i>
+              <i class="fa-solid fa-list text-danger"></i>
               Top 10 produits par montant remisé
             </h5>
           </div>
@@ -139,7 +139,7 @@
               <tr>
                 <td class="pharma-empty-message" colspan="4">
                   <div class="pharma-empty-content">
-                    <i class="pi pi-inbox" style="font-size: 2rem"></i>
+                    <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
                     <p class="mt-2 mb-0">Aucune remise sur cette période</p>
                   </div>
                 </td>
@@ -154,7 +154,7 @@
   @if (!isLoading() && !kpi()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 200px">
       <div class="pharma-empty-content">
-        <i class="pi pi-inbox" style="font-size: 2.5rem"></i>
+        <i class="fa-solid fa-inbox" style="font-size: 2.5rem"></i>
         <p class="mt-2 mb-0 text-muted">Aucune donnée disponible pour cette période</p>
       </div>
     </div>

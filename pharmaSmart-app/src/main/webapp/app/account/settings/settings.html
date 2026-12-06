@@ -5,13 +5,13 @@
       <!-- Header -->
       <div class="pharma-card-header">
         <div class="pharma-card-icon bg-primary">
-          <i class="pi pi-user"></i>
+          <i class="fa-solid fa-user"></i>
         </div>
         <div class="pharma-card-title-section">
           @if (settingsForm.value.login) {
           <h3 class="pharma-card-title">Profil de l'utilisateur</h3>
           <p class="pharma-card-subtitle">
-            <i class="pi pi-at mr-1"></i>
+            <i class="fa-solid fa-at mr-1"></i>
             <strong>{{ settingsForm.value.login }}</strong>
           </p>
           }
@@ -21,7 +21,7 @@
       <!-- Success Message -->
       @if (success()) {
       <div class="pharma-success-banner">
-        <i class="pi pi-check-circle"></i>
+        <i class="fa-solid fa-circle-check"></i>
         <span>Votre profil a été sauvegardé avec succès !</span>
       </div>
       }
@@ -36,7 +36,7 @@
           <!-- First Name -->
           <div class="pharma-form-group">
             <label class="pharma-label" for="firstName">
-              <i class="pi pi-user"></i>
+              <i class="fa-solid fa-user"></i>
               Prénom
             </label>
             <input
@@ -53,17 +53,17 @@
             <div class="pharma-error-messages">
               @if (settingsForm.get('firstName')?.errors?.required) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre prénom est requis.
               </small>
               } @if (settingsForm.get('firstName')?.errors?.minlength) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre prénom doit comporter au moins un caractère.
               </small>
               } @if (settingsForm.get('firstName')?.errors?.maxlength) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre prénom ne doit pas comporter plus de 50 caractères.
               </small>
               }
@@ -74,7 +74,7 @@
           <!-- Last Name -->
           <div class="pharma-form-group">
             <label class="pharma-label" for="lastName">
-              <i class="pi pi-user"></i>
+              <i class="fa-solid fa-user"></i>
               Nom
             </label>
             <input
@@ -90,17 +90,17 @@
             <div class="pharma-error-messages">
               @if (settingsForm.get('lastName')?.errors?.required) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre nom est requis.
               </small>
               } @if (settingsForm.get('lastName')?.errors?.minlength) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre nom doit comporter au moins un caractère.
               </small>
               } @if (settingsForm.get('lastName')?.errors?.maxlength) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre nom ne doit pas comporter plus de 50 caractères.
               </small>
               }
@@ -111,7 +111,7 @@
           <!-- Email -->
           <div class="pharma-form-group">
             <label class="pharma-label" for="email">
-              <i class="pi pi-envelope"></i>
+              <i class="fa-solid fa-envelope"></i>
               Email
             </label>
             <input
@@ -127,22 +127,22 @@
             <div class="pharma-error-messages">
               @if (settingsForm.get('email')?.errors?.required) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre email est requis.
               </small>
               } @if (settingsForm.get('email')?.errors?.email) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre email n'est pas valide.
               </small>
               } @if (settingsForm.get('email')?.errors?.minlength) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre email doit comporter au moins 5 caractères.
               </small>
               } @if (settingsForm.get('email')?.errors?.maxlength) {
               <small class="pharma-error-text">
-                <i class="pi pi-exclamation-circle"></i>
+                <i class="fa-solid fa-circle-exclamation"></i>
                 Votre email ne doit pas comporter plus de 50 caractères.
               </small>
               }
@@ -154,7 +154,7 @@
           @if (languages && languages.length > 1) {
           <div class="pharma-form-group">
             <label class="pharma-label" for="langKey">
-              <i class="pi pi-globe"></i>
+              <i class="fa-solid fa-globe"></i>
               Langue
             </label>
             <select class="pharma-select-modern" data-cy="langKey" formControlName="langKey" id="langKey" name="langKey">
@@ -174,7 +174,7 @@
               [raised]="true"
               class="w-full"
               data-cy="submit"
-              icon="pi pi-save"
+              icon="fa-solid fa-floppy-disk"
               label="Enregistrer"
               severity="primary"
               type="submit"

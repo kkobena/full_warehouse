@@ -1,8 +1,8 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-sync" title="Pilotage des stocks">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-arrows-rotate" title="Pilotage des stocks">
     <ng-container ngProjectAs="[toolbarFilters]">
       @if (activeTab === 'historique') {
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input
             (keyup.enter)="onSearch()"
             [ngModel]="search()"
@@ -74,14 +74,14 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-button-group">
         @if (activeTab === 'historique') {
-          <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+          <app-button (clicked)="onSearch()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
           <app-export-button (exporter)="exportToPdf()" [formats]="['PDF']" size="small" />
           <app-button
             (clicked)="onResetFilters()"
             [rounded]="true"
             [text]="true"
             ariaLabel="Effacer les filtres"
-            icon="pi pi-filter-slash"
+            icon="fa-solid fa-filter-circle-xmark"
             ngbTooltip="Effacer les filtres"
             placement="left"
             severity="secondary"
@@ -103,7 +103,7 @@
     >
       <ng-container ngbNavItem="historique">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-history"></i>
+          <i class="fa-solid fa-clock-rotate-left"></i>
           <span>Traçabilité</span>
         </a>
         <ng-template ngbNavContent>
@@ -120,7 +120,7 @@
 
       <ng-container ngbNavItem="rayon">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-shopping-cart"></i>
+          <i class="fa-solid fa-cart-shopping"></i>
           <span>Réassort suggéré – Rayon</span>
         </a>
         <ng-template ngbNavContent>
@@ -130,7 +130,7 @@
 
       <ng-container ngbNavItem="reserve">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-warehouse"></i>
+          <i class="fa-solid fa-warehouse"></i>
           <span>Réassort suggéré – Réserve</span>
         </a>
         <ng-template ngbNavContent>
@@ -140,7 +140,7 @@
 
       <ng-container ngbNavItem="manual">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-cog"></i>
+          <i class="fa-solid fa-gear"></i>
           <span>Transfert manuel stock Rayon / Réserve</span>
         </a>
         <ng-template ngbNavContent>

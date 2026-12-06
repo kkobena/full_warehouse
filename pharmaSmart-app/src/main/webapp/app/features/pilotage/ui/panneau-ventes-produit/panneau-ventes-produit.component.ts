@@ -17,7 +17,7 @@ const VENTES_MAX = 100;
   template: `
     <app-offcanvas (visibleChange)="visible.set($event)" [visible]="visible()" width="760px">
       <div appOffcanvasHeader class="panneau-ventes-entete">
-        <i aria-hidden="true" class="pi pi-list"></i>
+        <i aria-hidden="true" class="fa-solid fa-list"></i>
         <div>
           <h2 class="panneau-ventes-titre">{{ produit()?.libelle }}</h2>
           <p class="panneau-ventes-sous-titre">Ventes du {{ formaterDate(du()) }} au {{ formaterDate(au()) }}</p>
@@ -38,7 +38,7 @@ const VENTES_MAX = 100;
 
         @if (tronque()) {
           <p class="panneau-ventes-note" role="status">
-            <i aria-hidden="true" class="pi pi-info-circle"></i>
+            <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
             Seules les {{ ventesMax }} ventes les plus récentes sont listées et résumées ; l'historique complet est dans la fiche du
             produit.
           </p>
@@ -83,7 +83,7 @@ const VENTES_MAX = 100;
       gap: 0.6rem;
       min-width: 0;
 
-      > .pi {
+      > .fa-solid {
         margin-top: 0.3rem;
         color: var(--pharma-chrome-tab);
         font-size: 1.1rem;
@@ -115,7 +115,7 @@ const VENTES_MAX = 100;
       font-size: 0.8rem;
       color: var(--pharma-text-muted);
 
-      .pi {
+      .fa-solid {
         margin-top: 0.15rem;
       }
     }

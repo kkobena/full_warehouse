@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Modern Pharma Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-shopping-cart" title="Journal des ventes">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-cart-shopping" title="Journal des ventes">
     <ng-container ngProjectAs="[toolbarFilters]">
       <app-multi-select
         (ngModelChange)="typeVenteSelected.set($event)"
@@ -81,7 +81,7 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-button-group pharma-hide-mobile">
-        <app-button (clicked)="loadPage()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
+        <app-button (clicked)="loadPage()" [raised]="true" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" />
         <app-export-button (exporter)="exportJournal()" [formats]="['Excel']" [hidden]="true" [loading]="exportLoading()" />
 
         @if (canCreateVente()) {
@@ -89,7 +89,7 @@
             <app-button
               (clicked)="openNewSalesHome()"
               [raised]="true"
-              icon="pi pi-shopping-bag"
+              icon="fa-solid fa-bag-shopping"
               label="Nouvelle vente"
               severity="primary"
             />
@@ -102,7 +102,7 @@
           (clicked)="loadPage()"
           [raised]="true"
           [rounded]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           ariaLabel="Rechercher"
           ngbTooltip="Rechercher"
           placement="top"
@@ -114,7 +114,7 @@
             [raised]="true"
             [rounded]="true"
             [routerLink]="['/sales/comptant', false, 'new']"
-            icon="pi pi-wallet"
+            icon="fa-solid fa-wallet"
             ariaLabel="Vente Comptant"
             ngbTooltip="Vente Comptant"
             placement="top"
@@ -125,7 +125,7 @@
             (clicked)="openNewSalesHome()"
             [raised]="true"
             [rounded]="true"
-            icon="pi pi-shopping-bag"
+            icon="fa-solid fa-bag-shopping"
             ariaLabel="Point de Vente"
             ngbTooltip="Point de Vente"
             placement="top"
@@ -138,12 +138,12 @@
   <app-card>
     <div class="journal-summary-bar">
       <div class="summary-item">
-        <i class="pi pi-list"></i>
+        <i class="fa-solid fa-list"></i>
         <span class="summary-label">Nombre de ventes :</span>
         <span class="summary-value">{{ totalItems() | number }}</span>
       </div>
       <div class="summary-item">
-        <i class="pi pi-wallet"></i>
+        <i class="fa-solid fa-wallet"></i>
         <span class="summary-label">Total CA:</span>
         <span class="summary-value">{{ totalSalesAmount() | number: '1.0-0' }} <span appDevise></span></span>
       </div>
@@ -187,7 +187,7 @@
               <td>
                 <app-button
                   (clicked)="onRowToggle(sale, salesTable)"
-                  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                   [rounded]="true"
                   [text]="true"
                   type="button"
@@ -234,7 +234,7 @@
                     placement="left"
                     type="button"
                   >
-                    <i aria-hidden="true" class="pi pi-ellipsis-v"></i>
+                    <i aria-hidden="true" class="fa-solid fa-ellipsis-vertical"></i>
                   </button>
                   <div ngbDropdownMenu>
                     @for (item of menus().get(sale); track item) {
@@ -261,7 +261,7 @@
                       <div class="activity-card activity-card-primary">
                         <div class="activity-card-header">
                           <div class="activity-card-icon activity-card-icon-small">
-                            <i class="pi pi-info-circle"></i>
+                            <i class="fa-solid fa-circle-info"></i>
                           </div>
                           <div class="activity-card-header-content">
                             <h3 class="activity-card-title">Informations Générales</h3>
@@ -336,7 +336,7 @@
                         <div class="activity-card activity-card-info">
                           <div class="activity-card-header">
                             <div class="activity-card-icon activity-card-icon-small">
-                              <i class="pi pi-shield"></i>
+                              <i class="fa-solid fa-shield"></i>
                             </div>
                             <div class="activity-card-header-content">
                               <h3 class="activity-card-title">Tiers Payants</h3>
@@ -375,7 +375,7 @@
                     <div class="activity-card activity-card-products">
                       <div class="activity-card-header">
                         <div class="activity-card-icon activity-card-icon-small">
-                          <i class="pi pi-list"></i>
+                          <i class="fa-solid fa-list"></i>
                         </div>
                         <div class="activity-card-header-content">
                           <h3 class="activity-card-title">Liste des produits</h3>
@@ -437,7 +437,7 @@
                       <div class="activity-card activity-card-success">
                         <div class="activity-card-header">
                           <div class="activity-card-icon activity-card-icon-small">
-                            <i class="pi pi-wallet"></i>
+                            <i class="fa-solid fa-wallet"></i>
                           </div>
                           <div class="activity-card-header-content">
                             <h3 class="activity-card-title">Paiements</h3>

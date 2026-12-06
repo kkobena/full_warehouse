@@ -122,8 +122,8 @@ export class ProduitEtiquetteModalComponent implements OnInit {
   protected readonly estZpl = computed(() => this.zplPossible() && this.modeImpression() === 'ZPL');
 
   protected readonly modeOptions: AppPillOption[] = [
-    { label: 'PDF (pilote)', value: 'PDF', icon: 'pi pi-file-pdf' },
-    { label: 'ZPL (Zebra, TSC)', value: 'ZPL', icon: 'pi pi-print' },
+    { label: 'PDF (pilote)', value: 'PDF', icon: 'fa-solid fa-file-pdf' },
+    { label: 'ZPL (Zebra, TSC)', value: 'ZPL', icon: 'fa-solid fa-print' },
   ];
 
   protected readonly resolutions = [
@@ -133,10 +133,10 @@ export class ProduitEtiquetteModalComponent implements OnInit {
   ];
 
   protected readonly typeOptions: AppPillOption[] = [
-    { label: 'Standard', value: 'STANDARD', icon: 'pi pi-tag' },
-    { label: 'Lot (DataMatrix)', value: 'LOT', icon: 'pi pi-qrcode' },
-    { label: 'Réglette', value: 'REGLETTE', icon: 'pi pi-bars' },
-    { label: 'Préparation', value: 'PREPARATION', icon: 'pi pi-flask' },
+    { label: 'Standard', value: 'STANDARD', icon: 'fa-solid fa-tag' },
+    { label: 'Lot (DataMatrix)', value: 'LOT', icon: 'fa-solid fa-qrcode' },
+    { label: 'Réglette', value: 'REGLETTE', icon: 'fa-solid fa-bars' },
+    { label: 'Préparation', value: 'PREPARATION', icon: 'fa-solid fa-flask' },
   ];
 
   private readonly activeModal = inject(NgbActiveModal);

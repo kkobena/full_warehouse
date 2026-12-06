@@ -12,7 +12,7 @@
       <div class="payment-modes-card">
         <div class="payment-modes-header">
           <div class="header-content">
-            <i class="pi pi-money-bill"></i>
+            <i class="fa-solid fa-money-bill"></i>
             <h3>Modes de règlement</h3>
             <app-touche touche="F7" />
           </div>
@@ -67,7 +67,7 @@
                           ngbTooltip="Ajouter un mode"
                           type="button"
                         >
-                          <i aria-hidden="true" class="pi pi-plus"></i>
+                          <i aria-hidden="true" class="fa-solid fa-plus"></i>
                         </button>
                         <div class="payment-mode-menu" ngbDropdownMenu>
                           @for (mode of availableModes(); track mode.code) {
@@ -91,7 +91,7 @@
                           ngbTooltip="Changer de mode"
                           type="button"
                         >
-                          <i aria-hidden="true" class="pi pi-sync"></i>
+                          <i aria-hidden="true" class="fa-solid fa-arrows-rotate"></i>
                         </button>
                         <div class="payment-mode-menu" ngbDropdownMenu>
                           @for (mode of availableModes(); track mode.code) {
@@ -110,7 +110,7 @@
                         ngbTooltip="Supprimer"
                         type="button"
                       >
-                        <i aria-hidden="true" class="pi pi-times"></i>
+                        <i aria-hidden="true" class="fa-solid fa-xmark"></i>
                       </button>
                     }
                   </div>
@@ -127,7 +127,7 @@
         <div class="additional-info-card">
           <div class="additional-info-header">
             <div class="header-content">
-              <i class="pi pi-info-circle"></i>
+              <i class="fa-solid fa-circle-info"></i>
               <h3>Informations complémentaires</h3>
             </div>
           </div>

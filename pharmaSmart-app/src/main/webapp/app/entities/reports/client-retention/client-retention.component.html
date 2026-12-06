@@ -1,11 +1,11 @@
 <!-- Toolbar -->
 <div class="pharma-smart-content p-1">
-  <app-toolbar icon="pi pi-heart" title="Rétention Clients"> </app-toolbar>
+  <app-toolbar icon="fa-solid fa-heart" title="Rétention Clients"> </app-toolbar>
 
   <!-- Loading -->
   @if (isLoading()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-      <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
     </div>
   }
 
@@ -15,7 +15,7 @@
       <app-kpi-item
         [accent]="'success'"
         [value]="formatNumber(kpi()?.clientsActifs)"
-        icon="pi pi-check-circle"
+        icon="fa-solid fa-circle-check"
         iconClass="text-success"
         label="Clients actifs"
         info="Clients dont le dernier achat date de 30 jours ou moins. Cet écran regarde tout l'historique du client, sans limite de période."
@@ -26,7 +26,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="formatNumber(kpi()?.clientsARisque)"
-        icon="pi pi-exclamation-triangle"
+        icon="fa-solid fa-triangle-exclamation"
         iconClass="text-warning"
         label="À risque"
         info="Clients dont le dernier achat remonte à 31 à 90 jours : ils s'éloignent sans être perdus."
@@ -37,7 +37,7 @@
       <app-kpi-item
         [accent]="'danger'"
         [value]="formatNumber(kpi()?.clientsPerdus)"
-        icon="pi pi-times-circle"
+        icon="fa-solid fa-circle-xmark"
         iconClass="text-danger"
         label="Perdus"
         info="Clients sans achat depuis plus de 90 jours, quelle que soit leur ancienneté."
@@ -48,7 +48,7 @@
       <app-kpi-item
         [accent]="'primary'"
         [value]="formatNumber(kpi()?.totalClients)"
-        icon="pi pi-users"
+        icon="fa-solid fa-users"
         iconClass="text-primary"
         label="Total clients"
         info="Clients identifiés ayant au moins un achat clôturé. Le CA moyen est la moyenne de leur chiffre d'affaires cumulé depuis toujours, non celui d'une période."
@@ -65,7 +65,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-chart-pie text-primary"></i>
+              <i class="fa-solid fa-chart-pie text-primary"></i>
               Répartition par segment
             </h5>
           </div>
@@ -116,7 +116,7 @@
               <tr>
                 <td class="pharma-empty-message" colspan="6">
                   <div class="pharma-empty-content">
-                    <i class="pi pi-inbox" style="font-size: 2rem"></i>
+                    <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
                     <p class="mt-2 mb-0">Aucun client avec historique d'achat</p>
                   </div>
                 </td>
@@ -131,7 +131,7 @@
   @if (!isLoading() && !kpi()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 200px">
       <div class="pharma-empty-content">
-        <i class="pi pi-inbox" style="font-size: 2.5rem"></i>
+        <i class="fa-solid fa-inbox" style="font-size: 2.5rem"></i>
         <p class="mt-2 mb-0 text-muted">Aucune donnée disponible</p>
       </div>
     </div>

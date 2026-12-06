@@ -10,7 +10,7 @@ import { AppSubtab, SubtabBarComponent } from './subtab-bar.component';
 })
 class Hote {
   readonly onglets = signal<AppSubtab[]>([
-    { id: 'a', label: 'Propositions', icon: 'pi pi-inbox', badge: 3, badgeSeverity: 'primary' },
+    { id: 'a', label: 'Propositions', icon: 'fa-solid fa-inbox', badge: 3, badgeSeverity: 'primary' },
     { id: 'b', label: 'Commandes', badge: 0, badgeSeverity: 'success' },
     { id: 'c', label: 'Réceptions', badge: null },
   ]);

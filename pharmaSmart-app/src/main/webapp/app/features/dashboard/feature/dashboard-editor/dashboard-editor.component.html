@@ -1,11 +1,11 @@
 <div appDashboardViewport class="pharma-smart-content">
-  <app-toolbar [compact]="true" [title]="title()" icon="pi pi-th-large">
+  <app-toolbar [compact]="true" [title]="title()" icon="fa-solid fa-table-cells-large">
     <ng-container ngProjectAs="[toolbarHeaderExtra]">
       @if (store.dirty()) {
         <app-badge label="Non enregistré" severity="warn" />
       }
       @if (facade.isHome()) {
-        <app-badge icon="pi pi-home" label="Mon accueil" severity="success" />
+        <app-badge icon="fa-solid fa-house" label="Mon accueil" severity="success" />
       }
     </ng-container>
 
@@ -18,18 +18,18 @@
         <!-- Toujours visible : ajouter une tuile fait passer en édition, sans clic préalable sur « Modifier » -->
         <app-button
           (clicked)="facade.toggleEditMode()"
-          [icon]="store.editMode() ? 'pi pi-check' : 'pi pi-pencil'"
+          [icon]="store.editMode() ? 'fa-solid fa-check' : 'fa-solid fa-pencil'"
           [label]="store.editMode() ? 'Terminer' : 'Modifier'"
           [outlined]="true"
           severity="secondary"
           size="small"
         />
-        <app-button (clicked)="openPanel()" [outlined]="true" icon="pi pi-plus" label="Ajouter une tuile" size="small" />
+        <app-button (clicked)="openPanel()" [outlined]="true" icon="fa-solid fa-plus" label="Ajouter une tuile" size="small" />
         <app-split-button
           (clicked)="facade.save()"
           [disabled]="store.saving()"
           [items]="saveMenu()"
-          icon="pi pi-save"
+          icon="fa-solid fa-floppy-disk"
           label="Enregistrer"
           menuAriaLabel="Autres options d'enregistrement"
           severity="primary"
@@ -40,7 +40,7 @@
 
     @if (store.editMode() && !store.loading() && store.items().length > 0) {
       <p class="dashboard-hint">
-        <i aria-hidden="true" class="pi pi-info-circle"></i>
+        <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
         Faites glisser une tuile par son en-tête pour la déplacer ou la réordonner, redimensionnez-la par son coin, puis enregistrez.
       </p>
     }
@@ -52,9 +52,9 @@
     } @else {
       @if (store.items().length === 0) {
         <div class="dashboard-empty">
-          <i aria-hidden="true" class="pi pi-th-large"></i>
+          <i aria-hidden="true" class="fa-solid fa-table-cells-large"></i>
           <p class="mb-3">Ce tableau de bord est vide.</p>
-          <app-button (clicked)="openPanel()" icon="pi pi-plus" label="Ajouter une tuile" />
+          <app-button (clicked)="openPanel()" icon="fa-solid fa-plus" label="Ajouter une tuile" />
           @if (templates().length > 0) {
             <p class="mt-4 mb-2 small">… ou partir d'un modèle :</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">

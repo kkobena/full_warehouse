@@ -176,23 +176,23 @@ export class ProduitListComponent {
   protected menuItemsFor(produit: IProduit): MenuEntry[] {
     const hasRealRayon = produit.rayonProduits?.some(rp => rp.codeRayon !== 'SANS') ?? false;
     const isDisabled = produit.status === 'DISABLE';
-    const items: MenuEntry[] = [{ label: 'Voir le détail', icon: 'pi pi-eye', action: 'view' }];
+    const items: MenuEntry[] = [{ label: 'Voir le détail', icon: 'fa-solid fa-eye', action: 'view' }];
 
     if (this.canEdit()) {
-      items.push({ label: 'Éditer', icon: 'pi pi-pencil', action: 'edit', disabled: isDisabled });
+      items.push({ label: 'Éditer', icon: 'fa-solid fa-pencil', action: 'edit', disabled: isDisabled });
     }
 
-    items.push({ label: 'Imprimer étiquette', icon: 'pi pi-tag', action: 'print-label', separatorBefore: true });
+    items.push({ label: 'Imprimer étiquette', icon: 'fa-solid fa-tag', action: 'print-label', separatorBefore: true });
     items.push({
       label: 'Tarifs assurance',
-      icon: 'pi pi-euro',
+      icon: 'fa-solid fa-euro-sign',
       action: 'prix-reference',
       disabled: isDisabled,
       separatorBefore: true,
     });
     items.push({
       label: hasRealRayon ? 'Cloner vers un autre stockage' : 'Assigner un emplacement',
-      icon: hasRealRayon ? 'pi pi-copy' : 'pi pi-map-marker',
+      icon: hasRealRayon ? 'fa-solid fa-copy' : 'fa-solid fa-location-pin',
       action: 'clone-rayon',
       disabled: isDisabled,
       separatorBefore: true,
@@ -201,7 +201,7 @@ export class ProduitListComponent {
     if (this.canEdit()) {
       items.push({
         label: 'Saisir un lot',
-        icon: 'pi pi-tag',
+        icon: 'fa-solid fa-tag',
         action: 'saisir-lots',
         disabled: isDisabled || (produit.totalQuantity ?? 0) <= 0,
         separatorBefore: true,
@@ -210,14 +210,14 @@ export class ProduitListComponent {
       if (produit.deconditionnable) {
         items.push({
           label: 'Configurer le détail',
-          icon: 'pi pi-sliders-h',
+          icon: 'fa-solid fa-sliders',
           action: 'add-detail',
           disabled: isDisabled,
           separatorBefore: true,
         });
         items.push({
           label: 'Déconditionner',
-          icon: 'pi pi-box',
+          icon: 'fa-solid fa-box',
           action: 'decondition',
           disabled: isDisabled || (produit.totalQuantity ?? 0) <= 0 || produit.produits.length === 0,
         });
@@ -225,15 +225,15 @@ export class ProduitListComponent {
 
       items.push(
         isDisabled
-          ? { label: 'Réactiver', icon: 'pi pi-play', action: 'activate', separatorBefore: true }
-          : { label: 'Mettre en veille', icon: 'pi pi-pause', action: 'suspend', separatorBefore: true },
+          ? { label: 'Réactiver', icon: 'fa-solid fa-play', action: 'activate', separatorBefore: true }
+          : { label: 'Mettre en veille', icon: 'fa-solid fa-pause', action: 'suspend', separatorBefore: true },
       );
     }
 
     if (this.canDelete()) {
       items.push({
         label: 'Supprimer',
-        icon: 'pi pi-trash',
+        icon: 'fa-solid fa-trash',
         action: 'delete',
         danger: true,
         // Le garde-fou sur le stock ne concerne que les produits encore actifs : un produit

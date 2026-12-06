@@ -52,16 +52,16 @@
           class="stock-badge"
         >
           <i
-            [class.pi-check-circle]="item.totalQuantity > 5"
-            [class.pi-exclamation-circle]="item.totalQuantity > 0 && item.totalQuantity <= 5"
-            [class.pi-times-circle]="item.totalQuantity <= 0"
-            class="pi"
+            [class.fa-circle-check]="item.totalQuantity > 5"
+            [class.fa-circle-exclamation]="item.totalQuantity > 0 && item.totalQuantity <= 5"
+            [class.fa-circle-xmark]="item.totalQuantity <= 0"
+            class="fa-solid"
           ></i>
           {{ item.totalQuantity | number }}
         </span>
         @if ((item.reserveQuantity || 0) > 0) {
           <span [title]="'Réserve : ' + item.reserveQuantity" class="reserve-badge">
-            <i class="pi pi-box" style="font-size: 0.7rem"></i> {{ item.reserveQuantity | number }}
+            <i class="fa-solid fa-box" style="font-size: 0.7rem"></i> {{ item.reserveQuantity | number }}
           </span>
         }
         <span [class.stockless]="item.totalQuantity <= 0" class="product-price">

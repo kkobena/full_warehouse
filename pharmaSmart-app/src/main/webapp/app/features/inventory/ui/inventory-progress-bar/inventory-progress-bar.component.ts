@@ -21,7 +21,7 @@ import { InventoryProgressRecord } from '../../models';
           <span>{{ progress()!.updatedLines }} / {{ progress()!.totalLines }} lignes saisies</span>
           @if (progress()!.withGap > 0) {
             <span class="ms-3 text-warning">
-              <i class="pi pi-exclamation-triangle"></i>
+              <i class="fa-solid fa-triangle-exclamation"></i>
               {{ progress()!.withGap }} écart(s)
             </span>
           }

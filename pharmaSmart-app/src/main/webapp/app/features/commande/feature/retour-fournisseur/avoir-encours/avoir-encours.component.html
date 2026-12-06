@@ -3,7 +3,7 @@
   <app-kpi-item
     [accent]="'warning'"
     [value]="getTotalEncours() | number: '1.0-0'"
-    icon="pi pi-wallet"
+    icon="fa-solid fa-wallet"
     iconClass="text-warning"
     label="Total encours"
     info="Montant des avoirs fournisseur encore en attente : ceux que le fournisseur n'a ni réglés ni déduits d'une commande."
@@ -14,7 +14,7 @@
   <app-kpi-item
     [accent]="'primary'"
     [value]="encours().length"
-    icon="pi pi-building"
+    icon="fa-solid fa-building"
     iconClass="text-primary"
     label="Fournisseurs en attente"
     info="Fournisseurs ayant au moins un avoir en attente."
@@ -28,7 +28,7 @@
       [label]="selectedFournisseurLibelle()"
       info="Détail des avoirs en attente du fournisseur sélectionné, et leur montant cumulé."
       [value]="getTotalAvoirsDetail() | number: '1.0-0'"
-      icon="pi pi-receipt"
+      icon="fa-solid fa-receipt"
       iconClass="text-info"
       suffix="CFA"
       valueClass="text-info"
@@ -39,7 +39,7 @@
   <!-- ─── Panneau gauche : encours par fournisseur ─────────────────────── -->
   <div class="ae-left">
     <div class="ae-panel-header">
-      <i class="pi pi-wallet"></i>
+      <i class="fa-solid fa-wallet"></i>
       <span>EN ATTENTE</span>
     </div>
 
@@ -58,7 +58,7 @@
           <!-- Même effet que le clic sur la ligne : la propagation est arrêtée pour ne pas charger le détail deux fois. -->
           <td (click)="$event.stopPropagation()">
             <app-button
-              icon="pi pi-eye"
+              icon="fa-solid fa-eye"
               size="small"
               severity="info"
               [rounded]="true"
@@ -75,7 +75,7 @@
         <tr>
           <td colspan="3">
             <div class="pharma-empty-content">
-              <i class="pi pi-check-circle"></i>
+              <i class="fa-solid fa-circle-check"></i>
               <p>Aucun encours en attente</p>
             </div>
           </td>
@@ -88,7 +88,7 @@
   <div class="ae-right">
     @if (selectedFournisseurId()) {
       <div class="ae-panel-header">
-        <i class="pi pi-receipt"></i>
+        <i class="fa-solid fa-receipt"></i>
         <span>{{ selectedFournisseurLibelle() }}</span>
         <div class="ae-detail-filters">
           <app-select
@@ -131,7 +131,7 @@
               @if (avoir.statut === 'EN_ATTENTE') {
                 <div class="pharma-action-buttons">
                   <app-button
-                    icon="pi pi-check"
+                    icon="fa-solid fa-check"
                     size="small"
                     severity="success"
                     [text]="true"
@@ -141,7 +141,7 @@
                     (clicked)="confirmUpdateStatut(avoir, 'REMBOURSE')"
                   />
                   <app-button
-                    icon="pi pi-arrow-right-arrow-left"
+                    icon="fa-solid fa-arrow-right-arrow-left"
                     size="small"
                     severity="info"
                     [text]="true"
@@ -151,7 +151,7 @@
                     (clicked)="confirmUpdateStatut(avoir, 'IMPUTE')"
                   />
                   <app-button
-                    icon="pi pi-ban"
+                    icon="fa-solid fa-ban"
                     size="small"
                     severity="danger"
                     [text]="true"
@@ -169,7 +169,7 @@
           <tr>
             <td colspan="6">
               <div class="pharma-empty-content">
-                <i class="pi pi-inbox"></i>
+                <i class="fa-solid fa-inbox"></i>
                 <p>Aucun avoir pour ce fournisseur</p>
               </div>
             </td>
@@ -191,7 +191,7 @@
       </app-data-table>
     } @else {
       <div class="ae-empty-state">
-        <i class="pi pi-arrow-left"></i>
+        <i class="fa-solid fa-arrow-left"></i>
         <p>Sélectionnez un fournisseur pour voir ses avoirs</p>
       </div>
     }

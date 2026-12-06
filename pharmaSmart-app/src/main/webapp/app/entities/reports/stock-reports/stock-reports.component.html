@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-lg-10 col-xl-10 col-md-10 col-sm-8 pharma-smart-content p-1"
-  icon="pi pi-box"
+  icon="fa-solid fa-box"
   menuColumnClass="col-lg-2 col-xl-2 col-md-2 col-sm-4"
   title="Stock &amp; Inventaire"
 >
@@ -21,7 +21,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="rapport-stock.stock-alerts"
-            fallbackIcon="pi pi-exclamation-triangle"
+            fallbackIcon="fa-solid fa-triangle-exclamation"
             fallbackLabel="Alertes de Stock"
           />
         </a>
@@ -38,7 +38,11 @@
     @if (showStockValuation()) {
       <ng-container ngbNavItem="stock-valuation">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="rapport-stock.stock-valuation" fallbackIcon="pi pi-dollar" fallbackLabel="Valorisation du Stock" />
+          <app-nav-section-link
+            code="rapport-stock.stock-valuation"
+            fallbackIcon="fa-solid fa-dollar-sign"
+            fallbackLabel="Valorisation du Stock"
+          />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -55,7 +59,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="rapport-stock.recap-produit-vendu"
-            fallbackIcon="pi pi-chart-bar"
+            fallbackIcon="fa-solid fa-chart-bar"
             fallbackLabel="Récap Produits Vendus/Invendus"
           />
         </a>
@@ -72,7 +76,7 @@
     @if (showStockAbc()) {
       <ng-container ngbNavItem="stock-abc">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="rapport-stock.stock-abc" fallbackIcon="pi pi-chart-pie" fallbackLabel="Analyse ABC" />
+          <app-nav-section-link code="rapport-stock.stock-abc" fallbackIcon="fa-solid fa-chart-pie" fallbackLabel="Analyse ABC" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {
@@ -89,7 +93,7 @@
         <a class="pharma-nav-vertical-link" ngbNavLink>
           <app-nav-section-link
             code="rapport-stock.demarque"
-            fallbackIcon="pi pi-minus-circle"
+            fallbackIcon="fa-solid fa-circle-minus"
             fallbackLabel="Démarque &amp; Ajustements"
           />
         </a>

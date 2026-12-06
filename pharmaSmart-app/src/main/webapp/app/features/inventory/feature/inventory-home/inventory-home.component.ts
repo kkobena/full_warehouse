@@ -75,11 +75,11 @@ export class InventoryHomeComponent implements OnInit {
   protected readonly enteteIcone = computed(() => {
     switch (this.activeTab()) {
       case 'tournant':
-        return 'pi pi-sync';
+        return 'fa-solid fa-arrows-rotate';
       case 'clotures':
-        return 'pi pi-lock';
+        return 'fa-solid fa-lock';
       default:
-        return 'pi pi-list-check';
+        return 'fa-solid fa-list-check';
     }
   });
 
@@ -112,11 +112,11 @@ export class InventoryHomeComponent implements OnInit {
   protected readonly toolbarIcon = computed(() => {
     switch (this.activeTab()) {
       case 'tournant':
-        return 'pi pi-sync';
+        return 'fa-solid fa-arrows-rotate';
       case 'clotures':
-        return 'pi pi-lock';
+        return 'fa-solid fa-lock';
       default:
-        return 'pi pi-refresh';
+        return 'fa-solid fa-arrows-rotate';
     }
   });
   /** Inventaire dont l'export est en cours — pilote le spinner du bouton de sa ligne. */
@@ -249,7 +249,7 @@ export class InventoryHomeComponent implements OnInit {
       () => this.listFacade.deleteInventory(inventory.id!),
       'Suppression inventaire',
       `Supprimer l'inventaire "${inventory.description ?? inventory.id}" ?`,
-      'pi pi-trash',
+      'fa-solid fa-trash',
     );
   }
 

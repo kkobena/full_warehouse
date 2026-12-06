@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-lock me-2"></i>
+    <i class="fa-solid fa-lock me-2"></i>
     Finalisation de l'ajustement
   </h5>
   <button type="button" class="btn-close" (click)="cancel()"></button>
@@ -34,6 +34,6 @@
 </div>
 
 <div class="modal-footer">
-  <app-button label="Annuler" icon="pi pi-times" severity="secondary" [outlined]="true" (clicked)="cancel()" />
-  <app-button label="Valider et clôturer" icon="pi pi-lock" severity="success" (clicked)="confirm()" />
+  <app-button label="Annuler" icon="fa-solid fa-xmark" severity="secondary" [outlined]="true" (clicked)="cancel()" />
+  <app-button label="Valider et clôturer" icon="fa-solid fa-lock" severity="success" (clicked)="confirm()" />
 </div>

@@ -2,10 +2,10 @@
   <div class="grid-caption">
     <div class="caption-filters">
       <div class="caption-search">
-        <i class="pi pi-search"></i>
+        <i class="fa-solid fa-magnifying-glass"></i>
         <input (input)="onQuickFilterChange()" [(ngModel)]="quickFilterText" placeholder="Code CIP, N° lot..." type="text" />
         @if (quickFilterText) {
-          <i (click)="quickFilterText = ''; onQuickFilterChange()" class="pi pi-times caption-clear"></i>
+          <i (click)="quickFilterText = ''; onQuickFilterChange()" class="fa-solid fa-xmark caption-clear"></i>
         }
       </div>
 
@@ -77,6 +77,6 @@
   />
 
   @if (loading()) {
-    <div class="lot-loading"><i class="pi pi-spin pi-spinner"></i> Chargement...</div>
+    <div class="lot-loading"><i class="fa-solid fa-spin fa-spinner"></i> Chargement...</div>
   }
 </div>

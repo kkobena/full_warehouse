@@ -159,7 +159,7 @@
   align-items: center;
   gap: 0.5rem;
 
-  .pi-info-circle {
+  .fa-circle-info {
     color: var(--primary-color);
   }
 
@@ -176,7 +176,7 @@
 // Search input spinner
 ::ng-deep {
   .app-icon-field__icon {
-    &.pi-spinner {
+    &.fa-spinner {
       color: var(--primary-color);
     }
   }

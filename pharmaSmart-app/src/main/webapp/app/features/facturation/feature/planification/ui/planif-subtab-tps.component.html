@@ -21,13 +21,27 @@
     (selectionChange)="loadTps()"
     [style]="{ width: '140px' }"
   />
-  <app-button (clicked)="loadTps()" icon="pi pi-refresh" [text]="true" size="small" ngbTooltip="Actualiser" placement="left" />
+  <app-button (clicked)="loadTps()" icon="fa-solid fa-arrows-rotate" [text]="true" size="small" ngbTooltip="Actualiser" placement="left" />
 </div>
 
 @if (selectedTps.length > 0) {
   <app-bulk-action-bar [count]="selectedTps.length" label="tiers payant sélectionné" labelPlural="tiers payants sélectionnés">
-    <app-button (clicked)="onMassInclude()" [outlined]="true" icon="pi pi-plus-circle" label="Inclure" severity="secondary" size="small" />
-    <app-button (clicked)="onMassExclude()" [outlined]="true" icon="pi pi-minus-circle" label="Exclure" severity="secondary" size="small" />
+    <app-button
+      (clicked)="onMassInclude()"
+      [outlined]="true"
+      icon="fa-solid fa-circle-plus"
+      label="Inclure"
+      severity="secondary"
+      size="small"
+    />
+    <app-button
+      (clicked)="onMassExclude()"
+      [outlined]="true"
+      icon="fa-solid fa-circle-minus"
+      label="Exclure"
+      severity="secondary"
+      size="small"
+    />
     <div class="d-flex align-items-center gap-1">
       <app-select
         appendTo="body"
@@ -42,7 +56,7 @@
       <app-button
         (clicked)="onMassSetPeriodicite()"
         [disabled]="!massPeriodicite"
-        icon="pi pi-check-circle"
+        icon="fa-solid fa-circle-check"
         label="Appliquer"
         severity="primary"
         size="small"

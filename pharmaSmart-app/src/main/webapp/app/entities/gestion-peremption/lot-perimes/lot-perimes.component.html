@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-calendar-times" title="Lots périmés">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-calendar-xmark" title="Lots périmés">
     <ng-container ngProjectAs="[toolbarFilters]">
       <!-- Filtres PRIMAIRES : toujours visibles -->
       <div class="pharma-toolbar-filters">
@@ -18,7 +18,7 @@
           inputId="searchTerm"
           label="{{ 'warehouseApp.labels.searchPlaceholder' | translate }}"
         >
-          <app-icon-field [overlay]="true" icon="pi pi-search">
+          <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
             <input
               (keyup.enter)="onSearch()"
               (ngModelChange)="searchTerm.set($event)"
@@ -53,7 +53,7 @@
           <app-button
             (clicked)="onSearch()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="{{ 'warehouseApp.buttons.search' | translate }}"
             severity="info"
             type="button"
@@ -61,7 +61,7 @@
 
           <app-button
             (clicked)="toggleAdvancedFilters()"
-            [icon]="showAdvancedFilters() ? 'pi pi-filter-slash' : 'pi pi-sliders-h'"
+            [icon]="showAdvancedFilters() ? 'fa-solid fa-filter-circle-xmark' : 'fa-solid fa-sliders'"
             [label]="showAdvancedFilters() ? 'Masquer filtres' : 'Filtres avancés'"
             [outlined]="true"
             [severity]="showAdvancedFilters() ? 'primary' : 'secondary'"
@@ -74,7 +74,7 @@
           <app-button
             [raised]="true"
             [routerLink]="['/gestion-peremption', 'edit']"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             label="{{ 'warehouseApp.buttons.add' | translate }}"
             severity="primary"
             type="button"
@@ -159,7 +159,7 @@
         <app-button
           (clicked)="resetFilters()"
           [outlined]="true"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           label="Réinitialiser"
           severity="secondary"
           size="small"
@@ -176,7 +176,7 @@
         [accent]="'danger'"
         [value]="lotPerimeValeurSum().count | number"
         class="clickable"
-        icon="pi pi-filter"
+        icon="fa-solid fa-filter"
         iconClass="text-danger"
         label="{{ 'warehouseApp.gestionPerimes.labels.produitPerimes' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.produitPerimes' | translate }}"
@@ -194,7 +194,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="lotPerimeValeurSum().valeurAchat | number"
-        icon="pi pi-wallet"
+        icon="fa-solid fa-wallet"
         iconClass="text-warning"
         label="{{ 'warehouseApp.gestionPerimes.labels.valeursAchat' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.valeursAchat' | translate }}"
@@ -212,7 +212,7 @@
         [accent]="'primary'"
         [value]="lotPerimeValeurSum().prochainesPerimes | number"
         class="clickable"
-        icon="pi pi-filter"
+        icon="fa-solid fa-filter"
         iconClass="text-primary"
         label="{{ 'warehouseApp.gestionPerimes.labels.prochainesPerimes' | translate: { date: '30j' } }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.prochainesPerimes' | translate }}"
@@ -227,7 +227,7 @@
         [accent]="'success'"
         [value]="lotPerimeValeurSum().retoursFourn | number"
         class="clickable"
-        icon="pi pi-reply"
+        icon="fa-solid fa-reply"
         iconClass="text-success"
         label="{{ 'warehouseApp.gestionPerimes.labels.retours' | translate }}"
         info="{{ 'warehouseApp.gestionPerimes.infos.retours' | translate }}"
@@ -235,7 +235,9 @@
         placement="top"
         valueClass="text-success"
       >
-        <ng-container ngProjectAs="[kpiSub]"> <i class="pi pi-external-link me-1"></i>Voir les retours en cours </ng-container>
+        <ng-container ngProjectAs="[kpiSub]">
+          <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Voir les retours en cours
+        </ng-container>
       </app-kpi-item>
     </app-kpi-strip>
   }
@@ -247,7 +249,7 @@
         <app-button
           (clicked)="confirmRetourGroupeDialog()"
           [outlined]="true"
-          icon="pi pi-reply"
+          icon="fa-solid fa-reply"
           label="Retour fournisseur groupé"
           ngbTooltip="Créer un bon de retour fournisseur pour les lots sélectionnés"
           placement="top"
@@ -257,7 +259,7 @@
         <app-button
           (clicked)="confirmAll()"
           [outlined]="true"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           label="{{ 'warehouseApp.buttons.removeAllStock' | translate }}"
           severity="danger"
           size="small"
@@ -351,7 +353,7 @@
                     [ngbTooltip]="'Qté : ' + (loc.qty | number) + ' — Retrait ciblé sur cet emplacement'"
                     class="pharma-badge pharma-badge-info"
                   >
-                    <i class="pi pi-map-marker me-1"></i>{{ loc.storageName }}
+                    <i class="fa-solid fa-location-pin me-1"></i>{{ loc.storageName }}
                   </span>
                 } @else if (isMultiLocation(data)) {
                   <!-- Lot multi-site → sélecteur d'emplacement obligatoire -->
@@ -369,7 +371,7 @@
                       placeholder="Choisir emplacement"
                     />
                     @if (!selectedLocationMap.get(data.id)) {
-                      <small class="text-warning"><i class="pi pi-exclamation-triangle"></i> Requis</small>
+                      <small class="text-warning"><i class="fa-solid fa-triangle-exclamation"></i> Requis</small>
                     }
                   </div>
                 } @else {
@@ -386,7 +388,7 @@
                     (clicked)="confirmRetirerDialog(data)"
                     [text]="true"
                     ariaLabel="Retirer du stock"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Retirer du stock"
                     placement="left"
                     severity="danger"
@@ -395,7 +397,7 @@
                     (clicked)="confirmRetourFournisseurDialog(data)"
                     [text]="true"
                     ariaLabel="Faire un retour fournisseur"
-                    icon="pi pi-reply"
+                    icon="fa-solid fa-reply"
                     ngbTooltip="Faire un retour fournisseur"
                     placement="left"
                     severity="info"

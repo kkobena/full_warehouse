@@ -5,7 +5,7 @@
     [disabled]="isDisabled()"
     [outlined]="true"
     [severity]="'primary'"
-    icon="pi pi-plus"
+    icon="fa-solid fa-plus"
     label="Ajouter fournisseur"
     size="small"
   />
@@ -13,7 +13,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Fournisseurs"
-    icon="pi pi-truck"
+    icon="fa-solid fa-truck"
     [width]="'full'"
     [accent]="'slate'"
     [count]="produit().fournisseurProduits?.length"
@@ -23,7 +23,7 @@
     @if (!produit().fournisseurProduits || produit().fournisseurProduits!.length === 0) {
       <div class="pharma-empty-message">
         <div class="pharma-empty-content">
-          <i class="pi pi-truck"></i>
+          <i class="fa-solid fa-truck"></i>
           <p>Aucun fournisseur associé</p>
           <small>Cliquez sur "Ajouter fournisseur" pour en associer un</small>
         </div>
@@ -48,7 +48,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
             <th style="width: 80px"></th>
@@ -86,7 +86,7 @@
                   (clicked)="onEditFournisseur(fp)"
                   [disabled]="isDisabled()"
                   [text]="true"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   ariaLabel="Modifier le fournisseur"
                   ngbTooltip="Modifier"
                   severity="secondary"
@@ -96,7 +96,7 @@
                   (clicked)="onDeleteFournisseur(fp)"
                   [disabled]="isDisabled() || (isPrincipal(fp) && produit().fournisseurProduits!.length > 1)"
                   [text]="true"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ariaLabel="Retirer le fournisseur"
                   ngbTooltip="Supprimer"
                   severity="danger"

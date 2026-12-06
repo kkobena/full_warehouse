@@ -38,8 +38,8 @@ describe('BadgeComponent', () => {
   });
 
   it("affiche l'icône quand elle est fournie", () => {
-    fixture.componentRef.setInput('icon', 'pi pi-check');
-    expect(host().querySelector('i.pi.pi-check')).not.toBeNull();
+    fixture.componentRef.setInput('icon', 'fa-solid fa-check');
+    expect(host().querySelector('i.fa-solid.fa-check')).not.toBeNull();
   });
 
   it("n'affiche pas de bouton de fermeture par défaut", () => {

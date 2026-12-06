@@ -15,7 +15,7 @@ import { ButtonComponent, FloatLabelComponent, KeyFilterDirective } from '../ui'
             (clicked)="decrementQuantity()"
             [disabled]="!isValid()"
             ariaLabel="Diminuer la quantité"
-            icon="pi pi-minus"
+            icon="fa-solid fa-minus"
             severity="secondary"
           />
         }
@@ -39,13 +39,13 @@ import { ButtonComponent, FloatLabelComponent, KeyFilterDirective } from '../ui'
             (clicked)="incrementQuantity()"
             [disabled]="!isValid()"
             ariaLabel="Augmenter la quantité"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             severity="secondary"
           />
         }
         <app-button
           (clicked)="handleEnter()"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           ariaLabel="Ajouter au panier"
           [disabled]="disabledButton()"
           severity="primary"
@@ -55,7 +55,7 @@ import { ButtonComponent, FloatLabelComponent, KeyFilterDirective } from '../ui'
     <!-- Avant l'ajout : la quantité tapée dépasse le stock rayon (le forçage reste possible à l'ajout) -->
     @if (depasseStock()) {
       <small class="stock-alerte" id="quantiteSaisie-stock" role="status">
-        <i aria-hidden="true" class="pi pi-exclamation-triangle"></i>
+        <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
         Stock rayon : {{ stockDisponible() }} — la quantité saisie le dépasse
       </small>
     }

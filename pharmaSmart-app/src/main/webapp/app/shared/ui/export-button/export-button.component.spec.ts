@@ -75,7 +75,8 @@ describe('ExportButtonComponent', () => {
     fixture.detectChanges();
     const entrees = [...racine.querySelectorAll<HTMLButtonElement>('.dropdown-menu button')];
     expect(entrees.map(e => e.textContent!.trim())).toEqual(['PDF', 'Excel']);
-    expect(entrees[1].querySelector('i')!.className).toBe('pi pi-file-excel');
+    // `[class]` rend les classes dans l'ordre alphabétique : on compare l'ensemble.
+    expect([...entrees[1].querySelector('i')!.classList].sort()).toEqual(['fa-file-excel', 'fa-solid']);
 
     entrees[1].click();
     expect(hote.appels).toEqual(['Excel']);

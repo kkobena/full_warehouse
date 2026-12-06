@@ -7,7 +7,7 @@
       @if (currentCommande()?.commandeId && !isLocked) {
         <app-button
           (clicked)="onImportSuggestion()"
-          icon="pi pi-lightbulb"
+          icon="fa-solid fa-lightbulb"
           label="Depuis suggestion"
           ngbTooltip="Importer les lignes d'une suggestion dans cette commande"
           placement="bottom"
@@ -24,7 +24,7 @@
         <app-button
           (clicked)="onImporterReponseCommande()"
           [outlined]="true"
-          icon="pi pi-download"
+          icon="fa-solid fa-download"
           label="Importer réponse"
           ngbTooltip="Importer la réponse / fichier du grossiste"
           placement="bottom"
@@ -35,7 +35,7 @@
       @if (currentCommande()?.commandeId) {
         <app-button
           (clicked)="onCreateBon()"
-          icon="pi pi-truck"
+          icon="fa-solid fa-truck"
           label="Créer le bon"
           ngbTooltip="F9"
           placement="bottom"
@@ -46,7 +46,7 @@
       @if (selectedEl().length > 0 && !isLocked) {
         <app-button
           (clicked)="confirmDeleteAll()"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           label="Supprimer ({{ selectedEl().length }})"
           severity="danger"
           size="small"
@@ -55,7 +55,7 @@
       @if (seuilMontantCommande > 0 && (currentCommande()?.grossAmount ?? 0) > seuilMontantCommande) {
         <app-badge
           [ngbTooltip]="'Seuil : ' + (seuilMontantCommande | number) + ' F'"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           label="Montant élevé"
           placement="bottom"
           severity="warn"
@@ -70,13 +70,19 @@
           <!-- <app-split-button
              [items]="pharmamlActions()"
              [outlined]="true"
-             icon="pi pi-check-circle"
+             icon="fa-solid fa-circle-check"
              label="Actions réception"
              severity="warn"
            />-->
         } @else {
           @if (!currentCommande().hasBeenSubmittedToPharmaML) {
-            <app-split-button [items]="pharmamlActions()" [outlined]="true" icon="pi pi-send" label="Actions PharmaML" severity="warn" />
+            <app-split-button
+              [items]="pharmamlActions()"
+              [outlined]="true"
+              icon="fa-solid fa-paper-plane"
+              label="Actions PharmaML"
+              severity="warn"
+            />
           }
         }
       }
@@ -91,7 +97,7 @@
   -->
   @if (isLocked) {
     <div class="cr-banner cr-banner--locked">
-      <i class="pi pi-lock"></i>
+      <i class="fa-solid fa-lock"></i>
       @if (estSoumisePharmaml) {
         <span>Soumise via <strong>PharmaML</strong> — modifications désactivées.</span>
       } @else {
@@ -105,7 +111,7 @@
   }
   @if (currentCommande()?.reliquatDeCommandeId != null) {
     <div class="cr-banner cr-banner--reliquat">
-      <i class="pi pi-arrow-right-arrow-left"></i>
+      <i class="fa-solid fa-arrow-right-arrow-left"></i>
       <span
         >Reliquat de la commande <strong>#{{ currentCommande()!.reliquatDeCommandeId }}</strong></span
       >
@@ -142,7 +148,7 @@
               placeholder="Qté"
               type="number"
             />
-            <app-button (clicked)="onQuantity()" [disabled]="!produitSelected()" icon="pi pi-plus" severity="primary" type="button" />
+            <app-button (clicked)="onQuantity()" [disabled]="!produitSelected()" icon="fa-solid fa-plus" severity="primary" type="button" />
           </div>
         </div>
       }
@@ -151,16 +157,16 @@
     @if (produitSelected()) {
       <div class="produit-meta">
         <span class="meta-item">
-          <i class="pi pi-barcode"></i>
+          <i class="fa-solid fa-barcode"></i>
           {{ produitSelected()?.fournisseurProduit?.codeCip }}
         </span>
         <span class="meta-item">
-          <i class="pi pi-tag"></i>
+          <i class="fa-solid fa-tag"></i>
           {{ produitSelected()?.regularUnitPrice | devise }}
         </span>
         @if (produitSelected()?.totalQuantity !== undefined) {
           <span [class.low-stock]="produitSelected()!.totalQuantity! < 10" class="meta-item">
-            <i class="pi pi-database"></i>
+            <i class="fa-solid fa-database"></i>
             Stock : {{ produitSelected()?.totalQuantity | number }}
           </span>
         }
@@ -180,7 +186,7 @@
       -->
       <div class="grid-caption">
         <span class="grid-caption__count">
-          <i aria-hidden="true" class="pi pi-list"></i>
+          <i aria-hidden="true" class="fa-solid fa-list"></i>
           <strong>{{ orderLines().length }}</strong> ligne(s)
         </span>
         <span class="grid-caption__totals ms-auto">
@@ -260,7 +266,7 @@
             </span>
             @if (faitBasculerLePalier()) {
               <app-badge
-                icon="pi pi-star"
+                icon="fa-regular fa-star"
                 label="Ce bon franchit le palier"
                 severity="success"
                 [ngbTooltip]="
@@ -306,7 +312,7 @@
           />
         } @else {
           <div class="grid-empty-state">
-            <i class="pi pi-inbox"></i>
+            <i class="fa-solid fa-inbox"></i>
             <span>Sélectionnez un fournisseur pour commencer</span>
           </div>
         }

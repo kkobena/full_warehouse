@@ -50,12 +50,12 @@ export default class PnlAnalytiqueComponent implements OnInit, OnDestroy {
   @ViewChild('segmentEvolutionChartCanvas') segmentEvolutionChartCanvas?: ElementRef<HTMLCanvasElement>;
 
   protected readonly snapshotOptions = [
-    { label: 'Par type de vente', value: 'segment', icon: 'pi pi-users' },
-    { label: 'Par famille', value: 'famille', icon: 'pi pi-box' },
+    { label: 'Par type de vente', value: 'segment', icon: 'fa-solid fa-users' },
+    { label: 'Par famille', value: 'famille', icon: 'fa-solid fa-box' },
   ];
   protected readonly viewOptions = [
-    { label: 'Synthèse annuelle', value: 'snapshot', icon: 'pi pi-table' },
-    { label: 'Évolution 12 mois', value: 'evolution', icon: 'pi pi-chart-line' },
+    { label: 'Synthèse annuelle', value: 'snapshot', icon: 'fa-solid fa-table' },
+    { label: 'Évolution 12 mois', value: 'evolution', icon: 'fa-solid fa-chart-line' },
   ];
   protected readonly view = signal<PnlView>('snapshot');
   protected readonly snapshotTab = signal<SnapshotTab>('segment');
@@ -199,9 +199,9 @@ export default class PnlAnalytiqueComponent implements OnInit, OnDestroy {
 
   protected sortIcon(col: FamilleSortCol): string {
     if (this.familleSortCol() !== col) {
-      return 'pi pi-sort-alt';
+      return 'fa-solid fa-sort';
     }
-    return this.familleSortAsc() ? 'pi pi-sort-amount-up' : 'pi pi-sort-amount-down';
+    return this.familleSortAsc() ? 'fa-solid fa-arrow-up-wide-short' : 'fa-solid fa-arrow-down-wide-short';
   }
 
   protected segmentLabel(segment?: string): string {

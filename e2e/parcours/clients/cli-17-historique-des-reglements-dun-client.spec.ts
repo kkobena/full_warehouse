@@ -49,6 +49,6 @@ scenario('CLI-17', async ({ etape, page }) => {
 
   await etape(4, async () => {
     // Chaque versement garde son justificatif réimprimable, des mois plus tard.
-    await expect(page.locator('button:has(.pi-print)').first()).toBeVisible();
+    await expect(page.locator('button:has(.fa-print)').first()).toBeVisible();
   });
 });

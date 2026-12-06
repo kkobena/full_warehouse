@@ -5,7 +5,7 @@
       @if (canValider()) {
         <app-button
           (clicked)="validerRequest.emit()"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           label="Valider"
           ngbTooltip="Valider cette suggestion"
           placement="top"
@@ -23,7 +23,7 @@
 
       <app-button
         (clicked)="dispoRequest.emit()"
-        icon="pi pi-search"
+        icon="fa-solid fa-magnifying-glass"
         label="Dispo PharmaML"
         ngbTooltip="Vérifier la disponibilité chez les grossistes"
         placement="top"
@@ -35,7 +35,7 @@
       <app-button
         (clicked)="sanitizeRequest.emit()"
         [hidden]="true"
-        icon="pi pi-wrench"
+        icon="fa-solid fa-wrench"
         label="Nettoyer"
         ngbTooltip="Supprimer les lignes invalides"
         placement="top"
@@ -45,7 +45,7 @@
       @if (urgenceFilter() === 'TOUS') {
         <app-button
           (clicked)="commander.emit()"
-          icon="pi pi-shopping-cart"
+          icon="fa-solid fa-cart-shopping"
           label="Commander tout"
           ngbTooltip="Commander toutes les lignes de ce fournisseur"
           placement="top"
@@ -57,7 +57,7 @@
           (clicked)="onCommanderFiltre()"
           [label]="'Commander filtrés (' + nbFilteredLignes + ')'"
           [ngbTooltip]="'Commander uniquement les ' + nbFilteredLignes + ' ligne(s) visibles'"
-          icon="pi pi-shopping-cart"
+          icon="fa-solid fa-cart-shopping"
           placement="top"
           severity="primary"
           size="small"
@@ -66,7 +66,7 @@
           (clicked)="onSupprimerFiltrees()"
           [label]="'Supprimer filtrés (' + nbFilteredLignes + ')'"
           [ngbTooltip]="'Retirer les ' + nbFilteredLignes + ' ligne(s) visibles de la suggestion'"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           placement="top"
           severity="danger"
           size="small"
@@ -102,7 +102,7 @@
             <app-button
               (clicked)="onAjouter()"
               [disabled]="!produitEnCours()"
-              icon="pi pi-plus"
+              icon="fa-solid fa-plus"
               ngbTooltip="Ajouter à la suggestion"
               placement="top"
               severity="primary"
@@ -113,15 +113,15 @@
       @if (produitEnCours()) {
         <div class="produit-meta">
           <span class="meta-item">
-            <i class="pi pi-barcode"></i>
+            <i class="fa-solid fa-barcode"></i>
             {{ produitEnCours()!.fournisseurProduit?.codeCip }}
           </span>
           <span class="meta-item">
-            <i class="pi pi-tag"></i>
+            <i class="fa-solid fa-tag"></i>
             {{ produitEnCours()!.regularUnitPrice | devise }}
           </span>
           <span [class.low-stock]="produitEnCours()!.totalQuantity < 10" class="meta-item">
-            <i class="pi pi-database"></i>
+            <i class="fa-solid fa-database"></i>
             Stock : {{ produitEnCours()!.totalQuantity | number }}
           </span>
         </div>
@@ -133,21 +133,21 @@
   @if (lignesSelectionnees().length > 0) {
     <div class="selection-toolbar">
       <span class="selection-info">
-        <i class="pi pi-check-circle me-1"></i>
+        <i class="fa-solid fa-circle-check me-1"></i>
         {{ lignesSelectionnees().length }} produit(s) sélectionné(s) &nbsp;·&nbsp; {{ montantSelection() | number: '1.0-0' }}
         <span appDevise></span>
       </span>
       <div class="d-flex gap-2">
         <app-button
           (clicked)="commanderSelection.emit()"
-          icon="pi pi-shopping-cart"
+          icon="fa-solid fa-cart-shopping"
           label="Commander la sélection"
           severity="success"
           size="small"
         />
         <app-button
           (clicked)="onSupprimerSelection()"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           label="Supprimer"
           ngbTooltip="Retirer les produits sélectionnés de la suggestion"
           placement="top"
@@ -225,7 +225,7 @@
         style="width: 100%; height: 100%"
       />
       @if (loading()) {
-        <div class="grid-loading-overlay"><i class="pi pi-spin pi-spinner me-2"></i> Chargement...</div>
+        <div class="grid-loading-overlay"><i class="fa-solid fa-spin fa-spinner me-2"></i> Chargement...</div>
       }
     </div>
   </div>
@@ -237,7 +237,7 @@
         <app-button
           (clicked)="goToPage(page() - 1)"
           [disabled]="page() === 0"
-          icon="pi pi-angle-left"
+          icon="fa-solid fa-angle-left"
           ngbTooltip="Page précédente"
           severity="secondary"
           size="small"
@@ -246,7 +246,7 @@
         <app-button
           (clicked)="goToPage(page() + 1)"
           [disabled]="page() >= totalPages() - 1"
-          icon="pi pi-angle-right"
+          icon="fa-solid fa-angle-right"
           ngbTooltip="Page suivante"
           severity="secondary"
           size="small"

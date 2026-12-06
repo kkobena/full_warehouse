@@ -13,7 +13,7 @@ import { ChangeDetectionStrategy, Component, effect, input, model, signal, untra
  * @example
  * <app-offcanvas [(visible)]="helpDrawerVisible" width="600px">
  *   <div appOffcanvasHeader class="d-flex align-items-center gap-2">
- *     <i class="pi pi-question-circle text-primary"></i>
+ *     <i class="fa-solid fa-circle-question text-primary"></i>
  *     <span class="fw-bold fs-5">Guide d'utilisation</span>
  *   </div>
  *   <div class="p-3">…</div>

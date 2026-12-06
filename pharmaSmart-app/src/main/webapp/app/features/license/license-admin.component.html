@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar icon="pi pi-key me-2" title="Gérer ma licence">
+  <app-toolbar icon="fa-solid fa-key me-2" title="Gérer ma licence">
     <ng-container ngProjectAs="[toolbarHeaderExtra]">
       @if (license(); as info) {
         <app-badge [label]="statusLabel()" [severity]="statusSeverity()" />
@@ -11,7 +11,7 @@
     <div class="row row-cols-1 row-cols-lg-2 g-2">
       <!-- ─────────────────────────── Statut ─────────────────────────── -->
       <div class="col">
-        <app-card class="h-100" header="Statut de l'abonnement" icon="pi pi-info-circle text-info">
+        <app-card class="h-100" header="Statut de l'abonnement" icon="fa-solid fa-circle-info text-info">
           @if (license(); as info) {
             <p class="mb-3">{{ info.message }}</p>
 
@@ -43,15 +43,15 @@
 
       <!-- ─────────────────────── Modules souscrits ─────────────────────── -->
       <div class="col">
-        <app-card class="h-100" header="Modules souscrits" icon="pi pi-th-large text-primary">
+        <app-card class="h-100" header="Modules souscrits" icon="fa-solid fa-table-cells-large text-primary">
           <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-2 mb-0">
             @for (feature of allFeatures(); track feature.code) {
               <li class="col d-flex align-items-center gap-2">
                 @if (hasFeature(feature.code)) {
-                  <i aria-hidden="true" class="pi pi-check-circle text-success"></i>
+                  <i aria-hidden="true" class="fa-solid fa-circle-check text-success"></i>
                   <span>{{ feature.label }}</span>
                 } @else {
-                  <i aria-hidden="true" class="pi pi-minus-circle text-muted"></i>
+                  <i aria-hidden="true" class="fa-solid fa-circle-minus text-muted"></i>
                   <span class="text-muted">{{ feature.label }}</span>
                 }
 
@@ -67,20 +67,20 @@
       @if (canManage()) {
         <!-- ─────────────────── Demande d'activation (facultative) ─────────────────── -->
         <div class="col">
-          <app-card class="h-100" header="Identification du poste" icon="pi pi-desktop text-secondary">
+          <app-card class="h-100" header="Identification du poste" icon="fa-solid fa-desktop text-secondary">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <code class="license-admin__fingerprint">{{ fingerprint() ?? 'Indisponible' }}</code>
               <app-button
                 (clicked)="copyFingerprint()"
                 [disabled]="!fingerprint()"
-                icon="pi pi-copy"
+                icon="fa-solid fa-copy"
                 label="Copier l'empreinte"
                 severity="secondary"
               />
-              <app-button (clicked)="copyActivationRequest()" icon="pi pi-clipboard" label="Copier la demande" severity="secondary" />
+              <app-button (clicked)="copyActivationRequest()" icon="fa-solid fa-clipboard" label="Copier la demande" severity="secondary" />
               @if (publisher()?.emails?.length) {
                 <a [href]="activationMailto()" class="btn btn-outline-primary btn-sm">
-                  <i aria-hidden="true" class="pi pi-envelope me-1"></i>Envoyer ma demande
+                  <i aria-hidden="true" class="fa-solid fa-envelope me-1"></i>Envoyer ma demande
                 </a>
               }
             </div>
@@ -103,7 +103,7 @@
 
         <!-- ────────────────────────── Activation ────────────────────────── -->
         <div class="col">
-          <app-card class="h-100" header="Activer une licence" icon="pi pi-upload text-success">
+          <app-card class="h-100" header="Activer une licence" icon="fa-solid fa-upload text-success">
             <div
               (dragleave)="onDragLeave()"
               (dragover)="onDragOver($event)"
@@ -111,21 +111,21 @@
               [class.license-admin__dropzone--active]="dragging()"
               class="license-admin__dropzone"
             >
-              <i aria-hidden="true" class="pi pi-file-import fs-3 text-muted"></i>
+              <i aria-hidden="true" class="fa-solid fa-file-import fs-3 text-muted"></i>
               <p class="mb-2">Déposez ici votre fichier <code>.lic</code></p>
               <app-file-upload (filesSelected)="onFilesSelected($event)" [maxSizeMb]="1" accept=".lic" label="Choisir un fichier" />
             </div>
 
             @if (pendingFile(); as file) {
               <div class="d-flex align-items-center gap-2 flex-wrap mt-3">
-                <span><i aria-hidden="true" class="pi pi-file me-1"></i>{{ file.name }}</span>
-                <app-button severity="primary" (clicked)="activate()" [loading]="activating()" icon="pi pi-check" label="Activer" />
+                <span><i aria-hidden="true" class="fa-solid fa-file me-1"></i>{{ file.name }}</span>
+                <app-button severity="primary" (clicked)="activate()" [loading]="activating()" icon="fa-solid fa-check" label="Activer" />
               </div>
             }
 
             @if (activationError(); as error) {
               <div class="alert alert-danger mt-3 mb-0" role="alert">
-                <i aria-hidden="true" class="pi pi-times-circle me-1"></i>{{ error }}
+                <i aria-hidden="true" class="fa-solid fa-circle-xmark me-1"></i>{{ error }}
               </div>
             }
           </app-card>
@@ -133,7 +133,7 @@
       } @else {
         <div class="col-12">
           <div class="alert alert-info mb-0" role="alert">
-            <i aria-hidden="true" class="pi pi-info-circle me-1"></i>
+            <i aria-hidden="true" class="fa-solid fa-circle-info me-1"></i>
             L'activation d'une licence requiert le privilège « Activer et renouveler la licence ». Rapprochez-vous d'un administrateur.
           </div>
         </div>
@@ -143,24 +143,24 @@
       @if (licenseService.support(); as support) {
         @if (support.phones.length || support.emails.length || support.website || support.whatsapp) {
           <div class="col">
-            <app-card [header]="support.resellerName ?? 'Votre revendeur'" class="h-100" icon="pi pi-headphones text-info">
+            <app-card [header]="support.resellerName ?? 'Votre revendeur'" class="h-100" icon="fa-solid fa-headphones text-info">
               <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
                 @for (phone of support.phones; track phone) {
                   <li>
-                    <i aria-hidden="true" class="pi pi-phone me-2"></i><a [href]="'tel:' + phone">{{ phone }}</a>
+                    <i aria-hidden="true" class="fa-solid fa-phone me-2"></i><a [href]="'tel:' + phone">{{ phone }}</a>
                   </li>
                 }
                 @for (email of support.emails; track email) {
                   <li>
-                    <i aria-hidden="true" class="pi pi-envelope me-2"></i><a [href]="'mailto:' + email">{{ email }}</a>
+                    <i aria-hidden="true" class="fa-solid fa-envelope me-2"></i><a [href]="'mailto:' + email">{{ email }}</a>
                   </li>
                 }
                 @if (support.whatsapp) {
-                  <li><i aria-hidden="true" class="pi pi-whatsapp me-2"></i>{{ support.whatsapp }}</li>
+                  <li><i aria-hidden="true" class="fa-brands fa-whatsapp me-2"></i>{{ support.whatsapp }}</li>
                 }
                 @if (support.website) {
                   <li>
-                    <i aria-hidden="true" class="pi pi-globe me-2"></i>
+                    <i aria-hidden="true" class="fa-solid fa-globe me-2"></i>
                     <a [href]="support.website" rel="noopener" target="_blank">{{ support.website }}</a>
                   </li>
                 }
@@ -173,7 +173,7 @@
       @if (canManage()) {
         <!-- ────────────────────────── Historique ────────────────────────── -->
         <div class="col-12">
-          <app-card header="Historique" icon="pi pi-history text-secondary">
+          <app-card header="Historique" icon="fa-solid fa-clock-rotate-left text-secondary">
             @if (auditEntries().length) {
               <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">

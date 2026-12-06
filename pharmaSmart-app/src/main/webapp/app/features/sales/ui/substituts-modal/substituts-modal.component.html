@@ -1,5 +1,5 @@
 <div appModalDeplacable class="modal-header">
-  <h5 class="modal-title"><i aria-hidden="true" class="pi pi-sync me-2"></i>Équivalents disponibles</h5>
+  <h5 class="modal-title"><i aria-hidden="true" class="fa-solid fa-arrows-rotate me-2"></i>Équivalents disponibles</h5>
   <button (click)="fermer()" aria-label="Fermer" class="btn-close" type="button"></button>
 </div>
 
@@ -23,7 +23,7 @@
     @default {
       @if (propositions().length === 0) {
         <p class="aucun" role="status">
-          <i aria-hidden="true" class="pi pi-info-circle"></i>
+          <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
           Aucun équivalent n'est en stock pour ce produit.
         </p>
       } @else {
@@ -66,7 +66,7 @@
                 <span [class.stock-juste]="stockInsuffisant(proposition)" class="stock">
                   {{ proposition.produit.totalQuantity }} en stock
                   @if (stockInsuffisant(proposition)) {
-                    <i aria-hidden="true" class="pi pi-exclamation-triangle"></i>
+                    <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
                     <span class="visually-hidden">ne couvre pas la quantité demandée</span>
                   }
                 </span>
@@ -75,7 +75,7 @@
               <app-button
                 (clicked)="choisir(proposition.produit)"
                 [ariaLabel]="'Choisir ' + proposition.produit.libelle"
-                icon="pi pi-check"
+                icon="fa-solid fa-check"
                 label="Choisir"
                 severity="primary"
               />
@@ -88,5 +88,5 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="fermer()" data-action="fermer" icon="pi pi-times" label="Fermer" severity="secondary" [outlined]="true" />
+  <app-button (clicked)="fermer()" data-action="fermer" icon="fa-solid fa-xmark" label="Fermer" severity="secondary" [outlined]="true" />
 </div>

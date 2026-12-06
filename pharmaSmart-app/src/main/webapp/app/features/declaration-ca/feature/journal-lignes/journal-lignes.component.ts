@@ -77,7 +77,7 @@ export class JournalLignesComponent implements OnInit {
   protected readonly estUg = computed(() => this.type() === 'unites-gratuites');
 
   /** L'icône reprend celle de l'onglet correspondant : l'écran et son menu se répondent. */
-  protected readonly icone = computed(() => (this.estUg() ? 'pi pi-gift' : 'pi pi-th-large'));
+  protected readonly icone = computed(() => (this.estUg() ? 'fa-solid fa-gift' : 'fa-solid fa-table-cells-large'));
 
   ngOnInit(): void {
     this.charger();

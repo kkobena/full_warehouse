@@ -76,10 +76,10 @@
                 <span>{{ column.header }}</span>
                 <i
                   aria-hidden="true"
-                  class="pi"
-                  [class.pi-sort-alt]="ariaSort(column) === 'none'"
-                  [class.pi-sort-amount-down]="ariaSort(column) === 'descending'"
-                  [class.pi-sort-amount-up-alt]="ariaSort(column) === 'ascending'"
+                  class="fa-solid"
+                  [class.fa-sort]="ariaSort(column) === 'none'"
+                  [class.fa-arrow-down-wide-short]="ariaSort(column) === 'descending'"
+                  [class.fa-arrow-up-short-wide]="ariaSort(column) === 'ascending'"
                 ></i>
               </button>
             } @else {
@@ -135,9 +135,9 @@
                 >
                   <i
                     aria-hidden="true"
-                    class="pi"
-                    [class.pi-chevron-down]="isExpanded(row)"
-                    [class.pi-chevron-right]="!isExpanded(row)"
+                    class="fa-solid"
+                    [class.fa-chevron-down]="isExpanded(row)"
+                    [class.fa-chevron-right]="!isExpanded(row)"
                   ></i>
                 </button>
               }

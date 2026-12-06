@@ -74,7 +74,7 @@ export class RayonHomeComponent implements OnInit {
   protected readonly importMenuItems = computed<AppSplitButtonItem[]>(() => [
     {
       label: 'Importer affectations (CSV : code_cip ; code_rayon)',
-      icon: 'pi pi-link',
+      icon: 'fa-solid fa-link',
       disabled: !this.selectedStorage(),
       command: () => this.importRayonProduits(),
     },

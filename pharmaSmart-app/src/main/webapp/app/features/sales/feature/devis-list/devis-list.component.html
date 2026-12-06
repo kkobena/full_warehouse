@@ -1,7 +1,7 @@
 <div class="container-fluid">
   <div class="pharma-smart-content p-2">
     <!-- Modern Pharma Toolbar -->
-    <app-toolbar [code]="navCode()" icon="pi pi-file-edit" title="Liste des Proformas">
+    <app-toolbar [code]="navCode()" icon="fa-solid fa-file-pen" title="Liste des Proformas">
       <ng-container ngProjectAs="[toolbarFilters]">
         <app-select
           (selectionChange)="load()"
@@ -14,7 +14,7 @@
         />
 
         <div class="pharma-search-input">
-          <app-icon-field icon="pi pi-search">
+          <app-icon-field icon="fa-solid fa-magnifying-glass">
             <input (keyup.enter)="load()" [(ngModel)]="search" class="form-control" placeholder="Rechercher..." type="text" />
           </app-icon-field>
         </div>
@@ -25,11 +25,18 @@
       </ng-container>
 
       <ng-container ngProjectAs="[toolbarActions]">
-        <app-button (clicked)="load()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" type="button" />
+        <app-button
+          (clicked)="load()"
+          [raised]="true"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+          type="button"
+        />
         <app-button
           [raised]="true"
           [routerLink]="['/sales-home/devis']"
-          icon="pi pi-plus"
+          icon="fa-solid fa-plus"
           label="Créer une proforma"
           severity="primary"
           type="button"
@@ -67,7 +74,7 @@
               <td>
                 <app-button
                   [appRowToggler]="sale"
-                  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                   [rounded]="true"
                   [text]="true"
                   type="button"
@@ -101,7 +108,7 @@
                     (clicked)="editDevis(sale)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-pencil"
+                    icon="fa-solid fa-pencil"
                     ariaLabel="Éditer le devis"
                     ngbTooltip="Éditer le devis"
                     placement="top"
@@ -113,7 +120,7 @@
                     (clicked)="confirmTransform(sale)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-sync"
+                    icon="fa-solid fa-arrows-rotate"
                     ariaLabel="Transformer en vente"
                     ngbTooltip="Transformer en vente"
                     placement="top"
@@ -125,7 +132,7 @@
                     (clicked)="confirmClone(sale)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-copy"
+                    icon="fa-solid fa-copy"
                     ariaLabel="Cloner le devis"
                     ngbTooltip="Cloner le devis"
                     placement="top"
@@ -138,7 +145,7 @@
                       (clicked)="printDevis(sale)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-file-pdf"
+                      icon="fa-solid fa-file-pdf"
                       ariaLabel="Imprimer le devis en PDF"
                       ngbTooltip="Imprimer en PDF"
                       placement="top"
@@ -152,7 +159,7 @@
                       (clicked)="confirmDelete(sale)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-trash"
+                      icon="fa-solid fa-trash"
                       ariaLabel="Supprimer le devis"
                       ngbTooltip="Supprimer"
                       placement="top"
@@ -170,7 +177,7 @@
                   <div class="activity-card activity-card-products">
                     <div class="activity-card-header">
                       <div class="activity-card-icon activity-card-icon-small">
-                        <i class="pi pi-list"></i>
+                        <i class="fa-solid fa-list"></i>
                       </div>
                       <div class="activity-card-header-content">
                         <h3 class="activity-card-title">Liste des produits</h3>
@@ -228,14 +235,14 @@
       } @else {
         <div class="empty-state">
           <div class="empty-state-icon">
-            <i class="pi pi-file-edit"></i>
+            <i class="fa-solid fa-file-pen"></i>
           </div>
           <h3>Aucune proforma</h3>
           <p>Aucune proforma trouvée. Créez une nouvelle proforma pour commencer.</p>
           <app-button
             [raised]="true"
             [routerLink]="['/sales-home/devis']"
-            icon="pi pi-plus"
+            icon="fa-solid fa-plus"
             label="Créer une proforma"
             severity="primary"
           />

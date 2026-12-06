@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-credit-card" title="Ventes à crédit (différés)">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-credit-card" title="Ventes à crédit (différés)">
     <ng-container ngProjectAs="[toolbarFilters]">
       <label for="dhClient">Client</label>
       <app-select
@@ -44,7 +44,7 @@
           (clicked)="onSearch()"
           [loading]="store.loading()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           severity="info"
         />

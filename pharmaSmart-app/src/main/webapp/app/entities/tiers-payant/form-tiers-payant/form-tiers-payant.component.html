@@ -18,7 +18,7 @@
       <!-- Section 1: Champs Obligatoires -->
       <app-card [variant]="'form'" [withHeader]="true">
         <div ngProjectAs="[cardHeader]" class="section-header section-header-required">
-          <i class="pi pi-exclamation-circle"></i>
+          <i class="fa-solid fa-circle-exclamation"></i>
           <span>Champs Obligatoires</span>
         </div>
 
@@ -83,7 +83,7 @@
       @if (!modeExpress) {
         <app-card [variant]="'form'" [withHeader]="true">
           <div ngProjectAs="[cardHeader]" class="section-header">
-            <i class="pi pi-info-circle"></i>
+            <i class="fa-solid fa-circle-info"></i>
             <span>Informations Générales</span>
           </div>
 
@@ -156,7 +156,7 @@
 
     @if (modeExpress) {
       <p class="text-muted small mt-2 mb-0" data-testid="aide-mode-express">
-        <i class="pi pi-info-circle me-1"></i>
+        <i class="fa-solid fa-circle-info me-1"></i>
         Le paramétrage de la facturation, des plafonds et des remises se complète ensuite depuis la gestion des tiers payants.
       </p>
     }
@@ -168,7 +168,7 @@
         <!-- Section 3: Paramètres de Facturation -->
         <app-card [variant]="'form'" [withHeader]="true">
           <div ngProjectAs="[cardHeader]" class="section-header">
-            <i class="pi pi-file-edit"></i>
+            <i class="fa-solid fa-file-pen"></i>
             <span>Paramètres de Facturation</span>
           </div>
 
@@ -281,7 +281,7 @@
         <!-- Section 4: Plafonds et Remises -->
         <app-card [variant]="'form'" [withHeader]="true">
           <div ngProjectAs="[cardHeader]" class="section-header">
-            <i class="pi pi-calculator"></i>
+            <i class="fa-solid fa-calculator"></i>
             <span>Plafonds et Remises</span>
           </div>
 
@@ -318,7 +318,7 @@
         @if (categorie === 'ASSURANCE') {
           <app-card [variant]="'form'" [withHeader]="true">
             <div ngProjectAs="[cardHeader]" class="section-header">
-              <i class="pi pi-users"></i>
+              <i class="fa-solid fa-users"></i>
               <span>Plafonds Clients</span>
             </div>
 
@@ -348,11 +348,11 @@
   </div>
 
   <div class="form-actions-compact">
-    <app-button (clicked)="cancel()" [text]="true" icon="pi pi-times" label="Annuler" severity="secondary" />
+    <app-button (clicked)="cancel()" [text]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
     <app-button
       [disabled]="editForm.invalid || isSaving() || !isValid"
       [loading]="isSaving()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

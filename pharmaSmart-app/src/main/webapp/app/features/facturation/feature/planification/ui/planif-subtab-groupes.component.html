@@ -10,13 +10,27 @@
     bindLabel="label"
     bindValue="value"
   />
-  <app-button (clicked)="loadGroupes()" [text]="true" icon="pi pi-refresh" ngbTooltip="Actualiser" size="small" />
+  <app-button (clicked)="loadGroupes()" [text]="true" icon="fa-solid fa-arrows-rotate" ngbTooltip="Actualiser" size="small" />
 </div>
 
 @if (selectedGroupes.length > 0) {
   <app-bulk-action-bar [count]="selectedGroupes.length" label="groupe sélectionné" labelPlural="groupes sélectionnés">
-    <app-button (clicked)="onMassInclude()" [outlined]="true" icon="pi pi-plus-circle" label="Inclure" severity="secondary" size="small" />
-    <app-button (clicked)="onMassExclude()" [outlined]="true" icon="pi pi-minus-circle" label="Exclure" severity="secondary" size="small" />
+    <app-button
+      (clicked)="onMassInclude()"
+      [outlined]="true"
+      icon="fa-solid fa-circle-plus"
+      label="Inclure"
+      severity="secondary"
+      size="small"
+    />
+    <app-button
+      (clicked)="onMassExclude()"
+      [outlined]="true"
+      icon="fa-solid fa-circle-minus"
+      label="Exclure"
+      severity="secondary"
+      size="small"
+    />
     <div class="d-flex align-items-center gap-1">
       <app-select
         [(ngModel)]="massPeriodicite"
@@ -30,7 +44,7 @@
       <app-button
         (clicked)="onMassSetPeriodicite()"
         [disabled]="!massPeriodicite"
-        icon="pi pi-check-circle"
+        icon="fa-solid fa-circle-check"
         label="Appliquer"
         severity="primary"
         size="small"

@@ -73,7 +73,7 @@ const COLONNE_MARGE: Colonne = {
               @if (ligne.alerte) {
                 <app-badge
                   [label]="'Plus de ' + multipleAlerte() + ' fois le taux de l’équipe'"
-                  icon="pi pi-exclamation-triangle"
+                  icon="fa-solid fa-triangle-exclamation"
                   severity="warn"
                 />
               }

@@ -5,7 +5,7 @@
 
 <form (ngSubmit)="save()" [formGroup]="editForm" novalidate role="form">
   <div class="modal-body">
-    <app-card [variant]="'form'" class="d-block mb-3" header="L'opération" icon="pi pi-tags">
+    <app-card [variant]="'form'" class="d-block mb-3" header="L'opération" icon="fa-solid fa-tags">
       <div class="form-grid-compact promo-grid">
         <div class="form-field form-field-full">
           <label for="pf-libelle">Libellé<span class="required">*</span></label>
@@ -164,7 +164,7 @@
       </div>
     </app-card>
 
-    <app-card [variant]="'form'" class="d-block" header="Articles en promotion" icon="pi pi-box">
+    <app-card [variant]="'form'" class="d-block" header="Articles en promotion" icon="fa-solid fa-box">
       <div class="articles-section">
         <app-produit-search-autocomplete-scanner
           (scannedProduit)="ajouterArticle($event)"
@@ -196,7 +196,7 @@
               [disabled]="!perimetreChoisi()"
               [loading]="chargementPerimetre()"
               [raised]="true"
-              icon="pi pi-plus"
+              icon="fa-solid fa-plus"
               label="Ajouter ses articles"
               severity="secondary"
               type="button"
@@ -216,15 +216,16 @@
               · la cliente économise <strong>{{ prixReferencePack() - (valeur() ?? 0) | devise }}</strong>
             }
             @if (packAPerte()) {
-              <br /><i class="pi pi-exclamation-triangle me-1"></i>Le pack serait vendu à son prix d'achat ({{ prixAchatPack() | devise }})
-              ou en dessous. Possible (fin de série, péremption proche), mais à confirmer à la validation.
+              <br /><i class="fa-solid fa-triangle-exclamation me-1"></i>Le pack serait vendu à son prix d'achat ({{
+                prixAchatPack() | devise
+              }}) ou en dessous. Possible (fin de série, péremption proche), mais à confirmer à la validation.
             }
           </div>
         }
 
         @if (administres().length) {
           <div class="alert alert-warning py-2 mb-0" role="status">
-            <i class="pi pi-exclamation-triangle me-1"></i>
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
             {{ administres().length }} médicament(s) à prix administré (TVA 0) dans la promotion : à vous de décider s'ils y restent.
             <app-button
               (clicked)="retirerAdministres()"
@@ -240,7 +241,7 @@
 
         @if (aPerte().length) {
           <div class="alert alert-warning py-2 mb-0" role="alert">
-            <i class="pi pi-exclamation-triangle me-1"></i>
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
             {{ aPerte().length }} article(s) seraient vendus au prix d'achat ou en dessous. Possible (fin de série, péremption proche), mais
             à confirmer à la validation.
             <app-button
@@ -321,7 +322,7 @@
                   (clicked)="retirerArticle(ligne)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ngbTooltip="Retirer"
                   severity="danger"
                   size="small"
@@ -336,12 +337,12 @@
 
   <div class="modal-footer">
     <span class="me-auto small text-muted">{{ lignes().length }} article(s)</span>
-    <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+    <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
     <app-button
       [disabled]="editForm.invalid || !peutEnregistrer()"
       [loading]="isSaving()"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer en brouillon"
       severity="primary"
       type="submit"

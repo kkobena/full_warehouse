@@ -255,9 +255,9 @@ export class InputNumberComponent extends ControlValueAccessorBase<number> {
   readonly incrementAriaLabel = computed(() => (this.ariaLabel() ? `Augmenter ${this.ariaLabel()}` : 'Augmenter'));
   readonly decrementAriaLabel = computed(() => (this.ariaLabel() ? `Diminuer ${this.ariaLabel()}` : 'Diminuer'));
 
-  readonly incrementButtonIcon = input<string>('pi pi-plus');
+  readonly incrementButtonIcon = input<string>('fa-solid fa-plus');
 
-  readonly decrementButtonIcon = input<string>('pi pi-minus');
+  readonly decrementButtonIcon = input<string>('fa-solid fa-minus');
   /** `numeric` par défaut (le projet manipule surtout des entiers) ; `decimal` dès que des décimales sont autorisées. */
   protected readonly inputMode = computed(() => (this.maxFractionDigits() > 0 ? 'decimal' : 'numeric'));
   protected readonly inputClasses = computed(() => {

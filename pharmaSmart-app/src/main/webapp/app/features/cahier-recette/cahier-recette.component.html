@@ -8,7 +8,7 @@
         [loading]="generatingPdf()"
         [outlined]="true"
         [severity]="'info'"
-        icon="pi pi-file-pdf"
+        icon="fa-solid fa-file-pdf"
         label="Télécharger"
       />
     </div>
@@ -26,7 +26,7 @@
         [disabled]="selectedFeatureCount() === 0 || generatingPdf() || generatingModuleId() !== null"
         [label]="'Exporter la sélection (' + selectedFeatureCount() + ')'"
         [loading]="generatingModuleId() === 'selection'"
-        icon="pi pi-file-pdf"
+        icon="fa-solid fa-file-pdf"
         severity="info"
         size="small"
       />
@@ -34,7 +34,7 @@
         <app-button
           (clicked)="clearFeatureSelection()"
           ariaLabel="Effacer la sélection de parcours"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           [iconOnly]="true"
           severity="secondary"
           size="small"
@@ -47,7 +47,7 @@
         <div class="tree-module">
           <div class="tree-module__header">
             <button (click)="toggleModule(module.id)" class="tree-module__toggle" type="button">
-              <i [class.pi-chevron-down]="isExpanded(module.id)" [class.pi-chevron-right]="!isExpanded(module.id)" class="pi"></i>
+              <i [class.fa-chevron-down]="isExpanded(module.id)" [class.fa-chevron-right]="!isExpanded(module.id)" class="fa-solid"></i>
               <i [class]="module.icone" aria-hidden="true"></i>
               <span>{{ module.nom }}</span>
             </button>
@@ -92,7 +92,7 @@
                       [disabled]="generatingPdf() || generatingModuleId() !== null || fonctionnalite.roadmap === true"
                       [loading]="generatingModuleId() === featureExportId(module.id, fonctionnalite.nom)"
                       [outlined]="true"
-                      icon="pi pi-file-pdf"
+                      icon="fa-solid fa-file-pdf"
                       [iconOnly]="true"
                       severity="info"
                       size="small"
@@ -128,7 +128,7 @@
         @let acces = accesDe(fonctionnalite);
         @if (acces) {
           <p class="content-acces">
-            <i class="pi pi-directions" aria-hidden="true"></i>
+            <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i>
             <strong>Où le trouver :</strong> {{ acces }}
           </p>
         }

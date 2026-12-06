@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-undo" title="Retours dépôt">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-arrow-rotate-left" title="Retours dépôt">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-select
@@ -24,12 +24,19 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
-        <app-button (clicked)="loadAll()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+        <app-button
+          (clicked)="loadAll()"
+          [raised]="true"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+          size="small"
+        />
         <app-button
           [outlined]="true"
           [raised]="true"
           [routerLink]="['/depot', 'new-return']"
-          icon="pi pi-undo"
+          icon="fa-solid fa-arrow-rotate-left"
           label="Retour dépôt"
           severity="secondary"
           size="small"
@@ -73,7 +80,7 @@
               <td>
                 <app-button
                   [appRowToggler]="retourDepot"
-                  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                   [rounded]="true"
                   [text]="true"
                   type="button"
@@ -98,7 +105,7 @@
             <tr>
               <td class="pharma-empty-message" colspan="10">
                 <div class="pharma-empty-content">
-                  <i class="pi pi-inbox"></i>
+                  <i class="fa-solid fa-inbox"></i>
                   <p>Aucun retour dépôt trouvé</p>
                   <small>Utilisez le bouton "Retour dépôt" pour créer un retour</small>
                 </div>
@@ -113,7 +120,7 @@
                   <div class="activity-card activity-card-products">
                     <div class="activity-card-header">
                       <div class="activity-card-icon activity-card-icon-small">
-                        <i class="pi pi-list"></i>
+                        <i class="fa-solid fa-list"></i>
                       </div>
                       <div class="activity-card-header-content">
                         <h3 class="activity-card-title">Détails du retour #{{ retourDepot.id }}</h3>
@@ -154,7 +161,7 @@
                           <ng-template #footer>
                             <tr class="pharma-table-footer">
                               <td class="text-start" colspan="3">
-                                <span class="pharma-footer-label"><i class="pi pi-calculator"></i> <span>Total :</span></span>
+                                <span class="pharma-footer-label"><i class="fa-solid fa-calculator"></i> <span>Total :</span></span>
                               </td>
                               <td class="text-right">
                                 <span class="pharma-footer-total">{{ getTotalQuantity(retourDepot) | number }}</span>
@@ -165,7 +172,7 @@
                         </app-data-table>
                       } @else {
                         <div class="p-3 text-center text-muted">
-                          <i class="pi pi-info-circle me-2"></i>
+                          <i class="fa-solid fa-circle-info me-2"></i>
                           Aucune ligne de retour
                         </div>
                       }

@@ -361,7 +361,7 @@ function lireBarres(fichier: string, html: string, ecarts: Ecart[]): Barre[] {
         // Apparence fixée par le composant : contrôlé comme l'action « Exporter » du registre.
         const norme = new Map([
           ['label', 'Exporter'],
-          ['icon', 'pi pi-download'],
+          ['icon', 'fa-solid fa-download'],
           ['severity', 'secondary'],
           ['[outlined]', 'true'],
         ]);

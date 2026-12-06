@@ -1,4 +1,4 @@
-<app-toolbar [code]="navCode()" icon="pi pi-history" title="Historique des ponctions">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-clock-rotate-left" title="Historique des ponctions">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters flex-wrap gap-2">
       <pharma-date-picker
@@ -22,7 +22,14 @@
 
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="py-1">
-      <app-button (clicked)="charger()" [disabled]="chargement()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" />
+      <app-button
+        (clicked)="charger()"
+        [disabled]="chargement()"
+        [text]="true"
+        icon="fa-solid fa-arrows-rotate"
+        label="Actualiser"
+        severity="info"
+      />
     </div>
   </ng-container>
 </app-toolbar>
@@ -32,7 +39,7 @@
   <app-kpi-item
     [accent]="'primary'"
     [value]="resume().nombre | number"
-    icon="pi pi-history"
+    icon="fa-solid fa-clock-rotate-left"
     iconClass="text-primary"
     label="Ponctions"
     info="Ponctions enregistrées sur la période, tous statuts confondus. Les montants des tuiles suivantes ne retiennent que les validées : une ponction annulée est comptée ici et nulle part ailleurs."
@@ -49,7 +56,7 @@
   <app-kpi-item
     [accent]="'secondary'"
     [value]="resume().caReel | number: '1.0-0'"
-    icon="pi pi-chart-line"
+    icon="fa-solid fa-chart-line"
     iconClass="text-secondary"
     label="CA réel cumulé"
     info="Somme des CA réels des périodes ponctionnées : ce que les ventes ont produit avant tout retraitement."
@@ -59,7 +66,7 @@
   <app-kpi-item
     [accent]="'info'"
     [value]="resume().caDeclare | number: '1.0-0'"
-    icon="pi pi-file"
+    icon="fa-solid fa-file"
     iconClass="text-info"
     label="CA déclaré cumulé"
     info="Somme des CA effectivement déclarés : pour chaque ponction, son CA après exclusions diminué du montant prélevé."
@@ -70,7 +77,7 @@
   <app-kpi-item
     [accent]="'danger'"
     [value]="resume().montantPonctionne | number: '1.0-0'"
-    icon="pi pi-minus-circle"
+    icon="fa-solid fa-circle-minus"
     iconClass="text-danger"
     label="Total ponctionné"
     info="Montant retiré par les ponctions validées, et nombre de ventes touchées."
@@ -83,7 +90,7 @@
   <app-kpi-item
     [accent]="'warning'"
     [value]="resume().tauxEffectif | number: '1.2-2'"
-    icon="pi pi-percentage"
+    icon="fa-solid fa-percent"
     iconClass="text-warning"
     label="Taux effectif moyen"
     info="Total ponctionné rapporté au cumul des CA après exclusions. C'est un taux d'ensemble, non la moyenne des taux de chaque ponction."
@@ -149,7 +156,7 @@
                   (clicked)="imprimer(ponction, $event)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-file-pdf"
+                  icon="fa-solid fa-file-pdf"
                   ngbTooltip="Justificatif PDF"
                   severity="info"
                   size="small"
@@ -160,7 +167,7 @@
                     [disabled]="chargement()"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-undo"
+                    icon="fa-solid fa-arrow-rotate-left"
                     ngbTooltip="Annuler la ponction"
                     severity="danger"
                     size="small"
@@ -176,9 +183,16 @@
 
   @if (panelOpen()) {
     <div class="detail-column">
-      <app-card [withHeader]="true" class="d-block" header="Détail de la ponction" icon="pi pi-list">
+      <app-card [withHeader]="true" class="d-block" header="Détail de la ponction" icon="fa-solid fa-list">
         <div cardActions>
-          <app-button (clicked)="fermerDetail()" [iconOnly]="true" [text]="true" icon="pi pi-times" label="Fermer" severity="secondary" />
+          <app-button
+            (clicked)="fermerDetail()"
+            [iconOnly]="true"
+            [text]="true"
+            icon="fa-solid fa-xmark"
+            label="Fermer"
+            severity="secondary"
+          />
         </div>
 
         <p class="text-muted small">

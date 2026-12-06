@@ -22,12 +22,12 @@ import { LicenseService } from 'app/core/license/license.service';
             <div class="license-banner__support">
               @for (phone of phones(); track phone) {
                 <a [href]="'tel:' + phone" class="link-dark text-decoration-none">
-                  <i class="pi pi-phone" aria-hidden="true"></i> {{ phone }}
+                  <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ phone }}
                 </a>
               }
               @for (email of emails(); track email) {
                 <a [href]="'mailto:' + email" class="link-dark text-decoration-none">
-                  <i class="pi pi-envelope" aria-hidden="true"></i> {{ email }}
+                  <i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ email }}
                 </a>
               }
             </div>
@@ -97,7 +97,9 @@ export class LicenseBannerComponent {
     return info?.demo && info.status === 'VALID' ? 'alert alert-info mb-0' : 'alert alert-warning mb-0';
   });
 
-  protected readonly icon = computed(() => (this.licenseService.license()?.readOnly ? 'pi pi-ban' : 'pi pi-exclamation-triangle'));
+  protected readonly icon = computed(() =>
+    this.licenseService.license()?.readOnly ? 'fa-solid fa-ban' : 'fa-solid fa-triangle-exclamation',
+  );
 
   protected readonly title = computed(() => {
     const info = this.licenseService.license();

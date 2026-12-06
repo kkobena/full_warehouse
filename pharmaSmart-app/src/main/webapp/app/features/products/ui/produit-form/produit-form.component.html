@@ -2,15 +2,15 @@
   <div class="pharma-smart-content p-1">
     <div class="produit-form-container">
       <!-- En-tête toolbar -->
-      <app-toolbar [title]="(editForm.get('id')?.value ? 'Modifier' : 'Nouveau') + ' Produit'" icon="pi pi-box">
+      <app-toolbar [title]="(editForm.get('id')?.value ? 'Modifier' : 'Nouveau') + ' Produit'" icon="fa-solid fa-box">
         <ng-container ngProjectAs="[toolbarActions]">
-          <app-button (clicked)="previousState()" [severity]="'secondary'" [text]="true" icon="pi pi-arrow-left" label="Retour" />
+          <app-button (clicked)="previousState()" [severity]="'secondary'" [text]="true" icon="fa-solid fa-arrow-left" label="Retour" />
         </ng-container>
       </app-toolbar>
 
       @if (isLoading()) {
         <div class="loading-state">
-          <i class="pi pi-spin pi-spinner loading-icon"></i>
+          <i class="fa-solid fa-spin fa-spinner loading-icon"></i>
           <p>Chargement des données de référence...</p>
         </div>
       } @else {
@@ -22,7 +22,7 @@
               <!-- ── ONGLET 1 : ESSENTIEL ──────────────────────────────── -->
               <ng-container ngbNavItem="essentiel">
                 <a class="pharma-nav-tab-link" ngbNavLink>
-                  <i class="pi pi-star-fill"></i>
+                  <i class="fa-solid fa-star"></i>
                   <span>Essentiel</span>
                   @if (
                     isTabInvalid(['codeCip', 'fournisseurId', 'libelle', 'costAmount', 'regularUnitPrice', 'tvaId', 'familleId', 'rayonId'])
@@ -111,7 +111,7 @@
                       </div>
                       @if (!isPriceValid) {
                         <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
-                          <i class="pi pi-exclamation-triangle me-2"></i>
+                          <i class="fa-solid fa-triangle-exclamation me-2"></i>
                           Le prix d'achat doit être inférieur au prix de vente.
                         </div>
                       }
@@ -226,7 +226,7 @@
                       @if (isDeconditionnable) {
                         @if (!isItemPriceValid) {
                           <div class="alert alert-warning d-flex align-items-center mb-2 mt-2" role="alert">
-                            <i class="pi pi-exclamation-triangle me-2"></i>
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i>
                             Le prix d'achat unitaire doit être inférieur au prix de vente unitaire.
                           </div>
                         }
@@ -281,10 +281,10 @@
               <!-- ── ONGLET 2 : FOURNISSEURS ───────────────────────────── -->
               <ng-container [disabled]="!isEditMode && !isEssentielValid" ngbNavItem="fournisseurs">
                 <a class="pharma-nav-tab-link" ngbNavLink>
-                  <i class="pi pi-truck"></i>
+                  <i class="fa-solid fa-truck"></i>
                   <span>Fournisseurs</span>
                   @if (!isEditMode && !isEssentielValid) {
-                    <i class="pi pi-lock tab-lock-icon"></i>
+                    <i class="fa-solid fa-lock tab-lock-icon"></i>
                   }
                   @if (!isEditMode && fournisseursSupplementaires.invalid) {
                     <span class="tab-badge-error">!</span>
@@ -314,10 +314,10 @@
               <!-- ── ONGLET 3 : RÉGLEMENTATION ──────────────────────────── -->
               <ng-container [disabled]="!isEditMode && !isEssentielValid" ngbNavItem="reglementation">
                 <a class="pharma-nav-tab-link" ngbNavLink>
-                  <i class="pi pi-shield"></i>
+                  <i class="fa-solid fa-shield"></i>
                   <span>Réglementation</span>
                   @if (!isEditMode && !isEssentielValid) {
-                    <i class="pi pi-lock tab-lock-icon"></i>
+                    <i class="fa-solid fa-lock tab-lock-icon"></i>
                   }
                 </a>
                 <ng-template ngbNavContent>
@@ -355,21 +355,21 @@
                         <div class="bool-card">
                           <div class="bool-card-header">
                             <app-switch formControlName="gestionLot" inputId="f_gestionLot" />
-                            <label for="f_gestionLot"><i class="pi pi-receipt"></i> Gestion par lot &amp; péremption</label>
+                            <label for="f_gestionLot"><i class="fa-solid fa-receipt"></i> Gestion par lot &amp; péremption</label>
                           </div>
                           <p class="bool-card-desc">Traçabilité numéro lot + date expiration obligatoire à la réception</p>
                         </div>
                         <div class="bool-card">
                           <div class="bool-card-header">
                             <app-switch formControlName="thermosensible" inputId="f_thermosensible" />
-                            <label for="f_thermosensible"><i class="pi pi-sun"></i> Thermosensible (chaîne du froid)</label>
+                            <label for="f_thermosensible"><i class="fa-solid fa-sun"></i> Thermosensible (chaîne du froid)</label>
                           </div>
                           <p class="bool-card-desc">Stockage et transport à température contrôlée requis</p>
                         </div>
                         <div [class.bool-card-active]="isRemisable" class="bool-card">
                           <div class="bool-card-header">
                             <app-switch formControlName="remisable" inputId="f_remisable" />
-                            <label for="f_remisable"><i class="pi pi-percentage"></i> Produit remisable</label>
+                            <label for="f_remisable"><i class="fa-solid fa-percent"></i> Produit remisable</label>
                           </div>
                           <p class="bool-card-desc">Ce produit peut bénéficier d'un code de remise fournisseur</p>
                           @if (isRemisable) {
@@ -391,14 +391,14 @@
                         <div class="bool-card">
                           <div class="bool-card-header">
                             <app-switch formControlName="estMedicamentEssentiel" inputId="f_medEssentiel" />
-                            <label for="f_medEssentiel"><i class="pi pi-heart"></i> Médicament essentiel (OMS / LGO)</label>
+                            <label for="f_medEssentiel"><i class="fa-solid fa-heart"></i> Médicament essentiel (OMS / LGO)</label>
                           </div>
                           <p class="bool-card-desc">Protégé contre la descente en dessous de la classe B</p>
                         </div>
                         <div class="bool-card">
                           <div class="bool-card-header">
                             <app-switch formControlName="estProduitGarde" inputId="f_garde" />
-                            <label for="f_garde"><i class="pi pi-clock"></i> Produit de garde officine</label>
+                            <label for="f_garde"><i class="fa-solid fa-clock"></i> Produit de garde officine</label>
                           </div>
                           <p class="bool-card-desc">Classé automatiquement en priorité maximale — toujours en stock</p>
                         </div>
@@ -411,10 +411,10 @@
               <!-- ── ONGLET 4 : APPROVISIONNEMENT ──────────────────────── -->
               <ng-container [disabled]="!isEditMode && !isEssentielValid" ngbNavItem="approvisionnement">
                 <a class="pharma-nav-tab-link" ngbNavLink>
-                  <i class="pi pi-chart-bar"></i>
+                  <i class="fa-solid fa-chart-bar"></i>
                   <span>Approvisionnement</span>
                   @if (!isEditMode && !isEssentielValid) {
-                    <i class="pi pi-lock tab-lock-icon"></i>
+                    <i class="fa-solid fa-lock tab-lock-icon"></i>
                   }
                 </a>
                 <ng-template ngbNavContent>
@@ -460,7 +460,7 @@
                         <span>Seuils &amp; quantités de réapprovisionnement</span>
                       </div>
                       <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
-                        <i class="pi pi-info-circle me-2"></i>
+                        <i class="fa-solid fa-circle-info me-2"></i>
                         Ces valeurs sont calculées automatiquement. Saisissez-les manuellement en l'absence de calcul automatique.
                       </div>
                       <div class="form-grid cols-3">
@@ -528,10 +528,10 @@
               <!-- ── ONGLET 5 : CLASSIFICATION ─────────────────────────── -->
               <ng-container [disabled]="!isEditMode && !isEssentielValid" ngbNavItem="classification">
                 <a class="pharma-nav-tab-link" ngbNavLink>
-                  <i class="pi pi-sitemap"></i>
+                  <i class="fa-solid fa-sitemap"></i>
                   <span>Classification</span>
                   @if (!isEditMode && !isEssentielValid) {
-                    <i class="pi pi-lock tab-lock-icon"></i>
+                    <i class="fa-solid fa-lock tab-lock-icon"></i>
                   }
                 </a>
                 <ng-template ngbNavContent>
@@ -597,7 +597,7 @@
                             @if (ref.decision === 'AUTO' && ref.dciPoseeAutomatiquement) {
                               <div class="mb-1" data-testid="badge-dci-auto">
                                 <app-badge
-                                  icon="pi pi-bolt"
+                                  icon="fa-solid fa-bolt"
                                   label="DCI posée automatiquement"
                                   severity="info"
                                   [ngbTooltip]="
@@ -630,10 +630,10 @@
               <!-- ── ONGLET 6 : TARIFS ASSURANCE ───────────────────────── -->
               <ng-container [disabled]="!isEditMode && !isEssentielValid" ngbNavItem="tarifs">
                 <a class="pharma-nav-tab-link" ngbNavLink>
-                  <i class="pi pi-building"></i>
+                  <i class="fa-solid fa-building"></i>
                   <span>Tarifs assurance</span>
                   @if (!isEditMode && !isEssentielValid) {
-                    <i class="pi pi-lock tab-lock-icon"></i>
+                    <i class="fa-solid fa-lock tab-lock-icon"></i>
                   }
                   @if (!isEditMode && prixReferenceCreationArray.invalid) {
                     <span class="tab-badge-error">!</span>
@@ -647,7 +647,7 @@
                           <app-button
                             (clicked)="onAddPrix()"
                             [outlined]="true"
-                            icon="pi pi-plus"
+                            icon="fa-solid fa-plus"
                             label="Ajouter un tarif"
                             severity="primary"
                             size="small"
@@ -688,14 +688,14 @@
                                   <app-button
                                     (clicked)="onEditPrix(prix)"
                                     [text]="true"
-                                    icon="pi pi-pencil"
+                                    icon="fa-solid fa-pencil"
                                     ngbTooltip="Modifier"
                                     severity="secondary"
                                     size="small"
                                   />
                                   <app-button
                                     (clicked)="onTogglePrix(prix)"
-                                    [icon]="prix.enabled ? 'pi pi-ban' : 'pi pi-check'"
+                                    [icon]="prix.enabled ? 'fa-solid fa-ban' : 'fa-solid fa-check'"
                                     [ngbTooltip]="prix.enabled ? 'Désactiver' : 'Activer'"
                                     [severity]="prix.enabled ? 'contrast' : 'info'"
                                     [text]="true"
@@ -704,7 +704,7 @@
                                   <app-button
                                     (clicked)="onDeletePrix(prix)"
                                     [text]="true"
-                                    icon="pi pi-trash"
+                                    icon="fa-solid fa-trash"
                                     ngbTooltip="Supprimer"
                                     severity="danger"
                                     size="small"
@@ -717,7 +717,7 @@
                             <tr>
                               <td colspan="6">
                                 <div class="pharma-empty-content text-center py-4">
-                                  <i class="pi pi-building fs-2 text-muted d-block mb-2"></i>
+                                  <i class="fa-solid fa-building fs-2 text-muted d-block mb-2"></i>
                                   <p class="mb-1">Aucun tarif assurance configuré</p>
                                   <small class="text-muted">Cliquez sur "Ajouter un tarif" pour en créer un</small>
                                 </div>
@@ -738,11 +738,18 @@
 
           <!-- Barre d'actions sticky -->
           <div class="form-actions-compact">
-            <app-button (clicked)="previousState()" [text]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+            <app-button
+              (clicked)="previousState()"
+              [text]="true"
+              icon="fa-solid fa-xmark"
+              label="Annuler"
+              severity="secondary"
+              type="button"
+            />
             <app-button
               [disabled]="editForm.invalid || isSaving() || !isPriceValid"
               [loading]="isSaving()"
-              icon="pi pi-check"
+              icon="fa-solid fa-check"
               label="Enregistrer"
               severity="primary"
               type="submit"

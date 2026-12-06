@@ -18,7 +18,7 @@ scenario('FAC-27', async ({ etape, page }) => {
   await etape(1, async () => {
     await page.goto('/facturation');
     await ouvrirOnglet(page, /Automatisation/);
-    await lignes.first().locator('button:has(.pi-eye)').first().click();
+    await lignes.first().locator('button:has(.fa-eye)').first().click();
     await expect(contenu).toContainText('Exécutions');
   });
 

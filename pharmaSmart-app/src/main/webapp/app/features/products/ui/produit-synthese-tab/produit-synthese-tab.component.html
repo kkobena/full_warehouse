@@ -2,7 +2,7 @@
   <!-- Alerte péremption -->
   @if (alertePeremption() === 'critical') {
     <div class="peremption-alert peremption-critical">
-      <i class="pi pi-exclamation-triangle"></i>
+      <i class="fa-solid fa-triangle-exclamation"></i>
       <span>
         Lot expirant dans &lt; 3 mois —
         {{ lotLeProchePrime()?.expiryDate }}
@@ -11,7 +11,7 @@
     </div>
   } @else if (alertePeremption() === 'warning') {
     <div class="peremption-alert peremption-warning">
-      <i class="pi pi-clock"></i>
+      <i class="fa-solid fa-clock"></i>
       <span>
         Péremption dans {{ lotLeProchePrime()?.peremptionStatut?.mouths }} mois —
         {{ lotLeProchePrime()?.expiryDate }}
@@ -22,7 +22,7 @@
 
   <app-detail-section
     header="Indicateurs clés"
-    icon="pi pi-chart-line"
+    icon="fa-solid fa-chart-line"
     [accent]="'violet'"
     storageKey="produit.synthese.indicateurs"
     [loading]="loadingIndicateurs()"
@@ -59,7 +59,7 @@
 
   <app-detail-section
     header="Chiffre d'affaires"
-    icon="pi pi-wallet"
+    icon="fa-solid fa-wallet"
     [accent]="'amber'"
     storageKey="produit.synthese.ca"
     [loading]="loadingIndicateurs()"
@@ -85,7 +85,7 @@
     }
   </app-detail-section>
 
-  <app-detail-section header="Prix" icon="pi pi-tag" [accent]="'fuchsia'" storageKey="produit.synthese.prix">
+  <app-detail-section header="Prix" icon="fa-solid fa-tag" [accent]="'fuchsia'" storageKey="produit.synthese.prix">
     <app-detail-field label="Prix achat" [value]="produit().costAmount" format="montant" />
     <app-detail-field label="Prix vente" [value]="produit().regularUnitPrice" format="montant" />
     <app-detail-field label="Marge absolue" [value]="margeAbsolue()" format="montant" [tone]="'success'" />
@@ -95,7 +95,7 @@
   <!-- Les valeurs sont des libellés (DCI, famille, rayon) : la carte prend toute la largeur. -->
   <app-detail-section
     header="Identification"
-    icon="pi pi-id-card"
+    icon="fa-solid fa-id-card"
     [width]="'wide'"
     [variant]="'muted'"
     [accent]="'success'"
@@ -130,7 +130,7 @@
 
   <app-detail-section
     header="Réglementation"
-    icon="pi pi-shield"
+    icon="fa-solid fa-shield"
     [width]="'wide'"
     [variant]="'muted'"
     [accent]="'slate'"
@@ -198,7 +198,7 @@
 
   <app-detail-section
     header="Tarifs assurance"
-    icon="pi pi-percentage"
+    icon="fa-solid fa-percent"
     [width]="'full'"
     [accent]="'fuchsia'"
     [count]="prixReferences().length"
@@ -209,7 +209,7 @@
       (clicked)="onAddPrix()"
       [disabled]="isDisabled()"
       [outlined]="true"
-      icon="pi pi-plus"
+      icon="fa-solid fa-plus"
       label="Ajouter"
       severity="primary"
       size="small"
@@ -259,7 +259,7 @@
                 [disabled]="isDisabled()"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 ngbTooltip="Modifier"
                 severity="primary"
                 size="small"
@@ -267,7 +267,7 @@
               <app-button
                 (clicked)="onTogglePrix(prix)"
                 [disabled]="isDisabled()"
-                [icon]="prix.enabled ? 'pi pi-ban' : 'pi pi-check'"
+                [icon]="prix.enabled ? 'fa-solid fa-ban' : 'fa-solid fa-check'"
                 [ngbTooltip]="prix.enabled ? 'Désactiver' : 'Activer'"
                 [rounded]="true"
                 [severity]="prix.enabled ? 'contrast' : 'info'"
@@ -279,7 +279,7 @@
                 [disabled]="isDisabled()"
                 [rounded]="true"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ngbTooltip="Supprimer"
                 severity="danger"
                 size="small"

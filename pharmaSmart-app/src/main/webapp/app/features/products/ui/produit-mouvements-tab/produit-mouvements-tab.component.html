@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Historique des mouvements"
-    icon="pi pi-chart-line"
+    icon="fa-solid fa-chart-line"
     [accent]="'blue'"
     [width]="'full'"
     [layout]="'block'"
@@ -21,7 +21,7 @@
           [rounded]="true"
           [severity]="showChart() ? 'primary' : 'secondary'"
           [text]="true"
-          icon="pi pi-chart-line"
+          icon="fa-solid fa-chart-line"
           ngbTooltip="Afficher/masquer le graphique d'évolution du stock"
           placement="left"
           size="small"
@@ -91,7 +91,7 @@
         placement="auto"
       />
 
-      <app-button (clicked)="load()" icon="pi pi-search" label="Actualiser" severity="info" size="small" />
+      <app-button (clicked)="load()" icon="fa-solid fa-magnifying-glass" label="Actualiser" severity="info" size="small" />
     </div>
 
     <!-- ── Graphique évolution stock ─────────────────────────── -->
@@ -119,7 +119,7 @@
               container="body"
               (click)="$event.stopPropagation()"
             >
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             </button>
           </th>
           @if (outColspan > 0) {
@@ -140,7 +140,7 @@
               container="body"
               (click)="$event.stopPropagation()"
             >
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             </button>
           </th>
           <th class="text-end" rowspan="2">
@@ -155,7 +155,7 @@
               container="body"
               (click)="$event.stopPropagation()"
             >
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             </button>
           </th>
           <th class="text-end" rowspan="2">
@@ -170,7 +170,7 @@
               container="body"
               (click)="$event.stopPropagation()"
             >
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             </button>
           </th>
         </tr>
@@ -189,7 +189,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -206,7 +206,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -223,7 +223,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -240,7 +240,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -257,7 +257,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -274,7 +274,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -291,7 +291,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -308,7 +308,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -325,7 +325,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -342,7 +342,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -359,7 +359,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -376,7 +376,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
           }
@@ -459,9 +459,9 @@
           <td class="text-end mvt-stock-final-cell">
             <span class="pharma-total">{{ row.afterStock | number }}</span>
             @if ((row.afterStock ?? 0) > (row.initStock ?? 0)) {
-              <i class="pi pi-arrow-up mvt-trend-up ms-1" ngbTooltip="Stock en hausse" placement="left"></i>
+              <i class="fa-solid fa-arrow-up mvt-trend-up ms-1" ngbTooltip="Stock en hausse" placement="left"></i>
             } @else if ((row.afterStock ?? 0) < (row.initStock ?? 0)) {
-              <i class="pi pi-arrow-down mvt-trend-down ms-1" ngbTooltip="Stock en baisse" placement="left"></i>
+              <i class="fa-solid fa-arrow-down mvt-trend-down ms-1" ngbTooltip="Stock en baisse" placement="left"></i>
             }
           </td>
         </tr>
@@ -540,7 +540,7 @@
         <tr>
           <td [attr.colspan]="totalColspan" class="pharma-empty-message">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox"></i>
+              <i class="fa-solid fa-inbox"></i>
               <p>Aucun mouvement sur la période</p>
             </div>
           </td>

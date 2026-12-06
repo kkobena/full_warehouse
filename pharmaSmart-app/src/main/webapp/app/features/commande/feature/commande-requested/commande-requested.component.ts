@@ -130,7 +130,7 @@ export class CommandeRequestedComponent implements OnInit {
           return `<span
             style="display:inline-flex;align-items:center;gap:4px;font-family:monospace;font-size:12px;font-style:italic;color:#856404;cursor:pointer;"
             title="Code CIP provisoire — cliquez pour saisir le CIP définitif."
-          ><i class="pi pi-exclamation-circle" style="color:#e6a817;font-size:11px;flex-shrink:0;"></i>${cip || 'Cliquer pour saisir'}</span>`;
+          ><i class="fa-solid fa-circle-exclamation" style="color:#e6a817;font-size:11px;flex-shrink:0;"></i>${cip || 'Cliquer pour saisir'}</span>`;
         }
         return `<span style="font-family:monospace;font-size:12px;">${cip}</span>`;
       },
@@ -153,7 +153,7 @@ export class CommandeRequestedComponent implements OnInit {
         return (
           `${libelle} <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis ms-1" ` +
           `title="${personnes} ${pluriel} ce produit — ${attente.quantiteDue} unité(s) due(s)">` +
-          `<i class="pi pi-user-plus"></i> ${personnes}</span>`
+          `<i class="fa-solid fa-user-plus"></i> ${personnes}</span>`
         );
       },
     },
@@ -202,7 +202,7 @@ export class CommandeRequestedComponent implements OnInit {
           return `<span style="display:flex;align-items:center;gap:4px;white-space:nowrap">
             <span>${val}</span>
             <span title="Tarif catalogue : ${tarif} F" style="display:inline-flex;align-items:center;gap:2px;color:#dc3545;font-size:0.7rem;font-weight:600;cursor:help">
-              <i class="pi pi-exclamation-triangle"></i>${tarif}
+              <i class="fa-solid fa-triangle-exclamation"></i>${tarif}
             </span>
           </span>`;
         }
@@ -228,7 +228,7 @@ export class CommandeRequestedComponent implements OnInit {
           return `<span style="display:flex;align-items:center;gap:4px;white-space:nowrap">
             <span>${val}</span>
             <span title="Tarif catalogue : ${tarif} F" style="display:inline-flex;align-items:center;gap:2px;color:#dc3545;font-size:0.7rem;font-weight:600;cursor:help">
-              <i class="pi pi-exclamation-triangle"></i>${tarif}
+              <i class="fa-solid fa-triangle-exclamation"></i>${tarif}
             </span>
           </span>`;
         }
@@ -263,7 +263,7 @@ export class CommandeRequestedComponent implements OnInit {
         }
         // Informatif, pas une alerte : la quantité enregistrée est déjà conforme, le badge dit
         // seulement pourquoi elle ne peut pas prendre n'importe quelle valeur.
-        const badge = `<span title="Contrainte fournisseur : ${contraintes.join(' — ')}. Une quantité non conforme est portée au multiple supérieur." style="display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(13,110,253,.10);color:#0d6efd;font-size:0.65rem;font-weight:700;cursor:help"><i class="pi pi-th-large"></i>${pcb != null && pcb > 1 ? pcb : mini}</span>`;
+        const badge = `<span title="Contrainte fournisseur : ${contraintes.join(' — ')}. Une quantité non conforme est portée au multiple supérieur." style="display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:6px;background:rgba(13,110,253,.10);color:#0d6efd;font-size:0.65rem;font-weight:700;cursor:help"><i class="fa-solid fa-table-cells-large"></i>${pcb != null && pcb > 1 ? pcb : mini}</span>`;
         return `<span>${val}</span>${badge}`;
       },
     },
@@ -782,12 +782,12 @@ export class CommandeRequestedComponent implements OnInit {
   private buildPharmamlActions(): void {
     if (this.estSoumisePharmaml || this.currentCommande()?.orderStatus === 'RECEIVED') {
       this.pharmamlActions.set([
-        { label: 'Voir réponse', icon: 'pi pi-file', command: () => this.openReponse() },
+        { label: 'Voir réponse', icon: 'fa-solid fa-file', command: () => this.openReponse() },
         ...this.comparaisonAction(),
       ]);
     } else {
       this.pharmamlActions.set([
-        { label: 'Envoyer via PharmaML', icon: 'pi pi-send', command: () => this.openEnvoi() },
+        { label: 'Envoyer via PharmaML', icon: 'fa-solid fa-paper-plane', command: () => this.openEnvoi() },
         ...this.comparaisonAction(),
       ]);
     }
@@ -797,7 +797,7 @@ export class CommandeRequestedComponent implements OnInit {
     return [
       {
         label: 'Comparer multi-grossistes',
-        icon: 'pi pi-chart-bar',
+        icon: 'fa-solid fa-chart-bar',
         separatorBefore: true,
         command: () => this.ouvrirComparaison(),
       },

@@ -1,4 +1,4 @@
-<app-toolbar [code]="navCode()" [title]="titre()" icon="pi pi-eye-slash">
+<app-toolbar [code]="navCode()" [title]="titre()" icon="fa-solid fa-eye-slash">
   <app-badge
     [label]="nombreExclus() + ' exclu' + (nombreExclus() > 1 ? 's' : '')"
     [severity]="nombreExclus() > 0 ? 'warn' : 'secondary'"
@@ -20,7 +20,14 @@
   </ng-container>
 
   <ng-container ngProjectAs="[toolbarActions]">
-    <app-button (clicked)="charger()" [disabled]="chargement()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" />
+    <app-button
+      (clicked)="charger()"
+      [disabled]="chargement()"
+      [text]="true"
+      icon="fa-solid fa-arrows-rotate"
+      label="Actualiser"
+      severity="info"
+    />
   </ng-container>
 </app-toolbar>
 
@@ -37,7 +44,7 @@
       (clicked)="appliquer(true)"
       [disabled]="chargement()"
       [outlined]="true"
-      icon="pi pi-eye-slash"
+      icon="fa-solid fa-eye-slash"
       label="Exclure la sélection"
       severity="secondary"
     />
@@ -45,7 +52,7 @@
       (clicked)="appliquer(false)"
       [disabled]="chargement()"
       [outlined]="true"
-      icon="pi pi-eye"
+      icon="fa-solid fa-eye"
       label="Réintégrer la sélection"
       severity="secondary"
     />

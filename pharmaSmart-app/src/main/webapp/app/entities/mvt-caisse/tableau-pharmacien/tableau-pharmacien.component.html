@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-2">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-table" title="Tableau de bord pharmacien">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-table" title="Tableau de bord pharmacien">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker
@@ -62,7 +62,7 @@
             [disabled]="loading()"
             [loading]="loading()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="Rechercher"
             ngbTooltip="Rechercher"
             severity="info"

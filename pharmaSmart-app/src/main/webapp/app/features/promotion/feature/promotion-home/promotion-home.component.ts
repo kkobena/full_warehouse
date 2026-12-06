@@ -299,7 +299,7 @@ export class PromotionHomeComponent {
       () => this.executer(this.api.valider(p.id), 'Promotion validée : elle s’appliquera au comptoir entre ses dates.'),
       alertes.length ? 'Valider malgré ces signalements ?' : 'Valider la promotion',
       alertes.length ? `${alertes.join(' ')} ${message}` : message,
-      alertes.length ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle',
+      alertes.length ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-check',
     );
   }
 
@@ -309,7 +309,7 @@ export class PromotionHomeComponent {
       () => this.executer(this.api.suspendre(p.id), 'Promotion suspendue.'),
       'Suspendre la promotion',
       `« ${p.libelle} » cessera de s’appliquer jusqu’à ce que vous la validiez de nouveau.`,
-      'pi pi-pause-circle',
+      'fa-solid fa-circle-pause',
     );
   }
 
@@ -319,7 +319,7 @@ export class PromotionHomeComponent {
       () => this.executer(this.api.annuler(p.id), 'Promotion annulée.'),
       'Annuler la promotion',
       `L’annulation de « ${p.libelle} » est définitive : pour la relancer, il faudra en créer une nouvelle.`,
-      'pi pi-exclamation-triangle',
+      'fa-solid fa-triangle-exclamation',
     );
   }
 

@@ -20,18 +20,18 @@ import { ErrorService } from '../../../../../shared/error.service';
       <!-- Header -->
       <div class="lie-header">
         <div class="lie-header__info">
-          <i class="pi pi-box"></i>
+          <i class="fa-solid fa-box"></i>
           <span class="lie-produit">{{ line()?.produitLibelle }}</span>
           @if (remainingQty() > 0) {
             <span class="lie-badge lie-badge--warn">{{ remainingQty() }} restante(s)</span>
           } @else if (remainingUg() > 0) {
             <span class="lie-badge lie-badge--warn">{{ remainingUg() }} UG restante(s)</span>
           } @else {
-            <span class="lie-badge lie-badge--ok"><i class="pi pi-check me-1"></i>Complets</span>
+            <span class="lie-badge lie-badge--ok"><i class="fa-solid fa-check me-1"></i>Complets</span>
           }
         </div>
         <app-button
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           [text]="true"
           [rounded]="true"
           size="small"
@@ -123,7 +123,7 @@ import { ErrorService } from '../../../../../shared/error.service';
                     }
                     <td class="lie-col-act">
                       <app-button
-                        icon="pi pi-check"
+                        icon="fa-solid fa-check"
                         [text]="true"
                         [rounded]="true"
                         size="small"
@@ -135,7 +135,7 @@ import { ErrorService } from '../../../../../shared/error.service';
                         (clicked)="onSaveEdit()"
                       />
                       <app-button
-                        icon="pi pi-times"
+                        icon="fa-solid fa-xmark"
                         [text]="true"
                         [rounded]="true"
                         size="small"
@@ -161,7 +161,7 @@ import { ErrorService } from '../../../../../shared/error.service';
                     }
                     <td class="lie-col-act">
                       <app-button
-                        icon="pi pi-pencil"
+                        icon="fa-solid fa-pencil"
                         [text]="true"
                         [rounded]="true"
                         size="small"
@@ -171,7 +171,7 @@ import { ErrorService } from '../../../../../shared/error.service';
                         (clicked)="onStartEdit(lot)"
                       />
                       <app-button
-                        icon="pi pi-trash"
+                        icon="fa-solid fa-trash"
                         [text]="true"
                         [rounded]="true"
                         size="small"
@@ -240,7 +240,7 @@ import { ErrorService } from '../../../../../shared/error.service';
               />
             }
             <app-button
-              icon="pi pi-check"
+              icon="fa-solid fa-check"
               label="Ajouter"
               size="small"
               severity="success"
@@ -667,7 +667,7 @@ export class LotInlineEditorComponent implements ICellRendererAngularComp {
       () => this.doDeleteLot(lot),
       'Suppression de lot',
       `Supprimer le lot <strong>${lot.numLot}</strong> (qté&nbsp;: ${lot.quantityReceived}) ?`,
-      'pi pi-trash',
+      'fa-solid fa-trash',
     );
   }
 

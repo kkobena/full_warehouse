@@ -1155,7 +1155,7 @@ export async function ouvrirFactureARegler(page: Page): Promise<Locator> {
   const organismes = await lignes.count();
 
   for (let rang = 0; rang < Math.min(organismes, 8); rang++) {
-    const detail = lignes.nth(rang).locator('button:has(.pi-eye)').first();
+    const detail = lignes.nth(rang).locator('button:has(.fa-eye)').first();
     if ((await detail.count()) === 0) {
       continue;
     }

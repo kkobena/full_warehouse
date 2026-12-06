@@ -28,7 +28,7 @@
             (clicked)="onConfirmCertification()"
             [loading]="certificationLoading"
             [text]="true"
-            icon="pi pi-shield"
+            icon="fa-solid fa-shield"
             ngbTooltip="Certifier FNE"
             severity="info"
             size="small"
@@ -39,7 +39,7 @@
           <app-button
             (clicked)="onViewFne()"
             [text]="true"
-            icon="pi pi-verified"
+            icon="fa-solid fa-certificate"
             ngbTooltip="Voir certificat FNE"
             severity="secondary"
             size="small"
@@ -47,7 +47,7 @@
           />
         }
         <app-button
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           [text]="true"
           size="small"
           severity="primary"
@@ -71,14 +71,14 @@
         <!-- Onglet Détail -->
         <ng-container ngbNavItem="detail">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-list"></i>
+            <i class="fa-solid fa-list"></i>
             <span>Détail</span>
           </a>
           <ng-template ngbNavContent>
             <app-detail-grid>
               <app-detail-section
                 header="Dossiers de la facture"
-                icon="pi pi-list"
+                icon="fa-solid fa-list"
                 [accent]="'blue'"
                 [width]="'full'"
                 [layout]="'block'"
@@ -138,14 +138,14 @@
         @if (canExecute() && !facture().factureProvisoire && (facture().statut === 'NOT_PAID' || facture().statut === 'PARTIALLY_PAID')) {
           <ng-container ngbNavItem="regler">
             <a class="pharma-nav-tab-link" ngbNavLink>
-              <i class="pi pi-money-bill"></i>
+              <i class="fa-solid fa-money-bill"></i>
               <span>Régler</span>
             </a>
             <ng-template ngbNavContent>
               <app-detail-grid>
                 <app-detail-section
                   header="Régler"
-                  icon="pi pi-money-bill"
+                  icon="fa-solid fa-money-bill"
                   [accent]="'success'"
                   [width]="'full'"
                   [layout]="'block'"
@@ -166,7 +166,7 @@
 
         <ng-container ngbNavItem="versements">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-history"></i>
+            <i class="fa-solid fa-clock-rotate-left"></i>
             <span>Versements</span>
           </a>
           <ng-template ngbNavContent>
@@ -174,7 +174,7 @@
             <app-detail-grid>
               <app-detail-section
                 header="Versements"
-                icon="pi pi-history"
+                icon="fa-solid fa-clock-rotate-left"
                 [accent]="'teal'"
                 [width]="'full'"
                 [layout]="'block'"
@@ -222,7 +222,7 @@
         @if (facture().statut === 'PAID' || facture().statut === 'PARTIALLY_PAID') {
           <ng-container ngbNavItem="avoirs">
             <a class="pharma-nav-tab-link" ngbNavLink>
-              <i class="pi pi-wallet"></i>
+              <i class="fa-solid fa-wallet"></i>
               <span>Avoirs TP</span>
             </a>
             <ng-template ngbNavContent>

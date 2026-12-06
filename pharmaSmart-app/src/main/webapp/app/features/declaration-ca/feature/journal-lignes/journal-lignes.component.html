@@ -19,7 +19,7 @@
         label="Au"
       />
 
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input
           (keyup.enter)="charger()"
           (ngModelChange)="recherche.set($event)"
@@ -37,7 +37,13 @@
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="pharma-toolbar-actions">
       <div class="pharma-button-group">
-        <app-button (clicked)="charger()" [disabled]="chargement()" icon="pi pi-search" label="Rechercher" severity="info" />
+        <app-button
+          (clicked)="charger()"
+          [disabled]="chargement()"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+        />
       </div>
     </div>
   </ng-container>
@@ -50,7 +56,7 @@
   <app-kpi-item
     [accent]="'primary'"
     [value]="kpi()?.nombreLignes | number"
-    icon="pi pi-list"
+    icon="fa-solid fa-list"
     iconClass="text-primary"
     label="Lignes concernées"
     info="Lignes de vente portant ce motif d'exclusion sur la période et les filtres en vigueur, et nombre de ventes distinctes où elles apparaissent. Compté sur tout l'ensemble filtré, pas sur les seules lignes affichées."
@@ -63,7 +69,7 @@
     <app-kpi-item
       [accent]="'info'"
       [value]="kpi()?.quantiteUg | number"
-      icon="pi pi-gift"
+      icon="fa-solid fa-gift"
       iconClass="text-info"
       label="Unités gratuites"
       info="Unités cédées en gratuité sur ces lignes, et quantité totale sortie pour mémoire. Seule la part gratuite quitte le CA déclaré, le reste de la ligne y demeure."
@@ -75,7 +81,7 @@
     <app-kpi-item
       [accent]="'info'"
       [value]="kpi()?.quantite | number"
-      icon="pi pi-box"
+      icon="fa-solid fa-box"
       iconClass="text-info"
       label="Quantité vendue"
       info="Unités sorties sur les lignes exclues, gratuités comprises."
@@ -86,7 +92,7 @@
   <app-kpi-item
     [accent]="'secondary'"
     [value]="kpi()?.valeurTtc | number: '1.0-0'"
-    icon="pi pi-tag"
+    icon="fa-solid fa-tag"
     iconClass="text-secondary"
     label="Valeur TTC"
     info="Quantité sortie au prix de vente unitaire, avant remise : ce que ces lignes valent au tarif."
@@ -100,7 +106,7 @@
   <app-kpi-item
     [accent]="'danger'"
     [value]="kpi()?.montantExclu | number: '1.0-0'"
-    icon="pi pi-minus-circle"
+    icon="fa-solid fa-circle-minus"
     iconClass="text-danger"
     label="Retiré du CA déclaré"
     info="Valeur au tarif moins la part réellement prise en compte dans le CA. Pour une gratuité, seules les unités offertes sortent ; pour les autres motifs, la ligne entière sort et ce montant rejoint la valeur TTC."
@@ -111,7 +117,7 @@
   <app-kpi-item
     [accent]="'success'"
     [value]="kpi()?.marge | number: '1.0-0'"
-    icon="pi pi-percentage"
+    icon="fa-solid fa-percent"
     iconClass="text-success"
     label="Marge brute"
     info="Montant encaissé sur ces lignes moins le coût d'achat des quantités sorties. Le taux rapporte cette marge à la valeur TTC affichée ci-contre."
@@ -124,7 +130,7 @@
 
 @if (tronque()) {
   <div class="alert alert-warning py-2 small">
-    <i class="pi pi-exclamation-triangle me-1"></i>
+    <i class="fa-solid fa-triangle-exclamation me-1"></i>
     La période dépasse le nombre de lignes affichables. Le tableau montre les plus récentes ;
     <strong>les indicateurs ci-dessus restent complets</strong>. Affinez la période ou la recherche pour consulter le détail.
   </div>

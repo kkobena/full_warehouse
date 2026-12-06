@@ -194,9 +194,9 @@ export class InventoryLinesGridComponent {
       headerClass: 'ag-header-cell-center',
       cellRenderer(params: any) {
         if (params.data?.saveFailed) {
-          return '<i class="pi pi-exclamation-triangle text-danger" title="Non enregistré — à ressaisir"></i>';
+          return '<i class="fa-solid fa-triangle-exclamation text-danger" title="Non enregistré — à ressaisir"></i>';
         }
-        return params.value ? '<i class="pi pi-check text-success"></i>' : '';
+        return params.value ? '<i class="fa-solid fa-check text-success"></i>' : '';
       },
     },
     {

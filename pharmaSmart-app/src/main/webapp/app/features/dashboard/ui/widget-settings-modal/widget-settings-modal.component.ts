@@ -22,7 +22,7 @@ const ALERT_DIRECTIONS: { value: KpiAlertDirection; label: string }[] = [
   imports: [FormsModule, ButtonComponent, InputComponent, InputNumberComponent, SelectComponent],
   template: `
     <div class="modal-header">
-      <h2 class="modal-title fs-5"><i class="pi pi-cog me-2" aria-hidden="true"></i>Réglages — {{ definition().label }}</h2>
+      <h2 class="modal-title fs-5"><i class="fa-solid fa-gear me-2" aria-hidden="true"></i>Réglages — {{ definition().label }}</h2>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="activeModal.dismiss()"></button>
     </div>
 
@@ -123,7 +123,7 @@ const ALERT_DIRECTIONS: { value: KpiAlertDirection; label: string }[] = [
 
     <div class="modal-footer">
       <app-button label="Annuler" severity="secondary" [text]="true" (clicked)="activeModal.dismiss()" />
-      <app-button label="Appliquer" icon="pi pi-check" (clicked)="apply()" />
+      <app-button label="Appliquer" icon="fa-solid fa-check" (clicked)="apply()" />
     </div>
   `,
   styleUrl: './widget-settings-modal.component.scss',

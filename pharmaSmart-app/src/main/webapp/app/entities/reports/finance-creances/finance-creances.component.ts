@@ -35,11 +35,11 @@ export default class FinanceCreancesComponent {
     { label: '0–30j', value: '0-30' },
     { label: '31–60j', value: '31-60' },
     { label: '61–90j', value: '61-90' },
-    { label: '>90j', value: '90+', icon: 'pi pi-exclamation-triangle' },
+    { label: '>90j', value: '90+', icon: 'fa-solid fa-triangle-exclamation' },
   ];
   protected readonly periodeOptions = [
-    { label: 'Trimestre', value: 'quarter', icon: 'pi pi-calendar' },
-    { label: 'Année en cours', value: 'year', icon: 'pi pi-calendar-plus' },
+    { label: 'Trimestre', value: 'quarter', icon: 'fa-solid fa-calendar' },
+    { label: 'Année en cours', value: 'year', icon: 'fa-solid fa-calendar-plus' },
   ];
   protected readonly trancheFilter = signal<TranchePill>('all');
   protected readonly periode = signal<Periode>('quarter');

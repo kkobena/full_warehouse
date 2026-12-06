@@ -8,10 +8,10 @@ import { INavNode } from 'app/shared/model/nav-item.model';
 import { JournalRemisesLayoutComponent } from './journal-remises-layout.component';
 
 const SECTIONS = [
-  { code: 'journal-remises.synthese', libelle: 'Synthèse', icon: 'pi pi-chart-bar' },
-  { code: 'journal-remises.promotions', libelle: 'Promotions', icon: 'pi pi-tags' },
-  { code: 'journal-remises.remises', libelle: 'Remises produit', icon: 'pi pi-percentage' },
-  { code: 'journal-remises.ug', libelle: 'UG vendues', icon: 'pi pi-gift' },
+  { code: 'journal-remises.synthese', libelle: 'Synthèse', icon: 'fa-solid fa-chart-bar' },
+  { code: 'journal-remises.promotions', libelle: 'Promotions', icon: 'fa-solid fa-tags' },
+  { code: 'journal-remises.remises', libelle: 'Remises produit', icon: 'fa-solid fa-percent' },
+  { code: 'journal-remises.ug', libelle: 'UG vendues', icon: 'fa-solid fa-gift' },
 ];
 
 const PERMISSIONS = {

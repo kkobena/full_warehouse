@@ -23,20 +23,27 @@
           <app-badge-promo [article]="promo" class="ms-1" />
         }
         <span class="pharma-badge panel-stock-badge ms-2 {{ stockBadgeClass() }}" ngbTooltip="Stock total, rayon et réserve">
-          <i class="pi pi-box me-1"></i>Stock {{ richProduit().totalQuantity ?? 0 | number }} u
+          <i class="fa-solid fa-box me-1"></i>Stock {{ richProduit().totalQuantity ?? 0 | number }} u
         </span>
         @if ((richProduit().qtyReserve ?? 0) > 0) {
           <span class="pharma-badge panel-stock-badge pharma-badge-secondary">
-            <i class="pi pi-database me-1"></i>dont {{ richProduit().qtyReserve | number }} en réserve
+            <i class="fa-solid fa-database me-1"></i>dont {{ richProduit().qtyReserve | number }} en réserve
           </span>
         }
       </div>
     </div>
     <div class="panel-actions">
       @if (canEdit()) {
-        <app-button (clicked)="onEdit()" [outlined]="true" icon="pi pi-pencil" label="Modifier" severity="primary" size="small" />
+        <app-button (clicked)="onEdit()" [outlined]="true" icon="fa-solid fa-pencil" label="Modifier" severity="primary" size="small" />
       }
-      <app-button (clicked)="closePanel.emit()" [text]="true" icon="pi pi-times" ngbTooltip="Fermer" severity="success" size="small" />
+      <app-button
+        (clicked)="closePanel.emit()"
+        [text]="true"
+        icon="fa-solid fa-xmark"
+        ngbTooltip="Fermer"
+        severity="success"
+        size="small"
+      />
     </div>
   </div>
 
@@ -59,7 +66,7 @@
     >
       <ng-container ngbNavItem="synthese">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-chart-line"></i>
+          <i class="fa-solid fa-chart-line"></i>
           <span>Synthèse</span>
         </a>
         <ng-template ngbNavContent>
@@ -76,7 +83,7 @@
 
       <ng-container ngbNavItem="stock">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-box"></i>
+          <i class="fa-solid fa-box"></i>
           <span>Stock</span>
         </a>
         <ng-template ngbNavContent>
@@ -91,7 +98,7 @@
 
       <ng-container ngbNavItem="mouvements">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-arrows-v"></i>
+          <i class="fa-solid fa-arrows-up-down"></i>
           <span>Mouvements</span>
         </a>
         <ng-template ngbNavContent>
@@ -103,7 +110,7 @@
 
       <ng-container ngbNavItem="ventes">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-shopping-cart"></i>
+          <i class="fa-solid fa-cart-shopping"></i>
           <span>Ventes</span>
         </a>
         <ng-template ngbNavContent>
@@ -115,7 +122,7 @@
 
       <ng-container ngbNavItem="achats">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-truck"></i>
+          <i class="fa-solid fa-truck"></i>
           <span>Achats</span>
         </a>
         <ng-template ngbNavContent>
@@ -127,7 +134,7 @@
 
       <ng-container ngbNavItem="fournisseurs">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-building"></i>
+          <i class="fa-solid fa-building"></i>
           <span>Fournisseurs</span>
         </a>
         <ng-template ngbNavContent>
@@ -137,7 +144,7 @@
 
       <ng-container ngbNavItem="rayons">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-map-marker"></i>
+          <i class="fa-solid fa-location-pin"></i>
           <span>Rayons</span>
         </a>
         <ng-template ngbNavContent>
@@ -147,7 +154,7 @@
 
       <ng-container ngbNavItem="codes-alias">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-barcode"></i>
+          <i class="fa-solid fa-barcode"></i>
           <span>Codes alternatifs</span>
         </a>
         <ng-template ngbNavContent>
@@ -157,7 +164,7 @@
 
       <ng-container ngbNavItem="generiques">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-sync"></i>
+          <i class="fa-solid fa-arrows-rotate"></i>
           <span>Génériques</span>
         </a>
         <ng-template ngbNavContent>
@@ -168,7 +175,7 @@
       @if (richProduit().deconditionnable) {
         <ng-container ngbNavItem="deconditions">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-box"></i>
+            <i class="fa-solid fa-box"></i>
             <span>Déconditionnés</span>
           </a>
           <ng-template ngbNavContent>

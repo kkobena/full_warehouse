@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-shopping-cart me-2 text-primary"></i>
+    <i class="fa-solid fa-cart-shopping me-2 text-primary"></i>
     Commander — <strong>{{ fournisseurLibelle }}</strong>
   </h5>
   <button (click)="cancel()" aria-label="Fermer" class="btn-close" type="button"></button>
@@ -33,7 +33,7 @@
           <td style="text-align: right; font-size: 0.875rem">
             <span class="pharma-qty-value">{{ ligne.quantite | number: '1.0-0' }}</span>
             @if (ligne.quantiteModifiee) {
-              <i class="pi pi-pencil ms-1 text-warning" style="font-size: 0.7rem" title="Quantité modifiée manuellement"></i>
+              <i class="fa-solid fa-pencil ms-1 text-warning" style="font-size: 0.7rem" title="Quantité modifiée manuellement"></i>
             }
           </td>
           <td style="text-align: right; font-size: 0.875rem">
@@ -48,7 +48,7 @@
 
     @if (lignesModifiees.length > 0) {
       <div class="d-flex align-items-center gap-2 px-3 py-2 bg-warning-subtle border-top border-warning-subtle">
-        <i class="pi pi-exclamation-triangle text-warning"></i>
+        <i class="fa-solid fa-triangle-exclamation text-warning"></i>
         <span class="text-warning-emphasis" style="font-size: 0.85rem">
           <strong>{{ lignesModifiees.length }}</strong> quantité(s) ont été modifiées manuellement.
         </span>
@@ -78,7 +78,7 @@
         @if (hasAgences()) {
           <!-- Bandeau : le principal a des agences → sélection obligatoire -->
           <div class="d-flex align-items-center gap-2 px-3 py-2 mb-2 rounded border border-warning-subtle bg-warning-subtle">
-            <i class="pi pi-sitemap text-warning"></i>
+            <i class="fa-solid fa-sitemap text-warning"></i>
             <span style="font-size: 0.82rem">
               Sélectionnez l'agence de <strong class="text-warning-emphasis fw-semibold">{{ fournisseurLibelle }}</strong> (ou un autre
               fournisseur) à qui passer la commande.
@@ -105,7 +105,7 @@
           />
           @if (isFournisseurDifferent) {
             <span class="badge text-bg-warning d-flex align-items-center gap-1" style="font-size: 0.75rem">
-              <i class="pi pi-info-circle"></i>
+              <i class="fa-solid fa-circle-info"></i>
               Différent de la suggestion
             </span>
           }
@@ -113,12 +113,12 @@
 
         @if (hasAgences() && !selectedFournisseur()) {
           <div class="text-danger mt-1" style="font-size: 0.75rem">
-            <i class="pi pi-exclamation-circle me-1"></i>
+            <i class="fa-solid fa-circle-exclamation me-1"></i>
             Sélection requise.
           </div>
         } @else if (!hasAgences()) {
           <div class="text-muted mt-1" style="font-size: 0.75rem">
-            <i class="pi pi-tag me-1"></i>
+            <i class="fa-solid fa-tag me-1"></i>
             <span class="fw-semibold">Fournisseur par défaut</span> :
             <span class="pharma-badge pharma-badge-info">{{ fournisseurLibelle }}</span>
           </div>
@@ -135,14 +135,14 @@
         </label>
         <div class="d-flex gap-3">
           <div (click)="modeCommande.set('INTERNE')" [class.active]="modeCommande() === 'INTERNE'" class="mode-option">
-            <i class="pi pi-server me-2"></i>
+            <i class="fa-solid fa-server me-2"></i>
             <div>
               <div class="fw-semibold" style="font-size: 0.85rem">Commande interne</div>
               <div class="text-muted" style="font-size: 0.75rem">Enregistrée dans le système uniquement</div>
             </div>
           </div>
           <div (click)="modeCommande.set('PHARMAML')" [class.active]="modeCommande() === 'PHARMAML'" class="mode-option">
-            <i class="pi pi-send me-2 text-primary"></i>
+            <i class="fa-solid fa-paper-plane me-2 text-primary"></i>
             <div>
               <div class="fw-semibold" style="font-size: 0.85rem">Via PharmaML</div>
               <div class="text-muted" style="font-size: 0.75rem">Transmise électroniquement au grossiste</div>
@@ -155,7 +155,7 @@
       @if (modeCommande() === 'PHARMAML') {
         <div class="pharmaml-options mt-3 p-3 rounded border border-primary-subtle bg-primary-subtle">
           <div class="d-flex align-items-center gap-2 mb-3">
-            <i class="pi pi-info-circle text-primary"></i>
+            <i class="fa-solid fa-circle-info text-primary"></i>
             <span class="fw-semibold text-primary" style="font-size: 0.85rem">Paramètres d'envoi PharmaML</span>
           </div>
           <div class="row g-3">
@@ -208,11 +208,11 @@
 <!-- /modal-body -->
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" icon="pi pi-times" label="Annuler" severity="secondary" />
+  <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
   <app-button
     (clicked)="confirm()"
     [disabled]="!canConfirm()"
-    [icon]="modeCommande() === 'PHARMAML' ? 'pi pi-send' : 'pi pi-shopping-cart'"
+    [icon]="modeCommande() === 'PHARMAML' ? 'fa-solid fa-paper-plane' : 'fa-solid fa-cart-shopping'"
     [label]="modeCommande() === 'PHARMAML' ? 'Valider et envoyer via PharmaML' : 'Valider et commander'"
     [severity]="modeCommande() === 'PHARMAML' ? 'primary' : 'success'"
   />

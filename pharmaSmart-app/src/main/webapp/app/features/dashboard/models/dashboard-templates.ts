@@ -20,7 +20,7 @@ const MODELES_LIGNES_80: readonly DashboardTemplate[] = [
     key: 'pharmacien',
     label: 'Pilotage officine',
     description: 'Pour un grand écran : alertes, activité, achats, stock, journée, ventes, créances',
-    icon: 'pi pi-chart-line',
+    icon: 'fa-solid fa-chart-line',
     // Même contenu que le tableau de bord système « Pilotage officine » (V2.1.87__dashboard_regroupements.sql)
     context: { period: 'TODAY', refreshSeconds: 300 },
     items: [
@@ -41,7 +41,7 @@ const MODELES_LIGNES_80: readonly DashboardTemplate[] = [
     key: 'pharmacien-compact',
     label: 'Pilotage compact',
     description: 'Pour un portable : la synthèse en une tuile, puis les priorités',
-    icon: 'pi pi-desktop',
+    icon: 'fa-solid fa-desktop',
     context: { period: 'TODAY', refreshSeconds: 300 },
     items: [
       { widgetKey: 'bandeau-alertes', x: 0, y: 0, w: 12, h: 1 },
@@ -59,7 +59,7 @@ const MODELES_LIGNES_80: readonly DashboardTemplate[] = [
     key: 'caisse',
     label: 'Ma caisse',
     description: 'Caisse, encaissements, dernières ventes, différés',
-    icon: 'pi pi-wallet',
+    icon: 'fa-solid fa-wallet',
     context: { period: 'TODAY', refreshSeconds: 300 },
     items: [
       { widgetKey: 'ma-caisse', x: 0, y: 0, w: 6, h: 2 },
@@ -72,7 +72,7 @@ const MODELES_LIGNES_80: readonly DashboardTemplate[] = [
     key: 'stock',
     label: 'Stock et achats',
     description: 'Alertes, achats, stock, péremptions, réapprovisionnement, fournisseurs',
-    icon: 'pi pi-box',
+    icon: 'fa-solid fa-box',
     // Même contenu que le tableau de bord système « Stock et achats » (V2.1.87__dashboard_regroupements.sql)
     context: { period: 'THIS_MONTH', refreshSeconds: 0 },
     items: [

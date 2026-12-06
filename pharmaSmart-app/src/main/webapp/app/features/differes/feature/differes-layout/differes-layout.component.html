@@ -4,14 +4,14 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-xl-10 col-lg-10 col-md-9 col-sm-8"
-  icon="pi pi-clock"
+  icon="fa-solid fa-clock"
   menuColumnClass="col-lg-2 col-xl-2 col-xxl-2 col-md-3 col-sm-4"
   title="Gestion des différés"
 >
   <div #nav="ngbNav" [(activeId)]="active" class="nav flex-column nav-pills" ngbNav orientation="vertical">
     <ng-container ngbNavItem="differes">
       <a class="pharma-nav-vertical-link" ngbNavLink>
-        <app-nav-section-link code="differes.differes" fallbackIcon="pi pi-calendar-times" fallbackLabel="Les différés" />
+        <app-nav-section-link code="differes.differes" fallbackIcon="fa-solid fa-calendar-xmark" fallbackLabel="Les différés" />
       </a>
       <ng-template ngbNavContent>
         <app-differes-home navCode="differes.differes" />
@@ -20,7 +20,11 @@
 
     <ng-container ngbNavItem="historique">
       <a class="pharma-nav-vertical-link" ngbNavLink>
-        <app-nav-section-link code="differes.historique" fallbackIcon="pi pi-history" fallbackLabel="Historique règlements" />
+        <app-nav-section-link
+          code="differes.historique"
+          fallbackIcon="fa-solid fa-clock-rotate-left"
+          fallbackLabel="Historique règlements"
+        />
       </a>
       <ng-template ngbNavContent>
         <app-historique-reglements-differes navCode="differes.historique" />

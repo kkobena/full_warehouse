@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-building me-2"></i>
+    <i class="fa-solid fa-building me-2"></i>
     {{ entity ? 'Modifier' : 'Ajouter' }} un tarif assurance
   </h5>
   <button (click)="cancel()" aria-label="Fermer" class="btn-close" type="button"></button>
@@ -13,7 +13,7 @@
 
       <!-- Produit info bar -->
       <div class="produit-info-bar mb-3">
-        <i class="pi pi-box text-primary"></i>
+        <i class="fa-solid fa-box text-primary"></i>
         <span class="fw-semibold">{{ produit?.libelle }}</span>
         @if (produit?.codeCip) {
           <span class="text-muted">&nbsp;· {{ produit.codeCip }}</span>
@@ -111,11 +111,11 @@
   </div>
 
   <div class="modal-footer py-2">
-    <app-button (clicked)="cancel()" icon="pi pi-times" label="Annuler" severity="secondary" [text]="true" type="button" />
+    <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" [text]="true" type="button" />
     <app-button
       [disabled]="editForm.invalid || isSaving()"
       [loading]="isSaving()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="submit"

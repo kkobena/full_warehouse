@@ -19,20 +19,20 @@ import { NavStore } from 'app/core/store/nav.store';
  * sur chaque usage. `ngProjectAs` est un attribut Angular officiel, donc résolu.
  *
  * @example
- * <app-toolbar icon="pi pi-shield" title="Liste des tiers payants" [compact]="true">
+ * <app-toolbar icon="fa-solid fa-shield" title="Liste des tiers payants" [compact]="true">
  *   <ng-container ngProjectAs="[toolbarFilters]">
  *     <app-select [items]="type" [(ngModel)]="typeSelected" />
  *   </ng-container>
  *
  *   <ng-container ngProjectAs="[toolbarActions]">
  *     <div class="pharma-button-group">
- *       <app-button (clicked)="loadPage()" icon="pi pi-search" label="Rechercher" severity="info" />
+ *       <app-button (clicked)="loadPage()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" />
  *     </div>
  *   </ng-container>
  * </app-toolbar>
  *
  * @example Badge ou action dans l'en-tête
- * <app-toolbar icon="pi pi-file" title="Factures">
+ * <app-toolbar icon="fa-solid fa-file" title="Factures">
  *   <span ngProjectAs="[toolbarHeaderExtra]" class="pharma-badge">{{ total() }}</span>
  * </app-toolbar>
  */
@@ -115,7 +115,7 @@ export class ToolbarComponent {
     return noeud?.titreLong || noeud?.libelle || this.title();
   });
 
-  /** Classe d'icône précédant le titre, ex. `pi pi-shield`. */
+  /** Classe d'icône précédant le titre, ex. `fa-solid fa-shield`. */
   readonly icon = input<string>('');
 
   /** Ligne secondaire dans l'en-tête. Rare — un seul écran l'utilise aujourd'hui. */

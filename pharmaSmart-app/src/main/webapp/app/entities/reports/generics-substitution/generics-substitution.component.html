@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-sync" title="Génériques &amp; Substitution">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-arrows-rotate" title="Génériques &amp; Substitution">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker (ngModelChange)="fromDate.set(structToDate($event))" [ngModel]="fromStruct()" id="gs-from" label="Du" />
@@ -13,7 +13,7 @@
           (clicked)="load()"
           [loading]="isLoading()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           severity="info"
           size="small"
@@ -26,7 +26,7 @@
   <!-- Loading -->
   @if (isLoading()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-      <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
     </div>
   }
 
@@ -36,7 +36,7 @@
       <app-kpi-item
         [accent]="'success'"
         [value]="formatNumber(stats()?.produitsGeneriques)"
-        icon="pi pi-sync"
+        icon="fa-solid fa-arrows-rotate"
         iconClass="text-success"
         label="Produits génériques vendus"
         valueClass="text-success"
@@ -47,7 +47,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="formatNumber(stats()?.princepsAvecGenerique)"
-        icon="pi pi-exclamation-triangle"
+        icon="fa-solid fa-triangle-exclamation"
         iconClass="text-warning"
         label="Princeps substituables vendus"
         info="Produits vendus qui ont un générique référencé : autant d'occasions de substitution. Un produit peut être à la fois générique d'un autre et substituable, et compter dans les deux tuiles."
@@ -58,7 +58,7 @@
       <app-kpi-item
         [accent]="'primary'"
         [value]="formatCurrency(stats()?.caGeneriques)"
-        icon="pi pi-chart-pie"
+        icon="fa-solid fa-chart-pie"
         iconClass="text-primary"
         label="CA Génériques"
         info="Chiffre d'affaires réalisé par les produits génériques, et sa part dans le CA total de la période."
@@ -69,7 +69,7 @@
       </app-kpi-item>
       <app-kpi-item
         [value]="formatNumber(stats()?.totalProduits)"
-        icon="pi pi-wallet"
+        icon="fa-solid fa-wallet"
         iconClass="text-secondary"
         label="Total produits distincts"
         info="Références différentes vendues sur la période, génériques ou non, avec le CA total correspondant."
@@ -85,7 +85,7 @@
         <div class="card data-card h-100">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-chart-pie text-primary"></i>
+              <i class="fa-solid fa-chart-pie text-primary"></i>
               Répartition du CA
             </h5>
           </div>
@@ -102,7 +102,7 @@
             <div class="card data-card">
               <div class="card-header">
                 <h5 class="card-title">
-                  <i class="pi pi-table text-success"></i>
+                  <i class="fa-solid fa-table text-success"></i>
                   Détail par catégorie
                 </h5>
               </div>
@@ -173,7 +173,7 @@
   @if (!isLoading() && !stats()) {
     <div class="d-flex justify-content-center align-items-center" style="min-height: 200px">
       <div class="pharma-empty-content">
-        <i class="pi pi-inbox" style="font-size: 2.5rem"></i>
+        <i class="fa-solid fa-inbox" style="font-size: 2.5rem"></i>
         <p class="mt-2 mb-0 text-muted">Aucune donnée disponible pour cette période</p>
       </div>
     </div>

@@ -87,7 +87,7 @@ function ordreDeLaGrille(a: DashboardItem, b: DashboardItem): number {
     @if (exportables().length) {
       <app-export-button (exporter)="ouvrir()" size="small" />
     }
-    <app-modal #fenetre [hasFooter]="true" header="Exporter l'accueil" icon="pi pi-file-export" size="lg">
+    <app-modal #fenetre [hasFooter]="true" header="Exporter l'accueil" icon="fa-solid fa-file-export" size="lg">
       <div class="format-export d-flex align-items-center gap-3 mb-3">
         <span class="text-muted small">Format :</span>
         <app-radio [(ngModel)]="format" [inline]="true" [value]="'pdf'" label="PDF" name="format-export-accueil" />
@@ -112,7 +112,13 @@ function ordreDeLaGrille(a: DashboardItem, b: DashboardItem): number {
       </div>
       <ng-container ngProjectAs="[footer]">
         <app-button (clicked)="fenetre.dismiss()" [text]="true" label="Annuler" severity="secondary" />
-        <app-button (clicked)="imprimer()" [disabled]="!selection().size" [loading]="enCours()" icon="pi pi-download" label="Exporter" />
+        <app-button
+          (clicked)="imprimer()"
+          [disabled]="!selection().size"
+          [loading]="enCours()"
+          icon="fa-solid fa-download"
+          label="Exporter"
+        />
       </ng-container>
     </app-modal>
   `,

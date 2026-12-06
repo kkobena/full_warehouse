@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-chart-bar me-2"></i>{{ header }}</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-chart-bar me-2"></i>{{ header }}</h5>
   <button (click)="close()" class="btn-close" type="button"></button>
 </div>
 
@@ -16,7 +16,7 @@
       (clicked)="comparer()"
       [disabled]="colonnes().length === 0"
       [loading]="loading()"
-      icon="pi pi-sync"
+      icon="fa-solid fa-arrows-rotate"
       label="Comparer"
       severity="info"
       size="small"
@@ -25,14 +25,14 @@
 
   @if (colonnes().length > 4) {
     <small class="text-muted dc-hint">
-      <i class="pi pi-info-circle"></i> Conseil : limitez à 4 grossistes pour une meilleure lisibilité.
+      <i class="fa-solid fa-circle-info"></i> Conseil : limitez à 4 grossistes pour une meilleure lisibilité.
     </small>
   }
 
   <!-- Tableau comparatif -->
   @if (loading()) {
     <div class="dc-loading">
-      <i class="pi pi-spin pi-spinner"></i>
+      <i class="fa-solid fa-spin fa-spinner"></i>
       <span>Interrogation des grossistes en cours…</span>
     </div>
   } @else if (hasResults()) {
@@ -97,7 +97,7 @@
     </div>
   } @else if (!loading() && comparaisonFaite()) {
     <div class="dc-empty">
-      <i class="pi pi-exclamation-triangle"></i>
+      <i class="fa-solid fa-triangle-exclamation"></i>
       @if (libelleEchecs()) {
         <span>Aucune réponse exploitable de : {{ libelleEchecs() }}.</span>
       } @else {
@@ -106,7 +106,7 @@
     </div>
   } @else if (!loading() && colonnes().length > 0) {
     <div class="dc-empty">
-      <i class="pi pi-search"></i>
+      <i class="fa-solid fa-magnifying-glass"></i>
       <span>Cliquez sur "Comparer" pour lancer la vérification.</span>
     </div>
   }

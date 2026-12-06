@@ -38,7 +38,7 @@
     (clicked)="cancel()"
     class="mr-2"
     data-dismiss="modal"
-    icon="pi pi-times"
+    icon="fa-solid fa-xmark"
     label="Annuler"
     [raised]="true"
     severity="secondary"
@@ -48,7 +48,7 @@
   <app-button
     (clicked)="save()"
     [disabled]="isSaving() || !isValidForm()"
-    icon="pi pi-check"
+    icon="fa-solid fa-check"
     id="save-entity"
     label="Enregistrer"
     [raised]="true"

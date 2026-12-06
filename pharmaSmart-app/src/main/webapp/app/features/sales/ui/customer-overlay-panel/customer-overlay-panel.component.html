@@ -15,7 +15,7 @@
           (clicked)="voirFiche()"
           ariaLabel="Voir la fiche client"
           ngbTooltip="Voir la fiche client (Alt+V)"
-          icon="pi pi-id-card"
+          icon="fa-solid fa-id-card"
           severity="primary"
           size="small"
           [rounded]="true"
@@ -32,7 +32,7 @@
           placement="bottom"
           ariaLabel="Changer le client"
           ngbTooltip="Changer le client (F4)"
-          icon="pi pi-pencil"
+          icon="fa-solid fa-pencil"
           severity="info"
           size="small"
           [rounded]="true"
@@ -46,7 +46,7 @@
           ariaLabel="Supprimer le client"
           ngbTooltip="Supprimer le client"
           placement="top"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           severity="danger"
           size="small"
           [rounded]="true"
@@ -64,7 +64,7 @@
           placement="bottom"
           ariaLabel="Choisir un client"
           [ngbTooltip]="getLabel()"
-          icon="pi pi-user-plus"
+          icon="fa-solid fa-user-plus"
           severity="success"
           size="small"
           [rounded]="true"
@@ -79,7 +79,7 @@
       <div class="customer-info-display">
         <div class="customer-info-row">
           <div class="info-item name-info">
-            <i class="pi pi-user"></i>
+            <i class="fa-solid fa-user"></i>
             <div class="info-content">
               <span class="info-label">Client</span>
               <span class="info-value">{{ customer()?.fullName }}</span>
@@ -87,7 +87,7 @@
           </div>
 
           <div class="info-item phone-info">
-            <i class="pi pi-phone"></i>
+            <i class="fa-solid fa-phone"></i>
             <div class="info-content">
               <span class="info-label">Mobile</span>
               <span class="info-value">{{ customer()?.phone }}</span>
@@ -97,7 +97,7 @@
       </div>
     } @else {
       <div class="customer-placeholder">
-        <i class="pi pi-user-plus"></i>
+        <i class="fa-solid fa-user-plus"></i>
         <span>Sélectionner un client</span>
         <app-touche touche="F4" />
       </div>

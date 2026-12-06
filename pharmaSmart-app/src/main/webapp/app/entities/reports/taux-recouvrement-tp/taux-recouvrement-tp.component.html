@@ -1,5 +1,5 @@
 <!-- Toolbar -->
-<app-toolbar [code]="navCode()" icon="pi pi-percentage" title="Taux de Recouvrement Tiers-Payants">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-percent" title="Taux de Recouvrement Tiers-Payants">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters">
       <pharma-date-picker (ngModelChange)="fromDate.set(structToDate($event))" [ngModel]="fromStruct()" id="trt-from" label="Du" />
@@ -13,7 +13,7 @@
         (clicked)="load()"
         [loading]="isLoading()"
         [raised]="true"
-        icon="pi pi-search"
+        icon="fa-solid fa-magnifying-glass"
         label="Rechercher"
         severity="info"
         size="small"
@@ -26,7 +26,7 @@
 <!-- Loading -->
 @if (isLoading()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+    <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
   </div>
 }
 
@@ -59,7 +59,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="formatCurrency(kpi()?.totalRegle)"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Montant réglé"
       info="Encaissé sur les factures de la période. Le compteur dessous est le nombre total de factures, pas celui des factures réglées."
@@ -71,7 +71,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [value]="formatCurrency(kpi()?.totalRestant)"
-      icon="pi pi-times-circle"
+      icon="fa-solid fa-circle-xmark"
       iconClass="text-danger"
       label="Montant restant"
       info="Facturé moins réglé. Le compteur dessous est celui des factures non soldées, partiellement réglées comprises."
@@ -82,7 +82,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="formatNumber(kpi()?.countEnRetard)"
-      icon="pi pi-clock"
+      icon="fa-solid fa-clock"
       iconClass="text-warning"
       label="En retard"
       info="Factures non soldées dont la date de facture a dépassé le délai de règlement du tiers payant ou de son groupe — à défaut, celui du paramétrage général."
@@ -99,7 +99,7 @@
       <div class="card data-card h-100">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-chart-bar text-primary"></i>
+            <i class="fa-solid fa-chart-bar text-primary"></i>
             Récapitulatif financier
           </h5>
         </div>
@@ -127,7 +127,7 @@
       <div class="card data-card h-100">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-list text-warning"></i>
+            <i class="fa-solid fa-list text-warning"></i>
             État des factures
           </h5>
         </div>
@@ -155,7 +155,7 @@
 @if (!isLoading() && !kpi()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 200px">
     <div class="pharma-empty-content">
-      <i class="pi pi-inbox" style="font-size: 2.5rem"></i>
+      <i class="fa-solid fa-inbox" style="font-size: 2.5rem"></i>
       <p class="mt-2 mb-0 text-muted">Aucune donnée disponible pour cette période</p>
     </div>
   </div>

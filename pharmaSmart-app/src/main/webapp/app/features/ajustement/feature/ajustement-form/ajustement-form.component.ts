@@ -201,7 +201,7 @@ export class AjustementFormComponent implements OnInit, AfterViewInit {
       () => this.facade.removeLine(line.id!),
       'Supprimer la ligne',
       "Confirmer la suppression de cette ligne d'ajustement ?",
-      'pi pi-trash',
+      'fa-solid fa-trash',
     );
   }
 
@@ -214,7 +214,7 @@ export class AjustementFormComponent implements OnInit, AfterViewInit {
       () => this.facade.removeLines(ids),
       'Supprimer la sélection',
       `Supprimer les ${ids.length} ligne(s) sélectionnée(s) ?`,
-      'pi pi-trash',
+      'fa-solid fa-trash',
     );
   }
 

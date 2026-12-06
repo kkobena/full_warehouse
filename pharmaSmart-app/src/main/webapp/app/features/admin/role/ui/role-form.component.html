@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h4 class="modal-title"><i class="pi pi-plus-circle me-2"></i>Nouveau rôle</h4>
+  <h4 class="modal-title"><i class="fa-solid fa-circle-plus me-2"></i>Nouveau rôle</h4>
   <button (click)="cancel()" class="btn-close" type="button"></button>
 </div>
 <form (ngSubmit)="save()" [formGroup]="editForm" name="editForm" novalidate role="form">
@@ -52,12 +52,12 @@
     </app-card>
   </div>
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+    <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
     <app-button
       [disabled]="editForm.invalid || isSaving()"
       [loading]="isSaving()"
       [raised]="true"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Créer"
       severity="success"
       type="submit"

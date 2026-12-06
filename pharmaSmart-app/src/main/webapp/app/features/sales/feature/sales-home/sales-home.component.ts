@@ -236,11 +236,11 @@ export class SalesHomeComponent implements OnInit, AfterViewInit {
   protected typeVente = computed(() => {
     switch (this.comptoirMode()) {
       case 'assurance':
-        return { libelle: 'Assurance', icone: 'pi pi-shield' };
+        return { libelle: 'Assurance', icone: 'fa-solid fa-shield' };
       case 'carnet':
-        return { libelle: 'Carnet', icone: 'pi pi-book' };
+        return { libelle: 'Carnet', icone: 'fa-solid fa-book' };
       default:
-        return { libelle: 'Comptant', icone: 'pi pi-wallet' };
+        return { libelle: 'Comptant', icone: 'fa-solid fa-wallet' };
     }
   });
 

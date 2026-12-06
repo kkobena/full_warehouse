@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Modern Pharma Toolbar (Standard) -->
-  <app-toolbar [code]="navCode()" icon="pi pi-file-edit" title="Pré-ventes">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-file-pen" title="Pré-ventes">
     <ng-container ngProjectAs="[toolbarFilters]">
       <app-select
         (selectionChange)="load()"
@@ -13,7 +13,7 @@
       />
 
       <div class="pharma-search-input">
-        <app-icon-field icon="pi pi-search">
+        <app-icon-field icon="fa-solid fa-magnifying-glass">
           <input (keyup.enter)="load()" class="form-control" placeholder="Rechercher..." type="text" />
         </app-icon-field>
       </div>
@@ -25,7 +25,7 @@
           <app-button
             [raised]="true"
             [routerLink]="['/sales()/comptant', true, 'new']"
-            icon="pi pi-wallet"
+            icon="fa-solid fa-wallet"
             label="Pré-vente Comptant"
             severity="primary"
             type="button"
@@ -34,7 +34,7 @@
           <app-button
             [raised]="true"
             [routerLink]="['/sales-home/prevente']"
-            icon="pi pi-shopping-cart"
+            icon="fa-solid fa-cart-shopping"
             label="Nouvelle pré-vente"
             severity="primary"
             type="button"
@@ -74,7 +74,7 @@
         <tr>
           <td>
             <app-button
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [appRowToggler]="sale"
               [rounded]="true"
               [text]="true"
@@ -100,7 +100,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Éditer la pré-vente"
-                icon="pi pi-file-edit"
+                icon="fa-solid fa-file-pen"
                 ngbTooltip="Éditer la pré-vente"
                 severity="primary"
               />
@@ -111,7 +111,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Transformer en vente"
-                icon="pi pi-sync"
+                icon="fa-solid fa-arrows-rotate"
                 ngbTooltip="Transformer en vente"
                 placement="top"
                 severity="help"
@@ -124,7 +124,7 @@
                   [text]="true"
                   ariaLabel="Supprimer la pré-vente"
                   class="ml-2"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ngbTooltip="Supprimer"
                   severity="danger"
                 ></app-button>
@@ -140,7 +140,7 @@
               <div class="activity-card activity-card-products">
                 <div class="activity-card-header">
                   <div class="activity-card-icon activity-card-icon-small">
-                    <i class="pi pi-list"></i>
+                    <i class="fa-solid fa-list"></i>
                   </div>
                   <div class="activity-card-header-content">
                     <h3 class="activity-card-title">Liste des produits</h3>

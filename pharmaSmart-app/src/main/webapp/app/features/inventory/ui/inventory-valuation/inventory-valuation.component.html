@@ -7,7 +7,7 @@
     <app-kpi-item
       [accent]="'secondary'"
       [value]="g.costValueBegin | number"
-      icon="pi pi-shopping-cart"
+      icon="fa-solid fa-cart-shopping"
       iconClass="text-muted"
       label="Valeur avant (achat)"
       info="Stock théorique avant comptage, valorisé au prix d'achat figé à l'ouverture de l'inventaire."
@@ -16,7 +16,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="g.costValueAfter | number"
-      icon="pi pi-shopping-cart"
+      icon="fa-solid fa-cart-shopping"
       iconClass="text-primary"
       label="Valeur après (achat)"
       info="Stock réellement compté, valorisé au même prix d'achat. Seul le comptage change d'une colonne à l'autre, jamais le prix."
@@ -28,7 +28,7 @@
       [iconClass]="getGapTextClass(g.gapCost)"
       [value]="g.gapCost | number"
       [valueClass]="getGapTextClass(g.gapCost)"
-      icon="pi pi-arrow-right-arrow-left"
+      icon="fa-solid fa-arrow-right-arrow-left"
       label="Écart coût"
       info="Quantité comptée moins quantité théorique, valorisée au prix d'achat : la perte ou le gain que la clôture passera en stock."
     />
@@ -38,7 +38,7 @@
     <app-kpi-item
       [accent]="'secondary'"
       [value]="g.amountValueBegin | number"
-      icon="pi pi-tag"
+      icon="fa-solid fa-tag"
       iconClass="text-muted"
       label="Valeur avant (vente)"
       info="Même stock théorique, valorisé au dernier prix de vente du produit."
@@ -47,7 +47,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="g.amountValueAfter | number"
-      icon="pi pi-tag"
+      icon="fa-solid fa-tag"
       iconClass="text-primary"
       label="Valeur après (vente)"
       info="Stock compté, valorisé au dernier prix de vente."
@@ -59,7 +59,7 @@
       [iconClass]="getGapTextClass(g.gapAmount)"
       [value]="g.gapAmount | number"
       [valueClass]="getGapTextClass(g.gapAmount)"
-      icon="pi pi-arrow-right-arrow-left"
+      icon="fa-solid fa-arrow-right-arrow-left"
       label="Écart vente"
       info="Écart de comptage valorisé au prix de vente : ce que l'écart représente en chiffre d'affaires manqué ou retrouvé, marge comprise."
     />
@@ -121,7 +121,7 @@
     <tr>
       <td colspan="8">
         <div class="pharma-empty-content">
-          <i class="pi pi-chart-bar"></i>
+          <i class="fa-solid fa-chart-bar"></i>
           <p>Aucune donnée de valorisation</p>
         </div>
       </td>

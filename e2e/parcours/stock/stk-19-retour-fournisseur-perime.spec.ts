@@ -26,7 +26,7 @@ scenario('STK-19', async ({ etape, page }) => {
     // l'écran le dit alors et renvoie vers le retour manuel, mais ce n'est pas le chemin
     // qu'on montre ici. Et un lot mono-emplacement, le multi ayant son parcours (STK-34).
     const ligne = lignes
-      .filter({ has: page.locator('.pharma-badge-info .pi-map-marker') })
+      .filter({ has: page.locator('.pharma-badge-info .fa-location-pin') })
       .filter({ hasText: /LABOREX|COPHARMED|DPCI|TEDIS|UBIPHARM/ })
       .first();
     await expect(ligne).toBeVisible();

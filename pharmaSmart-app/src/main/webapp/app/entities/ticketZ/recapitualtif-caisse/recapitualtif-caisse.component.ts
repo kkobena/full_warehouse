@@ -237,12 +237,12 @@ export class RecapitualtifCaisseComponent implements OnInit, OnDestroy {
     this.exportMenus.set([
       {
         label: 'Imprimer',
-        icon: 'pi pi-print',
+        icon: 'fa-solid fa-print',
         command: () => this.print(),
       },
       {
         label: 'PDF',
-        icon: 'pi pi-file-excel',
+        icon: 'fa-solid fa-file-excel',
         command: () => this.exportToPdf(),
       },
     ]);
@@ -250,7 +250,7 @@ export class RecapitualtifCaisseComponent implements OnInit, OnDestroy {
     this.messageBtn.set([
       {
         label: 'Mail',
-        icon: 'pi pi-inbox',
+        icon: 'fa-solid fa-inbox',
         command: () => this.sentMail(),
       },
     ]);

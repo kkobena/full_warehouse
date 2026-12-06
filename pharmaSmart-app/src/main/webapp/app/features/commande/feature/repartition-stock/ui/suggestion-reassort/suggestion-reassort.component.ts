@@ -190,7 +190,7 @@ export class AppSuggestionReassortComponent {
         return `
           <div class="flex justify-content-center">
             <button class="delete-btn p-button p-button-rounded p-button-text p-button-danger p-button-sm">
-              <i class="pi pi-trash"></i>
+              <i class="fa-solid fa-trash"></i>
             </button>
           </div>
         `;

@@ -4,7 +4,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="d.nbPlanningsActifs"
-      icon="pi pi-calendar"
+      icon="fa-solid fa-calendar"
       iconClass="text-primary"
       label="Plannings actifs"
       info="Plannings d'inventaire tournant en service, pour l'emplacement filtré. Un planning désactivé reste en base mais n'est plus compté ni exécuté."
@@ -13,7 +13,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="d.nbInventairesCeMois"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Inventaires ce mois"
       info="Plannings dont la dernière exécution tombe dans le mois en cours. Un planning exécuté deux fois ce mois-ci n'est compté qu'une fois."
@@ -22,7 +22,7 @@
     <app-kpi-item
       [accent]="'info'"
       [value]="d.tauxCouverturePct"
-      icon="pi pi-chart-pie"
+      icon="fa-solid fa-chart-pie"
       iconClass="text-info"
       label="Taux de couverture"
       info="Plannings exécutés ce mois rapportés aux plannings actifs, plafonné à 100 %. Il mesure donc la tenue du calendrier, non la part du stock inventoriée."
@@ -31,7 +31,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="d.prochaineTournant ? (d.prochaineTournant | date: 'dd/MM') : '—'"
-      icon="pi pi-clock"
+      icon="fa-solid fa-clock"
       iconClass="text-warning"
       label="Prochain tournant"
       info="Première échéance à venir parmi les plannings actifs. Une échéance déjà dépassée s'affiche telle quelle : c'est un retard d'exécution."
@@ -82,7 +82,7 @@
         <td>{{ p.storageLibelle ?? '—' }}</td>
         <td>
           @if (p.userFullName) {
-            <span class="pharma-badge pharma-badge-info"> <i class="pi pi-user me-1"></i>{{ p.userFullName }} </span>
+            <span class="pharma-badge pharma-badge-info"> <i class="fa-solid fa-user me-1"></i>{{ p.userFullName }} </span>
           } @else {
             <span class="text-muted small">Système</span>
           }
@@ -90,7 +90,7 @@
         <td>
           @if (isOverdue(p)) {
             <span class="pharma-badge pharma-badge-danger">
-              <i class="pi pi-exclamation-triangle me-1"></i>{{ p.prochaineExecution | date: 'dd/MM/yyyy' }}
+              <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ p.prochaineExecution | date: 'dd/MM/yyyy' }}
             </span>
           } @else {
             {{ p.prochaineExecution | date: 'dd/MM/yyyy' }}
@@ -107,14 +107,14 @@
               (clicked)="executerManuellement(p)"
               [rounded]="true"
               [text]="true"
-              icon="pi pi-play"
+              icon="fa-solid fa-play"
               ariaLabel="Exécuter maintenant"
               ngbTooltip="Exécuter maintenant"
               severity="success"
             />
             <app-button
               (clicked)="toggleActif(p)"
-              [icon]="p.actif ? 'pi pi-pause' : 'pi pi-play'"
+              [icon]="p.actif ? 'fa-solid fa-pause' : 'fa-solid fa-play'"
               [ariaLabel]="p.actif ? 'Désactiver' : 'Activer'"
               [ngbTooltip]="p.actif ? 'Désactiver' : 'Activer'"
               [rounded]="true"
@@ -126,14 +126,14 @@
               [rounded]="true"
               [text]="true"
               ariaLabel="Modifier le planning"
-              icon="pi pi-pencil"
+              icon="fa-solid fa-pencil"
               ngbTooltip="Modifier"
             />
             <app-button
               (clicked)="delete(p)"
               [rounded]="true"
               [text]="true"
-              icon="pi pi-trash"
+              icon="fa-solid fa-trash"
               ariaLabel="Supprimer le planning"
               ngbTooltip="Supprimer"
               severity="danger"
@@ -148,10 +148,10 @@
         <td colspan="10">
           <div class="pharma-empty-message">
             <div class="pharma-empty-content">
-              <i class="pi pi-calendar-times"></i>
+              <i class="fa-solid fa-calendar-xmark"></i>
               <p>Aucun planning tournant configuré</p>
               <small>Créez votre premier planning pour automatiser les inventaires tournants.</small>
-              <app-button (clicked)="openCreateModal()" [outlined]="true" icon="pi pi-plus" label="Créer le premier planning" />
+              <app-button (clicked)="openCreateModal()" [outlined]="true" icon="fa-solid fa-plus" label="Créer le premier planning" />
             </div>
           </div>
         </td>

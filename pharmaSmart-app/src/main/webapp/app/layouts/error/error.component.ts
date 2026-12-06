@@ -28,12 +28,12 @@ export default class ErrorComponent implements OnInit, OnDestroy {
   protected readonly errorIcon = computed(() => {
     const key = this.errorKey();
     if (key === 'error.http.403') {
-      return 'pi pi-lock';
+      return 'fa-solid fa-lock';
     }
     if (key === 'error.http.404') {
-      return 'pi pi-search';
+      return 'fa-solid fa-magnifying-glass';
     }
-    return 'pi pi-exclamation-triangle';
+    return 'fa-solid fa-triangle-exclamation';
   });
   protected readonly errorTitle = computed(() => {
     const key = this.errorKey();

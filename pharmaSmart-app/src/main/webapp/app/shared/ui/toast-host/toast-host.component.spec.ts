@@ -46,10 +46,10 @@ describe('ToastHostComponent', () => {
   });
 
   it.each([
-    ['success', 'text-bg-success', 'pi-check-circle'],
-    ['info', 'text-bg-info', 'pi-info-circle'],
-    ['warn', 'text-bg-warning', 'pi-exclamation-triangle'],
-    ['error', 'text-bg-danger', 'pi-times-circle'],
+    ['success', 'text-bg-success', 'fa-circle-check'],
+    ['info', 'text-bg-info', 'fa-circle-info'],
+    ['warn', 'text-bg-warning', 'fa-triangle-exclamation'],
+    ['error', 'text-bg-danger', 'fa-circle-xmark'],
   ] as const)('habille la severity "%s"', (severity, expectedClass, expectedIcon) => {
     notifications.show(severity, 'Message');
     expect([...toasts()[0].classList]).toContain(expectedClass);

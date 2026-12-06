@@ -7,7 +7,7 @@
 
   <div class="catalogue-grille">
     @for (entree of entrees(); track entree.code) {
-      <app-card [header]="entree.libelle" icon="pi pi-table">
+      <app-card [header]="entree.libelle" icon="fa-solid fa-table">
         <p class="catalogue-description">{{ entree.description }}</p>
         @if (entree.colonnes.length) {
           <details class="catalogue-colonnes">
@@ -38,7 +38,13 @@
                 <p class="catalogue-note">Les mêmes qu'à l'écran d'origine ; sans choix, ses valeurs par défaut.</p>
                 <app-reglages-export (reglage)="regler($event)" [filtres]="entree.filtres" [prefixe]="entree.code" [valeurs]="filtres()" />
                 @if (nombreDeFiltres() > 0) {
-                  <app-button (clicked)="viderFiltres()" [text]="true" icon="pi pi-filter-slash" label="Tout retirer" size="small" />
+                  <app-button
+                    (clicked)="viderFiltres()"
+                    [text]="true"
+                    icon="fa-solid fa-filter-circle-xmark"
+                    label="Tout retirer"
+                    size="small"
+                  />
                 }
               </details>
             }
@@ -57,14 +63,14 @@
               <app-button
                 (clicked)="enregistrerCommeModele(entree)"
                 [outlined]="true"
-                icon="pi pi-bookmark"
+                icon="fa-solid fa-bookmark"
                 label="Enregistrer comme modèle"
                 size="small"
               />
             </div>
           </div>
         } @else {
-          <app-button (clicked)="choisir(entree)" [outlined]="true" icon="pi pi-sliders-h" label="Préparer l'export" size="small" />
+          <app-button (clicked)="choisir(entree)" [outlined]="true" icon="fa-solid fa-sliders" label="Préparer l'export" size="small" />
         }
       </app-card>
     } @empty {

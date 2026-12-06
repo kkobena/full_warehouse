@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-arrows-h" title="État de rapprochement">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-arrows-left-right" title="État de rapprochement">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-float-label inputId="rapr-tp" label="Tiers-payant">
@@ -42,7 +42,14 @@
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
-          <app-button (clicked)="onSearch()" [loading]="loading()" [raised]="true" icon="pi pi-search" label="Rechercher" severity="info" />
+          <app-button
+            (clicked)="onSearch()"
+            [loading]="loading()"
+            [raised]="true"
+            icon="fa-solid fa-magnifying-glass"
+            label="Rechercher"
+            severity="info"
+          />
           <app-export-button (exporter)="onExportExcel()" [formats]="['Excel']" [loading]="loadingExport()" />
         </div>
       </div>
@@ -123,7 +130,7 @@
                     [rounded]="true"
                     [text]="true"
                     ariaLabel="Voir le détail du rapprochement"
-                    icon="pi pi-eye"
+                    icon="fa-solid fa-eye"
                     ngbTooltip="Voir détail"
                     placement="left"
                     severity="secondary"
@@ -136,7 +143,7 @@
           <ng-template #emptymessage>
             <tr>
               <td [attr.colspan]="panelOpen() ? 3 : 5" class="text-center text-muted py-5">
-                <i class="pi pi-inbox d-block fs-2 mb-2"></i>
+                <i class="fa-solid fa-inbox d-block fs-2 mb-2"></i>
                 Aucun résultat. Modifiez les filtres et relancez la recherche.
               </td>
             </tr>
@@ -150,7 +157,7 @@
           <!-- En-tête du panneau -->
           <div class="panel-header">
             <div class="panel-title-block">
-              <div class="panel-libelle"><i class="pi pi-building me-1"></i>{{ selectedRappr()?.tiersPayantName }}</div>
+              <div class="panel-libelle"><i class="fa-solid fa-building me-1"></i>{{ selectedRappr()?.tiersPayantName }}</div>
               <div class="panel-meta">
                 <span class="pharma-badge pharma-badge-secondary"
                   >{{ selectedRappr()?.debutPeriode }} → {{ selectedRappr()?.finPeriode }}</span
@@ -175,7 +182,7 @@
               </div>
             </div>
             <div class="panel-actions">
-              <app-button (clicked)="closePanel()" [rounded]="true" [text]="true" icon="pi pi-times" size="small" title="Fermer" />
+              <app-button (clicked)="closePanel()" [rounded]="true" [text]="true" icon="fa-solid fa-xmark" size="small" title="Fermer" />
             </div>
           </div>
 
@@ -184,7 +191,7 @@
           <app-detail-grid>
             <app-detail-section
               header="Factures"
-              icon="pi pi-file-invoice"
+              icon="fa-solid fa-file-invoice"
               [accent]="'blue'"
               [width]="'full'"
               [layout]="'block'"
@@ -211,7 +218,7 @@
                       @if ((ligne.reglements ?? []).length > 0) {
                         <app-button
                           [appRowToggler]="ligne"
-                          [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                          [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
                           [text]="true"
                           ariaLabel="Voir les règlements de la facture"
                           size="small"
@@ -223,7 +230,7 @@
                     <td [class.text-danger]="isLigneEnRetard(ligne)" class="small">
                       {{ ligne.echeance }}
                       @if (isLigneEnRetard(ligne)) {
-                        <i class="pi pi-exclamation-triangle ms-1" title="En retard"></i>
+                        <i class="fa-solid fa-triangle-exclamation ms-1" title="En retard"></i>
                       }
                     </td>
                     <td class="text-end">{{ ligne.montantFacture ?? 0 | number: '1.0-0' }}</td>
@@ -241,7 +248,7 @@
                         <app-button
                           (clicked)="openReglementModal(ligne)"
                           [outlined]="true"
-                          icon="pi pi-credit-card"
+                          icon="fa-solid fa-credit-card"
                           label="Régler"
                           severity="primary"
                           size="small"
@@ -280,7 +287,7 @@
                                     (clicked)="onAnnulerReglement(ligne, rg)"
                                     [text]="true"
                                     ariaLabel="Annuler ce règlement"
-                                    icon="pi pi-trash"
+                                    icon="fa-solid fa-trash"
                                     severity="danger"
                                     size="small"
                                     title="Annuler ce règlement"
@@ -297,7 +304,9 @@
 
                 <ng-template #emptymessage>
                   <tr>
-                    <td class="text-center text-muted py-3" colspan="9"><i class="pi pi-info-circle me-1"></i>Aucune facture trouvée</td>
+                    <td class="text-center text-muted py-3" colspan="9">
+                      <i class="fa-solid fa-circle-info me-1"></i>Aucune facture trouvée
+                    </td>
                   </tr>
                 </ng-template>
               </app-data-table>

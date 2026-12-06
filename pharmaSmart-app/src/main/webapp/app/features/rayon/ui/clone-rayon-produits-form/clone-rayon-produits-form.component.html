@@ -5,7 +5,7 @@
 
 <div class="modal-body crpf-body">
   <div class="crpf-source-info">
-    <i class="pi pi-tag"></i>
+    <i class="fa-solid fa-tag"></i>
     <span class="pharma-code">{{ rayon?.code }}</span>
     <span>{{ rayon?.libelle }}</span>
     <span class="crpf-type-badge">{{ rayon?.storageType }}</span>
@@ -13,12 +13,12 @@
 
   @if (loading()) {
     <div class="crpf-loading">
-      <i class="pi pi-spin pi-spinner"></i>
+      <i class="fa-solid fa-spin fa-spinner"></i>
       Chargement des stockages...
     </div>
   } @else if (availableRows.length === 0) {
     <div class="crpf-empty">
-      <i class="pi pi-info-circle"></i>
+      <i class="fa-solid fa-circle-info"></i>
       Aucun autre stockage disponible.
     </div>
   } @else {
@@ -27,7 +27,7 @@
       @for (row of availableRows; track row.storage.id) {
         <div class="crpf-row" [class.ligne-selected]="row.selectedRayon != null">
           <div class="crpf-storage-label">
-            <i class="pi pi-warehouse"></i>
+            <i class="fa-solid fa-warehouse"></i>
             <span>{{ row.storage.name }}</span>
             <span class="crpf-type-badge">{{ row.storage.storageType }}</span>
           </div>
@@ -55,7 +55,7 @@
   <app-button label="Annuler" severity="secondary" [outlined]="true" size="small" (clicked)="dismiss()" />
   <app-button
     label="Cloner"
-    icon="pi pi-copy"
+    icon="fa-solid fa-copy"
     size="small"
     [disabled]="!hasSelection() || saving()"
     [loading]="saving()"

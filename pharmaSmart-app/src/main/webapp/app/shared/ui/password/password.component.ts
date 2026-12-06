@@ -43,7 +43,7 @@ import { ControlValueAccessorBase } from '../forms/control-value-accessor.base';
           [attr.aria-pressed]="revealed()"
           (click)="toggleReveal()"
         >
-          <i [class]="revealed() ? 'pi pi-eye-slash' : 'pi pi-eye'" aria-hidden="true"></i>
+          <i [class]="revealed() ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
         </button>
       }
     </div>

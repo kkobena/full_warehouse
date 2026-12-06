@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-10 col-md-10 col-sm-10 pharma-smart-content p-1"
-  icon="pi pi-exclamation-triangle"
+  icon="fa-solid fa-triangle-exclamation"
   menuColumnClass="col-2 col-md-2 col-sm-2"
   title="Gestion péremption"
 >
@@ -16,7 +16,7 @@
             [arrow]="false"
             [fallbackLabel]="'warehouseApp.gestionPerimes.menu.produitPerimes' | translate"
             code="peremptions.lot-perimes"
-            fallbackIcon="pi pi-calendar-times"
+            fallbackIcon="fa-solid fa-calendar-xmark"
           />
           @if (lotPerimesCount() > 0) {
             <span class="badge bg-danger ms-auto">{{ lotPerimesCount() > 99 ? '99+' : (lotPerimesCount() | number) }}</span>
@@ -36,7 +36,7 @@
             [arrow]="false"
             [fallbackLabel]="'warehouseApp.gestionPerimes.menu.lotToDestroy' | translate"
             code="peremptions.lot-a-detruire"
-            fallbackIcon="pi pi-trash"
+            fallbackIcon="fa-solid fa-trash"
           />
           @if (lotADetruireCount() > 0) {
             <span class="badge bg-warning text-white ms-auto">{{ lotADetruireCount() > 99 ? '99+' : (lotADetruireCount() | number) }}</span>

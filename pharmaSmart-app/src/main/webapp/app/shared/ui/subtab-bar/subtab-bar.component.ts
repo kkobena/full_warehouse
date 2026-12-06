@@ -7,7 +7,7 @@ export interface AppSubtab {
   /** Identifiant renvoyé par `(activeChange)`. */
   id: string;
   label: string;
-  /** Classe d'icône PrimeIcons, ex. `pi pi-inbox`. */
+  /** Classe d'icône PrimeIcons, ex. `fa-solid fa-inbox`. */
   icon?: string;
   /** Info-bulle de l'onglet (placée sous la barre). */
   tooltip?: string;

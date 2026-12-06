@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-users" title="Performance des Fournisseurs">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-users" title="Performance des Fournisseurs">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-select
@@ -24,18 +24,18 @@
           (clicked)="toggleHelpDrawer()"
           [text]="true"
           class="mr-1"
-          icon="pi pi-question-circle"
+          icon="fa-solid fa-circle-question"
           label="Aide"
           severity="secondary"
           size="small"
         />
-        <!-- <app-button (clicked)="exportToPdf()" [loading]="isLoading()" class="mr-1" icon="pi pi-file-pdf"
+        <!-- <app-button (clicked)="exportToPdf()" [loading]="isLoading()" class="mr-1" icon="fa-solid fa-file-pdf"
                    label="Exporter PDF" severity="warn" size="small" />-->
         <app-button
           (clicked)="loadData()"
           [text]="true"
           class="mr-1"
-          icon="pi pi-refresh"
+          icon="fa-solid fa-arrows-rotate"
           label="Actualiser"
           severity="info"
           size="small"
@@ -53,7 +53,7 @@
       <app-kpi-item
         [accent]="'primary'"
         [value]="formatNumber(summary()?.totalSuppliers)"
-        icon="pi pi-users"
+        icon="fa-solid fa-users"
         iconClass="text-primary"
         label="Fournisseurs"
         info="Fournisseurs comptés comme actifs : ceux chez qui au moins une commande a été réceptionnée dans les douze derniers mois. Les autres sont absents de toute cette analyse."
@@ -64,7 +64,7 @@
       <app-kpi-item
         [accent]="'success'"
         [value]="formatCurrency(summary()?.totalPurchaseAmountLast30Days)"
-        icon="pi pi-calendar"
+        icon="fa-solid fa-calendar"
         iconClass="text-success"
         label="Achats 30 jours"
         info="Montant des commandes réceptionnées dont la date de commande tombe dans les trente derniers jours."
@@ -79,7 +79,7 @@
       <app-kpi-item
         [accent]="'warning'"
         [value]="formatCurrency(summary()?.totalPurchaseAmountLast12Months)"
-        icon="pi pi-chart-line"
+        icon="fa-solid fa-chart-line"
         iconClass="text-warning"
         label="Achats 12 mois"
         info="Même calcul sur un an. C'est ce volume qui pèse pour 40 % dans le score de performance."
@@ -94,7 +94,7 @@
       <app-kpi-item
         [accent]="'danger'"
         [value]="formatDecimal(summary()?.avgDeliveryDays, 1)"
-        icon="pi pi-truck"
+        icon="fa-solid fa-truck"
         iconClass="text-danger"
         label="Délai moyen"
         info="Jours écoulés entre la date de commande et la date de réception. Le délai est d'abord moyenné par fournisseur, puis entre fournisseurs : un gros et un petit y pèsent pareil."
@@ -106,7 +106,7 @@
       <app-kpi-item
         [accent]="'primary'"
         [value]="formatDecimal(summary()?.avgConformityRate, 1)"
-        icon="pi pi-check-circle"
+        icon="fa-solid fa-circle-check"
         iconClass="text-primary"
         label="Conformité moy."
         info="Quantités reçues rapportées aux quantités commandées sur douze mois, par fournisseur, puis moyennées entre fournisseurs. 100 % signifie que tout le commandé a été livré."
@@ -118,7 +118,7 @@
       <app-kpi-item
         [accent]="'success'"
         [value]="formatNumber(summary()?.suppliersWithGoodPerformance)"
-        icon="pi pi-star-fill"
+        icon="fa-solid fa-star"
         iconClass="text-success"
         label="Perf. excellente"
         info="Fournisseurs au score d'au moins 70 sur 100. Le score combine le volume d'achat sur douze mois (40 points), la rapidité de livraison face à un repère de 30 jours (30 points) et le taux de conformité (30 points)."
@@ -136,7 +136,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-users text-primary"></i>
+              <i class="fa-solid fa-users text-primary"></i>
               Performance des Fournisseurs
             </h5>
           </div>
@@ -175,10 +175,10 @@
                   </td>
                   <td>
                     @if (supplier.phone) {
-                      <div><i class="pi pi-phone me-1"></i>{{ supplier.phone }}</div>
+                      <div><i class="fa-solid fa-phone me-1"></i>{{ supplier.phone }}</div>
                     }
                     @if (supplier.mobile) {
-                      <div><i class="pi pi-mobile me-1"></i>{{ supplier.mobile }}</div>
+                      <div><i class="fa-solid fa-mobile me-1"></i>{{ supplier.mobile }}</div>
                     }
                   </td>
                   <td class="text-end">{{ formatCurrency(supplier.purchaseAmountLast30Days) }}</td>
@@ -229,7 +229,7 @@
               <ng-template #emptymessage>
                 <tr>
                   <td class="text-center p-4" colspan="10">
-                    <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+                    <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
                     <p class="mt-3 text-muted">Aucun fournisseur trouvé</p>
                   </td>
                 </tr>
@@ -257,7 +257,7 @@
           <div class="card border-0 shadow-sm">
             <div class="card-header bg-transparent border-0">
               <h6 class="mb-0 fw-semibold">
-                <i class="pi pi-shopping-cart text-primary me-2"></i>
+                <i class="fa-solid fa-cart-shopping text-primary me-2"></i>
                 Montants achats mensuels — N vs N-1
               </h6>
             </div>
@@ -273,7 +273,7 @@
           <div class="card border-0 shadow-sm">
             <div class="card-header bg-transparent border-0">
               <h6 class="mb-0 fw-semibold">
-                <i class="pi pi-truck text-danger me-2"></i>
+                <i class="fa-solid fa-truck text-danger me-2"></i>
                 Délai moyen livraison mensuel — N vs N-1
                 <span class="ms-2 badge bg-success-subtle text-success">≤ 7j idéal</span>
               </h6>
@@ -290,7 +290,7 @@
           <div class="card border-0 shadow-sm">
             <div class="card-header bg-transparent border-0">
               <h6 class="mb-0 fw-semibold">
-                <i class="pi pi-list text-info me-2"></i>
+                <i class="fa-solid fa-list text-info me-2"></i>
                 Tableau comparatif mensuel
               </h6>
             </div>
@@ -348,14 +348,16 @@
   <app-offcanvas [(visible)]="helpDrawerVisible" position="right" width="600px">
     <div appOffcanvasHeader>
       <div class="d-flex align-items-center gap-2">
-        <i class="pi pi-question-circle text-primary" style="font-size: 1.5rem"></i>
+        <i class="fa-solid fa-circle-question text-primary" style="font-size: 1.5rem"></i>
         <span class="fw-bold fs-5">Guide d'utilisation - Performance Fournisseurs</span>
       </div>
     </div>
     <div class="p-3">
       <!-- Introduction -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-2"><i class="pi pi-info-circle me-2"></i>Pourquoi évaluer la performance des fournisseurs ?</h6>
+        <h6 class="text-primary fw-bold mb-2">
+          <i class="fa-solid fa-circle-info me-2"></i>Pourquoi évaluer la performance des fournisseurs ?
+        </h6>
         <p class="text-sm text-muted">
           L'évaluation des fournisseurs permet d'<strong>optimiser votre chaîne d'approvisionnement</strong>, de
           <strong>réduire les risques de rupture</strong>, d'<strong>améliorer la qualité des produits reçus</strong> et de
@@ -367,7 +369,7 @@
 
       <!-- Score de performance -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-star me-2"></i>Score de Performance (sur 100)</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-regular fa-star me-2"></i>Score de Performance (sur 100)</h6>
 
         <p class="text-sm text-muted mb-3">Le score global prend en compte plusieurs critères pondérés :</p>
 
@@ -398,7 +400,7 @@
 
       <!-- Métriques clés -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-calculator me-2"></i>Comprendre les métriques</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-calculator me-2"></i>Comprendre les métriques</h6>
 
         <div class="mb-3">
           <p class="fw-semibold mb-1">Délai Moyen de Livraison</p>
@@ -451,7 +453,7 @@
 
       <!-- Exploitation -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-lightbulb me-2"></i>Comment exploiter ce rapport</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-lightbulb me-2"></i>Comment exploiter ce rapport</h6>
 
         <div class="card mb-2" style="border-left: 3px solid #4caf50">
           <div class="card-body p-2">
@@ -498,7 +500,7 @@
 
       <!-- Exemples pratiques -->
       <div class="mb-3">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-book me-2"></i>Exemples d'actions concrètes</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-book me-2"></i>Exemples d'actions concrètes</h6>
 
         <div class="card mb-2" style="border-left: 3px solid #4caf50">
           <div class="card-body p-2">
@@ -533,7 +535,7 @@
 
       <!-- Filtres utiles -->
       <div class="mb-3">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-filter me-2"></i>Utiliser les filtres efficacement</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-filter me-2"></i>Utiliser les filtres efficacement</h6>
 
         <ul class="text-sm text-muted ps-3">
           <li><strong>Top 10 par volume :</strong> Identifiez vos fournisseurs stratégiques</li>
@@ -545,7 +547,7 @@
 
       <!-- Bonnes pratiques -->
       <div class="mb-3">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-check-circle me-2"></i>Bonnes pratiques</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-circle-check me-2"></i>Bonnes pratiques</h6>
 
         <ul class="text-sm text-muted ps-3">
           <li>Révisez ce rapport trimestriellement pour suivre l'évolution des fournisseurs</li>
@@ -560,7 +562,7 @@
       <!-- Indicateurs d'alerte -->
       <div class="mb-3">
         <div class="alert alert-danger">
-          <strong><i class="pi pi-exclamation-triangle me-2"></i>Signaux d'alerte :</strong>
+          <strong><i class="fa-solid fa-triangle-exclamation me-2"></i>Signaux d'alerte :</strong>
           <ul class="mb-0 mt-2 ps-3 text-sm">
             <li>Un fournisseur représente > 40% de vos achats (dépendance excessive)</li>
             <li>Augmentation soudaine des délais de livraison (problèmes chez le fournisseur ?)</li>

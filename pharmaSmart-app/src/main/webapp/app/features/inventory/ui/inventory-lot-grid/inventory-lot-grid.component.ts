@@ -186,7 +186,7 @@ export class InventoryLotGridComponent {
       editable: false,
       cellStyle: { textAlign: 'center' },
       headerClass: 'ag-header-cell-center',
-      cellRenderer: (params: any) => (params.value ? '<i class="pi pi-check text-success"></i>' : ''),
+      cellRenderer: (params: any) => (params.value ? '<i class="fa-solid fa-check text-success"></i>' : ''),
     },
   ]);
 

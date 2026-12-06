@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-list me-2"></i>Génériques / substituts</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-list me-2"></i>Génériques / substituts</h5>
   <button type="button" class="btn-close" (click)="close()" aria-label="Fermer"></button>
 </div>
 
@@ -14,13 +14,13 @@
 
     @if (loading()) {
       <div class="text-center py-4">
-        <i class="pi pi-spin pi-spinner" style="font-size: 1.5rem; color: var(--bs-primary)"></i>
+        <i class="fa-solid fa-spin fa-spinner" style="font-size: 1.5rem; color: var(--bs-primary)"></i>
       </div>
     }
 
     @if (!loading() && substituts().length === 0) {
       <div class="text-center py-4 text-muted" style="font-size: 0.85rem">
-        <i class="pi pi-inbox" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem"></i>
+        <i class="fa-solid fa-inbox" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem"></i>
         Aucun générique/substitut enregistré pour ce produit.
       </div>
     }

@@ -54,7 +54,7 @@ export class AjustementLinesTableComponent {
   }
 
   protected directionIcon(qtyMvt: number): string {
-    return (qtyMvt ?? 0) >= 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down';
+    return (qtyMvt ?? 0) >= 0 ? 'fa-solid fa-arrow-up' : 'fa-solid fa-arrow-down';
   }
 
   protected absQty(qtyMvt: number): number {

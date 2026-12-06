@@ -94,26 +94,26 @@ export class CloturerAvoirModalComponent {
     {
       label: 'Remboursement espèces',
       value: 'REMBOURSEMENT_ESPECES',
-      icon: 'pi pi-money-bill',
+      icon: 'fa-solid fa-money-bill',
       description: 'Le client est remboursé en espèces au guichet : une sortie de caisse est enregistrée (caisse ouverte exigée).',
     },
     {
       label: 'Remboursement CB',
       value: 'REMBOURSEMENT_CB',
-      icon: 'pi pi-credit-card',
+      icon: 'fa-solid fa-credit-card',
       description:
         'Le montant est recrédité sur la carte bancaire du client : une sortie de caisse est enregistrée (caisse ouverte exigée).',
     },
     {
       label: 'Le produit est remis au client',
       value: 'RETOUR_PRODUIT',
-      icon: 'pi pi-replay',
+      icon: 'fa-solid fa-rotate-left',
       description: 'Le produit est remis au client. Le stock est ajusté en conséquence.',
     },
     {
       label: 'Compensation vente',
       value: 'COMPENSATION_VENTE',
-      icon: 'pi pi-arrow-right-arrow-left',
+      icon: 'fa-solid fa-arrow-right-arrow-left',
       description: 'Le montant est imputé directement sur une vente du client.',
     },
   ];

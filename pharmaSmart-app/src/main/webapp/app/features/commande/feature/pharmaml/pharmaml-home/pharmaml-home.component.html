@@ -1,18 +1,18 @@
 <div class="card data-card pharmaml-card">
   <div class="card-header">
     <h5 class="card-title">
-      <i class="pi pi-send text-primary"></i>
+      <i class="fa-solid fa-paper-plane text-primary"></i>
       PharmaML
     </h5>
     <div class="card-header-actions">
       @if (polling()) {
-        <app-badge icon="pi pi-spin pi-spinner" label="En attente..." severity="info" />
+        <app-badge icon="fa-solid fa-spin fa-spinner" label="En attente..." severity="info" />
       }
       @if (substitutionsEnAttente().length > 0) {
         <app-button
           (clicked)="openSubstitutions()"
           [label]="substitutionsEnAttente().length + ' subst.'"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           ngbTooltip="Substitutions proposées — cliquer pour valider"
           severity="warn"
           size="small"
@@ -22,7 +22,7 @@
         <!-- <app-split-button
            [items]="actionsReceived()"
            [outlined]="true"
-           icon="pi pi-check-circle"
+           icon="fa-solid fa-circle-check"
            label="Actions réception"
            severity="info"
            size="small"
@@ -32,13 +32,13 @@
           (clicked)="openEnvoi()"
           [label]="'Envoyer via PharmaML'"
           [outlined]="true"
-          icon="pi pi-send"
+          icon="fa-solid fa-paper-plane"
           severity="info"
           size="small"
         />
         <!--<app-split-button
           [items]="actionsRequested()"
-          icon="pi pi-send"
+          icon="fa-solid fa-paper-plane"
           label="Actions PharmaML"
           severity="info"
           size="small"
@@ -56,7 +56,7 @@
         }
         @if (res.reliquatCommandeId != null) {
           <app-badge
-            icon="pi pi-copy"
+            icon="fa-solid fa-copy"
             label="Reliquat créé"
             ngbTooltip="Une commande reliquat a été créée automatiquement"
             severity="info"
@@ -67,7 +67,7 @@
 
     <!-- Historique -->
     <div class="pharmaml-panel-section">
-      <p class="pharmaml-section-title"><i class="pi pi-history me-1"></i>Historique des envois</p>
+      <p class="pharmaml-section-title"><i class="fa-solid fa-clock-rotate-left me-1"></i>Historique des envois</p>
       <app-data-table
         [loading]="loadingHistorique()"
         [paginator]="historique().length > 5"

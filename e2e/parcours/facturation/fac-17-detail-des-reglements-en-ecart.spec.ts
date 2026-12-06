@@ -21,16 +21,16 @@ scenario('FAC-17', async ({ etape, page }) => {
     await page.goto('/facturation');
     await ouvrirOnglet(page, /Rapprochement/);
     await rechercher(page);
-    await lignes.first().locator('button:has(.pi-eye)').first().click();
+    await lignes.first().locator('button:has(.fa-eye)').first().click();
     await expect(contenu).toContainText('N° Facture');
   });
 
   await etape(2, async () => {
     // Seules les factures ayant reçu au moins un versement portent le chevron : les autres
     // n'ont rien à déplier, et l'écart y vaut le montant facturé.
-    const avecReglements = lignes.filter({ has: page.locator('button:has(.pi-chevron-right)') }).first();
+    const avecReglements = lignes.filter({ has: page.locator('button:has(.fa-chevron-right)') }).first();
     await expect(avecReglements).toBeVisible();
-    await avecReglements.locator('button:has(.pi-chevron-right)').first().click();
+    await avecReglements.locator('button:has(.fa-chevron-right)').first().click();
     await expect(contenu).toContainText(/Règlement|Montant|Date/);
   });
 });

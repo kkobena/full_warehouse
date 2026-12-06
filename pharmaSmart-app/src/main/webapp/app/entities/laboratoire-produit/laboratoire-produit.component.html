@@ -1,10 +1,10 @@
 <div class="container">
   <div class="justify-content-center">
     <div class="pharma-smart-content p-2">
-      <app-toolbar icon="pi pi-building" title="Liste des laboratoires de produit">
+      <app-toolbar icon="fa-solid fa-building" title="Liste des laboratoires de produit">
         <ng-container ngProjectAs="[toolbarFilters]">
           <div class="pharma-search-input">
-            <app-icon-field [overlay]="true" icon="pi pi-search">
+            <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
               <input (keyup.enter)="search($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
             </app-icon-field>
           </div>
@@ -15,11 +15,11 @@
               (clicked)="showFileDialog()"
               [outlined]="true"
               [raised]="true"
-              icon="pi pi-upload"
+              icon="fa-solid fa-upload"
               label="Importer"
               severity="secondary"
             />
-            <app-button (clicked)="addNewEntity()" [raised]="true" icon="pi pi-plus" label="Nouveau" severity="primary" />
+            <app-button (clicked)="addNewEntity()" [raised]="true" icon="fa-solid fa-plus" label="Nouveau" severity="primary" />
           </div>
         </ng-container>
       </app-toolbar>
@@ -58,7 +58,7 @@
                     [text]="true"
                     ariaLabel="Editer"
                     buttonClass="mr-2"
-                    icon="pi pi-pencil"
+                    icon="fa-solid fa-pencil"
                     ngbTooltip="Editer"
                     severity="primary"
                   />
@@ -68,7 +68,7 @@
                     [rounded]="true"
                     [text]="true"
                     ariaLabel="Supprimer"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer"
                     severity="danger"
                   />

@@ -7,7 +7,7 @@
   <app-tuiles-cellules [loading]="clients.isLoading()" [tuiles]="tuiles()" />
   @if (clients.value(); as c) {
     @if (c.enBaisse.length) {
-      <app-card header="Clients en baisse" icon="pi pi-arrow-down">
+      <app-card header="Clients en baisse" icon="fa-solid fa-arrow-down">
         <app-data-table [scrollable]="true" [stripedRows]="true" [value]="c.enBaisse" size="small">
           <ng-template #header>
             <tr class="pharma-table-head">

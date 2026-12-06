@@ -11,7 +11,7 @@
       [rounded]="true"
       [text]="true"
       ariaLabel="Fermer le détail"
-      icon="pi pi-times"
+      icon="fa-solid fa-xmark"
       ngbTooltip="Fermer le détail"
       placement="left"
       severity="secondary"
@@ -32,7 +32,7 @@
       <!-- Sub-tab : Exécutions -->
       <ng-container ngbNavItem="exec">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-history"></i>
+          <i class="fa-solid fa-clock-rotate-left"></i>
           <span>Exécutions</span>
         </a>
         <ng-template ngbNavContent>
@@ -43,7 +43,7 @@
       <!-- Sub-tab : Groupes TP -->
       <ng-container ngbNavItem="groupes">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-sitemap"></i>
+          <i class="fa-solid fa-sitemap"></i>
           <span>Groupes Tiers payants</span>
           @if (mode() === 'def' && state.groupesDef().length) {
             <span class="badge bg-secondary ms-1">{{ state.groupesDef().length }}</span>
@@ -59,7 +59,7 @@
       <!-- Sub-tab : Tiers payants -->
       <ng-container ngbNavItem="tps">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-users"></i>
+          <i class="fa-solid fa-users"></i>
           <span>Tiers payants</span>
           @if (mode() === 'def' && state.tpsDef().length) {
             <span class="badge bg-secondary ms-1">{{ state.tpsDef().length }}</span>

@@ -13,11 +13,11 @@
       <div class="d-flex align-items-center gap-2">
         <app-choix-accueil />
         @if (lastUpdate()) {
-          <span class="last-update-label"> <i aria-hidden="true" class="pi pi-clock"></i> {{ lastUpdate() | date: 'HH:mm' }} </span>
+          <span class="last-update-label"> <i aria-hidden="true" class="fa-solid fa-clock"></i> {{ lastUpdate() | date: 'HH:mm' }} </span>
         }
         @if (sourcesEnEchec().length > 0) {
           <span class="last-update-label text-warning" [title]="'Non mis à jour : ' + sourcesEnEchec().join(', ')">
-            <i aria-hidden="true" class="pi pi-exclamation-triangle"></i> Données partielles
+            <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i> Données partielles
           </span>
         }
         <app-pill-selector [items]="graphOptions" [ngModel]="showGraphs()" (selectionChange)="showGraphs.set($any($event))" />
@@ -29,7 +29,7 @@
   <app-kpi-strip [loading]="isLoading()" [skeletonCount]="8" stripClass="mb-2">
     <app-kpi-item
       [accent]="'primary'"
-      icon="pi pi-shopping-cart"
+      icon="fa-solid fa-cart-shopping"
       iconClass="text-primary"
       label="CA Net"
       [value]="venteRecord()?.netAmount | number"
@@ -44,7 +44,7 @@
         @if (caEvolutionPct() !== null) {
           ·
           <span [class]="caEvolutionPct()! >= 0 ? 'evolution-positive' : 'evolution-negative'">
-            <i [class]="caEvolutionPct()! >= 0 ? 'pi pi-arrow-up' : 'pi pi-arrow-down'" aria-hidden="true"></i>
+            <i [class]="caEvolutionPct()! >= 0 ? 'fa-solid fa-arrow-up' : 'fa-solid fa-arrow-down'" aria-hidden="true"></i>
             {{ caEvolutionPct() | number: '1.1-1' }}%
           </span>
         }
@@ -56,7 +56,7 @@
 
     <app-kpi-item
       [accent]="'success'"
-      icon="pi pi-percentage"
+      icon="fa-solid fa-percent"
       iconClass="text-success"
       label="Marge brute"
       [value]="margePeriode()?.marge | number"
@@ -72,7 +72,7 @@
     </app-kpi-item>
 
     <app-kpi-item
-      icon="pi pi-wallet"
+      icon="fa-solid fa-wallet"
       iconClass="text-info"
       label="Ventes comptant"
       [value]="vno()?.netAmount | number"
@@ -88,7 +88,7 @@
 
     @if (assurance() && assurance()?.saleCount !== 0) {
       <app-kpi-item
-        icon="pi pi-id-card"
+        icon="fa-solid fa-id-card"
         iconClass="text-primary"
         label="Ventes tiers payant"
         [value]="assurance()?.netAmount | number"
@@ -105,7 +105,7 @@
 
     @if (venteDepot() && venteDepot()?.saleCount !== 0) {
       <app-kpi-item
-        icon="pi pi-send"
+        icon="fa-solid fa-paper-plane"
         iconClass="text-secondary"
         label="Ventes dépôt"
         [value]="venteDepot()?.netAmount | number"
@@ -120,7 +120,7 @@
 
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-truck"
+      icon="fa-solid fa-truck"
       iconClass="text-warning"
       label="Achats fournisseurs"
       [value]="achatRecord()?.receiptAmount | number"
@@ -137,7 +137,7 @@
 
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-users"
+      icon="fa-solid fa-users"
       iconClass="text-warning"
       label="Différés clients"
       [value]="differeSummary()?.rest | number"
@@ -153,7 +153,7 @@
 
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-credit-card"
+      icon="fa-solid fa-credit-card"
       iconClass="text-danger"
       label="Créances TP"
       [value]="totalCreances() | number"
@@ -169,7 +169,7 @@
 
     <app-kpi-item
       [accent]="'success'"
-      icon="pi pi-box"
+      icon="fa-solid fa-box"
       iconClass="text-success"
       label="Stock valorisé"
       [value]="stockValuationSummary()?.totalPurchaseValue | number"
@@ -196,7 +196,7 @@
           <div class="card h-100 data-card">
             <div class="card-header">
               <h5 class="card-title">
-                <i aria-hidden="true" class="pi pi-check-square text-primary"></i>
+                <i aria-hidden="true" class="fa-solid fa-square-check text-primary"></i>
                 À faire aujourd'hui
               </h5>
             </div>
@@ -211,7 +211,7 @@
           <div class="card h-100 data-card">
             <div class="card-header">
               <h5 class="card-title">
-                <i aria-hidden="true" class="pi pi-wallet text-info"></i>
+                <i aria-hidden="true" class="fa-solid fa-wallet text-info"></i>
                 Caisses du jour
               </h5>
               <app-lien-detail cible="gestion-caisses" />
@@ -232,7 +232,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-chart-bar text-warning"></i>
+            <i aria-hidden="true" class="fa-solid fa-chart-bar text-warning"></i>
             Meilleures ventes
           </h5>
           <div class="d-flex align-items-center gap-2">
@@ -288,7 +288,7 @@
                 <tr>
                   <td class="pharma-empty-message" colspan="4">
                     <div class="pharma-empty-content">
-                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <i aria-hidden="true" class="fa-solid fa-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
                       <p class="mt-2 text-muted mb-0">Aucune donnée sur la période sélectionnée</p>
                     </div>
                   </td>
@@ -309,7 +309,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-credit-card text-info"></i>
+            <i aria-hidden="true" class="fa-solid fa-credit-card text-info"></i>
             Total par mode de règlement
           </h5>
           <app-lien-detail cible="pilotage-tresorerie" [periode]="periodeDetail()" />
@@ -333,7 +333,7 @@
                 <tr>
                   <td class="pharma-empty-message" colspan="2">
                     <div class="pharma-empty-content">
-                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <i aria-hidden="true" class="fa-solid fa-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
                       <p class="mt-2 text-muted mb-0">Aucune donnée sur la période</p>
                     </div>
                   </td>
@@ -357,7 +357,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-chart-pie text-success"></i>
+            <i aria-hidden="true" class="fa-solid fa-chart-pie text-success"></i>
             Ventes par tiers payant
           </h5>
           <div class="d-flex align-items-center gap-2">
@@ -402,7 +402,7 @@
                 <tr>
                   <td class="pharma-empty-message" colspan="3">
                     <div class="pharma-empty-content">
-                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <i aria-hidden="true" class="fa-solid fa-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
                       <p class="mt-2 text-muted mb-0">Aucune donnée sur la période</p>
                     </div>
                   </td>
@@ -423,7 +423,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i aria-hidden="true" class="pi pi-truck text-warning"></i>
+            <i aria-hidden="true" class="fa-solid fa-truck text-warning"></i>
             Achats par fournisseur
           </h5>
           <div class="d-flex align-items-center gap-2">
@@ -468,7 +468,7 @@
                 <tr>
                   <td class="pharma-empty-message" colspan="3">
                     <div class="pharma-empty-content">
-                      <i aria-hidden="true" class="pi pi-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
+                      <i aria-hidden="true" class="fa-solid fa-inbox" style="font-size: 2rem; color: var(--bs-secondary-color)"></i>
                       <p class="mt-2 text-muted mb-0">Aucun achat sur la période sélectionnée</p>
                     </div>
                   </td>
@@ -484,7 +484,7 @@
         @if (peutVoirQualiteFournisseurs()) {
           <div class="card-footer text-end">
             <a [queryParams]="{ onglet: 'supplier-performance' }" class="footer-label" routerLink="/reports/partners">
-              Qualité et délais des fournisseurs<i aria-hidden="true" class="pi pi-angle-right ms-1"></i>
+              Qualité et délais des fournisseurs<i aria-hidden="true" class="fa-solid fa-angle-right ms-1"></i>
             </a>
           </div>
         }
@@ -499,7 +499,7 @@
         <div class="card data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i aria-hidden="true" class="pi pi-pause-circle text-secondary"></i>
+              <i aria-hidden="true" class="fa-solid fa-circle-pause text-secondary"></i>
               Stock dormant
             </h5>
             <app-lien-detail cible="pilotage-achats-stock" />

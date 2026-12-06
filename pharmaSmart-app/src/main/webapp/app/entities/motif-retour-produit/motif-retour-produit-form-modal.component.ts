@@ -14,7 +14,7 @@ import { ModifRetourProduitService } from './motif-retour-produit.service';
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <i class="pi pi-tag me-2"></i>
+        <i class="fa-solid fa-tag me-2"></i>
         {{ isEditing() ? 'Modifier le motif de retour' : 'Nouveau motif de retour' }}
       </h4>
       <button type="button" class="btn-close" aria-label="Close" (click)="dismiss()" [disabled]="isSaving()"></button>
@@ -43,20 +43,27 @@ import { ModifRetourProduitService } from './motif-retour-produit.service';
 
       @if (errorMessage()) {
         <div class="alert alert-danger mt-3" role="alert">
-          <i class="pi pi-exclamation-circle me-2"></i>
+          <i class="fa-solid fa-circle-exclamation me-2"></i>
           {{ errorMessage() }}
         </div>
       }
     </div>
 
     <div class="modal-footer">
-      <app-button (clicked)="dismiss()" [outlined]="true" [disabled]="isSaving()" icon="pi pi-times" label="Annuler" severity="secondary" />
+      <app-button
+        (clicked)="dismiss()"
+        [outlined]="true"
+        [disabled]="isSaving()"
+        icon="fa-solid fa-xmark"
+        label="Annuler"
+        severity="secondary"
+      />
       <app-button
         (clicked)="save()"
         type="submit"
         [loading]="isSaving()"
         [disabled]="!motif().libelle || motif().libelle.trim() === ''"
-        icon="pi pi-check"
+        icon="fa-solid fa-check"
         label="Enregistrer"
         severity="primary"
       />

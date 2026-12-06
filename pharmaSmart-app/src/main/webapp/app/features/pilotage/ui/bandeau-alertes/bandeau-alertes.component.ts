@@ -18,7 +18,7 @@ const CLE_OUVERT = 'pilotage.alertes.ouvert';
       <section aria-labelledby="pilotage-alertes" class="bandeau-alertes">
         <div class="bandeau-alertes-entete">
           <h3 class="bandeau-alertes-titre" id="pilotage-alertes">
-            <i aria-hidden="true" class="pi pi-exclamation-triangle"></i>
+            <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
             {{ alertes().length === 1 ? '1 alerte' : alertes().length + ' alertes' }}
           </h3>
           <button

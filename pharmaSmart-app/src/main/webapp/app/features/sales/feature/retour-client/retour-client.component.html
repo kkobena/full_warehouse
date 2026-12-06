@@ -1,8 +1,8 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-ban" title="Retours clients">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-ban" title="Retours clients">
     <ng-container ngProjectAs="[toolbarFilters]">
       <!-- Filtres liste des retours() -->
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input (keyup.enter)="onSearch()" [(ngModel)]="search" class="form-control" placeholder="Réf. retour ou vente…" type="text" />
       </app-icon-field>
       <pharma-date-picker [(ngModel)]="fromDate" [style]="{ 'max-width': '180px' }" id="fromDate" label="Du" />
@@ -10,7 +10,7 @@
     </ng-container>
 
     <ng-container ngProjectAs="[toolbarActions]">
-      <app-button (clicked)="onSearch()" class="mr-1" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+      <app-button (clicked)="onSearch()" class="mr-1" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
       <!--
         Pas de bouton « Nouveau retour » ici : un retour part TOUJOURS d'une vente, qu'il
         faut d'abord retrouver. Le bouton existait, mais sa condition d'activation

@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-th-large" title="Tableau de bord Approvisionnement">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-table-cells-large" title="Tableau de bord Approvisionnement">
     <ng-container ngProjectAs="[toolbarFilters]">
       @if (lastRefresh()) {
         <small class="text-muted">Mis à jour : {{ lastRefresh() | date: 'HH:mm:ss' }}</small>
@@ -9,7 +9,7 @@
           <app-badge
             [label]="semoisFraicheurLabel"
             [severity]="semoisFraicheurSeverity"
-            icon="pi pi-clock"
+            icon="fa-solid fa-clock"
             ngbTooltip="Fraîcheur de la VMM (Vente Mensuelle Moyenne) — cliquer sur Recalculer VMM pour forcer un recalcul immédiat"
             placement="bottom"
           />
@@ -22,7 +22,7 @@
         <app-button
           (clicked)="navigateToSemoisSuggestions()"
           [outlined]="true"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           label="Commander les urgents"
           ngbTooltip="Commander tous les articles en rupture ou sous le seuil de sécurité VMM"
           placement="bottom"
@@ -33,7 +33,7 @@
           (clicked)="recalculerVmm()"
           [loading]="recalculEnCours()"
           [outlined]="true"
-          icon="pi pi-calculator"
+          icon="fa-solid fa-calculator"
           label="Recalculer VMM"
           ngbTooltip="Forcer un recalcul immediat de la vente mensuelle moyenne"
           placement="bottom"
@@ -45,7 +45,7 @@
           [loading]="isLoading"
           [text]="true"
           ariaLabel="Actualiser"
-          icon="pi pi-refresh"
+          icon="fa-solid fa-arrows-rotate"
           ngbTooltip="Actualiser le tableau de bord"
           placement="bottom"
           severity="info"
@@ -53,7 +53,7 @@
         />
         <app-button
           (clicked)="navigateToCommandeEnCours()"
-          icon="pi pi-plus"
+          icon="fa-solid fa-plus"
           label="Nouvelle commande"
           ngbTooltip="Créer une commande manuelle"
           placement="bottom"
@@ -91,7 +91,7 @@
         [accent]="'primary'"
         [value]="db.totalRequested"
         class="clickable"
-        icon="pi pi-file-edit"
+        icon="fa-solid fa-file-pen"
         iconClass="text-primary"
         info="Nombre de commandes fournisseur passées et pas encore réceptionnées. Les bons d'entrée directs n'y figurent pas."
         label="En cours"
@@ -106,7 +106,7 @@
         [accent]="'warning'"
         [value]="db.totalReceived"
         class="clickable"
-        icon="pi pi-truck"
+        icon="fa-solid fa-truck"
         iconClass="text-warning"
         info="Bons de livraison saisis dont la réception n'est pas encore clôturée : tant qu'ils le restent, leurs quantités ne sont pas entrées en stock."
         label="À réceptionner"
@@ -122,7 +122,7 @@
           [accent]="'danger'"
           [value]="sd.nbRupture"
           class="clickable"
-          icon="pi pi-exclamation-triangle"
+          icon="fa-solid fa-triangle-exclamation"
           iconClass="text-danger"
           info="Produits dont le stock est tombé sous la marge de sécurité calculée par SEMOIS — commande urgente. Seuls les produits ayant une vente moyenne mensuelle connue sont classés."
           label="Ruptures"
@@ -137,7 +137,7 @@
           [accent]="'warning'"
           [value]="sd.nbSousSeuil"
           class="clickable"
-          icon="pi pi-shopping-bag"
+          icon="fa-solid fa-bag-shopping"
           iconClass="text-warning"
           info="Produits dont le stock est au-dessus de la marge de sécurité mais sous le stock objectif : à commander prochainement, sans urgence."
           label="Sous seuil"
@@ -150,7 +150,7 @@
         <app-kpi-item
           [accent]="'success'"
           [value]="sd.nbOk"
-          icon="pi pi-check-circle"
+          icon="fa-solid fa-circle-check"
           iconClass="text-success"
           info="Produits dont le stock se situe entre l'objectif et une fois et demie cet objectif. Au-delà, le produit est compté en surstock, pas ici."
           label="Stock nominal"
@@ -168,7 +168,7 @@
         [valueClass]="peremptionCount() > 0 ? 'text-danger' : 'text-success'"
         [value]="peremptionCount()"
         class="clickable"
-        icon="pi pi-clock"
+        icon="fa-solid fa-clock"
         info="Produits dont le premier lot disponible expire dans moins de trois mois. Un produit déjà en rupture ou sous son seuil mini est compté dans ces alertes-là, pas ici."
         label="Péremptions"
       >
@@ -193,13 +193,13 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-exclamation-triangle text-danger"></i>
+              <i class="fa-solid fa-triangle-exclamation text-danger"></i>
               Alertes urgentes — Top produits à risque
             </h5>
             <app-button
               (clicked)="navigateToSemoisSuggestions()"
               [text]="true"
-              icon="pi pi-arrow-right"
+              icon="fa-solid fa-arrow-right"
               label="Voir tout"
               severity="danger"
               size="small"
@@ -238,7 +238,7 @@
               <ng-template #emptymessage>
                 <tr>
                   <td class="text-center py-3" colspan="5">
-                    <i class="pi pi-check-circle text-success me-2"></i>
+                    <i class="fa-solid fa-circle-check text-success me-2"></i>
                     <span class="text-muted">Aucune alerte urgente</span>
                   </td>
                 </tr>
@@ -253,7 +253,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-percentage text-primary"></i>
+              <i class="fa-solid fa-percent text-primary"></i>
               Santé du stock
             </h5>
             <span class="text-muted small">{{ sd.totalProduits }} produits</span>
@@ -307,7 +307,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-file-edit text-primary"></i>
+              <i class="fa-solid fa-file-pen text-primary"></i>
               Commandes en cours
             </h5>
             <app-badge [label]="db.totalRequested.toString()" severity="info" />
@@ -341,7 +341,7 @@
                     <app-button
                       (clicked)="openCommande(row)"
                       [text]="true"
-                      icon="pi pi-arrow-right"
+                      icon="fa-solid fa-arrow-right"
                       ngbTooltip="Ouvrir"
                       severity="secondary"
                       size="small"
@@ -364,7 +364,7 @@
         <div class="card h-100 data-card">
           <div class="card-header">
             <h5 class="card-title">
-              <i class="pi pi-truck text-warning"></i>
+              <i class="fa-solid fa-truck text-warning"></i>
               En attente de réception
             </h5>
             <app-badge [label]="db.totalReceived.toString()" severity="warn" />
@@ -388,7 +388,7 @@
                     <app-button
                       (clicked)="openCommande(row)"
                       [text]="true"
-                      icon="pi pi-arrow-right"
+                      icon="fa-solid fa-arrow-right"
                       ngbTooltip="Saisir la réception"
                       placement="left"
                       severity="secondary"

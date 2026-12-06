@@ -17,7 +17,7 @@ const TRIS: Record<TriAnalyse, string> = { VALEUR: 'Valeur', ECART_HAUSSE: 'Plus
   template: `
     <app-offcanvas (visibleChange)="visible.set($event)" [visible]="visible()" width="440px">
       <div appOffcanvasHeader class="panneau-vue-entete">
-        <i aria-hidden="true" class="pi pi-bookmark"></i>
+        <i aria-hidden="true" class="fa-solid fa-bookmark"></i>
         <div>
           <h2 class="panneau-vue-titre">{{ vueModifiee() ? 'Modifier la vue' : 'Enregistrer la vue' }}</h2>
           <p class="panneau-vue-sous-titre">Retrouvez ce réglage dans « Vues enregistrées ».</p>
@@ -38,7 +38,7 @@ const TRIS: Record<TriAnalyse, string> = { VALEUR: 'Valeur', ECART_HAUSSE: 'Plus
             <dd>{{ affichage() }}</dd>
           </dl>
           <p class="panneau-vue-note">
-            <i aria-hidden="true" class="pi pi-info-circle"></i>
+            <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
             La période et la comparaison ne sont pas gardées : la vue s'applique à celles de la barre du haut.
           </p>
         </section>
@@ -63,7 +63,7 @@ const TRIS: Record<TriAnalyse, string> = { VALEUR: 'Valeur', ECART_HAUSSE: 'Plus
           <app-button (clicked)="visible.set(false)" [outlined]="true" label="Annuler" severity="secondary" />
           <app-button
             [disabled]="!libelle().trim()"
-            icon="pi pi-check"
+            icon="fa-solid fa-check"
             [label]="vueModifiee() ? 'Mettre à jour' : 'Enregistrer'"
             type="submit"
           />
@@ -77,7 +77,7 @@ const TRIS: Record<TriAnalyse, string> = { VALEUR: 'Valeur', ECART_HAUSSE: 'Plus
       align-items: flex-start;
       gap: 0.6rem;
 
-      > .pi {
+      > .fa-solid {
         margin-top: 0.3rem;
         color: var(--pharma-chrome-tab);
         font-size: 1.1rem;
@@ -144,7 +144,7 @@ const TRIS: Record<TriAnalyse, string> = { VALEUR: 'Valeur', ECART_HAUSSE: 'Plus
       font-size: 0.8rem;
       color: var(--pharma-text-muted);
 
-      .pi {
+      .fa-solid {
         margin-top: 0.15rem;
       }
 

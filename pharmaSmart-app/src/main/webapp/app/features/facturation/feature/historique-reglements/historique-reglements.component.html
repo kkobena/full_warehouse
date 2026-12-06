@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-history" title="Historique des règlements factures">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-clock-rotate-left" title="Historique des règlements factures">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <div class="d-flex align-items-center gap-2 me-2">
@@ -58,7 +58,7 @@
             (clicked)="onSearch()"
             [loading]="loadingBtn()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="Rechercher"
             severity="info"
           />
@@ -98,7 +98,7 @@
           <!-- Caption: filtre local + suppression sélection -->
           <ng-template #caption>
             <div class="d-flex justify-content-between align-items-center gap-2">
-              <app-icon-field [overlay]="true" icon="pi pi-search">
+              <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
                 <input
                   appChampRechercheTableau
                   (input)="reglementTable.filterGlobal($event.target['value'])"
@@ -112,7 +112,7 @@
                 <app-button
                   (clicked)="onDeleteAll()"
                   [raised]="true"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   label="Supprimer la sélection ({{ selectedDatas().length }})"
                   severity="danger"
                 />
@@ -147,7 +147,7 @@
           <ng-template #groupheader let-r>
             <tr>
               <td [attr.colspan]="panelOpen() ? 2 : 3" class="fw-bold">
-                <i class="pi pi-building me-2 text-primary"></i>{{ r.organisme }}
+                <i class="fa-solid fa-building me-2 text-primary"></i>{{ r.organisme }}
               </td>
               <td [attr.colspan]="panelOpen() ? 1 : 2" class="text-end fw-bold">
                 Total : <span class="pharma-total">{{ getTotalByGroupe(r.organismeId) | number }}</span>
@@ -195,7 +195,7 @@
                       [rounded]="true"
                       [text]="true"
                       ariaLabel="Imprimer le reçu du règlement"
-                      icon="pi pi-print"
+                      icon="fa-solid fa-print"
                       ngbTooltip="Imprimer le reçu"
                       severity="secondary"
                       size="small"
@@ -205,7 +205,7 @@
                       [rounded]="true"
                       [text]="true"
                       ariaLabel="Supprimer le règlement"
-                      icon="pi pi-trash"
+                      icon="fa-solid fa-trash"
                       ngbTooltip="Supprimer"
                       severity="danger"
                       size="small"
@@ -235,12 +235,12 @@
           <div class="panel-header">
             <div class="panel-title-block">
               <div class="panel-libelle">
-                <i class="pi pi-file-check me-1"></i>{{ reglement.codeFacture }}
+                <i class="fa-solid fa-file-circle-check me-1"></i>{{ reglement.codeFacture }}
                 <span class="text-muted fw-normal small ms-1">{{ reglement.organisme }}</span>
               </div>
               <div class="panel-meta">
                 <span class="pharma-badge pharma-badge-secondary" ngbTooltip="Date de saisie du règlement, non celle de la facture">
-                  <i class="pi pi-calendar me-1"></i>{{ reglement.created }}
+                  <i class="fa-solid fa-calendar me-1"></i>{{ reglement.created }}
                 </span>
                 <span class="pharma-badge pharma-badge-info">{{ reglement.paymentMode }}</span>
                 <span class="pharma-badge pharma-badge-warning" ngbTooltip="Ce que la facture réclamait au moment du règlement">
@@ -255,7 +255,7 @@
                   </span>
                 }
                 @if (reglement.user) {
-                  <span class="pharma-badge pharma-badge-secondary"><i class="pi pi-user me-1"></i>{{ reglement.user }}</span>
+                  <span class="pharma-badge pharma-badge-secondary"><i class="fa-solid fa-user me-1"></i>{{ reglement.user }}</span>
                 }
               </div>
             </div>
@@ -265,7 +265,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Imprimer le reçu du règlement"
-                icon="pi pi-print"
+                icon="fa-solid fa-print"
                 ngbTooltip="Imprimer le reçu"
                 severity="secondary"
                 size="small"
@@ -275,7 +275,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Supprimer le règlement"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ngbTooltip="Supprimer"
                 severity="danger"
                 size="small"
@@ -285,7 +285,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Fermer le détail"
-                icon="pi pi-times"
+                icon="fa-solid fa-xmark"
                 size="small"
               />
             </div>

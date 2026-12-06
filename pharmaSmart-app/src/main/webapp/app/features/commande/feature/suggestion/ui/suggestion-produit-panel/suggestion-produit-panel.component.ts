@@ -167,7 +167,7 @@ export class SuggestionProduitPanelComponent {
         return (
           `${libelle} <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis ms-1" ` +
           `title="${personnes} ${pluriel} ce produit — ${attente.quantiteDue} unité(s) due(s)">` +
-          `<i class="pi pi-user-plus"></i> ${personnes}</span>`
+          `<i class="fa-solid fa-user-plus"></i> ${personnes}</span>`
         );
       },
     },

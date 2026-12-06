@@ -64,8 +64,8 @@ export class TableauPharmacienComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly affichage = signal('table');
   protected typeAffichafes = [
-    { icon: 'pi pi-align-justify', value: 'table', label: 'Tableau' },
-    { icon: 'pi pi-chart-bar', value: 'graphe', label: 'Graphique' },
+    { icon: 'fa-solid fa-align-justify', value: 'table', label: 'Tableau' },
+    { icon: 'fa-solid fa-chart-bar', value: 'graphe', label: 'Graphique' },
   ];
   protected readonly tableauPharmacienWrapper = signal<TableauPharmacienWrapper | null>(null);
   protected readonly groupeFournisseurs = signal<IGroupeFournisseur[]>([]);
@@ -85,12 +85,12 @@ export class TableauPharmacienComponent implements OnInit {
     this.exportMenus.set([
       {
         label: 'PDF',
-        icon: 'pi pi-file-pdf',
+        icon: 'fa-solid fa-file-pdf',
         command: () => this.onPrint(),
       },
       {
         label: 'Excel',
-        icon: 'pi pi-file-excel',
+        icon: 'fa-solid fa-file-excel',
         command: () => this.onExcel(),
       },
     ]);

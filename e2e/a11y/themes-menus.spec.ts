@@ -99,7 +99,7 @@ async function mesurerContraste(page: Page, portee: string, etat: string): Promi
         plage.selectNodeContents(noeud);
         ajouter(noeud.parentElement, plage.getBoundingClientRect(), noeud.textContent.trim().slice(0, 30), 'texte');
       }
-      racine.querySelectorAll('svg, i.pi').forEach(i => {
+      racine.querySelectorAll('svg, i.fa-solid').forEach(i => {
         const nom =
           i.closest('[aria-label]')?.getAttribute('aria-label') ?? i.closest('a, button')?.textContent?.trim().slice(0, 24) ?? 'icône';
         ajouter(i, i.getBoundingClientRect(), nom || 'icône', 'icône');
@@ -112,7 +112,7 @@ async function mesurerContraste(page: Page, portee: string, etat: string): Promi
   }
 
   const style = await page.addStyleTag({
-    content: `${portee} *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important} ${portee} svg, ${portee} i.pi{opacity:0!important}`,
+    content: `${portee} *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important} ${portee} svg, ${portee} i.fa-solid{opacity:0!important}`,
   });
   await page.waitForTimeout(150);
   const photo = `data:image/png;base64,${(await page.screenshot()).toString('base64')}`;

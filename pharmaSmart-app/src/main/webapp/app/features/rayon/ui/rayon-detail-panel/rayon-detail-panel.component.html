@@ -16,7 +16,7 @@
     </div>
     <div class="panel-actions">
       <app-button
-        icon="pi pi-list-check"
+        icon="fa-solid fa-list-check"
         label="Inventaire"
         size="small"
         severity="info"
@@ -27,7 +27,7 @@
       />
       @if (rayon().code !== 'SANS') {
         <app-button
-          icon="pi pi-copy"
+          icon="fa-solid fa-copy"
           label="Cloner vers..."
           size="small"
           severity="info"
@@ -36,12 +36,12 @@
           placement="bottom"
           (clicked)="onClonerVers()"
         />
-        <app-button icon="pi pi-pencil" label="Modifier" size="small" severity="primary" [outlined]="true" (clicked)="onEdit()" />
+        <app-button icon="fa-solid fa-pencil" label="Modifier" size="small" severity="primary" [outlined]="true" (clicked)="onEdit()" />
 
-        <app-button icon="pi pi-trash" [text]="true" size="small" severity="danger" ngbTooltip="Supprimer" (clicked)="onDelete()" />
+        <app-button icon="fa-solid fa-trash" [text]="true" size="small" severity="danger" ngbTooltip="Supprimer" (clicked)="onDelete()" />
       }
       <app-button
-        icon="pi pi-times"
+        icon="fa-solid fa-xmark"
         [text]="true"
         size="small"
         severity="secondary"
@@ -57,7 +57,7 @@
     <div #nav="ngbNav" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)" class="nav pharma-nav-tabs" ngbNav>
       <ng-container ngbNavItem="produits">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-box"></i>
+          <i class="fa-solid fa-box"></i>
           <span>Produits</span>
         </a>
         <ng-template ngbNavContent>
@@ -67,14 +67,14 @@
 
       <ng-container ngbNavItem="parametres">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-cog"></i>
+          <i class="fa-solid fa-gear"></i>
           <span>Paramètres</span>
         </a>
         <ng-template ngbNavContent>
           <app-detail-grid>
             <app-detail-section
               header="Paramètres du rayon"
-              icon="pi pi-cog"
+              icon="fa-solid fa-gear"
               [accent]="'slate'"
               [width]="'wide'"
               storageKey="rayon.detail.parametres"

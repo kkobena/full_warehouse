@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h4 class="modal-title">
-    <i class="pi pi-users"></i>
+    <i class="fa-solid fa-users"></i>
     {{ tilte }}
   </h4>
   <button (click)="cancel()" class="btn-close" type="button" aria-label="Fermer"></button>
@@ -10,7 +10,13 @@
   <app-card [variant]="'form'">
     <app-toolbar>
       <ng-container ngProjectAs="[toolbarActions]">
-        <app-button (clicked)="addAyantDroit()" icon="pi pi-user-plus" label="Ajouter un ayant droit" severity="primary" size="small" />
+        <app-button
+          (clicked)="addAyantDroit()"
+          icon="fa-solid fa-user-plus"
+          label="Ajouter un ayant droit"
+          severity="primary"
+          size="small"
+        />
       </ng-container>
     </app-toolbar>
 
@@ -42,7 +48,7 @@
           <td class="text-center">
             <app-button
               (clicked)="onSelect(ayantDroit)"
-              icon="pi pi-check"
+              icon="fa-solid fa-check"
               severity="success"
               size="small"
               [rounded]="true"
@@ -59,11 +65,11 @@
         <tr>
           <td colspan="6" class="text-center py-4">
             <div class="empty-state">
-              <i class="pi pi-users" style="font-size: 2rem; color: var(--text-color-secondary)"></i>
+              <i class="fa-solid fa-users" style="font-size: 2rem; color: var(--text-color-secondary)"></i>
               <p class="mt-2 text-muted">Aucun ayant droit trouvé.</p>
               <app-button
                 (clicked)="addAyantDroit()"
-                icon="pi pi-user-plus"
+                icon="fa-solid fa-user-plus"
                 label="Ajouter le premier ayant droit"
                 severity="primary"
                 size="small"
@@ -77,5 +83,5 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="cancel()" [raised]="true" icon="pi pi-times" label="Fermer" severity="secondary" type="button" />
+  <app-button (clicked)="cancel()" [raised]="true" icon="fa-solid fa-xmark" label="Fermer" severity="secondary" type="button" />
 </div>

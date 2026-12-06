@@ -7,12 +7,12 @@
           <!-- Header -->
           <div class="pharma-card-header">
             <div class="pharma-card-icon bg-success">
-              <i class="pi pi-wallet"></i>
+              <i class="fa-solid fa-wallet"></i>
             </div>
             <div class="pharma-card-title-section">
               <h3 class="pharma-card-title">Billetage de caisse</h3>
               <p class="pharma-card-subtitle">
-                <i class="pi pi-calendar mr-1"></i>
+                <i class="fa-solid fa-calendar mr-1"></i>
                 Session du {{ selectedCashRegister()?.created | date: 'dd/MM/yyyy HH:mm' }}
               </p>
             </div>
@@ -40,7 +40,7 @@
               <!-- Bills Section -->
               <div class="pharma-ticketing-section">
                 <div class="pharma-section-label">
-                  <i class="pi pi-money-bill"></i>
+                  <i class="fa-solid fa-money-bill"></i>
                   <span>Billets</span>
                 </div>
 
@@ -48,7 +48,7 @@
                 <div class="pharma-ticketing-row">
                   <div class="pharma-ticketing-col pharma-col-type">
                     <div class="pharma-denomination-badge pharma-bill-10000">
-                      <i class="pi pi-money-bill"></i>
+                      <i class="fa-solid fa-money-bill"></i>
                     </div>
                   </div>
                   <div class="pharma-ticketing-col pharma-col-value">
@@ -73,7 +73,7 @@
                 <div class="pharma-ticketing-row">
                   <div class="pharma-ticketing-col pharma-col-type">
                     <div class="pharma-denomination-badge pharma-bill-5000">
-                      <i class="pi pi-money-bill"></i>
+                      <i class="fa-solid fa-money-bill"></i>
                     </div>
                   </div>
                   <div class="pharma-ticketing-col pharma-col-value">
@@ -97,7 +97,7 @@
                 <div class="pharma-ticketing-row">
                   <div class="pharma-ticketing-col pharma-col-type">
                     <div class="pharma-denomination-badge pharma-bill-2000">
-                      <i class="pi pi-money-bill"></i>
+                      <i class="fa-solid fa-money-bill"></i>
                     </div>
                   </div>
                   <div class="pharma-ticketing-col pharma-col-value">
@@ -121,7 +121,7 @@
                 <div class="pharma-ticketing-row">
                   <div class="pharma-ticketing-col pharma-col-type">
                     <div class="pharma-denomination-badge pharma-bill-1000">
-                      <i class="pi pi-money-bill"></i>
+                      <i class="fa-solid fa-money-bill"></i>
                     </div>
                   </div>
                   <div class="pharma-ticketing-col pharma-col-value">
@@ -144,7 +144,7 @@
                 <div class="pharma-ticketing-row">
                   <div class="pharma-ticketing-col pharma-col-type">
                     <div class="pharma-denomination-badge pharma-coin-500">
-                      <i class="pi pi-circle"></i>
+                      <i class="fa-regular fa-circle"></i>
                     </div>
                   </div>
                   <div class="pharma-ticketing-col pharma-col-value">
@@ -166,7 +166,7 @@
                 <div class="pharma-ticketing-row pharma-other-row">
                   <div class="pharma-ticketing-col pharma-col-type">
                     <div class="pharma-denomination-badge pharma-other">
-                      <i class="pi pi-ellipsis-h"></i>
+                      <i class="fa-solid fa-ellipsis"></i>
                     </div>
                   </div>
                   <div class="pharma-ticketing-col pharma-col-value">
@@ -191,7 +191,7 @@
               <!-- Total Summary -->
               <div class="pharma-ticketing-total">
                 <div class="pharma-total-label">
-                  <i class="pi pi-calculator"></i>
+                  <i class="fa-solid fa-calculator"></i>
                   Montant Total
                 </div>
                 <div [class.pharma-amount-pulse]="totalAmount() > 0" class="pharma-total-amount">
@@ -204,13 +204,13 @@
           <!-- Footer Actions -->
           <div class="pharma-card-footer">
             <div class="pharma-button-group-flex">
-              <app-button (clicked)="previousState()" [outlined]="true" icon="pi pi-arrow-left" label="Retour" severity="secondary" />
+              <app-button (clicked)="previousState()" [outlined]="true" icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" />
               <app-button
                 (clicked)="save()"
                 [disabled]="editForm.invalid || isSaving()"
                 [loading]="isSaving()"
                 [raised]="true"
-                icon="pi pi-check-circle"
+                icon="fa-solid fa-circle-check"
                 label="Valider le billetage"
                 severity="success"
                 type="submit"

@@ -1,9 +1,9 @@
 <app-page-layout ariaLabel="Dénominations Communes Internationales" class="pharma-smart-content" density="compact">
-  <app-toolbar [compact]="true" icon="pi pi-bookmark" ngProjectAs="[pageHeader]" title="DCI">
+  <app-toolbar [compact]="true" icon="fa-solid fa-bookmark" ngProjectAs="[pageHeader]" title="DCI">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <div class="pharma-compact-search">
-          <app-icon-field icon="pi pi-search">
+          <app-icon-field icon="fa-solid fa-magnifying-glass">
             <input (keyup.enter)="onSearch()" [(ngModel)]="saisie" class="form-control" placeholder="Rechercher un libellé ou un code…" />
           </app-icon-field>
         </div>
@@ -17,13 +17,13 @@
             (clicked)="importer()"
             [outlined]="true"
             [raised]="true"
-            icon="pi pi-upload"
+            icon="fa-solid fa-upload"
             label="Importer"
             ngbTooltip="Importer un CSV (code;libelle)"
             placement="left"
             severity="secondary"
           />
-          <app-button (clicked)="creer()" [raised]="true" icon="pi pi-plus" label="Nouvelle DCI" severity="primary" />
+          <app-button (clicked)="creer()" [raised]="true" icon="fa-solid fa-plus" label="Nouvelle DCI" severity="primary" />
         </div>
       </div>
     </ng-container>
@@ -86,7 +86,7 @@
                     (clicked)="voirDetail(dci, $event)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-eye"
+                    icon="fa-solid fa-eye"
                     ngbTooltip="Voir les produits rattachés"
                     severity="info"
                     size="small"
@@ -95,7 +95,7 @@
                     (clicked)="modifier(dci, $event)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-pencil"
+                    icon="fa-solid fa-pencil"
                     ngbTooltip="Modifier"
                     severity="primary"
                     size="small"
@@ -104,7 +104,7 @@
                     (clicked)="supprimer(dci, $event)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer"
                     severity="danger"
                     size="small"
@@ -122,7 +122,7 @@
             <!-- Header -->
             <div class="panel-header">
               <div class="panel-title-block">
-                <div class="panel-libelle"><i class="pi pi-box me-1"></i>{{ selection()!.libelle }}</div>
+                <div class="panel-libelle"><i class="fa-solid fa-box me-1"></i>{{ selection()!.libelle }}</div>
                 <div class="panel-meta">
                   @if (!chargementDetail()) {
                     <span class="pharma-badge pharma-badge-info">{{ produits().length | number }} produit(s)</span>
@@ -134,7 +134,7 @@
                   (clicked)="fermerDetail()"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-times"
+                  icon="fa-solid fa-xmark"
                   ngbTooltip="Fermer"
                   severity="secondary"
                   size="small"
@@ -145,7 +145,7 @@
             <app-detail-grid>
               <app-detail-section
                 header="Produits rattachés"
-                icon="pi pi-box"
+                icon="fa-solid fa-box"
                 [accent]="'blue'"
                 [width]="'full'"
                 [layout]="'block'"

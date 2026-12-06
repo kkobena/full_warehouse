@@ -16,12 +16,12 @@
       </div>
       <div class="panel-actions">
         @if (canEdit()) {
-          <app-button (clicked)="edit()" icon="pi pi-pencil" label="Modifier" severity="primary" size="small" [outlined]="true" />
+          <app-button (clicked)="edit()" icon="fa-solid fa-pencil" label="Modifier" severity="primary" size="small" [outlined]="true" />
         }
         @if (canDonneesPersonnelles()) {
           <app-button
             (clicked)="exporterDonnees()"
-            icon="pi pi-download"
+            icon="fa-solid fa-download"
             label="Exporter ses données"
             severity="info"
             size="small"
@@ -29,7 +29,7 @@
           />
           <app-button
             (clicked)="confirmerAnonymisation()"
-            icon="pi pi-eraser"
+            icon="fa-solid fa-eraser"
             label="Effacer ses données"
             severity="danger"
             size="small"
@@ -41,13 +41,13 @@
           <app-button
             (clicked)="closePanel.emit()"
             [text]="true"
-            icon="pi pi-times"
+            icon="fa-solid fa-xmark"
             ngbTooltip="Fermer"
             severity="secondary"
             size="small"
           />
         } @else {
-          <app-button (clicked)="previousState()" icon="pi pi-arrow-left" label="Retour" severity="secondary" size="small" />
+          <app-button (clicked)="previousState()" icon="fa-solid fa-arrow-left" label="Retour" severity="secondary" size="small" />
         }
       </div>
     </div>
@@ -58,7 +58,7 @@
         <!-- Synthèse : qui, quelle couverture, quelle situation — ce qui vivait dans l'en-tête permanent -->
         <ng-container ngbNavItem="synthese">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-user"></i>
+            <i class="fa-solid fa-user"></i>
             <span>Synthèse</span>
           </a>
           <ng-template ngbNavContent>
@@ -66,7 +66,7 @@
               <!-- Identité + Consentements : même rangée, 6/6 -->
               <div class="row w-100 gx-3">
                 <div class="col-6">
-                  <app-detail-section header="Identité" icon="pi pi-user" [accent]="'blue'" storageKey="customer.synthese.identite">
+                  <app-detail-section header="Identité" icon="fa-solid fa-user" [accent]="'blue'" storageKey="customer.synthese.identite">
                     <app-detail-field label="Âge" [value]="age()" format="nombre" unit="ans" />
                     <app-detail-field label="Sexe" [value]="client.sexe" />
                     <app-detail-field label="Téléphone" [value]="client.phone" />
@@ -76,7 +76,7 @@
                 <div class="col-6">
                   <app-detail-section
                     header="Consentements"
-                    icon="pi pi-check-square"
+                    icon="fa-solid fa-square-check"
                     [accent]="'slate'"
                     [layout]="'block'"
                     storageKey="customer.synthese.consentements"
@@ -88,7 +88,7 @@
               <!-- Situation financière -->
               <app-detail-section
                 header="Situation financière"
-                icon="pi pi-wallet"
+                icon="fa-solid fa-wallet"
                 [accent]="'amber'"
                 [width]="'full'"
                 [layout]="'fields'"
@@ -118,7 +118,7 @@
               @if (couverturePrincipale(); as couverture) {
                 <app-detail-section
                   header="Couverture"
-                  icon="pi pi-shield"
+                  icon="fa-solid fa-shield"
                   [accent]="'teal'"
                   [width]="'wide'"
                   [layout]="'block'"
@@ -128,13 +128,13 @@
                     <div class="mb-1">
                       <app-badge
                         [label]="'Carte ' + tp.tiersPayantFullName + ' expirée le ' + (tp.dateFinValidite | date: 'dd/MM/yyyy')"
-                        icon="pi pi-exclamation-triangle"
+                        icon="fa-solid fa-triangle-exclamation"
                         severity="danger"
                       />
                     </div>
                   }
                   <div class="fiche-couverture">
-                    <i class="pi pi-shield me-1"></i>
+                    <i class="fa-solid fa-shield me-1"></i>
                     <strong>{{ couverture.tiersPayantFullName }}</strong>
                     — {{ couverture.taux }} %
                     @if (couverture.num) {
@@ -150,7 +150,7 @@
               @if (dossierSante(); as sante) {
                 <app-detail-section
                   header="Alertes santé"
-                  icon="pi pi-heart"
+                  icon="fa-solid fa-heart"
                   [accent]="sante.allergies?.length || grossesseEnCours() ? 'danger' : 'slate'"
                   [width]="'wide'"
                   [layout]="'block'"
@@ -160,7 +160,7 @@
                     @for (allergie of sante.allergies; track allergie.id) {
                       <app-badge
                         [label]="'Allergie : ' + (allergie.dciLibelle ?? allergie.libelle)"
-                        icon="pi pi-exclamation-triangle"
+                        icon="fa-solid fa-triangle-exclamation"
                         severity="danger"
                       />
                     }
@@ -186,7 +186,7 @@
               @if (client.ayantDroits?.length) {
                 <app-detail-section
                   header="Ayants droit"
-                  icon="pi pi-users"
+                  icon="fa-solid fa-users"
                   [accent]="'indigo'"
                   [width]="'wide'"
                   [layout]="'block'"
@@ -218,7 +218,7 @@
               @if (traitementsARelancer().length > 0) {
                 <app-detail-section
                   header="Traitements à relancer"
-                  icon="pi pi-replay"
+                  icon="fa-solid fa-rotate-left"
                   [accent]="'warning'"
                   [width]="'wide'"
                   [layout]="'block'"
@@ -230,7 +230,7 @@
                       <app-badge
                         [label]="suivis[t.suivi].libelle + ' : ' + libelleTraitement(t) + ' (' + echeanceTraitement(t) + ')'"
                         [severity]="suivis[t.suivi].severity"
-                        icon="pi pi-replay"
+                        icon="fa-solid fa-rotate-left"
                       />
                     }
                   </div>
@@ -243,7 +243,7 @@
         <!-- Achats -->
         <ng-container ngbNavItem="achats">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-shopping-cart"></i>
+            <i class="fa-solid fa-cart-shopping"></i>
             <span>Achats</span>
           </a>
           <ng-template ngbNavContent>
@@ -254,7 +254,7 @@
         <!-- Produits délivrés : « le même que la dernière fois » -->
         <ng-container ngbNavItem="produits">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-box"></i>
+            <i class="fa-solid fa-box"></i>
             <span>Produits délivrés</span>
           </a>
           <ng-template ngbNavContent>
@@ -266,7 +266,7 @@
         @if (estAssure()) {
           <ng-container ngbNavItem="couverture">
             <a class="pharma-nav-tab-link" ngbNavLink>
-              <i class="pi pi-shield"></i>
+              <i class="fa-solid fa-shield"></i>
               <span>Couverture</span>
             </a>
             <ng-template ngbNavContent>
@@ -278,7 +278,7 @@
         <!-- Santé : allergies, pathologies, grossesse -->
         <ng-container ngbNavItem="sante">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-heart"></i>
+            <i class="fa-solid fa-heart"></i>
             <span>Santé</span>
             @if (dossierSante()?.allergies?.length) {
               <span class="badge bg-danger ms-2">{{ dossierSante()?.allergies?.length }}</span>
@@ -293,7 +293,7 @@
         <!-- Crédit : différés et règlements -->
         <ng-container ngbNavItem="credit">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-credit-card"></i>
+            <i class="fa-solid fa-credit-card"></i>
             <span>Crédit</span>
             @if ((synthese()?.encours ?? 0) > 0) {
               <span class="badge bg-danger ms-2">{{ synthese()?.encours | number }}</span>
@@ -313,7 +313,7 @@
         <!-- Avoirs -->
         <ng-container ngbNavItem="avoirs">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-wallet"></i>
+            <i class="fa-solid fa-wallet"></i>
             <span>Avoirs</span>
             @if (avoirsOuverts().length > 0) {
               <span class="badge bg-success ms-2">{{ avoirsOuverts().length }}</span>

@@ -13,7 +13,7 @@
     ) {
       <div class="section-grille">
         @if (r.rupturesParFournisseur.length) {
-          <app-card header="Ruptures par fournisseur" icon="pi pi-truck">
+          <app-card header="Ruptures par fournisseur" icon="fa-solid fa-truck">
             <app-data-table
               [scrollable]="true"
               [stripedRows]="true"
@@ -39,7 +39,7 @@
           </app-card>
         }
         @if (r.rupturesParProduit.length) {
-          <app-card header="Ruptures par produit" icon="pi pi-box">
+          <app-card header="Ruptures par produit" icon="fa-solid fa-box">
             <app-data-table
               [scrollable]="true"
               [stripedRows]="true"
@@ -65,7 +65,7 @@
           </app-card>
         }
         @if (r.ventesManqueesParProduit.length) {
-          <app-card header="Ventes manquées par produit" icon="pi pi-shopping-cart">
+          <app-card header="Ventes manquées par produit" icon="fa-solid fa-cart-shopping">
             <app-data-table
               [scrollable]="true"
               [stripedRows]="true"
@@ -93,7 +93,7 @@
           </app-card>
         }
         @if (r.peremptionsAVenir.length) {
-          <app-card header="Péremptions à venir (6 mois)" icon="pi pi-calendar-times">
+          <app-card header="Péremptions à venir (6 mois)" icon="fa-solid fa-calendar-xmark">
             <app-data-table
               [scrollable]="true"
               [stripedRows]="true"

@@ -72,8 +72,8 @@ export default class SupplierPerformanceComponent implements OnInit, OnDestroy {
   searchText = signal<string>('');
   helpDrawerVisible = signal<boolean>(false);
   readonly viewOptions = [
-    { label: 'Tableau', value: 'table', icon: 'pi pi-table' },
-    { label: 'Évolution N vs N-1', value: 'evolution', icon: 'pi pi-chart-line' },
+    { label: 'Tableau', value: 'table', icon: 'fa-solid fa-table' },
+    { label: 'Évolution N vs N-1', value: 'evolution', icon: 'fa-solid fa-chart-line' },
   ];
   activeView = signal<'table' | 'evolution'>('table');
 

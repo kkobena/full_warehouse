@@ -1,10 +1,10 @@
 <app-page-layout ariaLabel="Promotions" class="pharma-smart-content" density="compact">
-  <app-toolbar [compact]="true" icon="pi pi-tags" ngProjectAs="[pageHeader]" title="Promotions">
+  <app-toolbar [compact]="true" icon="fa-solid fa-tags" ngProjectAs="[pageHeader]" title="Promotions">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <app-pill-selector (selectionChange)="onFiltre()" [(ngModel)]="filtre" [items]="filtreOptions" />
         <div class="pharma-compact-search">
-          <app-icon-field icon="pi pi-search">
+          <app-icon-field icon="fa-solid fa-magnifying-glass">
             <input (keyup.enter)="onSearch()" [(ngModel)]="saisie" class="form-control" placeholder="Rechercher un libellé ou un code…" />
           </app-icon-field>
         </div>
@@ -15,7 +15,7 @@
       <div class="pharma-toolbar-actions">
         <div class="pharma-button-group">
           @if (peutCreer()) {
-            <app-button (clicked)="creer()" [raised]="true" icon="pi pi-plus" label="Nouvelle promotion" severity="primary" />
+            <app-button (clicked)="creer()" [raised]="true" icon="fa-solid fa-plus" label="Nouvelle promotion" severity="primary" />
           }
         </div>
       </div>
@@ -69,7 +69,7 @@
                   <i
                     [attr.aria-label]="promo.alertes.join(' ')"
                     [ngbTooltip]="promo.alertes.join(' ')"
-                    class="pi pi-exclamation-triangle text-warning ms-2"
+                    class="fa-solid fa-triangle-exclamation text-warning ms-2"
                     role="img"
                   ></i>
                 }
@@ -91,7 +91,7 @@
                     (clicked)="voirDetail(promo, $event)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-eye"
+                    icon="fa-solid fa-eye"
                     ariaLabel="Voir les articles"
                     ngbTooltip="Voir les articles"
                     severity="info"
@@ -102,7 +102,7 @@
                       (clicked)="modifier(promo, $event)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-pencil"
+                      icon="fa-solid fa-pencil"
                       ariaLabel="Modifier"
                       ngbTooltip="Modifier"
                       severity="primary"
@@ -114,7 +114,7 @@
                       (clicked)="valider(promo, $event)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-check-circle"
+                      icon="fa-solid fa-circle-check"
                       ariaLabel="Valider : elle s'appliquera au comptoir"
                       ngbTooltip="Valider : elle s'appliquera au comptoir"
                       severity="success"
@@ -126,7 +126,7 @@
                       (clicked)="imprimerEtiquettes(promo, $event)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-tag"
+                      icon="fa-solid fa-tag"
                       ariaLabel="Étiquettes de rayon"
                       ngbTooltip="Étiquettes de rayon"
                       severity="secondary"
@@ -138,7 +138,7 @@
                       (clicked)="suspendre(promo, $event)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-pause-circle"
+                      icon="fa-solid fa-circle-pause"
                       ariaLabel="Suspendre"
                       ngbTooltip="Suspendre"
                       severity="warn"
@@ -150,7 +150,7 @@
                       (clicked)="annuler(promo, $event)"
                       [rounded]="true"
                       [text]="true"
-                      icon="pi pi-ban"
+                      icon="fa-solid fa-ban"
                       ariaLabel="Annuler (définitif)"
                       ngbTooltip="Annuler (définitif)"
                       severity="danger"
@@ -169,7 +169,7 @@
           <div class="detail-panel">
             <div class="panel-header">
               <div class="panel-title-block">
-                <div class="panel-libelle"><i class="pi pi-tags me-1"></i>{{ selection()!.libelle }}</div>
+                <div class="panel-libelle"><i class="fa-solid fa-tags me-1"></i>{{ selection()!.libelle }}</div>
                 <div class="panel-meta">
                   <app-badge [label]="libelleEtat(selection()!.etat)" [severity]="severiteEtat(selection()!.etat)" />
                   <span class="pharma-badge pharma-badge-info">{{ mecanique(selection()!) }}</span>
@@ -191,7 +191,7 @@
                   <app-button
                     (clicked)="imprimerEtiquettes(selection()!)"
                     [outlined]="true"
-                    icon="pi pi-tag"
+                    icon="fa-solid fa-tag"
                     label="Étiquettes"
                     severity="secondary"
                     size="small"
@@ -201,7 +201,7 @@
                   (clicked)="fermerDetail()"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-times"
+                  icon="fa-solid fa-xmark"
                   ariaLabel="Fermer"
                   ngbTooltip="Fermer"
                   severity="secondary"
@@ -219,7 +219,7 @@
                   [skeletonRows]="4"
                   [width]="'full'"
                   header="Bilan"
-                  icon="pi pi-chart-bar"
+                  icon="fa-solid fa-chart-bar"
                   storageKey="promotion.detail.bilan"
                 >
                   @if (bilan(); as b) {
@@ -283,7 +283,7 @@
                 [skeletonRows]="6"
                 [width]="'full'"
                 header="Articles en promotion"
-                icon="pi pi-box"
+                icon="fa-solid fa-box"
                 storageKey="promotion.detail.produits"
               >
                 <app-data-table
@@ -323,7 +323,10 @@
                       <td class="text-end">
                         <span [class.prix-perte]="produit.aPerte" class="prix-promo">{{ produit.prixApresPromo | devise }}</span>
                         @if (produit.aPerte) {
-                          <i class="pi pi-exclamation-triangle text-warning ms-1" ngbTooltip="Vendu au prix d'achat ou en dessous"></i>
+                          <i
+                            class="fa-solid fa-triangle-exclamation text-warning ms-1"
+                            ngbTooltip="Vendu au prix d'achat ou en dessous"
+                          ></i>
                         }
                       </td>
                     </tr>

@@ -5,7 +5,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="kpi()!.totalFacture | number"
-      icon="pi pi-file-edit"
+      icon="fa-solid fa-file-pen"
       iconClass="text-primary"
       label="Total facturé"
       info="Montant net des factures du mois affiché, pour tous les organismes du périmètre."
@@ -17,7 +17,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="kpi()!.totalRegle | number"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Total réglé"
       info="Ce qui a été encaissé sur les factures de ce mois. Le taux rapporte ce réglé au facturé du même mois."
@@ -29,7 +29,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [value]="kpi()!.totalRestant | number"
-      icon="pi pi-exclamation-circle"
+      icon="fa-solid fa-circle-exclamation"
       iconClass="text-danger"
       label="Restant dû"
       info="Facturé du mois moins réglé du mois. Le compteur dessous est celui des factures du mois non soldées, partiellement réglées comprises."
@@ -41,7 +41,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="kpi()!.soldeCumule | number"
-      icon="pi pi-history"
+      icon="fa-solid fa-clock-rotate-left"
       iconClass="text-warning"
       label="Solde cumulé"
       info="Reste dû du mois, augmenté du report : tout ce qui restait impayé sur les factures antérieures au 1er du mois affiché, sans limite d'ancienneté."

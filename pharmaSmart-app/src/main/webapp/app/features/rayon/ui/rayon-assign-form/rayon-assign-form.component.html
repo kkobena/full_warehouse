@@ -7,7 +7,7 @@
   <app-card [variant]="'form'">
     @if (currentRayonIsSans) {
       <div class="raf-source-info">
-        <i class="pi pi-info-circle"></i>
+        <i class="fa-solid fa-circle-info"></i>
         Ce produit est sans emplacement — choisissez un stockage puis un rayon.
       </div>
     }
@@ -24,7 +24,7 @@
     />
     <ng-template #storageOption let-s>
       <div class="raf-storage-option">
-        <i class="pi pi-warehouse"></i>
+        <i class="fa-solid fa-warehouse"></i>
         <span>{{ s.storageLibelle }}</span>
         <span class="raf-storage-type-badge">{{ s.storageType }}</span>
       </div>
@@ -32,7 +32,7 @@
 
     @if (selectedStorage()) {
       <div class="mt-2">
-        <app-icon-field icon="pi pi-search">
+        <app-icon-field icon="fa-solid fa-magnifying-glass">
           <input
             (input)="onSearchChange($any($event.target).value)"
             [value]="searchText()"
@@ -45,7 +45,7 @@
 
       @if (loading()) {
         <div class="raf-loading">
-          <i class="pi pi-spin pi-spinner"></i>
+          <i class="fa-solid fa-spin fa-spinner"></i>
         </div>
       } @else {
         <div class="raf-rayon-list">
@@ -57,7 +57,7 @@
                 <span class="text-muted raf-position">{{ rayon.position }}</span>
               }
               @if (selectedRayon()?.id === rayon.id) {
-                <i class="pi pi-check raf-check"></i>
+                <i class="fa-solid fa-check raf-check"></i>
               }
             </div>
           }
@@ -68,7 +68,7 @@
       }
     } @else if (!loading()) {
       <div class="raf-empty">
-        <i class="pi pi-arrow-up"></i>
+        <i class="fa-solid fa-arrow-up"></i>
         Sélectionnez un stockage pour voir les rayons disponibles
       </div>
     }
@@ -80,7 +80,7 @@
     <app-button
       (clicked)="onSansEmplacement()"
       [outlined]="true"
-      icon="pi pi-map-marker"
+      icon="fa-solid fa-location-pin"
       label="Sans emplacement"
       ngbTooltip="Déplacer vers le rayon 'SANS' (produit sans emplacement)"
       severity="secondary"
@@ -88,5 +88,5 @@
     />
   }
   <app-button (clicked)="dismiss()" [outlined]="true" label="Annuler" severity="secondary" size="small" />
-  <app-button (clicked)="confirm()" [disabled]="!selectedRayon()" icon="pi pi-check" label="Confirmer" size="small" />
+  <app-button (clicked)="confirm()" [disabled]="!selectedRayon()" icon="fa-solid fa-check" label="Confirmer" size="small" />
 </div>

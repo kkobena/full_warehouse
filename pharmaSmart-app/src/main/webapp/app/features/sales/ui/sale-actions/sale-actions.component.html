@@ -22,7 +22,7 @@
           (clicked)="onPutOnHold()"
           [disabled]="isSaving()"
           [raised]="true"
-          icon="pi pi-pause"
+          icon="fa-solid fa-pause"
           ariaLabel="Mettre en attente"
           ngbTooltip="Mettre en attente (F10)"
           raccourci="F10"
@@ -33,7 +33,7 @@
           (clicked)="onCancel()"
           [disabled]="!canCancel() || isSaving()"
           [raised]="true"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           ariaLabel="Annuler"
           ngbTooltip="Annuler"
           severity="danger"
@@ -71,7 +71,7 @@
             (clicked)="onCancel()"
             [disabled]="!canCancel() || isSaving()"
             [raised]="true"
-            icon="pi pi-times"
+            icon="fa-solid fa-xmark"
             ariaLabel="Annuler"
             ngbTooltip="Annuler"
             severity="danger"
@@ -104,7 +104,7 @@
               (clicked)="onPutOnHold()"
               [disabled]="isSaving()"
               [raised]="true"
-              icon="pi pi-pause"
+              icon="fa-solid fa-pause"
               label="En attente"
               raccourci="F10"
               [raccourciEnCoin]="true"
@@ -116,7 +116,7 @@
             (clicked)="onCancel()"
             [disabled]="!canCancel() || isSaving()"
             [raised]="true"
-            icon="pi pi-times"
+            icon="fa-solid fa-xmark"
             label="Annuler"
             severity="danger"
           />
@@ -150,7 +150,7 @@
               (clicked)="onCancel()"
               [disabled]="!canCancel() || isSaving()"
               [raised]="true"
-              icon="pi pi-times"
+              icon="fa-solid fa-xmark"
               label="Annuler"
               severity="danger"
             />
@@ -161,7 +161,14 @@
 
     @if (showPrintButton() && canPrint()) {
       <div class="btn-group" role="group">
-        <app-button appPastilleAlt="T" (clicked)="onPrint()" [disabled]="!canPrint()" icon="pi pi-print" label="Imprimer" severity="warn" />
+        <app-button
+          appPastilleAlt="T"
+          (clicked)="onPrint()"
+          [disabled]="!canPrint()"
+          icon="fa-solid fa-print"
+          label="Imprimer"
+          severity="warn"
+        />
       </div>
     }
   }

@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-calculator" title="Récapitulatif de caisse">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-calculator" title="Récapitulatif de caisse">
     <ng-container ngProjectAs="[toolbarFilters]">
       <app-select
         (selectionChange)="onSelectedUsersChange()"
@@ -42,7 +42,7 @@
         <app-button
           (clicked)="fetchTickets()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           ngbTooltip="Rechercher"
           placement="top"
@@ -52,7 +52,7 @@
         <app-split-button
           [items]="messageBtn()"
           [raised]="true"
-          icon="pi pi-send"
+          icon="fa-solid fa-paper-plane"
           label="Message"
           ngbTooltip="Envoie par mail ou SMS"
           severity="secondary"
@@ -73,7 +73,7 @@
       <div class="recap-card recap-card-primary">
         <div class="recap-card-header">
           <div class="recap-card-icon">
-            <i class="pi pi-chart-bar"></i>
+            <i class="fa-solid fa-chart-bar"></i>
           </div>
           <div class="recap-card-header-content">
             <h3 class="recap-card-title">Récapitulatif Général</h3>
@@ -100,7 +100,7 @@
         <div class="recap-card recap-card-secondary">
           <div class="recap-card-header">
             <div class="recap-card-icon recap-card-icon-small">
-              <i class="pi pi-user"></i>
+              <i class="fa-solid fa-user"></i>
             </div>
             <div class="recap-card-header-content">
               <h3 class="recap-card-title">{{ recap.userName }}</h3>

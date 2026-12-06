@@ -29,6 +29,6 @@ scenario('ADM-20', async ({ etape, page }) => {
     // Les modules NON souscrits ne sont pas cachés : ils sont montrés en grisé. La question
     // « pourquoi cet écran m'est-il refusé ? » trouve sa réponse ici, et pas au téléphone.
     await expect(contenu).toContainText('Modules souscrits');
-    await expect(contenu.locator('.pi-check-circle, .pi-minus-circle').first()).toBeVisible();
+    await expect(contenu.locator('.fa-circle-check, .fa-circle-minus').first()).toBeVisible();
   });
 });

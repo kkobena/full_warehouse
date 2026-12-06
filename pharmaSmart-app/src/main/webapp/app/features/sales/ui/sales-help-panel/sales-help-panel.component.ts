@@ -102,7 +102,7 @@ export class SalesHelpPanelComponent {
     return [
       {
         titre: 'Saisir une vente, pas à pas',
-        icone: 'pi pi-list-check',
+        icone: 'fa-solid fa-list-check',
         lignes: [
           { touches: ['F2'], action: 'Aller au champ produit, taper le nom ou le code' },
           { touches: ['Entrée'], action: 'Choisir le produit trouvé, puis passer à la quantité' },
@@ -113,7 +113,7 @@ export class SalesHelpPanelComponent {
       },
       {
         titre: 'Touches de fonction',
-        icone: 'pi pi-bolt',
+        icone: 'fa-solid fa-bolt',
         lignes: [
           { touches: ['F1'], action: 'Aide complète des raccourcis' },
           { touches: ['F2'], action: 'Recherche produit' },
@@ -133,7 +133,7 @@ export class SalesHelpPanelComponent {
         : [
             {
               titre: 'Menu des types de vente',
-              icone: 'pi pi-bars',
+              icone: 'fa-solid fa-bars',
               note: 'Avec une vente en cours, le changement de type demande une confirmation.',
               lignes: [
                 { touches: ['Alt', '1'], action: 'Vente comptant' },
@@ -148,7 +148,7 @@ export class SalesHelpPanelComponent {
           ]),
       {
         titre: 'Raccourcis Alt + lettre',
-        icone: 'pi pi-compass',
+        icone: 'fa-solid fa-compass',
         note: 'Actifs même dans un champ de saisie. Maintenez Alt : chaque lettre s’affiche sur ce qu’elle déclenche.',
         lignes: [
           { touches: ['Alt', 'P'], action: 'Produit' },
@@ -165,7 +165,7 @@ export class SalesHelpPanelComponent {
       },
       {
         titre: 'Dans le panier',
-        icone: 'pi pi-shopping-cart',
+        icone: 'fa-solid fa-cart-shopping',
         note: "Cliquer une ligne ou tabuler jusqu'au panier, puis :",
         lignes: [
           { touches: ['↑', '↓'], action: 'Changer de ligne' },
@@ -182,7 +182,7 @@ export class SalesHelpPanelComponent {
         : [
             {
               titre: 'Panneau des ordonnances',
-              icone: 'pi pi-file-edit',
+              icone: 'fa-solid fa-file-pen',
               note: "Actifs quand le panneau est ouvert (Alt + O) et qu'aucune fenêtre n'est au premier plan.",
               lignes: [
                 { touches: ['Alt', 'N'], action: 'Liste : nouvelle ordonnance' },
@@ -198,7 +198,7 @@ export class SalesHelpPanelComponent {
         : [
             {
               titre: 'Client assuré et numéros de bon',
-              icone: 'pi pi-user',
+              icone: 'fa-solid fa-user',
               lignes: [
                 { touches: ['Entrée'], action: 'Dans la recherche du client : lancer la recherche' },
                 { touches: ['Entrée'], action: 'Dans la liste des assurés : sélectionner la ligne choisie' },
@@ -210,7 +210,7 @@ export class SalesHelpPanelComponent {
           ]),
       {
         titre: 'Application de bureau',
-        icone: 'pi pi-desktop',
+        icone: 'fa-solid fa-desktop',
         note: "Ces raccourcis Ctrl sont réservés par le navigateur : ils ne fonctionnent que dans l'application de bureau.",
         lignes: [
           ...(doc ? [] : [{ touches: ['Ctrl', 'S'], action: 'Mettre en attente' }]),

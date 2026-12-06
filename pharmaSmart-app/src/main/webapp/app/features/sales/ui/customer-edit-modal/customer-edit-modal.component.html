@@ -1,7 +1,7 @@
 <form (ngSubmit)="save()" [formGroup]="editForm" name="editForm" novalidate role="form">
   <div class="modal-header">
     <h4 class="modal-title" id="myCustomerLabel">
-      <i class="pi pi-user-edit"></i>
+      <i class="fa-solid fa-user-pen"></i>
       Modification client - Vente N° {{ sale.numberTransaction }}
     </h4>
     <button class="btn-close" aria-label="Fermer" (click)="cancel()" type="button"></button>
@@ -10,11 +10,11 @@
   <div class="modal-body">
     <!-- Sale Info Summary -->
     <app-kpi-strip stripClass="mb-2">
-      <app-kpi-item [value]="sale.cassier?.abbrName" icon="pi pi-user" label="Caissier" info="Caissier ayant encaissé cette vente." />
+      <app-kpi-item [value]="sale.cassier?.abbrName" icon="fa-solid fa-user" label="Caissier" info="Caissier ayant encaissé cette vente." />
       <app-kpi-item
         [accent]="'primary'"
         [value]="sale.salesAmount | number"
-        icon="pi pi-wallet"
+        icon="fa-solid fa-wallet"
         iconClass="text-primary"
         label="Montant"
         info="Montant de la vente au prix de vente, avant remise."
@@ -23,14 +23,14 @@
       />
       <app-kpi-item
         [value]="sale.partTiersPayant | number"
-        icon="pi pi-building"
+        icon="fa-solid fa-building"
         label="Part T.P"
         info="Part prise en charge par les tiers payants de cette vente : ce qui leur sera facturé."
         suffix=" F"
       />
       <app-kpi-item
         [value]="sale.partAssure | number"
-        icon="pi pi-user-plus"
+        icon="fa-solid fa-user-plus"
         label="Part Assuré"
         info="Part restant à la charge du client, remises et plafonds déjà appliqués."
         suffix=" F"
@@ -42,13 +42,13 @@
       <!-- Primary Insured Card -->
       <app-card [variant]="'form'" [withHeader]="true">
         <div class="section-header mb-1" ngProjectAs="[cardHeader]">
-          <i class="pi pi-user"></i>
+          <i class="fa-solid fa-user"></i>
           <span>Assuré principal</span>
         </div>
         <app-button
           (clicked)="openAssuredCustomerListTable()"
           [rounded]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           ngProjectAs="[cardActions]"
           ngbTooltip="Rechercher"
           severity="primary"
@@ -82,13 +82,13 @@
       <!-- Beneficiary Card -->
       <app-card [variant]="'form'" [withHeader]="true">
         <div class="section-header" ngProjectAs="[cardHeader]">
-          <i class="pi pi-users"></i>
+          <i class="fa-solid fa-users"></i>
           <span>Ayant droit</span>
         </div>
         <app-button
           (clicked)="loadAyantDoits()"
           [rounded]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           ngProjectAs="[cardActions]"
           ngbTooltip="Rechercher"
           severity="primary"
@@ -123,7 +123,7 @@
           </div>
         } @else {
           <div class="empty-state-compact">
-            <i class="pi pi-info-circle"></i>
+            <i class="fa-solid fa-circle-info"></i>
             <span>Aucun ayant droit</span>
           </div>
         }
@@ -133,20 +133,20 @@
     <!-- Third Party Sale Lines Section -->
     @if (thirdPartySaleLines()?.length > 0) {
       <div class="section-header-compact">
-        <i class="pi pi-building"></i>
+        <i class="fa-solid fa-building"></i>
         <span>Tiers Payants</span>
       </div>
       <div class="card-grid-2col-compact" formArrayName="thirdPartySaleLines">
         @for (group of thirdPartySaleLinesFomArray.controls; track group; let i = $index) {
           <app-card [formGroupName]="i" [variant]="'form'" [withHeader]="true">
             <div class="section-header" ngProjectAs="[cardHeader]">
-              <i class="pi pi-building"></i>
+              <i class="fa-solid fa-building"></i>
               <span>{{ group.value.tiersPayantFullName }}</span>
             </div>
             <app-button
               (clicked)="onChangeTierPayant(i)"
               [rounded]="true"
-              icon="pi pi-pencil"
+              icon="fa-solid fa-pencil"
               ngProjectAs="[cardActions]"
               ngbTooltip="Modifier"
               severity="primary"
@@ -170,10 +170,10 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
+    <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
     <app-button
       [disabled]="editForm.invalid || isSaving() || !hasFormChanged()"
-      icon="pi pi-save"
+      icon="fa-solid fa-floppy-disk"
       label="Sauvegarder"
       severity="primary"
       type="submit"

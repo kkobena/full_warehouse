@@ -1,7 +1,7 @@
 export const rejectButtonProps = (): any => {
   return {
     label: 'Non',
-    icon: 'pi pi-times',
+    icon: 'fa-solid fa-xmark',
     outlined: true,
     size: 'small',
     severity: 'danger',
@@ -10,7 +10,7 @@ export const rejectButtonProps = (): any => {
 export const acceptButtonProps = (): any => {
   return {
     label: 'Oui',
-    icon: 'pi pi-check',
+    icon: 'fa-solid fa-check',
     outlined: true,
     size: 'small',
     /*  severity: 'success', */
@@ -19,7 +19,7 @@ export const acceptButtonProps = (): any => {
 export const rejectWarningButtonProps = (): any => {
   return {
     label: 'Fermer',
-    icon: 'pi pi-times',
+    icon: 'fa-solid fa-xmark',
     outlined: true,
     size: 'small',
     severity: 'danger',

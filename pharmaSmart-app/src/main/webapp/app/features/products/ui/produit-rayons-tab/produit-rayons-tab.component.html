@@ -5,7 +5,7 @@
     [disabled]="isDisabled()"
     [outlined]="true"
     [severity]="'primary'"
-    icon="pi pi-plus"
+    icon="fa-solid fa-plus"
     label="Ajouter à un autre stockage"
     size="small"
   />
@@ -15,7 +15,7 @@
 @if (assignments.length === 0) {
   <div class="pharma-empty-message">
     <div class="pharma-empty-content">
-      <i class="pi pi-map-marker-slash"></i>
+      <i class="fa-solid fa-location-pin-lock"></i>
       <p>Aucun emplacement assigné</p>
       <small>Cliquez sur "Ajouter à un autre stockage" pour en associer un</small>
     </div>
@@ -25,14 +25,14 @@
     @for (rp of assignments; track rp.id) {
       <app-detail-section
         [header]="rp.libelleStorage"
-        icon="pi pi-warehouse"
+        icon="fa-solid fa-warehouse"
         [accent]="accentFor(rp)"
         [storageKey]="'produit.rayons.' + rp.id"
       >
         @if (rp.codeRayon === 'SANS') {
           <app-button
             ngProjectAs="[sectionActions]"
-            icon="pi pi-map-marker"
+            icon="fa-solid fa-location-pin"
             [text]="true"
             [rounded]="true"
             size="small"
@@ -44,7 +44,7 @@
         } @else {
           <app-button
             ngProjectAs="[sectionActions]"
-            icon="pi pi-arrows-h"
+            icon="fa-solid fa-arrows-left-right"
             [text]="true"
             [rounded]="true"
             size="small"
@@ -59,7 +59,7 @@
 
         @if (rp.codeRayon === 'SANS') {
           <app-detail-field label="Emplacement">
-            <span class="pharma-badge pharma-badge-warning"> <i class="pi pi-exclamation-triangle me-1"></i>Sans emplacement </span>
+            <span class="pharma-badge pharma-badge-warning"> <i class="fa-solid fa-triangle-exclamation me-1"></i>Sans emplacement </span>
           </app-detail-field>
         } @else {
           <app-detail-field label="Code rayon" [value]="rp.codeRayon" />

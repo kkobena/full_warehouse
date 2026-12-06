@@ -1,6 +1,6 @@
 <div class="pharma-smart-content">
   <!-- Toolbar -->
-  <app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-history" title="Historique des règlements différés">
+  <app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-clock-rotate-left" title="Historique des règlements différés">
     <ng-container ngProjectAs="[toolbarFilters]">
       <label for="hrClient">Client</label>
       <app-select
@@ -32,7 +32,7 @@
           (clicked)="onSearch()"
           [loading]="loadingBtn()"
           [raised]="true"
-          icon="pi pi-search"
+          icon="fa-solid fa-magnifying-glass"
           label="Rechercher"
           severity="info"
         />
@@ -75,7 +75,7 @@
           <td>
             <app-button
               [appRowToggler]="r"
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [rounded]="true"
               [text]="true"
               ariaLabel="Déplier le détail"
@@ -98,7 +98,7 @@
               [ngbTooltip]="expanded ? 'Masquer le détail' : 'Voir le détail'"
               [rounded]="true"
               [text]="true"
-              [icon]="expanded ? 'pi pi-eye-slash' : 'pi pi-eye'"
+              [icon]="expanded ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"
               severity="info"
               size="small"
             />
@@ -139,7 +139,7 @@
                         (clicked)="printItem(item)"
                         [rounded]="true"
                         [text]="true"
-                        icon="pi pi-print"
+                        icon="fa-solid fa-print"
                         ngbTooltip="Imprimer le reçu"
                         placement="top"
                         severity="secondary"
@@ -170,7 +170,7 @@
       <ng-template #footer>
         @if (store.reglementSummary(); as s) {
           <tr class="pharma-table-footer">
-            <td class="fw-semibold" colspan="2"><i class="pi pi-check-circle text-success me-1"></i>Total encaissé (période)</td>
+            <td class="fw-semibold" colspan="2"><i class="fa-solid fa-circle-check text-success me-1"></i>Total encaissé (période)</td>
             <td class="text-end fw-bold text-success">{{ s.paidAmount | number }} <span appDevise></span></td>
             <td colspan="3"></td>
           </tr>

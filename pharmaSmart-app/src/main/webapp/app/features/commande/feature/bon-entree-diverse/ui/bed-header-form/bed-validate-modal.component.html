@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h4 class="modal-title">
-    <i class="pi pi-check-circle me-2"></i>
+    <i class="fa-solid fa-circle-check me-2"></i>
     Valider {{ bed?.receiptReference ?? 'le BED' }}
   </h4>
   <button (click)="activeModal.dismiss()" class="btn-close" type="button"></button>
@@ -9,7 +9,7 @@
 <form (ngSubmit)="onConfirm()" name="bedValidateForm" novalidate role="form">
   <div class="modal-body">
     <div class="rc-info-banner">
-      <i class="pi pi-info-circle"></i>
+      <i class="fa-solid fa-circle-info"></i>
       <span> Cette action créditera le stock et est <strong>irréversible</strong>. </span>
     </div>
 
@@ -56,7 +56,7 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="activeModal.dismiss()" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
-    <app-button [disabled]="!formMotif()" icon="pi pi-check" label="Valider" severity="primary" type="submit" />
+    <app-button (clicked)="activeModal.dismiss()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
+    <app-button [disabled]="!formMotif()" icon="fa-solid fa-check" label="Valider" severity="primary" type="submit" />
   </div>
 </form>

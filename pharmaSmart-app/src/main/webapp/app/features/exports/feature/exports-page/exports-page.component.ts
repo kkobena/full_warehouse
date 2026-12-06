@@ -23,9 +23,9 @@ import { OngletHistoriqueComponent } from '../../ui/onglet-historique/onglet-his
 import { OngletModelesComponent } from '../../ui/onglet-modeles/onglet-modeles.component';
 
 const ONGLETS = [
-  { id: 'catalogue', code: 'exports.catalogue', libelle: 'Catalogue', icone: 'pi pi-th-large' },
-  { id: 'historique', code: 'exports.historique', libelle: 'Historique', icone: 'pi pi-history' },
-  { id: 'modeles', code: 'exports.modeles', libelle: 'Modèles', icone: 'pi pi-bookmark' },
+  { id: 'catalogue', code: 'exports.catalogue', libelle: 'Catalogue', icone: 'fa-solid fa-table-cells-large' },
+  { id: 'historique', code: 'exports.historique', libelle: 'Historique', icone: 'fa-solid fa-clock-rotate-left' },
+  { id: 'modeles', code: 'exports.modeles', libelle: 'Modèles', icone: 'fa-solid fa-bookmark' },
 ] as const;
 
 /**

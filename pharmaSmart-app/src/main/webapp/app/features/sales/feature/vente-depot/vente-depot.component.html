@@ -2,7 +2,7 @@
 <!-- Aide : raccourcis clavier (F1) -->
 <app-offcanvas [(visible)]="aideOuverte" position="left" width="480px">
   <div appOffcanvasHeader class="drawer-header-content">
-    <i aria-hidden="true" class="pi pi-question-circle text-xl"></i>
+    <i aria-hidden="true" class="fa-solid fa-circle-question text-xl"></i>
     <div class="drawer-header-text">
       <h3>Aide et raccourcis</h3>
       <span class="drawer-subtitle">Clavier de la vente dépôt</span>
@@ -23,13 +23,13 @@
         [rounded]="true"
         [text]="true"
         class="back-button"
-        icon="pi pi-arrow-left"
+        icon="fa-solid fa-arrow-left"
         ngbTooltip="Retour"
       />
 
       <div class="page-title">
         <h1>
-          <i class="pi pi-building presale-icon"></i>
+          <i class="fa-solid fa-building presale-icon"></i>
           Ventes dépôts
         </h1>
       </div>
@@ -37,7 +37,7 @@
       <!-- Sélection vendeur -->
       <div class="header-select-wrapper">
         <label class="header-label">
-          <i class="pi pi-user"></i>
+          <i class="fa-solid fa-user"></i>
           <span>Vendeur</span>
         </label>
         <app-select-search
@@ -57,7 +57,7 @@
       <!-- Sélection dépôt (obligatoire) -->
       <div class="header-select-wrapper depot-select">
         <label class="header-label">
-          <i class="pi pi-building"></i>
+          <i class="fa-solid fa-building"></i>
           <span>Dépôt</span>
         </label>
         <app-select-search
@@ -91,7 +91,7 @@
         <div class="depot-info-display">
           <div class="depot-info-row">
             <div class="info-item name-info">
-              <i class="pi pi-user"></i>
+              <i class="fa-solid fa-user"></i>
               <div class="info-content">
                 <span class="info-label">Responsable</span>
                 <span class="info-value">{{ selected.managerFirstName }} {{ selected.managerLastName }}</span>
@@ -99,7 +99,7 @@
             </div>
             @if (selected.phone) {
               <div class="info-item phone-info">
-                <i class="pi pi-phone"></i>
+                <i class="fa-solid fa-phone"></i>
                 <div class="info-content">
                   <span class="info-label">Téléphone</span>
                   <span class="info-value">{{ selected.phone }}</span>
@@ -184,7 +184,7 @@
       } @else {
         <div class="empty-depot-state">
           <div class="empty-depot-icon">
-            <i class="pi pi-building"></i>
+            <i class="fa-solid fa-building"></i>
           </div>
           @if (!facade.selectedDepot()) {
             <p>Sélectionnez un dépôt puis recherchez un produit pour commencer</p>

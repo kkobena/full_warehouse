@@ -3,7 +3,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="k.totalFacture | number"
-      icon="pi pi-building"
+      icon="fa-solid fa-building"
       iconClass="text-primary"
       label="Total facturé"
       info="Montant net des factures du périmètre filtré, regroupées par organisme. Le compteur dessous est le nombre d'organismes concernés, pas celui des factures."
@@ -15,7 +15,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="k.totalRegle | number"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Total réglé"
       info="Somme encaissée sur ces factures. Le taux est ce réglé rapporté au total facturé."
@@ -27,7 +27,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [valueClass]="k.ecartTotal === 0 ? 'text-success' : k.ecartTotal > 0 ? 'text-danger' : ''"
-      icon="pi pi-arrows-h"
+      icon="fa-solid fa-arrows-left-right"
       iconClass="text-danger"
       label="Écart global"
       info="Facturé moins réglé, tous organismes confondus : ce qu'il reste à recouvrer sur le périmètre affiché."
@@ -39,7 +39,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="k.countLignesEnRetard | number"
-      icon="pi pi-clock"
+      icon="fa-solid fa-clock"
       iconClass="text-warning"
       label="En retard"
       info="Factures non soldées dont l'échéance est dépassée. L'échéance est la date de facture plus le délai de règlement de l'organisme — à défaut, celui du paramétrage général."

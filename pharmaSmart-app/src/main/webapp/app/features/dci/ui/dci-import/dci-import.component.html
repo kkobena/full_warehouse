@@ -32,15 +32,15 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="annuler()" icon="pi pi-times" label="Annuler" severity="secondary" />
+  <app-button (clicked)="annuler()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" />
   @if (resultat()) {
-    <app-button (clicked)="fermer()" [raised]="true" icon="pi pi-check" label="Terminer" severity="primary" />
+    <app-button (clicked)="fermer()" [raised]="true" icon="fa-solid fa-check" label="Terminer" severity="primary" />
   } @else {
     <app-button
       (clicked)="importer()"
       [disabled]="!fichier() || enCours()"
       [raised]="true"
-      icon="pi pi-upload"
+      icon="fa-solid fa-upload"
       label="Importer"
       severity="secondary"
     />

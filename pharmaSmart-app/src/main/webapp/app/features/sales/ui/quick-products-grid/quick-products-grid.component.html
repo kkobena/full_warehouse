@@ -2,12 +2,12 @@
   <section [class.favoris--replie]="!ouvert()" aria-label="Produits favoris du comptoir" class="favoris">
     <button (click)="basculer()" [attr.aria-expanded]="ouvert()" aria-controls="favoris-tuiles" class="favoris-titre" type="button">
       <span class="favoris-entete">
-        <i aria-hidden="true" class="pi pi-star-fill"></i>
+        <i aria-hidden="true" class="fa-solid fa-star"></i>
         <span class="favoris-libelle">Favoris</span>
       </span>
       <span class="favoris-sous">
         <span class="favoris-nombre">{{ favoris().length }}</span>
-        <i [class.pi-chevron-down]="!ouvert()" [class.pi-chevron-up]="ouvert()" aria-hidden="true" class="pi"></i>
+        <i [class.fa-chevron-down]="!ouvert()" [class.fa-chevron-up]="ouvert()" aria-hidden="true" class="fa-solid"></i>
       </span>
     </button>
 

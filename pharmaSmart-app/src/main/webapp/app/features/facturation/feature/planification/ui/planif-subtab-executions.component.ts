@@ -21,11 +21,11 @@ import { PlanificationStateService } from '../planification-state.service';
   template: `
     @if (state.isLoadingHistorique(planId())) {
       <div class="d-flex justify-content-center p-4">
-        <i class="pi pi-spin pi-spinner fs-2 text-muted"></i>
+        <i class="fa-solid fa-spin fa-spinner fs-2 text-muted"></i>
       </div>
     } @else if (state.getHistoriqueForPlan(planId()).length === 0) {
       <div class="text-center text-muted py-5">
-        <i class="pi pi-inbox d-block fs-1 mb-2"></i>
+        <i class="fa-solid fa-inbox d-block fs-1 mb-2"></i>
         Aucune exécution enregistrée
       </div>
     } @else {

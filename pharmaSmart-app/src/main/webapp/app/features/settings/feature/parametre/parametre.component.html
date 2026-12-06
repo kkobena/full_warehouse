@@ -1,9 +1,9 @@
 <div class="container-fluid">
   <div class="pharma-smart-content p-1">
-    <app-toolbar icon="pi pi-cog" title="Paramètres de configuration">
+    <app-toolbar icon="fa-solid fa-gear" title="Paramètres de configuration">
       <ng-container ngProjectAs="[toolbarFilters]">
         <div class="pharma-search-input">
-          <app-icon-field icon="pi pi-search">
+          <app-icon-field icon="fa-solid fa-magnifying-glass">
             <input (keyup.enter)="onSearch($event)" class="form-control" placeholder="Taper pour rechercher" type="text" />
           </app-icon-field>
         </div>
@@ -56,7 +56,14 @@
 
             <td>
               @if (isEditable(app)) {
-                <app-button (clicked)="onEdit(app)" [raised]="true" icon="pi pi-pencil" label="Modifier" severity="primary" size="small" />
+                <app-button
+                  (clicked)="onEdit(app)"
+                  [raised]="true"
+                  icon="fa-solid fa-pencil"
+                  label="Modifier"
+                  severity="primary"
+                  size="small"
+                />
               }
             </td>
           </tr>

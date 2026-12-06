@@ -1,7 +1,7 @@
 <div class="pharma-smart-content">
   <div class="product-search-section">
     <div class="search-section-header">
-      <i class="pi pi-sync"></i>
+      <i class="fa-solid fa-arrows-rotate"></i>
       <span>Transfer manuel stock Rayon / Réserve</span>
     </div>
 
@@ -52,7 +52,7 @@
           [disabled]="!isFormValid || isSaving()"
           [label]="'Valider (' + validRowsCount + ')'"
           [loading]="isSaving()"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           severity="primary"
           size="large"
         />
@@ -66,11 +66,11 @@
         <ng-template #header>
           <tr class="pharma-table-head">
             <th style="width: 45%">
-              <i class="pi pi-arrow-circle-right me-2"></i>
+              <i class="fa-solid fa-circle-arrow-right me-2"></i>
               Stock Source
             </th>
             <th style="width: 47%">
-              <i class="pi pi-arrow-circle-left me-2"></i>
+              <i class="fa-solid fa-circle-arrow-left me-2"></i>
               Stock Destination
             </th>
             <th style="width: 8%">Actions</th>
@@ -87,7 +87,7 @@
                   </div>
                   <div class="storage-section">
                     <span class="stock-storage-name">
-                      <i class="pi pi-building"></i>
+                      <i class="fa-solid fa-building"></i>
                       {{ row.stockSource?.storage?.name }}
                     </span>
                     <span [class.reserve-badge]="row.stockSource?.storage?.type === 'SAFETY_STOCK'" class="stock-type-badge">
@@ -111,7 +111,7 @@
                   <div class="stock-card-inline new-reserve-card">
                     <div class="storage-section">
                       <span class="stock-storage-name text-success">
-                        <i class="pi pi-plus-circle me-1"></i>
+                        <i class="fa-solid fa-circle-plus me-1"></i>
                         Nouvelle réserve
                       </span>
                       <span class="stock-type-badge reserve-badge">Réserve</span>
@@ -122,7 +122,7 @@
                         <span class="stock-value current">0</span>
                       </div>
                       <div class="transfer-arrow">
-                        <i class="pi pi-arrow-right"></i>
+                        <i class="fa-solid fa-arrow-right"></i>
                       </div>
                       <div class="stock-item">
                         <label>Après transfert</label>
@@ -132,7 +132,7 @@
                     <app-button
                       (clicked)="cancelCreateDestination(row)"
                       [text]="true"
-                      icon="pi pi-times"
+                      icon="fa-solid fa-xmark"
                       label="Annuler"
                       ngbTooltip="Annuler la création de réserve"
                       severity="secondary"
@@ -142,12 +142,12 @@
                 } @else if (row.availableDestinations.length === 0) {
                   <div class="no-destination">
                     <div class="no-destination-content">
-                      <i class="pi pi-info-circle"></i>
+                      <i class="fa-solid fa-circle-info"></i>
                       <p>Aucune destination disponible</p>
                       @if (canCreateReserve(row)) {
                         <app-button
                           (clicked)="enableCreateDestination(row)"
-                          icon="pi pi-plus"
+                          icon="fa-solid fa-plus"
                           label="Créer une réserve"
                           severity="success"
                           size="small"
@@ -159,7 +159,7 @@
                   <div class="stock-card-inline">
                     <div class="storage-section">
                       <span class="stock-storage-name">
-                        <i class="pi pi-building"></i>
+                        <i class="fa-solid fa-building"></i>
                         {{ row.stockDestination?.storage?.name }}
                       </span>
                       <span [class.reserve-badge]="row.stockDestination?.storage?.type === 'SAFETY_STOCK'" class="stock-type-badge">
@@ -172,7 +172,7 @@
                         <span class="stock-value current">{{ row.stockDestination?.qtyStock || 0 }}</span>
                       </div>
                       <div class="transfer-arrow">
-                        <i class="pi pi-arrow-right"></i>
+                        <i class="fa-solid fa-arrow-right"></i>
                       </div>
                       <div class="stock-item">
                         <label>Après</label>
@@ -188,7 +188,7 @@
               <app-button
                 (clicked)="removeRow(row)"
                 [text]="true"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ngbTooltip="Supprimer cette ligne"
                 placement="left"
                 severity="danger"
@@ -200,7 +200,7 @@
             <tr>
               <td class="error-row" colspan="3">
                 <small class="text-danger">
-                  <i class="pi pi-exclamation-circle me-1"></i>
+                  <i class="fa-solid fa-circle-exclamation me-1"></i>
                   {{ row.errors.join(', ') }}
                 </small>
               </td>
@@ -211,14 +211,14 @@
 
       <div class="summary-footer mt-2">
         <div class="alert alert-info mb-0">
-          <i class="pi pi-info-circle me-2"></i>
+          <i class="fa-solid fa-circle-info me-2"></i>
           <strong>{{ repartitionRows().length }}</strong> ligne(s) • <strong>{{ validRowsCount }}</strong> valide(s)
         </div>
       </div>
     </div>
   } @else {
     <div class="empty-state">
-      <i class="pi pi-search"></i>
+      <i class="fa-solid fa-magnifying-glass"></i>
       <h4>Aucune répartition en cours</h4>
       <p>Recherchez un produit pour commencer une répartition de stock</p>
     </div>

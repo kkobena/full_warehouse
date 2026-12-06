@@ -68,7 +68,7 @@
       </app-kpi-item>
       <app-kpi-item
         [accent]="'primary'"
-        icon="pi pi-box"
+        icon="fa-solid fa-box"
         iconClass="text-primary"
         label="Total Produits"
         info="Produits actifs retenus par l'analyse — les produits vendus au détail en sont exclus. Le CA est celui des ventes clôturées, non annulées, des douze derniers mois."
@@ -85,10 +85,10 @@
     <div class="card-header">
       <div class="d-flex align-items-center justify-content-between">
         <h5 class="card-title m-0">
-          <i class="pi pi-chart-pie text-primary"></i>
+          <i class="fa-solid fa-chart-pie text-primary"></i>
           Analyse ABC Pareto
         </h5>
-        <app-icon-field [overlay]="true" icon="pi pi-search">
+        <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
           <input #globalFilter (input)="$any($event.target).value" placeholder="Rechercher..." type="text" class="form-control" />
         </app-icon-field>
       </div>
@@ -156,7 +156,7 @@
         <ng-template #emptymessage>
           <tr>
             <td class="text-center p-4" colspan="10">
-              <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+              <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
               <p class="mt-3 text-muted">Aucun produit trouvé</p>
             </td>
           </tr>
@@ -169,13 +169,13 @@
   <app-offcanvas [(visible)]="helpDrawerVisible" position="right" width="600px">
     <div appOffcanvasHeader>
       <div class="d-flex align-items-center gap-2">
-        <i class="pi pi-question-circle text-primary" style="font-size: 1.5rem"></i>
+        <i class="fa-solid fa-circle-question text-primary" style="font-size: 1.5rem"></i>
         <span class="fw-bold fs-5">Guide — Analyse ABC Pareto 5 classes</span>
       </div>
     </div>
     <div class="p-3">
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-2"><i class="pi pi-info-circle me-2"></i>Qu'est-ce que l'analyse ABC Pareto ?</h6>
+        <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-circle-info me-2"></i>Qu'est-ce que l'analyse ABC Pareto ?</h6>
         <p class="text-sm text-muted">
           L'analyse ABC Pareto (règle 80/20) identifie les produits les plus rentables. Cette version utilise
           <strong>5 classes</strong> pour une granularité accrue, alignée sur la classification interne <em>ClasseCriticite</em>.
@@ -185,7 +185,7 @@
       <hr />
 
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-chart-pie me-2"></i>Classification des produits</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Classification des produits</h6>
 
         <div class="mb-3 p-3 rounded" style="background-color: #ffebee; border-left: 4px solid #d32f2f">
           <div class="d-flex align-items-center gap-2 mb-2">
@@ -231,7 +231,7 @@
       <hr />
 
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-calculator me-2"></i>Métriques</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-calculator me-2"></i>Métriques</h6>
 
         <div class="mb-3">
           <p class="fw-semibold mb-1">Rang</p>

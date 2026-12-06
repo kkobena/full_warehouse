@@ -14,11 +14,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  * pas posée.
  *
  * @example
- * <app-icon-field icon="pi pi-search" [overlay]="true">
+ * <app-icon-field icon="fa-solid fa-magnifying-glass" [overlay]="true">
  *   <input class="form-control" placeholder="Rechercher un produit" />
  * </app-icon-field>
  *
- * <app-icon-field icon="pi pi-calendar" iconPos="right">
+ * <app-icon-field icon="fa-solid fa-calendar" iconPos="right">
  *   <input class="form-control" />
  * </app-icon-field>
  */

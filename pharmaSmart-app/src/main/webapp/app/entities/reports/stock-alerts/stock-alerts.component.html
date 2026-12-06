@@ -1,4 +1,4 @@
-<app-toolbar [code]="navCode()" icon="pi pi-exclamation-triangle" title="Alertes Stock">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-triangle-exclamation" title="Alertes Stock">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters">
       <app-multi-select
@@ -29,7 +29,7 @@
     [accent]="'danger'"
     [value]="alertCounts()[StockAlertType.RUPTURE] || 0"
     info="Produits actifs dont le stock disponible est nul ou négatif. Ces trois compteurs portent sur toute l'officine et ne suivent pas les filtres du tableau."
-    icon="pi pi-times-circle"
+    icon="fa-solid fa-circle-xmark"
     iconClass="text-danger"
     valueClass="text-danger"
   >
@@ -40,7 +40,7 @@
     [accent]="'warning'"
     [value]="alertCounts()[StockAlertType.ALERTE] || 0"
     info="Produits dont le stock est positif mais inférieur au seuil mini renseigné sur la fiche. Un produit en rupture est compté dans la tuile précédente, pas ici."
-    icon="pi pi-exclamation-circle"
+    icon="fa-solid fa-circle-exclamation"
     iconClass="text-warning"
     valueClass="text-warning"
   >
@@ -51,7 +51,7 @@
     [accent]="'primary'"
     [value]="alertCounts()[StockAlertType.PEREMPTION] || 0"
     info="Produits dont le premier lot disponible expire dans moins de trois mois. Un produit déjà en rupture ou sous son seuil est classé dans ces alertes-là : chaque produit ne compte qu'une fois, dans la plus grave."
-    icon="pi pi-clock"
+    icon="fa-solid fa-clock"
     iconClass="text-primary"
     valueClass="text-primary"
   >
@@ -66,7 +66,7 @@
     <div class="card h-100 data-card">
       <div class="card-header">
         <h5 class="card-title">
-          <i class="pi pi-exclamation-triangle text-warning"></i>
+          <i class="fa-solid fa-triangle-exclamation text-warning"></i>
           Alertes Stock
         </h5>
       </div>
@@ -126,7 +126,7 @@
           <ng-template #emptymessage>
             <tr>
               <td class="text-center p-4" colspan="6">
-                <i class="pi pi-check-circle text-success" style="font-size: 3rem"></i>
+                <i class="fa-solid fa-circle-check text-success" style="font-size: 3rem"></i>
                 <p class="mt-3 text-muted">Aucune alerte stock pour le moment</p>
               </td>
             </tr>

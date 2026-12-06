@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <i class="pi pi-ban text-warning me-2"></i>
+    <i class="fa-solid fa-ban text-warning me-2"></i>
     Exclure du batch SEMOIS
   </h5>
   <button type="button" class="btn-close" (click)="cancel()"></button>
@@ -8,7 +8,7 @@
 
 <div class="modal-body">
   <div class="alert alert-warning d-flex gap-2 py-2" role="alert">
-    <i class="pi pi-info-circle flex-shrink-0 mt-1"></i>
+    <i class="fa-solid fa-circle-info flex-shrink-0 mt-1"></i>
     <div>
       <strong>{{ produitLibelle }}</strong> sera exclu des suggestions SEMOIS et du panier automatique pendant la durée choisie. Il sera
       réintégré automatiquement à l'expiration.
@@ -44,5 +44,5 @@
 
 <div class="modal-footer">
   <app-button label="Annuler" severity="secondary" size="small" (clicked)="cancel()" />
-  <app-button label="Exclure le produit" icon="pi pi-ban" severity="warn" size="small" [disabled]="!isValid" (clicked)="confirm()" />
+  <app-button label="Exclure le produit" icon="fa-solid fa-ban" severity="warn" size="small" [disabled]="!isValid" (clicked)="confirm()" />
 </div>

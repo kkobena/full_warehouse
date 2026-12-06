@@ -37,7 +37,7 @@ import { ErrorService } from '../../../../../../shared/error.service';
     </div>
     <div class="modal-footer gap-2">
       <app-button label="Fermer" severity="secondary" [outlined]="true" (clicked)="cancel()" />
-      <app-button label="Confirmer l'annulation" severity="danger" icon="pi pi-ban" [loading]="loading()" (clicked)="confirmer()" />
+      <app-button label="Confirmer l'annulation" severity="danger" icon="fa-solid fa-ban" [loading]="loading()" (clicked)="confirmer()" />
     </div>
   `,
 })

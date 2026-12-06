@@ -18,7 +18,7 @@ import { OrdonnancePanelService } from '../../data-access/services/ordonnance-pa
         (clicked)="ouvrir()"
         [ariaLabel]="libelle()"
         [ngbTooltip]="libelle()"
-        icon="pi pi-file-edit"
+        icon="fa-solid fa-file-pen"
         severity="help"
         size="small"
         [rounded]="true"

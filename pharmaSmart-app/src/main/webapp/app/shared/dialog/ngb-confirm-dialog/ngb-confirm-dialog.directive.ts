@@ -25,7 +25,7 @@ export class NgbConfirmDialogService {
 
   onWarn(rejectHandler: () => void, message?: string, header?: string, icon?: string): void {
     this.openModal(
-      { header, message, icon: icon || 'pi pi-exclamation-triangle' },
+      { header, message, icon: icon || 'fa-solid fa-triangle-exclamation' },
       () => rejectHandler(),
       () => rejectHandler(),
     );

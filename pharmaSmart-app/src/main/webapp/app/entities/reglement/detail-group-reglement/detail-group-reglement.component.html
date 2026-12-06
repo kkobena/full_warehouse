@@ -4,7 +4,7 @@
   [layout]="'block'"
   [width]="'full'"
   header="Factures réglées"
-  icon="pi pi-file-edit"
+  icon="fa-solid fa-file-pen"
   storageKey="historique-reglements.detail.factures"
 >
   <app-data-table [loading]="loading()" [size]="'small'" [stripedRows]="true" [value]="factures()" dataKey="id.id">
@@ -37,7 +37,7 @@
     <ng-template #emptymessage>
       <tr>
         <td class="text-center text-muted py-3" colspan="5">
-          <i class="pi pi-info-circle me-1"></i>Aucune facture dans ce règlement groupé
+          <i class="fa-solid fa-circle-info me-1"></i>Aucune facture dans ce règlement groupé
         </td>
       </tr>
     </ng-template>
@@ -47,5 +47,7 @@
 @if (factureChoisie(); as facture) {
   <app-detail-single-reglement [reglement]="facture" [titre]="'Dossiers de la facture ' + facture.codeFacture" />
 } @else if (factures().length > 0) {
-  <div class="text-center text-muted py-4 w-100"><i class="pi pi-arrow-up me-2"></i>Choisissez une facture pour voir ses dossiers</div>
+  <div class="text-center text-muted py-4 w-100">
+    <i class="fa-solid fa-arrow-up me-2"></i>Choisissez une facture pour voir ses dossiers
+  </div>
 }

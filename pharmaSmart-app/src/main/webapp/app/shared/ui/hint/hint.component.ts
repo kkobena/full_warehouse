@@ -28,7 +28,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
         <span><ng-content /></span>
         @if (dismissible()) {
           <button type="button" class="app-hint__close" [attr.aria-label]="dismissAriaLabel()" (click)="dismiss()">
-            <i class="pi pi-times" aria-hidden="true"></i>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         }
       </div>
@@ -89,7 +89,7 @@ export class HintComponent {
    */
   readonly visible = input<boolean>(true);
 
-  readonly icon = input<string>('pi pi-info-circle');
+  readonly icon = input<string>('fa-solid fa-circle-info');
 
   readonly dismissible = input<boolean>(true);
 

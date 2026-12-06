@@ -48,19 +48,31 @@ export class DashboardEditorComponent {
 
   protected readonly title = computed(() => this.store.layout()?.name ?? 'Nouveau tableau de bord');
   protected readonly saveMenu = computed<AppSplitButtonItem[]>(() => [
-    { label: 'Enregistrer sous…', icon: 'pi pi-copy', command: () => this.facade.saveAs() },
+    { label: 'Enregistrer sous…', icon: 'fa-solid fa-copy', command: () => this.facade.saveAs() },
     {
       label: 'Définir comme mon accueil',
-      icon: 'pi pi-home',
+      icon: 'fa-solid fa-house',
       disabled: !this.facade.canOverwrite() || this.facade.isHome(),
       command: () => this.facade.setAsHome(),
     },
     ...(this.facade.isAdmin()
-      ? [{ label: "Accueil d'un rôle…", icon: 'pi pi-users', disabled: !this.store.isSaved(), command: () => this.facade.assignToRole() }]
+      ? [
+          {
+            label: "Accueil d'un rôle…",
+            icon: 'fa-solid fa-users',
+            disabled: !this.store.isSaved(),
+            command: () => this.facade.assignToRole(),
+          },
+        ]
       : []),
     // Ouvrir et Nouveau rejoignent le menu : la barre garde au plus quatre contrôles et un seul principal.
-    { label: 'Ouvrir un tableau de bord…', icon: 'pi pi-folder-open', separatorBefore: true, command: () => this.facade.openDialog() },
-    { label: 'Nouveau tableau de bord', icon: 'pi pi-file', command: () => this.facade.newDashboard() },
+    {
+      label: 'Ouvrir un tableau de bord…',
+      icon: 'fa-solid fa-folder-open',
+      separatorBefore: true,
+      command: () => this.facade.openDialog(),
+    },
+    { label: 'Nouveau tableau de bord', icon: 'fa-solid fa-file', command: () => this.facade.newDashboard() },
   ]);
 
   /** Modèles dont au moins un widget est autorisé à l'utilisateur. */

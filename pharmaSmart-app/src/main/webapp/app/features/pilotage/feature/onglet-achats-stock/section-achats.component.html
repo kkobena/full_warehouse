@@ -7,12 +7,12 @@
 
   @if (achats.value(); as a) {
     <div class="section-grille">
-      <app-card [header]="'Achats TTC — ' + horizon()" icon="pi pi-chart-line">
+      <app-card [header]="'Achats TTC — ' + horizon()" icon="fa-solid fa-chart-line">
         @if (serieAchats(); as s) {
           <app-courbe-indicateur [requete]="requete()" [serie]="s" />
         }
       </app-card>
-      <app-card header="Par famille" icon="pi pi-sitemap">
+      <app-card header="Par famille" icon="fa-solid fa-sitemap">
         <app-data-table
           [scrollable]="true"
           [stripedRows]="true"
@@ -42,7 +42,7 @@
         </app-data-table>
       </app-card>
     </div>
-    <app-card header="Par fournisseur" icon="pi pi-truck">
+    <app-card header="Par fournisseur" icon="fa-solid fa-truck">
       <p class="section-note">La remise de fin d'année (RFA) n'est pas suivie ici : le contrat fournisseur ne l'enregistre pas encore.</p>
       <app-data-table
         [scrollable]="true"

@@ -1,5 +1,5 @@
 <div class="pharma-smart-content">
-  <app-toolbar [code]="navCode()" icon="pi pi-briefcase" title="Gestion de caisse">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-briefcase" title="Gestion de caisse">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker
@@ -55,7 +55,7 @@
             (clicked)="onSearch()"
             [loading]="btnLoading()"
             [raised]="true"
-            icon="pi pi-search"
+            icon="fa-solid fa-magnifying-glass"
             label="Rechercher"
             ngbTooltip="Rechercher"
             severity="info"
@@ -129,11 +129,11 @@
                 <td class="text-danger pharma-price text-right">{{ mvtCaisse.canceledAmount | number }}</td>
                 <td class="text-center">
                   @if (mvtCaisse.statut === OPEN) {
-                    <app-badge icon="pi pi-lock-open" label="Ouvert" severity="warn" />
+                    <app-badge icon="fa-solid fa-lock-open" label="Ouvert" severity="warn" />
                   } @else if (mvtCaisse.statut === CLOSED) {
-                    <app-badge icon="pi pi-lock" label="Fermé" severity="success" />
+                    <app-badge icon="fa-solid fa-lock" label="Fermé" severity="success" />
                   } @else if (mvtCaisse.statut === VALIDATED) {
-                    <app-badge icon="pi pi-check" label="Validé" severity="secondary" />
+                    <app-badge icon="fa-solid fa-check" label="Validé" severity="secondary" />
                   }
                 </td>
               </tr>

@@ -17,11 +17,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * @example
  * <app-action-bar>
  *   <ng-container ngProjectAs="[actionBarFilters]">
- *     <app-icon-field icon="pi pi-search"><input class="form-control" /></app-icon-field>
+ *     <app-icon-field icon="fa-solid fa-magnifying-glass"><input class="form-control" /></app-icon-field>
  *   </ng-container>
  *
  *   <ng-container ngProjectAs="[actionBarActions]">
- *     <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+ *     <app-button (clicked)="onSearch()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
  *   </ng-container>
  * </app-action-bar>
  */

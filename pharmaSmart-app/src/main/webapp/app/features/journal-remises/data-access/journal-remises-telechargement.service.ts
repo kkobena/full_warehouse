@@ -32,9 +32,9 @@ export class JournalRemisesTelechargementService {
   /** Les entrées du bouton « Exporter » : le PDF est l'action principale, le classeur et le CSV au menu. */
   formats(nature: NatureJournal | null, filtre: () => IFiltreJournal): AppSplitButtonItem[] {
     return [
-      { label: 'PDF', icon: 'pi pi-file-pdf', command: () => this.telecharger('PDF', nature, filtre()) },
-      { label: 'Excel', icon: 'pi pi-file-excel', command: () => this.telecharger('XLSX', nature, filtre()) },
-      { label: 'CSV', icon: 'pi pi-file', command: () => this.telecharger('CSV', nature, filtre()) },
+      { label: 'PDF', icon: 'fa-solid fa-file-pdf', command: () => this.telecharger('PDF', nature, filtre()) },
+      { label: 'Excel', icon: 'fa-solid fa-file-excel', command: () => this.telecharger('XLSX', nature, filtre()) },
+      { label: 'CSV', icon: 'fa-solid fa-file', command: () => this.telecharger('CSV', nature, filtre()) },
     ];
   }
 }

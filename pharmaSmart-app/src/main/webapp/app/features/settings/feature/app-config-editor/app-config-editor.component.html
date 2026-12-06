@@ -1,8 +1,8 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar icon="pi pi-cog" title="Configuration PharmaSmart">
+  <app-toolbar icon="fa-solid fa-gear" title="Configuration PharmaSmart">
     <ng-container ngProjectAs="[toolbarFilters]">
       <button (click)="goBack()" class="btn btn-link ace-back-btn" type="button">
-        <i class="pi pi-arrow-left"></i>
+        <i class="fa-solid fa-arrow-left"></i>
       </button>
     </ng-container>
     <ng-container ngProjectAs="[toolbarActions]">
@@ -10,7 +10,7 @@
         (clicked)="goBack()"
         [disabled]="saving() || restarting()"
         [outlined]="true"
-        icon="pi pi-times"
+        icon="fa-solid fa-xmark"
         label="Annuler"
         severity="secondary"
         type="button"
@@ -19,7 +19,7 @@
         (clicked)="onSave()"
         [disabled]="form.invalid || saving() || restarting() || loading()"
         [loading]="saving() || restarting()"
-        icon="pi pi-check"
+        icon="fa-solid fa-check"
         label="Enregistrer et Redémarrer"
         severity="primary"
         type="button"
@@ -31,7 +31,7 @@
     <!-- Alertes -->
     @if (errorMessage()) {
       <div class="ace-alert">
-        <i class="pi pi-exclamation-triangle"></i>
+        <i class="fa-solid fa-triangle-exclamation"></i>
         {{ errorMessage() }}
       </div>
     }
@@ -39,7 +39,7 @@
     @if (restarting()) {
       <div class="ace-restart">
         <div class="d-flex align-items-center mb-2">
-          <i class="pi pi-spin pi-spinner me-2"></i>
+          <i class="fa-solid fa-spin fa-spinner me-2"></i>
           <strong>{{ restartMessage() }}</strong>
         </div>
         <div [attr.aria-valuenow]="restartProgress()" aria-valuemax="100" aria-valuemin="0" class="progress" role="progressbar">
@@ -52,7 +52,7 @@
     <!-- Contenu -->
     @if (loading()) {
       <div class="ace-loading">
-        <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+        <i class="fa-solid fa-spin fa-spinner" style="font-size: 2rem"></i>
         <span>Chargement de la configuration…</span>
       </div>
     } @else {
@@ -69,7 +69,7 @@
             <!-- ── Base de données ─────────────────────── -->
             <ng-container ngbNavItem="db">
               <a class="pharma-nav-tab-link" ngbNavLink>
-                <i class="pi pi-database"></i>
+                <i class="fa-solid fa-database"></i>
                 <span>PostgreSQL</span>
               </a>
               <ng-template ngbNavContent>
@@ -163,7 +163,7 @@
             <!-- ── Serveur applicatif ──────────────────── -->
             <ng-container ngbNavItem="server">
               <a class="pharma-nav-tab-link" ngbNavLink>
-                <i class="pi pi-server"></i>
+                <i class="fa-solid fa-server"></i>
                 <span>Serveur</span>
               </a>
               <ng-template ngbNavContent>
@@ -203,7 +203,7 @@
             <!-- ── JVM ────────────────────────────────── -->
             <ng-container ngbNavItem="jvm">
               <a class="pharma-nav-tab-link" ngbNavLink>
-                <i class="pi pi-microchip"></i>
+                <i class="fa-solid fa-microchip"></i>
                 <span>JVM</span>
               </a>
               <ng-template ngbNavContent>
@@ -266,7 +266,7 @@
             <!-- ── Mail ───────────────────────────────── -->
             <ng-container ngbNavItem="mail">
               <a class="pharma-nav-tab-link" ngbNavLink>
-                <i class="pi pi-envelope"></i>
+                <i class="fa-solid fa-envelope"></i>
                 <span>Mail</span>
               </a>
               <ng-template ngbNavContent>
@@ -301,7 +301,7 @@
             <!-- ── FNE ────────────────────────────────── -->
             <ng-container ngbNavItem="fne">
               <a class="pharma-nav-tab-link" ngbNavLink>
-                <i class="pi pi-link"></i>
+                <i class="fa-solid fa-link"></i>
                 <span>FNE</span>
               </a>
               <ng-template ngbNavContent>

@@ -1,14 +1,14 @@
 <div class="pharma-smart-content">
   @if (!editingBed()) {
     <!-- ─── Toolbar : titre + onglets ──────────────────────────────────────── -->
-    <app-toolbar icon="pi pi-file-plus" title="Bons d'Entrée Diverses" toolbarClass="su-parent-toolbar">
+    <app-toolbar icon="fa-solid fa-file-circle-plus" title="Bons d'Entrée Diverses" toolbarClass="su-parent-toolbar">
       <app-subtab-bar (activeChange)="setTab($any($event))" [active]="activeTab()" [tabs]="onglets()" ariaLabel="Bons d'entrée diverses" />
     </app-toolbar>
 
     <!-- ─── Barre de filtres ─────────────────────────────────────────────── -->
     <div class="su-action-bar">
       <div class="su-action-bar__filters">
-        <app-icon-field [overlay]="true" class="lb-search" icon="pi pi-search">
+        <app-icon-field [overlay]="true" class="lb-search" icon="fa-solid fa-magnifying-glass">
           <input
             (keyup.enter)="onSearch()"
             (ngModelChange)="search.set($event)"
@@ -53,16 +53,16 @@
       </div>
 
       <div class="su-action-bar__actions">
-        <app-button (clicked)="onNouveauBed()" icon="pi pi-plus" label="Nouveau" severity="primary" size="small" />
+        <app-button (clicked)="onNouveauBed()" icon="fa-solid fa-plus" label="Nouveau" severity="primary" size="small" />
         <app-split-button
           [items]="importMenuItems"
           [outlined]="true"
-          icon="pi pi-upload"
+          icon="fa-solid fa-upload"
           label="Importer stock"
           severity="warn"
           size="small"
         />
-        <app-button (clicked)="onSearch()" icon="pi pi-search" label="Rechercher" severity="info" size="small" />
+        <app-button (clicked)="onSearch()" icon="fa-solid fa-magnifying-glass" label="Rechercher" severity="info" size="small" />
       </div>
     </div>
 
@@ -128,7 +128,7 @@
                     (clicked)="onEditer(b)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-pen-to-square"
+                    icon="fa-solid fa-pen-to-square"
                     ngbTooltip="Éditer"
                     placement="top"
                     severity="info"
@@ -138,7 +138,7 @@
                     (clicked)="onValiderDepuisListe(b)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-check"
+                    icon="fa-solid fa-check"
                     ngbTooltip="Valider le BED"
                     placement="top"
                     severity="success"
@@ -148,7 +148,7 @@
                     (clicked)="onSupprimerBed(b)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer"
                     placement="top"
                     severity="danger"
@@ -159,7 +159,7 @@
                     (clicked)="onEditer(b)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-eye"
+                    icon="fa-solid fa-eye"
                     ngbTooltip="Voir détail"
                     placement="top"
                     severity="secondary"
@@ -175,7 +175,7 @@
           <tr>
             <td class="pharma-empty-message" colspan="8">
               <div class="pharma-empty-content">
-                <i class="pi pi-inbox"></i>
+                <i class="fa-solid fa-inbox"></i>
                 @if (activeTab() === 'BROUILLON') {
                   <p>Aucun BED en brouillon</p>
                   <small>Cliquez sur "Nouveau BED" pour créer un bon d'entrée diverse</small>
@@ -186,7 +186,7 @@
                 <app-button
                   (clicked)="onNouveauBed()"
                   [outlined]="true"
-                  icon="pi pi-plus"
+                  icon="fa-solid fa-plus"
                   label="Nouveau"
                   severity="primary"
                   size="small"

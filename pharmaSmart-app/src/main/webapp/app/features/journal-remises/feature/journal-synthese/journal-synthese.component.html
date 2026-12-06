@@ -1,5 +1,5 @@
 <!-- ── Toolbar : titre, période et filtres, export ─────────────────────────── -->
-<app-toolbar [code]="navCode()" [compact]="true" icon="pi pi-chart-bar" title="Synthèse">
+<app-toolbar [code]="navCode()" [compact]="true" icon="fa-solid fa-chart-bar" title="Synthèse">
   <ng-container ngProjectAs="[toolbarFilters]">
     <app-journal-filtres idPrefixe="journal-synthese" />
   </ng-container>
@@ -7,7 +7,13 @@
   <ng-container ngProjectAs="[toolbarActions]">
     <div class="pharma-toolbar-actions">
       <div class="pharma-button-group">
-        <app-button (clicked)="afficher()" [disabled]="chargement()" icon="pi pi-search" label="Rechercher" severity="info" />
+        <app-button
+          (clicked)="afficher()"
+          [disabled]="chargement()"
+          icon="fa-solid fa-magnifying-glass"
+          label="Rechercher"
+          severity="info"
+        />
         @if (peutExporter()) {
           <app-export-button [disabled]="telechargement.enCours()" [formats]="formats" />
         }
@@ -26,7 +32,7 @@
   <app-kpi-item
     [accent]="'danger'"
     [value]="synthese()?.remiseTotale | number: '1.0-0'"
-    icon="pi pi-percentage"
+    icon="fa-solid fa-percent"
     iconClass="text-danger"
     label="Remises accordées"
     info="Promotions et remises produit réunies, TTC. Une ligne qui cumule les deux ne compte qu'une fois : chaque part dans sa colonne."
@@ -36,7 +42,7 @@
   <app-kpi-item
     [accent]="'primary'"
     [value]="synthese()?.promotions?.remise | number: '1.0-0'"
-    icon="pi pi-tags"
+    icon="fa-solid fa-tags"
     iconClass="text-primary"
     label="Par les promotions"
     info="Part de la remise due aux promotions, unités offertes des offres N+M comprises."
@@ -48,7 +54,7 @@
   <app-kpi-item
     [accent]="'secondary'"
     [value]="synthese()?.remisesProduit?.remise | number: '1.0-0'"
-    icon="pi pi-percentage"
+    icon="fa-solid fa-percent"
     iconClass="text-secondary"
     label="Par les remises produit"
     info="Part de la remise due aux grilles de remise des produits, seules ou cumulées à une promotion."
@@ -59,7 +65,7 @@
   <app-kpi-item
     [accent]="'success'"
     [value]="synthese()?.ug?.marge | number: '1.0-0'"
-    icon="pi pi-gift"
+    icon="fa-solid fa-gift"
     iconClass="text-success"
     label="Marge des UG vendues"
     info="HT net des unités gratuites du fournisseur vendues : elles n'ont rien coûté, tout leur prix est marge."
@@ -74,7 +80,7 @@
   <div class="row g-2">
     <!-- ── Remises par nature ──────────────────────────────────────────────── -->
     <div class="col-12 col-xl-6">
-      <app-card header="Remises accordées" icon="pi pi-percentage" [withHeader]="true">
+      <app-card header="Remises accordées" icon="fa-solid fa-percent" [withHeader]="true">
         <table class="table table-sm table-striped mb-0">
           <thead>
             <tr class="pharma-table-head">
@@ -117,7 +123,7 @@
 
     <!-- ── UG vendues ──────────────────────────────────────────────────────── -->
     <div class="col-12 col-xl-6">
-      <app-card header="UG vendues" icon="pi pi-gift" [withHeader]="true">
+      <app-card header="UG vendues" icon="fa-solid fa-gift" [withHeader]="true">
         <table class="table table-sm mb-0">
           <tbody>
             <tr>
@@ -155,7 +161,7 @@
 
     <!-- ── Par promotion ───────────────────────────────────────────────────── -->
     <div class="col-12 col-xl-7">
-      <app-card header="Par promotion" icon="pi pi-tags" [withHeader]="true">
+      <app-card header="Par promotion" icon="fa-solid fa-tags" [withHeader]="true">
         <app-data-table
           [paginator]="true"
           [rows]="15"
@@ -192,7 +198,7 @@
 
     <!-- ── Par grille ──────────────────────────────────────────────────────── -->
     <div class="col-12 col-xl-5">
-      <app-card header="Par grille de remise" icon="pi pi-percentage" [withHeader]="true">
+      <app-card header="Par grille de remise" icon="fa-solid fa-percent" [withHeader]="true">
         <app-data-table
           [paginator]="true"
           [rows]="15"

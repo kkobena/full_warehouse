@@ -4,10 +4,10 @@
     <div class="caption-filters">
       <!-- Recherche rapide -->
       <div class="caption-search">
-        <i class="pi pi-search"></i>
+        <i class="fa-solid fa-magnifying-glass"></i>
         <input (input)="onQuickFilterChange()" [(ngModel)]="quickFilterText" placeholder="Code CIP, libellé..." type="text" />
         @if (quickFilterText) {
-          <i (click)="quickFilterText = ''; onQuickFilterChange()" class="pi pi-times caption-clear"></i>
+          <i (click)="quickFilterText = ''; onQuickFilterChange()" class="fa-solid fa-xmark caption-clear"></i>
         }
       </div>
 

@@ -18,8 +18,8 @@ const PERMISSIONS = {
 };
 
 const SECTIONS = [
-  { code: 'promotions.liste', libelle: 'Promotions', icon: 'pi pi-tags' },
-  { code: 'promotions.journal', libelle: 'Journal', icon: 'pi pi-list' },
+  { code: 'promotions.liste', libelle: 'Promotions', icon: 'fa-solid fa-tags' },
+  { code: 'promotions.journal', libelle: 'Journal', icon: 'fa-solid fa-list' },
 ];
 
 describe('Promotions — onglets', () => {

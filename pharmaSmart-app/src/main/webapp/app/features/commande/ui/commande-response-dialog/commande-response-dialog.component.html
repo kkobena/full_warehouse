@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title"><i class="pi pi-file-check me-2"></i>{{ header }}</h5>
+  <h5 class="modal-title"><i class="fa-solid fa-file-circle-check me-2"></i>{{ header }}</h5>
   <button type="button" class="btn-close" (clicked)="close()"></button>
 </div>
 
@@ -10,12 +10,18 @@
       <div class="col-12">
         <div class="response-card response-card--danger">
           <div class="response-card-header">
-            <i class="pi pi-exclamation-triangle"></i>
+            <i class="fa-solid fa-triangle-exclamation"></i>
             <span>Tous les produits sont en rupture — aucune ligne confirmée par le grossiste</span>
           </div>
           <div class="response-card-body d-flex align-items-center gap-3">
             <span class="text-muted small">La commande n'a pas été modifiée. Vous pouvez la supprimer ou la conserver pour révision.</span>
-            <app-button label="Supprimer la commande" icon="pi pi-trash" severity="danger" size="small" (clicked)="onDeleteCommande()" />
+            <app-button
+              label="Supprimer la commande"
+              icon="fa-solid fa-trash"
+              severity="danger"
+              size="small"
+              (clicked)="onDeleteCommande()"
+            />
           </div>
         </div>
       </div>
@@ -25,7 +31,7 @@
     <div [class]="responseCommandeItemNonPrisEnCompte().length > 0 ? 'col-sm-3' : 'col-sm-8'">
       <div class="response-card response-card--success">
         <div class="response-card-header">
-          <i class="pi pi-check-circle"></i>
+          <i class="fa-solid fa-circle-check"></i>
           <span>Produits pris en compte</span>
         </div>
         <div class="response-card-body">
@@ -42,7 +48,7 @@
       <div class="col-sm-9">
         <div class="response-card response-card--warn">
           <div class="response-card-header">
-            <i class="pi pi-exclamation-triangle"></i>
+            <i class="fa-solid fa-triangle-exclamation"></i>
             <span>Produits en rupture ou partiels</span>
             <span class="response-counter-badge ms-auto">
               {{ responseCommandeItemNonPrisEnCompte().length | number }}
@@ -70,9 +76,9 @@
                       <td class="text-right">{{ item.quantite | number }}</td>
                       <td class="text-center">
                         @if ((item.quantitePriseEnCompte ?? 0) === 0) {
-                          <app-badge severity="danger" label="Rupture" icon="pi pi-times" />
+                          <app-badge severity="danger" label="Rupture" icon="fa-solid fa-xmark" />
                         } @else {
-                          <app-badge severity="warn" label="Partiel" icon="pi pi-minus" />
+                          <app-badge severity="warn" label="Partiel" icon="fa-solid fa-minus" />
                         }
                       </td>
                     </tr>
@@ -90,7 +96,7 @@
       <div class="col-12">
         <div class="response-card response-card--info">
           <div class="response-card-header">
-            <i class="pi pi-info-circle"></i>
+            <i class="fa-solid fa-circle-info"></i>
             <span>Produits hors commande proposés par le grossiste</span>
             <span class="response-counter-badge ms-auto">{{ extraItems().length | number }}</span>
           </div>
@@ -119,5 +125,5 @@
 </div>
 
 <div class="modal-footer">
-  <app-button (clicked)="close()" label="Fermer" severity="secondary" size="small" icon="pi pi-times" />
+  <app-button (clicked)="close()" label="Fermer" severity="secondary" size="small" icon="fa-solid fa-xmark" />
 </div>

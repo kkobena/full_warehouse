@@ -22,7 +22,7 @@ scenario('FAC-26', async ({ etape, page }) => {
   const modal = page.locator('.modal-content:visible');
   const planificationActive = lignes
     .filter({ hasText: 'Facturation mensuelle' })
-    .filter({ has: page.locator('button:has(.pi-play)') })
+    .filter({ has: page.locator('button:has(.fa-play)') })
     .first();
 
   await etape(1, async () => {
@@ -36,7 +36,7 @@ scenario('FAC-26', async ({ etape, page }) => {
   });
 
   await etape(2, async () => {
-    await planificationActive.locator('button:has(.pi-play)').first().click();
+    await planificationActive.locator('button:has(.fa-play)').first().click();
     await expect(modal).toBeVisible();
     await expect(modal).toContainText(/Exécution manuelle/);
     await expect(modal).toContainText(/maintenant/);

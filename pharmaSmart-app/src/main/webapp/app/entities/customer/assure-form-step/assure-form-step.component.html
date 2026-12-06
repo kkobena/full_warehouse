@@ -15,10 +15,10 @@
     >
       <ng-container [ngbNavItem]="1">
         <a class="pharma-nav-tab-link" ngbNavLink>
-          <i class="pi pi-user"></i>
+          <i class="fa-solid fa-user"></i>
           <span>Infos Assuré</span>
           @if (assureValide()) {
-            <i class="pi pi-check-circle text-success ms-1" title="Informations complètes" data-testid="assure-complet"></i>
+            <i class="fa-solid fa-circle-check text-success ms-1" title="Informations complètes" data-testid="assure-complet"></i>
           }
         </a>
         <ng-template ngbNavContent>
@@ -29,7 +29,7 @@
       @if (!assureFormStepService.isEdition() && typeAssure === 'ASSURANCE') {
         <ng-container [ngbNavItem]="2">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-users"></i>
+            <i class="fa-solid fa-users"></i>
             <span>Infos Ayant-droit</span>
           </a>
           <ng-template ngbNavContent>
@@ -51,16 +51,23 @@
     >{{ raisonEnregistrementImpossible() }}&nbsp;</small
   >
   @if (activeStep() === 1) {
-    <app-button (clicked)="cancel()" [text]="true" icon="pi pi-times" label="Annuler" severity="secondary" type="button"></app-button>
+    <app-button (clicked)="cancel()" [text]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button"></app-button>
     @if (peutAllerAuxAyantsDroit()) {
-      <app-button (clicked)="onGoAyantDroit(2)" icon="pi pi-arrow-right" iconPos="right" label="Suivant" severity="info" type="button">
+      <app-button
+        (clicked)="onGoAyantDroit(2)"
+        icon="fa-solid fa-arrow-right"
+        iconPos="right"
+        label="Suivant"
+        severity="info"
+        type="button"
+      >
       </app-button>
     }
     <app-button
       (clicked)="save()"
       [disabled]="!peutEnregistrer()"
       [loading]="isSaving()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="button"
@@ -71,7 +78,7 @@
     <app-button
       (clicked)="onGoBackFromAyantDroit(1)"
       [text]="true"
-      icon="pi pi-arrow-left"
+      icon="fa-solid fa-arrow-left"
       label="Précédent"
       severity="secondary"
       type="button"
@@ -81,7 +88,7 @@
       (clicked)="save()"
       [disabled]="!peutEnregistrer()"
       [loading]="isSaving()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Enregistrer"
       severity="primary"
       type="button"

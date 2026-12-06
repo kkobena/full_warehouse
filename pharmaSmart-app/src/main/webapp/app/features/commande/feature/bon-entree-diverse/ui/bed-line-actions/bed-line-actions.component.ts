@@ -14,14 +14,14 @@ import { IBedLigne } from '../../data-access/bed.model';
         [text]="true"
         [rounded]="true"
         severity="danger"
-        icon="pi pi-trash"
+        icon="fa-solid fa-trash"
         ngbTooltip="Supprimer la ligne"
         placement="top"
         size="small"
         (clicked)="onDelete($event)"
       />
     } @else {
-      <i class="pi pi-lock text-muted" style="font-size:0.8rem;padding:0.4rem"></i>
+      <i class="fa-solid fa-lock text-muted" style="font-size:0.8rem;padding:0.4rem"></i>
     }
   `,
 })

@@ -1,5 +1,5 @@
 <div class="pharma-smart-content p-1">
-  <app-toolbar [code]="navCode()" icon="pi pi-chart-line" title="Synthèse des Ventes Quotidiennes">
+  <app-toolbar [code]="navCode()" icon="fa-solid fa-chart-line" title="Synthèse des Ventes Quotidiennes">
     <ng-container ngProjectAs="[toolbarFilters]">
       <div class="pharma-toolbar-filters">
         <pharma-date-picker
@@ -34,7 +34,14 @@
 
     <ng-container ngProjectAs="[toolbarActions]">
       <div>
-        <app-button (clicked)="loadSummaries()" [text]="true" icon="pi pi-refresh" label="Actualiser" severity="info" size="small" />
+        <app-button
+          (clicked)="loadSummaries()"
+          [text]="true"
+          icon="fa-solid fa-arrows-rotate"
+          label="Actualiser"
+          severity="info"
+          size="small"
+        />
       </div>
     </ng-container>
   </app-toolbar>
@@ -44,7 +51,7 @@
     <app-kpi-item
       [accent]="'primary'"
       [value]="getTotalCA() | number: '1.0-0'"
-      icon="pi pi-dollar"
+      icon="fa-solid fa-dollar-sign"
       iconClass="text-primary"
       label="CA officine"
       valueClass="text-primary"
@@ -56,7 +63,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="getTotalCANet() | number: '1.0-0'"
-      icon="pi pi-money-bill"
+      icon="fa-solid fa-money-bill"
       iconClass="text-success"
       label="CA Net"
       info="Le même chiffre, remises déduites. L'écart avec le CA officine est le total des remises accordées."
@@ -68,7 +75,7 @@
     <app-kpi-item
       [accent]="'warning'"
       [value]="getTotalVentes()"
-      icon="pi pi-shopping-cart"
+      icon="fa-solid fa-cart-shopping"
       iconClass="text-warning"
       label="Nombre de ventes"
       valueClass="text-warning"
@@ -79,7 +86,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [value]="getAveragePanier() | number: '1.0-0'"
-      icon="pi pi-shopping-bag"
+      icon="fa-solid fa-bag-shopping"
       iconClass="text-danger"
       label="Panier moyen"
       info="CA officine divisé par le nombre de ventes. Assis sur le CA avant remise, non sur le CA net."
@@ -92,7 +99,7 @@
       <app-kpi-item
         [accent]="'secondary'"
         [value]="totalDepot().caTotal | number: '1.0-0'"
-        icon="pi pi-truck"
+        icon="fa-solid fa-truck"
         label="Ventes au dépôt"
         info="Transferts vers un dépositaire, de catégorie distincte : ils ne sont comptés dans aucune des tuiles précédentes et ne figurent pas au chiffre d'affaires déclaré."
       >
@@ -111,7 +118,7 @@
   @if (ventilationParType().length > 0) {
     <div class="card data-card mt-2">
       <div class="card-header py-2">
-        <h6 class="card-title mb-0"><i class="pi pi-tags text-info me-1"></i>Répartition par type de vente</h6>
+        <h6 class="card-title mb-0"><i class="fa-solid fa-tags text-info me-1"></i>Répartition par type de vente</h6>
       </div>
       <div class="card-body p-0">
         <table class="table table-sm mb-0">
@@ -156,7 +163,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-table text-primary"></i>
+            <i class="fa-solid fa-table text-primary"></i>
             Synthèse des Ventes
           </h5>
         </div>

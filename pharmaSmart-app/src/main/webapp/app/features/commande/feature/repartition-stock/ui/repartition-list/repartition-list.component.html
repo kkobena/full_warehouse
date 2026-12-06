@@ -46,7 +46,7 @@
               <app-badge
                 [label]="item.typeRepartition === 'AUTO' ? 'Auto' : 'Manuel'"
                 [severity]="item.typeRepartition === 'AUTO' ? 'info' : 'secondary'"
-                [icon]="item.typeRepartition === 'AUTO' ? 'pi pi-bolt' : 'pi pi-user'"
+                [icon]="item.typeRepartition === 'AUTO' ? 'fa-solid fa-bolt' : 'fa-solid fa-user'"
               />
             }
           </td>
@@ -67,7 +67,7 @@
             @if (item.sourceInitStock !== null && item.sourceInitStock !== undefined) {
               <div>
                 <span class="text-muted">{{ item.sourceInitStock | number }}</span>
-                <i class="pi pi-arrow-right text-muted mx-1"></i>
+                <i class="fa-solid fa-arrow-right text-muted mx-1"></i>
                 <span class="pharma-qty-value">{{ item.sourceFinalStock | number }}</span>
               </div>
             } @else {
@@ -77,7 +77,7 @@
           <td class="text-right">
             <div>
               <span class="text-muted">{{ item.destInitStock | number }}</span>
-              <i class="pi pi-arrow-right text-muted mx-1"></i>
+              <i class="fa-solid fa-arrow-right text-muted mx-1"></i>
               <span class="pharma-qty-value">{{ item.destFinalStock | number }}</span>
             </div>
           </td>
@@ -86,7 +86,7 @@
     </app-data-table>
   } @else {
     <div class="alert alert-warning">
-      <i class="pi pi-info-circle"></i>
+      <i class="fa-solid fa-circle-info"></i>
       Aucune répartition de stock trouvée pour les critères sélectionnés
     </div>
   }

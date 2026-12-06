@@ -1,6 +1,6 @@
 <div class="pharma-smart-content p-1">
   <!-- ── Modern Pharma Toolbar ─────────────────────────────────────────────── -->
-  <app-toolbar icon="pi pi-list-check" title="Inventaire">
+  <app-toolbar icon="fa-solid fa-list-check" title="Inventaire">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-toolbar-actions py-1">
         <div class="pharma-button-group">
@@ -9,7 +9,7 @@
             [severity]="'secondary'"
             [size]="'small'"
             [text]="true"
-            icon="pi pi-arrow-left"
+            icon="fa-solid fa-arrow-left"
             label="Retour"
             ngbTooltip="Retour à la liste"
           />
@@ -21,7 +21,7 @@
               [outlined]="true"
               [raised]="true"
               [size]="'small'"
-              icon="pi pi-upload"
+              icon="fa-solid fa-upload"
               label="Importer CSV"
               ngbTooltip="Importer depuis un fichier CSV"
               severity="secondary"
@@ -32,7 +32,7 @@
                 (clicked)="closeInventory()"
                 [raised]="true"
                 [size]="'small'"
-                icon="pi pi-lock"
+                icon="fa-solid fa-lock"
                 label="Clôturer"
                 ngbTooltip="Clôturer cet inventaire"
                 severity="primary"
@@ -44,7 +44,7 @@
               [outlined]="true"
               [raised]="true"
               [size]="'small'"
-              icon="pi pi-chart-bar"
+              icon="fa-solid fa-chart-bar"
               label="Analyser les écarts"
               ngbTooltip="Qualifier les causes d'écart (optionnel)"
               severity="secondary"
@@ -60,7 +60,7 @@
     <!-- ── Colonne gauche : infos inventaire ──────────────────────────────── -->
     <div class="col-xl-3 col-lg-4">
       <div class="inventory-info-card">
-        <h6 class="info-card-title"><i class="pi pi-info-circle"></i> Détails de l'inventaire</h6>
+        <h6 class="info-card-title"><i class="fa-solid fa-circle-info"></i> Détails de l'inventaire</h6>
         @let inv = store.currentInventory();
         @if (inv) {
           <div class="info-items">
@@ -100,7 +100,7 @@
 
           @if (remoteCountsPending()) {
             <div class="remote-counts-alert" role="status">
-              <i class="pi pi-sync"></i>
+              <i class="fa-solid fa-arrows-rotate"></i>
               <span>Des comptages ont été enregistrés depuis un autre poste.</span>
               <app-button (clicked)="refreshAfterRemoteCounts()" [size]="'small'" [text]="true" label="Rafraîchir" severity="info" />
             </div>
@@ -110,7 +110,7 @@
         <!-- Analyse des écarts (clôturé uniquement) -->
         @if (isInventoryClosed && inventoryId() > 0) {
           <div class="gap-section">
-            <h6 class="info-card-title mt-3"><i class="pi pi-chart-bar"></i> Démarque</h6>
+            <h6 class="info-card-title mt-3"><i class="fa-solid fa-chart-bar"></i> Démarque</h6>
             <app-gap-summary [inventoryId]="inventoryId()" />
           </div>
         }
@@ -122,7 +122,7 @@
       <!-- Synthèse valorisation (clôturé uniquement) -->
       @if (isInventoryClosed && inventoryId() > 0) {
         <div class="valuation-section mb-3">
-          <h6 class="info-card-title"><i class="pi pi-calculator"></i> Valorisation ventilée</h6>
+          <h6 class="info-card-title"><i class="fa-solid fa-calculator"></i> Valorisation ventilée</h6>
           <app-inventory-valuation [inventoryId]="inventoryId()" />
         </div>
       }
@@ -175,7 +175,7 @@
             (clicked)="onPageChange(-1)"
             [disabled]="isFirstPage()"
             [text]="true"
-            icon="pi pi-chevron-left"
+            icon="fa-solid fa-chevron-left"
             ngbTooltip="Page précédente"
             severity="secondary"
           />
@@ -184,7 +184,7 @@
             (clicked)="onPageChange(1)"
             [disabled]="isLastPage()"
             [text]="true"
-            icon="pi pi-chevron-right"
+            icon="fa-solid fa-chevron-right"
             ngbTooltip="Page suivante"
             severity="secondary"
           />

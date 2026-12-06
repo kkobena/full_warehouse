@@ -16,7 +16,7 @@ describe('BandeauAlertesWidgetComponent', () => {
     code,
     libelle: code,
     detail: `détail ${code}`,
-    icone: 'pi pi-bell',
+    icone: 'fa-solid fa-bell',
     gravite,
     nombre,
     contexte: null,

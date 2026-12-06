@@ -36,7 +36,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-box"
+      icon="fa-solid fa-box"
       iconClass="text-danger"
       label="Valeur stock"
       info="Stock au prix d'achat pour les produits de la liste affichée — ce total suit les filtres, contrairement aux trois compteurs de classes."
@@ -52,7 +52,7 @@
   <div class="card data-card">
     <div class="card-header">
       <h5 class="card-title m-0">
-        <i class="pi pi-sync text-primary"></i>
+        <i class="fa-solid fa-arrows-rotate text-primary"></i>
         Rotation du Stock (Analyse ABC)
       </h5>
     </div>
@@ -123,7 +123,7 @@
         <ng-template #emptymessage>
           <tr>
             <td class="text-center p-4" colspan="12">
-              <i class="pi pi-inbox text-muted" style="font-size: 3rem"></i>
+              <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem"></i>
               <p class="mt-3 text-muted">Aucune donnée disponible</p>
             </td>
           </tr>
@@ -136,14 +136,14 @@
   <app-offcanvas [(visible)]="helpDrawerVisible" position="right" width="600px">
     <div appOffcanvasHeader>
       <div class="d-flex align-items-center gap-2">
-        <i class="pi pi-question-circle text-primary" style="font-size: 1.5rem"></i>
+        <i class="fa-solid fa-circle-question text-primary" style="font-size: 1.5rem"></i>
         <span class="fw-bold fs-5">Guide d'utilisation - Rotation du Stock</span>
       </div>
     </div>
     <div class="p-3">
       <!-- Introduction -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-2"><i class="pi pi-info-circle me-2"></i>Qu'est-ce que la rotation du stock ?</h6>
+        <h6 class="text-primary fw-bold mb-2"><i class="fa-solid fa-circle-info me-2"></i>Qu'est-ce que la rotation du stock ?</h6>
         <p class="text-sm text-muted">
           La rotation du stock mesure la vitesse à laquelle un produit se vend et se renouvelle dans votre pharmacie. Une bonne gestion de
           la rotation permet d'<strong>optimiser la trésorerie</strong>, de <strong>réduire les stocks dormants</strong> et d'<strong
@@ -156,7 +156,7 @@
 
       <!-- Classification ABC -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-chart-pie me-2"></i>Classification ABC de rotation</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Classification ABC de rotation</h6>
 
         <div class="mb-3 p-3 rounded" style="background-color: #e8f5e9; border-left: 4px solid #4caf50">
           <div class="d-flex align-items-center gap-2 mb-2">
@@ -207,7 +207,7 @@
 
       <!-- Formules et métriques -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-calculator me-2"></i>Formules et métriques clés</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-calculator me-2"></i>Formules et métriques clés</h6>
 
         <div class="mb-3">
           <p class="fw-semibold mb-1">Taux de rotation annuel</p>
@@ -263,10 +263,10 @@
 
       <!-- Exploitation -->
       <div class="mb-4">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-lightbulb me-2"></i>Comment exploiter cette analyse</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-lightbulb me-2"></i>Comment exploiter cette analyse</h6>
 
         <div class="alert alert-info">
-          <strong><i class="pi pi-info-circle me-2"></i>Indicateurs d'alerte :</strong>
+          <strong><i class="fa-solid fa-circle-info me-2"></i>Indicateurs d'alerte :</strong>
           <ul class="mb-0 mt-2 ps-3 text-sm">
             <li><strong>Produit classe A avec > 60 jours en stock :</strong> Baisse de la demande ? Ajuster les commandes</li>
             <li><strong>Produit classe C avec rotation < 1x/an :</strong> Envisager le déréférencement</li>
@@ -278,7 +278,7 @@
 
       <!-- Exemples pratiques -->
       <div class="mb-3">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-book me-2"></i>Exemples pratiques</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-book me-2"></i>Exemples pratiques</h6>
 
         <div class="card mb-2" style="border-left: 3px solid #4caf50">
           <div class="card-body p-2">
@@ -313,7 +313,7 @@
 
       <!-- Best practices -->
       <div class="mb-3">
-        <h6 class="text-primary fw-bold mb-3"><i class="pi pi-check-circle me-2"></i>Bonnes pratiques</h6>
+        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-circle-check me-2"></i>Bonnes pratiques</h6>
 
         <ul class="text-sm text-muted ps-3">
           <li>Analyser ce rapport mensuellement pour détecter les tendances</li>

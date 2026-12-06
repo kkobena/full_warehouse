@@ -131,10 +131,10 @@ export class OngletAnalyserComponent {
   });
 
   protected readonly affichages: { label: string; value: AffichageAnalyse; icon: string }[] = [
-    { label: 'Barres', value: 'BARRES', icon: 'pi pi-chart-bar' },
-    { label: 'Courbe', value: 'COURBE', icon: 'pi pi-chart-line' },
-    { label: 'Tableau', value: 'TABLEAU', icon: 'pi pi-table' },
-    { label: 'Croisé', value: 'CROISE', icon: 'pi pi-th-large' },
+    { label: 'Barres', value: 'BARRES', icon: 'fa-solid fa-chart-bar' },
+    { label: 'Courbe', value: 'COURBE', icon: 'fa-solid fa-chart-line' },
+    { label: 'Tableau', value: 'TABLEAU', icon: 'fa-solid fa-table' },
+    { label: 'Croisé', value: 'CROISE', icon: 'fa-solid fa-table-cells-large' },
   ];
 
   protected readonly tops = [

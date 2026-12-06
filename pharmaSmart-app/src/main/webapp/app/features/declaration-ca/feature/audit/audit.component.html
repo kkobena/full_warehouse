@@ -1,16 +1,16 @@
-<app-toolbar [code]="navCode()" icon="pi pi-shield" title="Contrôle de cohérence">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-shield" title="Contrôle de cohérence">
   <ng-container ngProjectAs="[toolbarFilters]">
     <pharma-date-picker (ngModelChange)="dateDebut.set($event)" [ngModel]="dateDebut()" id="audit-du" label="Du" labelPosition="inline" />
     <pharma-date-picker (ngModelChange)="dateFin.set($event)" [ngModel]="dateFin()" id="audit-au" label="Au" labelPosition="inline" />
   </ng-container>
 
   <ng-container ngProjectAs="[toolbarActions]">
-    <app-button (clicked)="controler()" [disabled]="chargement()" icon="pi pi-shield" label="Contrôler" severity="primary" />
+    <app-button (clicked)="controler()" [disabled]="chargement()" icon="fa-solid fa-shield" label="Contrôler" severity="primary" />
   </ng-container>
 </app-toolbar>
 
 <div class="alert alert-info py-2 small d-flex align-items-start gap-2">
-  <i class="pi pi-info-circle mt-1"></i>
+  <i class="fa-solid fa-circle-info mt-1"></i>
   <span>
     Vérifie que le chiffre d'affaires déclaré reste cohérent entre les lignes de vente, les ventes et les règlements. Ces trois valeurs sont
     écrites séparément : rien dans la base ne les empêche de diverger.
@@ -22,7 +22,7 @@
 </app-hint>
 @if (toutEstSain()) {
   <div class="alert alert-success py-2 small d-flex align-items-center gap-2">
-    <i class="pi pi-check-circle"></i>
+    <i class="fa-solid fa-circle-check"></i>
     <span>
       Tous les invariants sont tenus{{ dateDebut() && dateFin() ? ' sur la période' : " sur l'ensemble de l'historique" }}. Les états
       peuvent être déclarés en confiance.

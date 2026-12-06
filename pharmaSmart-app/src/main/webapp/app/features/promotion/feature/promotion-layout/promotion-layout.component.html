@@ -4,7 +4,7 @@
   [collapsible]="true"
   [nav]="nav"
   contentColumnClass="col-lg-9 col-xl-10 col-md-8 col-sm-7 pharma-smart-content p-1"
-  icon="pi pi-tags"
+  icon="fa-solid fa-tags"
   menuColumnClass="col-lg-3 col-xl-2 col-md-4 col-sm-5"
   title="Promotions"
 >
@@ -19,7 +19,7 @@
     @if (showListe()) {
       <ng-container ngbNavItem="liste">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="promotions.liste" fallbackIcon="pi pi-tags" fallbackLabel="Promotions" />
+          <app-nav-section-link code="promotions.liste" fallbackIcon="fa-solid fa-tags" fallbackLabel="Promotions" />
         </a>
         <ng-template ngbNavContent>
           <app-promotion-home />
@@ -30,7 +30,7 @@
     @if (showJournal()) {
       <ng-container ngbNavItem="journal">
         <a class="pharma-nav-vertical-link" ngbNavLink>
-          <app-nav-section-link code="promotions.journal" fallbackIcon="pi pi-list" fallbackLabel="Journal" />
+          <app-nav-section-link code="promotions.journal" fallbackIcon="fa-solid fa-list" fallbackLabel="Journal" />
         </a>
         <ng-template ngbNavContent>
           @defer (on immediate) {

@@ -17,7 +17,7 @@
     <!-- Indicateur sélection partielle -->
     @if (partialPayment() && factureDossierSelectionnes().length > 0) {
       <div class="selection-summary">
-        <i class="pi pi-check-square"></i>
+        <i class="fa-solid fa-square-check"></i>
         <span>{{ factureDossierSelectionnes().length }} dossier(s) sélectionné(s)</span>
         <span class="selection-amount">→ {{ montantAPayer() | number }} <span appDevise></span></span>
       </div>
@@ -47,7 +47,7 @@
             <span class="table-caption-title">
               {{ mode() === 'GROUPE' ? 'Factures groupées' : 'Dossiers' }}
             </span>
-            <app-icon-field [overlay]="true" icon="pi pi-search">
+            <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
               <input
                 pSize="small"
                 (input)="factureDossierTable.filterGlobal($event.target['value'])"
@@ -131,7 +131,7 @@
                   } @else {
                     <span class="editable-cell-output justify-content-end">
                       <span class="pharma-price">{{ item.montantVerse | number }}</span>
-                      <i class="pi pi-pencil edit-hint-icon" aria-hidden="true"></i>
+                      <i class="fa-solid fa-pencil edit-hint-icon" aria-hidden="true"></i>
                     </span>
                   }
                 </td>
@@ -180,7 +180,7 @@
     </div>
   } @else {
     <div class="no-facture-placeholder">
-      <i class="pi pi-file-edit"></i>
+      <i class="fa-solid fa-file-pen"></i>
       <span>Aucune facture chargée</span>
     </div>
   }

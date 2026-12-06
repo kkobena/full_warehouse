@@ -11,7 +11,7 @@
   <ng-template #caption>
     <div class="row">
       <div class="col-md-8">
-        <app-icon-field icon="pi pi-search" [overlay]="true">
+        <app-icon-field icon="fa-solid fa-magnifying-glass" [overlay]="true">
           <input
             #searchInput
             type="text"
@@ -27,7 +27,7 @@
         </app-icon-field>
       </div>
       <div class="col-md-4">
-        <app-button (clicked)="addNewCustomer()" icon="pi pi-user" label="Nouveau client" severity="help" size="small"></app-button>
+        <app-button (clicked)="addNewCustomer()" icon="fa-solid fa-user" label="Nouveau client" severity="help" size="small"></app-button>
       </div>
     </div>
   </ng-template>
@@ -56,7 +56,7 @@
         <app-button
           (clicked)="selectCustomer(customer); $event.stopPropagation()"
           [rounded]="true"
-          icon="pi pi-check-circle"
+          icon="fa-solid fa-circle-check"
           ngbTooltip="Sélectionner ce client"
           ariaLabel="Sélectionner ce client"
           severity="success"

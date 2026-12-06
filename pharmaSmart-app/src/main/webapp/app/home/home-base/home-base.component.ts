@@ -106,15 +106,15 @@ export class HomeBaseComponent implements OnInit {
   protected readonly bandeauAlertes = widgetAccueil('bandeau-alertes');
 
   protected readonly periodeOptions: PeriodOption[] = [
-    { label: 'Auj.', value: 'TODAY', icon: 'pi pi-sun' },
-    { label: 'Hier', value: 'YESTERDAY', icon: 'pi pi-history' },
-    { label: 'Semaine', value: 'THIS_WEEK', icon: 'pi pi-calendar' },
-    { label: 'Mois', value: 'THIS_MONTH', icon: 'pi pi-calendar-plus' },
-    { label: 'Année', value: 'THIS_YEAR', icon: 'pi pi-chart-line' },
+    { label: 'Auj.', value: 'TODAY', icon: 'fa-solid fa-sun' },
+    { label: 'Hier', value: 'YESTERDAY', icon: 'fa-solid fa-clock-rotate-left' },
+    { label: 'Semaine', value: 'THIS_WEEK', icon: 'fa-solid fa-calendar' },
+    { label: 'Mois', value: 'THIS_MONTH', icon: 'fa-solid fa-calendar-plus' },
+    { label: 'Année', value: 'THIS_YEAR', icon: 'fa-solid fa-chart-line' },
   ];
   protected readonly graphOptions = [
-    { label: 'Vue Tabulaire', value: false, icon: 'pi pi-table' },
-    { label: 'Vue Graphique', value: true, icon: 'pi pi-chart-bar' },
+    { label: 'Vue Tabulaire', value: false, icon: 'fa-solid fa-table' },
+    { label: 'Vue Graphique', value: true, icon: 'fa-solid fa-chart-bar' },
   ];
   protected activePeriode = signal<PeriodPreset>('TODAY');
   protected readonly isLoading = computed(() => this.chargementPeriode() || this.chargementSyntheses());
@@ -122,8 +122,8 @@ export class HomeBaseComponent implements OnInit {
   /** Sources qui n'ont pas répondu au dernier chargement : leurs chiffres sont ceux d'avant. */
   protected readonly sourcesEnEchec = computed(() => [...this.echecsPeriode(), ...this.echecsSyntheses()]);
   protected readonly triTopOptions = [
-    { label: 'Valeur', value: 'montant', icon: 'pi pi-dollar' },
-    { label: 'Quantité', value: 'quantite', icon: 'pi pi-sort-amount-down' },
+    { label: 'Valeur', value: 'montant', icon: 'fa-solid fa-dollar-sign' },
+    { label: 'Quantité', value: 'quantite', icon: 'fa-solid fa-arrow-down-wide-short' },
   ];
   /** Meilleures ventes : une seule carte, triée en valeur ou en quantité. */
   protected readonly triTopVentes = signal<TriTopVentes>('montant');

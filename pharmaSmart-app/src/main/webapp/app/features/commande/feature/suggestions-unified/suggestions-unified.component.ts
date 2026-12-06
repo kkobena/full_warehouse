@@ -56,7 +56,7 @@ export class SuggestionsUnifiedComponent implements OnInit {
     {
       id: 'REAPPRO',
       label: "Propositions d'achat",
-      icon: 'pi pi-inbox',
+      icon: 'fa-solid fa-inbox',
       tooltip: "Propositions d'achat générées automatiquement selon la VMM — en attente de validation",
       badge: this.countReappro() > 0 ? this.countReappro() : null,
       badgeSeverity: 'primary',
@@ -64,7 +64,7 @@ export class SuggestionsUnifiedComponent implements OnInit {
     {
       id: 'COMMANDES_A_PASSER',
       label: 'Commandes fournisseurs',
-      icon: 'pi pi-cart-plus',
+      icon: 'fa-solid fa-cart-plus',
       tooltip: 'Bons de commande en cours de préparation, prêts à être transmis aux fournisseurs',
       badge: this.countCommandesAPasser(),
       badgeSeverity: 'success',
@@ -72,7 +72,7 @@ export class SuggestionsUnifiedComponent implements OnInit {
     {
       id: 'PRODUITS_DUS',
       label: 'Dus aux clients',
-      icon: 'pi pi-user-plus',
+      icon: 'fa-solid fa-user-plus',
       tooltip: 'Produits promis à des clients, non couverts par une commande partie chez le grossiste',
       badge: this.countProduitsDus() > 0 ? this.countProduitsDus() : null,
       badgeSeverity: 'danger',
@@ -80,7 +80,7 @@ export class SuggestionsUnifiedComponent implements OnInit {
     {
       id: 'BONS_DE_LIVRAISON',
       label: 'Réceptions',
-      icon: 'pi pi-truck',
+      icon: 'fa-solid fa-truck',
       tooltip: 'Bons de livraison reçus des fournisseurs, en attente de réception en stock',
       badge: this.countBonsLivraison() > 0 ? this.countBonsLivraison() : null,
       badgeSeverity: 'warn',
@@ -88,7 +88,7 @@ export class SuggestionsUnifiedComponent implements OnInit {
     {
       id: 'ANALYSE',
       label: 'Tableau de bord stock',
-      icon: 'pi pi-chart-bar',
+      icon: 'fa-solid fa-chart-bar',
       tooltip: 'Tableau de bord : niveaux de stock par classe A/B/C/D et seuils de rupture',
     },
   ]);

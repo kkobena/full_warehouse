@@ -11,7 +11,7 @@
       <app-card [variant]="'form'">
         <ng-container ngProjectAs="[cardHeader]">
           <div class="section-header section-header-required">
-            <i class="pi pi-exclamation-circle"></i>
+            <i class="fa-solid fa-circle-exclamation"></i>
             <span>Identification</span>
           </div>
         </ng-container>
@@ -49,7 +49,7 @@
 
           <div class="form-field form-field-full mt-2">
             <small class="text-muted fw-semibold" style="text-transform: uppercase; letter-spacing: 0.04em">
-              <i class="pi pi-phone me-1"></i>Coordonnées
+              <i class="fa-solid fa-phone me-1"></i>Coordonnées
             </small>
             <hr class="mt-1 mb-2" style="opacity: 0.25" />
           </div>
@@ -72,7 +72,7 @@
           @if (!isAgenceMode()) {
             <div class="form-field form-field-full mt-2">
               <small class="text-muted fw-semibold" style="text-transform: uppercase; letter-spacing: 0.04em">
-                <i class="pi pi-truck me-1"></i>Logistique
+                <i class="fa-solid fa-truck me-1"></i>Logistique
               </small>
               <hr class="mt-1 mb-2" style="opacity: 0.25" />
             </div>
@@ -210,7 +210,7 @@
         <div class="form-grid-compact mt-3">
           <div class="form-field form-field-full">
             <small class="text-muted fw-semibold" style="text-transform: uppercase; letter-spacing: 0.04em">
-              <i class="pi pi-link me-1"></i>Connexion (PharmaML)
+              <i class="fa-solid fa-link me-1"></i>Connexion (PharmaML)
             </small>
             <hr class="mt-1 mb-2" style="opacity: 0.25" />
           </div>
@@ -288,7 +288,7 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" icon="pi pi-times" label="Annuler" severity="secondary" type="button" />
-    <app-button [disabled]="editForm.invalid || isSaving()" icon="pi pi-check" label="Enregistrer" severity="primary" type="submit" />
+    <app-button (clicked)="cancel()" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" type="button" />
+    <app-button [disabled]="editForm.invalid || isSaving()" icon="fa-solid fa-check" label="Enregistrer" severity="primary" type="submit" />
   </div>
 </form>

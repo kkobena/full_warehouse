@@ -25,13 +25,13 @@
   }
 
   <div class="section-grille">
-    <app-card [header]="'Taux de marge — ' + horizon()" icon="pi pi-chart-line">
+    <app-card [header]="'Taux de marge — ' + horizon()" icon="fa-solid fa-chart-line">
       @if (tauxDansLeTemps(); as serie) {
         <app-courbe-indicateur [requete]="requete()" [serie]="serie" />
       }
     </app-card>
 
-    <app-card [header]="'Faibles marges (sous ' + (marge.value()?.seuilFaibleMarge ?? '') + ' %)'" icon="pi pi-exclamation-circle">
+    <app-card [header]="'Faibles marges (sous ' + (marge.value()?.seuilFaibleMarge ?? '') + ' %)'" icon="fa-solid fa-circle-exclamation">
       <app-data-table
         [scrollable]="true"
         [loading]="marge.isLoading()"
@@ -58,7 +58,7 @@
     </app-card>
   </div>
 
-  <app-card header="Marge par élément" icon="pi pi-table">
+  <app-card header="Marge par élément" icon="fa-solid fa-table">
     <app-select
       (selectionChange)="choisirAxe($event)"
       [clearable]="false"
@@ -118,7 +118,7 @@
     </app-data-table>
   </app-card>
 
-  <app-card header="Ventes à marge négative" icon="pi pi-arrow-down">
+  <app-card header="Ventes à marge négative" icon="fa-solid fa-arrow-down">
     <app-data-table
       [scrollable]="true"
       [loading]="marge.isLoading()"

@@ -10,7 +10,7 @@
         <!-- Product Info -->
         <div class="form-field form-field-full">
           <div class="info-box">
-            <i class="pi pi-box me-2"></i>
+            <i class="fa-solid fa-box me-2"></i>
             <span class="info-label fw-bold">{{ produit?.libelle }}</span>
             @if (produit?.codeCip) {
               <span class="text-muted ms-2">({{ produit.codeCip }})</span>
@@ -63,7 +63,7 @@
         @if (isCreatingNewReserve()) {
           <div class="form-field form-field-full">
             <div class="info-message">
-              <i class="pi pi-info-circle"></i>
+              <i class="fa-solid fa-circle-info"></i>
               <span>Un nouvel emplacement de type "Réserve" sera créé pour ce produit.</span>
             </div>
           </div>
@@ -124,7 +124,7 @@
           }
           @if (maxTransferableQty() === 0) {
             <small class="form-text text-warning">
-              <i class="pi pi-exclamation-triangle"></i>
+              <i class="fa-solid fa-triangle-exclamation"></i>
               Aucune quantité disponible pour le transfert (stock au seuil minimum).
             </small>
           }
@@ -134,11 +134,19 @@
   </div>
 
   <div class="modal-footer">
-    <app-button (clicked)="cancel()" class="mr-1" icon="pi pi-times" label="Annuler" [raised]="true" severity="secondary" type="button" />
+    <app-button
+      (clicked)="cancel()"
+      class="mr-1"
+      icon="fa-solid fa-xmark"
+      label="Annuler"
+      [raised]="true"
+      severity="secondary"
+      type="button"
+    />
     <app-button
       [loading]="isSaving()"
       [disabled]="!isFormValid()"
-      icon="pi pi-check"
+      icon="fa-solid fa-check"
       label="Transférer"
       [raised]="true"
       severity="primary"

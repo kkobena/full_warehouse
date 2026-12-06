@@ -1,5 +1,5 @@
 <!-- Toolbar header — même pattern que commande-dashboard -->
-<app-toolbar icon="pi pi-chart-bar" title="Dashboard Réapprovisionnement SEMOIS">
+<app-toolbar icon="fa-solid fa-chart-bar" title="Dashboard Réapprovisionnement SEMOIS">
   <ng-container ngProjectAs="[toolbarFilters]">
     @if (lastRefresh()) {
       <small class="text-muted">Mis à jour : {{ lastRefresh() | date: 'HH:mm:ss' }}</small>
@@ -10,7 +10,7 @@
       <app-button
         [outlined]="true"
         label="Suggestions"
-        icon="pi pi-list"
+        icon="fa-solid fa-list"
         severity="secondary"
         size="small"
         (clicked)="navigateToSuggestions()"
@@ -18,7 +18,7 @@
       <app-button
         [text]="true"
         label="Actualiser"
-        icon="pi pi-refresh"
+        icon="fa-solid fa-arrows-rotate"
         severity="info"
         size="small"
         [loading]="isLoading()"
@@ -52,7 +52,7 @@
       (click)="navigateToSuggestions()"
       [accent]="'danger'"
       [value]="d.nbRupture"
-      icon="pi pi-exclamation-triangle"
+      icon="fa-solid fa-triangle-exclamation"
       iconClass="text-danger"
       label="En rupture"
       info="Produits dont le stock est passé sous la marge de sécurité. Cette marge couvre le délai de livraison du fournisseur, pondéré par le coefficient de la classe de criticité et par le facteur saisonnier du produit."
@@ -66,7 +66,7 @@
       (click)="navigateToSuggestions()"
       [accent]="'warning'"
       [value]="d.nbSousSeuil"
-      icon="pi pi-shopping-bag"
+      icon="fa-solid fa-bag-shopping"
       iconClass="text-warning"
       label="Sous seuil"
       info="Stock au-dessus de la marge de sécurité mais sous le stock objectif. L'objectif vaut une vente mensuelle moyenne, plus la marge de sécurité, plus de quoi tenir entre deux commandes."
@@ -78,7 +78,7 @@
     <app-kpi-item
       [accent]="'success'"
       [value]="d.nbOk"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Stock OK"
       info="Stock situé entre l'objectif et une fois et demie l'objectif : rien à commander, rien à écouler."
@@ -90,7 +90,7 @@
     <app-kpi-item
       [accent]="'info'"
       [value]="d.nbSurstock"
-      icon="pi pi-box"
+      icon="fa-solid fa-box"
       iconClass="text-info"
       label="Surstock"
       info="Stock au-delà d'une fois et demie l'objectif : trésorerie immobilisée et risque de péremption."
@@ -102,7 +102,7 @@
     <app-kpi-item
       [accent]="'secondary'"
       [value]="d.nbSansConfig"
-      icon="pi pi-cog"
+      icon="fa-solid fa-gear"
       iconClass="text-secondary"
       label="Non configurés"
       info="Produits sans vente moyenne mensuelle exploitable — aucun historique, ou configuration absente. Faute de repère, ils ne sont classés dans aucune des quatre tuiles précédentes."
@@ -114,7 +114,7 @@
     <app-kpi-item
       [accent]="'danger'"
       [value]="d.totalUnitesManquantes | number"
-      icon="pi pi-minus-circle"
+      icon="fa-solid fa-circle-minus"
       iconClass="text-danger"
       label="Unités manquantes"
       info="Total des quantités à commander pour ramener les produits en rupture à leur stock objectif."
@@ -130,7 +130,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-percentage text-primary"></i>
+            <i class="fa-solid fa-percent text-primary"></i>
             Taux de performance stock
           </h5>
           <span class="text-muted small">{{ d.totalProduits }} produits SEMOIS actifs</span>
@@ -162,7 +162,7 @@
       <div class="card h-100 data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-sitemap text-primary"></i>
+            <i class="fa-solid fa-sitemap text-primary"></i>
             Par classe de criticité
           </h5>
         </div>
@@ -202,12 +202,12 @@
       <div class="card data-card">
         <div class="card-header">
           <h5 class="card-title">
-            <i class="pi pi-exclamation-triangle text-danger"></i>
+            <i class="fa-solid fa-triangle-exclamation text-danger"></i>
             Top 10 produits les plus urgents
           </h5>
           <app-button
             label="Voir toutes les suggestions"
-            icon="pi pi-arrow-right"
+            icon="fa-solid fa-arrow-right"
             severity="secondary"
             size="small"
             (clicked)="navigateToSuggestions()"
@@ -238,7 +238,7 @@
                     container="body"
                     (click)="$event.stopPropagation()"
                   >
-                    <i class="pi pi-info-circle" aria-hidden="true"></i>
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                   </button>
                 </th>
               </tr>
@@ -273,7 +273,7 @@
             <ng-template #emptymessage>
               <tr>
                 <td colspan="10" class="text-center p-4 text-success">
-                  <i class="pi pi-check-circle" style="font-size: 2rem"></i>
+                  <i class="fa-solid fa-circle-check" style="font-size: 2rem"></i>
                   <p class="mt-2 mb-0">Aucun produit urgent — stock en bonne santé !</p>
                 </td>
               </tr>

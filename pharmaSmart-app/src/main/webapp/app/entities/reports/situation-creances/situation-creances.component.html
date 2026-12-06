@@ -1,7 +1,7 @@
 <!-- Toolbar -->
-<app-toolbar icon="pi pi-table" title="Situation des Créances Tiers-Payants">
+<app-toolbar icon="fa-solid fa-table" title="Situation des Créances Tiers-Payants">
   <ng-container ngProjectAs="[toolbarFilters]">
-    <span class="text-muted small"><i class="pi pi-info-circle me-1"></i>Encours non réglés par groupe TP</span></ng-container
+    <span class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i>Encours non réglés par groupe TP</span></ng-container
   >
   <ng-container ngProjectAs="[toolbarActions]">
     <app-export-button (exporter)="exportPdf()" [formats]="['PDF']" [loading]="exportLoading()" size="small"
@@ -11,7 +11,7 @@
 <!-- Loading -->
 @if (isLoading()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+    <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
   </div>
 }
 
@@ -20,7 +20,7 @@
   <app-kpi-strip stripClass="mt-2 mb-3">
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-credit-card"
+      icon="fa-solid fa-credit-card"
       iconClass="text-danger"
       label="Total créances"
       info="Reste dû des factures tiers payant non soldées, toutes périodes : TTC facturé moins ce qui a été réglé. Ce total vaut la somme des tranches d'ancienneté."
@@ -32,7 +32,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-exclamation-triangle"
+      icon="fa-solid fa-triangle-exclamation"
       iconClass="text-warning"
       label="31 – 90 jours"
       info="Reste dû des factures émises il y a 31 à 90 jours, l'ancienneté se comptant depuis la date de facture."
@@ -43,7 +43,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-times-circle"
+      icon="fa-solid fa-circle-xmark"
       iconClass="text-danger"
       label="&gt; 90 jours"
       info="Reste dû des factures de plus de 90 jours. Le pourcentage le rapporte à l'encours total affiché à gauche : c'est la part la plus difficile à recouvrer."
@@ -100,7 +100,7 @@
         <tr>
           <td colspan="7" class="pharma-empty-message">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox" style="font-size: 2rem"></i>
+              <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
               <p class="mt-2 mb-0">Aucune créance en cours</p>
             </div>
           </td>

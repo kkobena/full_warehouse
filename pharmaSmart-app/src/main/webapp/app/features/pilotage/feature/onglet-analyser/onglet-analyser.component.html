@@ -23,7 +23,7 @@
         [openDelay]="300"
         [outlined]="true"
         container="body"
-        icon="pi pi-bookmark"
+        icon="fa-solid fa-bookmark"
         label="Enregistrer la vue"
         placement="bottom"
         size="small"
@@ -34,7 +34,7 @@
           [openDelay]="300"
           [outlined]="true"
           container="body"
-          icon="pi pi-trash"
+          icon="fa-solid fa-trash"
           label="Supprimer la vue"
           ngbTooltip="Supprime « {{ vue.libelle }} » de vos vues ; l'analyse affichée reste à l'écran."
           placement="bottom"
@@ -47,7 +47,7 @@
         [label]="aideVisible() ? 'Masquer l\'aide' : 'Comment ça marche ?'"
         [text]="true"
         class="analyser-bouton-aide"
-        icon="pi pi-question-circle"
+        icon="fa-solid fa-circle-question"
         size="small"
       />
     </div>
@@ -63,12 +63,13 @@
             découpage, lu dans l'affichage <em>Croisé</em>.
           </li>
           <li>
-            <strong>Descendez.</strong> Avec <i aria-hidden="true" class="pi pi-arrow-down-right"></i> sur une ligne du tableau (famille,
-            puis produit, puis ses ventes <i aria-hidden="true" class="pi pi-list"></i>) ; le fil au-dessus du graphique permet de remonter.
+            <strong>Descendez.</strong> Avec <i aria-hidden="true" class="fa-solid fa-arrow-trend-down"></i> sur une ligne du tableau
+            (famille, puis produit, puis ses ventes <i aria-hidden="true" class="fa-solid fa-list"></i>) ; le fil au-dessus du graphique
+            permet de remonter.
           </li>
           <li>
-            <strong>Comprenez un écart.</strong> Avec <i aria-hidden="true" class="pi pi-question-circle"></i> : le panneau montre ce qui
-            porte la hausse ou la baisse de l'élément, et propose de le ventiler par l'axe le plus explicatif.
+            <strong>Comprenez un écart.</strong> Avec <i aria-hidden="true" class="fa-solid fa-circle-question"></i> : le panneau montre ce
+            qui porte la hausse ou la baisse de l'élément, et propose de le ventiler par l'axe le plus explicatif.
           </li>
           <li>
             <strong>Gardez le réglage.</strong> Avec « Enregistrer la vue » ; la période et la comparaison restent celles de la barre du
@@ -174,12 +175,12 @@
 
     @switch (reglage().affichage) {
       @case ('BARRES') {
-        <app-card [header]="analyse.indicateurs[0].libelle + ' par ' + analyse.axe.libelle.toLowerCase()" icon="pi pi-chart-bar">
+        <app-card [header]="analyse.indicateurs[0].libelle + ' par ' + analyse.axe.libelle.toLowerCase()" icon="fa-solid fa-chart-bar">
           <app-graphique-analyse [analyse]="analyse" affichage="BARRES" />
         </app-card>
       }
       @case ('COURBE') {
-        <app-card [header]="analyse.indicateurs[0].libelle + ' — ' + horizonCourbe()" icon="pi pi-chart-line">
+        <app-card [header]="analyse.indicateurs[0].libelle + ' — ' + horizonCourbe()" icon="fa-solid fa-chart-line">
           @if (courbe.value(); as evolution) {
             <app-graphique-analyse [analyse]="evolution" affichage="COURBE" />
           } @else if (courbe.isLoading()) {
@@ -190,7 +191,7 @@
         </app-card>
       }
       @case ('CROISE') {
-        <app-card [header]="analyse.indicateurs[0].libelle + ' : tableau croisé'" icon="pi pi-th-large">
+        <app-card [header]="analyse.indicateurs[0].libelle + ' : tableau croisé'" icon="fa-solid fa-table-cells-large">
           @if (analyse.croise) {
             <app-croise-analyse
               [avecReference]="!!analyse.comparaison.reference"
@@ -205,7 +206,7 @@
       }
     }
 
-    <app-card [header]="'Détail par ' + analyse.axe.libelle.toLowerCase()" icon="pi pi-table">
+    <app-card [header]="'Détail par ' + analyse.axe.libelle.toLowerCase()" icon="fa-solid fa-table">
       @if (peutExporter()) {
         <app-export-button
           (exporter)="exporter(analyse)"

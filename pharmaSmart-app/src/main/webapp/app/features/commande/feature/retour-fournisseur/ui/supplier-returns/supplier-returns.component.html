@@ -7,7 +7,7 @@
         [rounded]="true"
         [text]="true"
         class="back-button"
-        icon="pi pi-arrow-left"
+        icon="fa-solid fa-arrow-left"
         ngbTooltip="Retour à la liste"
       >
       </app-button>
@@ -24,7 +24,7 @@
         (clicked)="toggleLotSelectionMode()"
         [outlined]="true"
         class="mode-toggle-btn"
-        [icon]="lotSelectionMode() === 'dialog' ? 'pi pi-window-maximize' : 'pi pi-list'"
+        [icon]="lotSelectionMode() === 'dialog' ? 'fa-solid fa-window-maximize' : 'fa-solid fa-list'"
         [label]="lotSelectionMode() === 'dialog' ? 'Mode: Dialog' : 'Mode: Inline'"
         severity="secondary"
         size="small"
@@ -40,7 +40,7 @@
         [loading]="isSaving()"
         [outlined]="false"
         class="save-btn"
-        icon="pi pi-save"
+        icon="fa-solid fa-floppy-disk"
         label="Enregistrer"
         severity="primary"
         size="small"
@@ -52,7 +52,7 @@
         (clicked)="reset()"
         [outlined]="true"
         class="cancel-btn"
-        icon="pi pi-times"
+        icon="fa-solid fa-xmark"
         label="Annuler"
         severity="secondary"
         size="small"
@@ -64,7 +64,7 @@
   <!-- BANDEAU AVERTISSEMENT DÉLAI RETOUR -->
   @if (delayWarning()) {
     <div class="sr-delay-warning">
-      <i class="pi pi-exclamation-triangle"></i>
+      <i class="fa-solid fa-triangle-exclamation"></i>
       <span>
         Attention : la commande sélectionnée date de plus de <strong>{{ delaiRetourSeuil() }} jours</strong>. Vérifiez les conditions
         générales de vente du fournisseur avant de valider ce retour.
@@ -75,7 +75,7 @@
   <!-- ORDER LINE SELECTION SECTION -->
   <div class="order-search-section">
     <div class="search-section-header">
-      <i class="pi pi-search"></i>
+      <i class="fa-solid fa-magnifying-glass"></i>
       <span>Sélection de la commande</span>
     </div>
 
@@ -130,7 +130,7 @@
               </div>
               <div class="mt-1">
                 <span class="badge bg-primary">
-                  <i class="pi pi-box me-1"></i>
+                  <i class="fa-solid fa-box me-1"></i>
                   Reçu: <strong>{{ orderLine.quantityReceived | number }}</strong>
                 </span>
               </div>
@@ -178,20 +178,20 @@
     @if (selectedCommande()) {
       <div class="order-meta">
         <div class="meta-item">
-          <i class="pi pi-file"></i>
+          <i class="fa-solid fa-file"></i>
           <span
             >Réf: <strong>{{ selectedCommande()?.receiptReference }}</strong></span
           >
         </div>
 
         <div class="meta-item">
-          <i class="pi pi-calendar"></i>
+          <i class="fa-solid fa-calendar"></i>
           <span
             >Date: <strong>{{ selectedCommande()?.orderDate | date: 'dd/MM/yyyy' }}</strong></span
           >
         </div>
         <div class="meta-item">
-          <i class="pi pi-box"></i>
+          <i class="fa-solid fa-box"></i>
           <span
             >Fournisseur: <strong>{{ selectedCommande()?.fournisseurLibelle }}</strong></span
           >
@@ -199,27 +199,27 @@
 
         @if (selectedOrderLine()) {
           <div class="meta-item">
-            <i class="pi pi-box"></i>
+            <i class="fa-solid fa-box"></i>
             <span
               >CIP: <strong>{{ selectedOrderLine()?.produitCip }}</strong></span
             >
           </div>
 
           <div class="meta-item" style="background-color: #e3f2fd; padding: 0.5rem; border-radius: 4px">
-            <i class="pi pi-inbox text-primary"></i>
+            <i class="fa-solid fa-inbox text-primary"></i>
             <span class="text-primary"
               >Qté Reçue: <strong style="font-size: 1.1rem">{{ selectedOrderLine()?.quantityReceived | number }}</strong></span
             >
           </div>
 
           <!--   <div class="meta-item quantity-display">
-            <i class="pi pi-hashtag"></i>
+            <i class="fa-solid fa-hashtag"></i>
             <span>Disponible: <strong>{{ getSelectedOrderLineMaxQuantity() | number }}</strong></span>
           </div>-->
 
           @if (selectedOrderLine()?.lots && selectedOrderLine()!.lots!.length > 0) {
             <div class="meta-item">
-              <i class="pi pi-tag text-primary"></i>
+              <i class="fa-solid fa-tag text-primary"></i>
               <span class="text-primary">
                 <strong>{{ selectedOrderLine()!.lots!.length }} lot(s) disponible(s)</strong>
               </span>
@@ -257,7 +257,7 @@
                 <th>Produit</th>
                 <th>N° Lot</th>
                 <th class="text-end">
-                  <i class="pi pi-inbox me-1"></i>
+                  <i class="fa-solid fa-inbox me-1"></i>
                   <span class="text-primaryD">Qté Reçue</span>
                 </th>
                 <th class="text-end pharma-qty-value">Qté à Retourner</th>
@@ -276,7 +276,7 @@
                 <td>
                   @if (item.lotNumero) {
                     <span class="pharma-code">
-                      <i class="pi pi-tag me-1 text-primary"></i>
+                      <i class="fa-solid fa-tag me-1 text-primary"></i>
                       {{ item.lotNumero }}
                     </span>
                   } @else {
@@ -306,7 +306,7 @@
 
                 <td class="text-center">
                   <app-button
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     severity="danger"
                     [text]="true"
                     [rounded]="true"

@@ -19,7 +19,7 @@ type Mode = 'liste' | 'edition' | 'fusion';
   imports: [FormsModule, ButtonComponent, DataTableComponent, FormFieldComponent, InputComponent, SelectSearchComponent],
   template: `
     <div class="modal-header">
-      <h5 class="modal-title"><i class="pi pi-users me-2"></i>Prescripteurs</h5>
+      <h5 class="modal-title"><i class="fa-solid fa-users me-2"></i>Prescripteurs</h5>
       <button type="button" class="btn-close" aria-label="Fermer" (click)="fermer()"></button>
     </div>
     <div class="modal-body">
@@ -44,7 +44,7 @@ type Mode = 'liste' | 'edition' | 'fusion';
               <td class="text-end text-nowrap">
                 <app-button
                   (clicked)="editer(p)"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   severity="primary"
                   size="small"
                   [text]="true"
@@ -53,7 +53,7 @@ type Mode = 'liste' | 'edition' | 'fusion';
                 />
                 <app-button
                   (clicked)="preparerFusion(p)"
-                  icon="pi pi-clone"
+                  icon="fa-solid fa-clone"
                   severity="info"
                   size="small"
                   [text]="true"
@@ -62,7 +62,7 @@ type Mode = 'liste' | 'edition' | 'fusion';
                 />
                 <app-button
                   (clicked)="desactiver(p)"
-                  icon="pi pi-eye-slash"
+                  icon="fa-solid fa-eye-slash"
                   severity="secondary"
                   size="small"
                   [text]="true"
@@ -112,7 +112,7 @@ type Mode = 'liste' | 'edition' | 'fusion';
           (clicked)="valider()"
           [loading]="enCours()"
           [disabled]="mode() === 'fusion' && !cibleId"
-          icon="pi pi-check"
+          icon="fa-solid fa-check"
           [label]="mode() === 'fusion' ? 'Fusionner' : 'Enregistrer'"
           severity="primary"
         />

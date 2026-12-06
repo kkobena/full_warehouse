@@ -27,7 +27,7 @@ interface MenuEntry {
         placement="left"
         aria-label="Actions"
       >
-        <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
       </button>
       <div ngbDropdownMenu>
         @for (item of menuItems(); track $index) {
@@ -64,24 +64,24 @@ export class ListBonsActionsComponent {
     const items: MenuEntry[] = [];
 
     if (received) {
-      items.push({ label: 'Saisir la réception', icon: 'pi pi-inbox', action: 'receive' });
+      items.push({ label: 'Saisir la réception', icon: 'fa-solid fa-inbox', action: 'receive' });
       items.push({ separator: true });
-      items.push({ label: 'Annuler ce bon', icon: 'pi pi-times', action: 'cancel' });
+      items.push({ label: 'Annuler ce bon', icon: 'fa-solid fa-xmark', action: 'cancel' });
       items.push({ separator: true });
     }
 
     if (!received) {
-      items.push({ label: 'Voir le détail', icon: 'pi pi-eye', action: 'voirDetail' });
+      items.push({ label: 'Voir le détail', icon: 'fa-solid fa-eye', action: 'voirDetail' });
       items.push({ separator: true });
     }
 
-    items.push({ label: 'Imprimer BL', icon: 'pi pi-file-pdf', action: 'exportPdf' });
+    items.push({ label: 'Imprimer BL', icon: 'fa-solid fa-file-pdf', action: 'exportPdf' });
 
     if (!received) {
-      items.push({ label: 'Étiquettes', icon: 'pi pi-print', action: 'printEtiquette' });
+      items.push({ label: 'Étiquettes', icon: 'fa-solid fa-print', action: 'printEtiquette' });
       items.push({ separator: true });
-      items.push({ label: 'Retour complet', icon: 'pi pi-replay', action: 'retourComplet' });
-      items.push({ label: 'Retour par ligne', icon: 'pi pi-list-check', action: 'retourParLigne' });
+      items.push({ label: 'Retour complet', icon: 'fa-solid fa-rotate-left', action: 'retourComplet' });
+      items.push({ label: 'Retour par ligne', icon: 'fa-solid fa-list-check', action: 'retourParLigne' });
       items.push({ separator: true });
       // Un rapprochement EXISTE dès qu'il porte un statut, y compris « en écart » ou
       // « en litige » : ce sont précisément les cas qu'on rouvre pour les traiter avec le
@@ -91,7 +91,7 @@ export class ListBonsActionsComponent {
       const dejaRapproche = !!d.reconciliationStatut && d.reconciliationStatut !== 'EN_ATTENTE';
       items.push({
         label: dejaRapproche ? 'Modifier la réconciliation' : 'Rapprocher la facture',
-        icon: dejaRapproche ? 'pi pi-pencil' : 'pi pi-file-check',
+        icon: dejaRapproche ? 'fa-solid fa-pencil' : 'fa-solid fa-file-circle-check',
         action: 'reconcilierFacture',
       });
     }

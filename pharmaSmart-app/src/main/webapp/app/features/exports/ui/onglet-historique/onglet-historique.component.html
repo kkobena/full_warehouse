@@ -66,7 +66,7 @@
               [ariaLabel]="'Télécharger ' + fichier.libelleExport"
               [iconOnly]="true"
               [text]="true"
-              icon="pi pi-download"
+              icon="fa-solid fa-download"
               size="small"
               title="Télécharger"
             />
@@ -81,7 +81,7 @@
         (clicked)="page.set(page() - 1)"
         [disabled]="page() === 0"
         [outlined]="true"
-        icon="pi pi-angle-left"
+        icon="fa-solid fa-angle-left"
         label="Plus récents"
         size="small"
       />
@@ -90,7 +90,7 @@
         (clicked)="page.set(page() + 1)"
         [disabled]="page() + 1 >= pages()"
         [outlined]="true"
-        icon="pi pi-angle-right"
+        icon="fa-solid fa-angle-right"
         iconPos="right"
         label="Plus anciens"
         size="small"

@@ -99,17 +99,17 @@ export class ProduitSyntheseTabComponent {
     (): { label: string; severity: 'success' | 'warn' | 'danger' | 'secondary'; icon: string } => {
       switch (this.produit().statutLegal) {
         case 'SANS_LISTE':
-          return { label: 'Sans liste', severity: 'success', icon: 'pi pi-check-circle' };
+          return { label: 'Sans liste', severity: 'success', icon: 'fa-solid fa-circle-check' };
         case 'LISTE_I':
-          return { label: 'Liste I', severity: 'warn', icon: 'pi pi-exclamation-circle' };
+          return { label: 'Liste I', severity: 'warn', icon: 'fa-solid fa-circle-exclamation' };
         case 'LISTE_II':
-          return { label: 'Liste II', severity: 'warn', icon: 'pi pi-exclamation-circle' };
+          return { label: 'Liste II', severity: 'warn', icon: 'fa-solid fa-circle-exclamation' };
         case 'STUPEFIANTS':
-          return { label: 'Stupéfiants', severity: 'danger', icon: 'pi pi-ban' };
+          return { label: 'Stupéfiants', severity: 'danger', icon: 'fa-solid fa-ban' };
         case 'PSO':
-          return { label: 'PSO', severity: 'danger', icon: 'pi pi-ban' };
+          return { label: 'PSO', severity: 'danger', icon: 'fa-solid fa-ban' };
         default:
-          return { label: '—', severity: 'secondary', icon: 'pi pi-minus' };
+          return { label: '—', severity: 'secondary', icon: 'fa-solid fa-minus' };
       }
     },
   );

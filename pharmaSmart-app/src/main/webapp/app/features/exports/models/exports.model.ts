@@ -178,9 +178,9 @@ export const PERIODES_RELATIVES: { libelle: string; valeur: PeriodeRelative }[] 
 // PDF en tête : c'est le format proposé d'office, celui qui se lit et s'imprime sans rien ouvrir
 // d'autre. Excel et CSV restent à un clic, pour qui retravaille les chiffres.
 const FORMATS: { label: string; value: FormatExport; icon: string }[] = [
-  { label: 'PDF', value: 'PDF', icon: 'pi pi-file-pdf' },
-  { label: 'Excel (XLSX)', value: 'XLSX', icon: 'pi pi-file-excel' },
-  { label: 'CSV', value: 'CSV', icon: 'pi pi-file' },
+  { label: 'PDF', value: 'PDF', icon: 'fa-solid fa-file-pdf' },
+  { label: 'Excel (XLSX)', value: 'XLSX', icon: 'fa-solid fa-file-excel' },
+  { label: 'CSV', value: 'CSV', icon: 'fa-solid fa-file' },
 ];
 
 /** Format retenu tant que rien n'est choisi. Une entrée qui ne le produit pas prend son premier format offert. */

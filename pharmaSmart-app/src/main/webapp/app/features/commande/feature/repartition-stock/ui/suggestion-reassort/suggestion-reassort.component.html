@@ -16,7 +16,7 @@
         <tr>
           <td>
             <app-button
-              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [icon]="expanded ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'"
               [appRowToggler]="suggestion"
               [text]="true"
               [rounded]="true"
@@ -45,7 +45,7 @@
           <td>
             <div class="flex gap-2">
               <app-button
-                icon="pi pi-check"
+                icon="fa-solid fa-check"
                 [rounded]="true"
                 [text]="true"
                 severity="success"
@@ -54,7 +54,7 @@
                 ngbTooltip="Valider la suggestion"
               />
               <app-button
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 [rounded]="true"
                 [text]="true"
                 severity="danger"
@@ -73,7 +73,7 @@
             <div class="p-1">
               <div class="mb-2">
                 <h5 class="text-primary mb-2">
-                  <i class="pi pi-list mr-2"></i>
+                  <i class="fa-solid fa-list mr-2"></i>
                   Lignes de réassort ({{ suggestion.ligneReassorts?.length ?? 0 }})
                 </h5>
               </div>
@@ -102,7 +102,7 @@
       <ng-template #emptymessage>
         <tr>
           <td colspan="6" class="text-center p-4">
-            <i class="pi pi-info-circle mr-2"></i>
+            <i class="fa-solid fa-circle-info mr-2"></i>
             Aucune suggestion de réassort disponible
           </td>
         </tr>
@@ -112,7 +112,7 @@
 } @else {
   <app-card>
     <div class="alert alert-info">
-      <i class="pi pi-info-circle"></i>
+      <i class="fa-solid fa-circle-info"></i>
       @if (loading()) {
         Chargement en cours...
       } @else {

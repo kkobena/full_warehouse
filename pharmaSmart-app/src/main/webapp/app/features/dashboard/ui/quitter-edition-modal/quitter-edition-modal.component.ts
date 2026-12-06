@@ -14,7 +14,7 @@ export type ChoixQuitterEdition = 'enregistrer' | 'abandonner';
   imports: [ButtonComponent],
   template: `
     <div class="modal-header">
-      <h2 class="modal-title fs-5"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>Modifications non enregistrées</h2>
+      <h2 class="modal-title fs-5"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Modifications non enregistrées</h2>
       <button type="button" class="btn-close" aria-label="Continuer l'édition" (click)="activeModal.dismiss()"></button>
     </div>
 
@@ -26,12 +26,12 @@ export type ChoixQuitterEdition = 'enregistrer' | 'abandonner';
       <app-button label="Continuer l'édition" severity="secondary" [text]="true" (clicked)="activeModal.dismiss()" />
       <app-button
         label="Abandonner les modifications"
-        icon="pi pi-undo"
+        icon="fa-solid fa-arrow-rotate-left"
         severity="danger"
         [outlined]="true"
         (clicked)="activeModal.close('abandonner')"
       />
-      <app-button label="Enregistrer et terminer" icon="pi pi-check" (clicked)="activeModal.close('enregistrer')" />
+      <app-button label="Enregistrer et terminer" icon="fa-solid fa-check" (clicked)="activeModal.close('enregistrer')" />
     </div>
   `,
   // Même habillage que les autres fenêtres du tableau de bord : en-tête aux couleurs du thème actif

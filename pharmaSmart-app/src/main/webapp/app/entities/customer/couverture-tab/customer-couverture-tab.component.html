@@ -1,7 +1,7 @@
 <app-detail-grid>
   <app-detail-section
     header="Tiers payants"
-    icon="pi pi-shield"
+    icon="fa-solid fa-shield"
     [accent]="'teal'"
     [width]="'full'"
     [layout]="'block'"
@@ -13,7 +13,7 @@
         ngProjectAs="[sectionActions]"
         (clicked)="addTiersPayant()"
         [outlined]="true"
-        icon="pi pi-plus"
+        icon="fa-solid fa-plus"
         label="Ajouter"
         severity="primary"
         size="small"
@@ -40,7 +40,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
             <th class="text-end">
@@ -55,7 +55,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
             <th class="text-end">
@@ -70,7 +70,7 @@
                 container="body"
                 (click)="$event.stopPropagation()"
               >
-                <i class="pi pi-info-circle" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               </button>
             </th>
             <th>Statut</th>
@@ -89,7 +89,7 @@
                 <span [class.fw-bold]="carteExpiree(tp.dateFinValidite)" [class.text-danger]="carteExpiree(tp.dateFinValidite)">
                   {{ tp.dateFinValidite | date: 'dd/MM/yyyy' }}
                   @if (carteExpiree(tp.dateFinValidite)) {
-                    <i class="pi pi-exclamation-triangle ms-1" title="Carte expirée"></i>
+                    <i class="fa-solid fa-triangle-exclamation ms-1" title="Carte expirée"></i>
                   }
                 </span>
               } @else {
@@ -129,7 +129,7 @@
                   (clicked)="editTiersPayant(tp)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   ngbTooltip="Modifier"
                   severity="success"
                 />
@@ -138,7 +138,7 @@
                     (clicked)="removeTiersPayant(tp)"
                     [rounded]="true"
                     [text]="true"
-                    icon="pi pi-trash"
+                    icon="fa-solid fa-trash"
                     ngbTooltip="Supprimer"
                     severity="danger"
                   />
@@ -155,7 +155,7 @@
 
   <app-detail-section
     header="Ayants droit"
-    icon="pi pi-users"
+    icon="fa-solid fa-users"
     [accent]="'indigo'"
     [width]="'full'"
     [layout]="'block'"
@@ -167,7 +167,7 @@
         ngProjectAs="[sectionActions]"
         (clicked)="addAyantDroit()"
         [outlined]="true"
-        icon="pi pi-plus"
+        icon="fa-solid fa-plus"
         label="Ajouter"
         severity="primary"
         size="small"
@@ -198,7 +198,7 @@
                   (clicked)="editAyantDroit(ayantDroit)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-pencil"
+                  icon="fa-solid fa-pencil"
                   ngbTooltip="Modifier"
                   severity="success"
                 />
@@ -206,7 +206,7 @@
                   (clicked)="removeAyantDroit(ayantDroit)"
                   [rounded]="true"
                   [text]="true"
-                  icon="pi pi-trash"
+                  icon="fa-solid fa-trash"
                   ngbTooltip="Supprimer"
                   severity="danger"
                 />

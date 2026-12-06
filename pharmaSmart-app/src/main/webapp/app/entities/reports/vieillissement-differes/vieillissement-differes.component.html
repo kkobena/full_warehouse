@@ -1,5 +1,5 @@
 <!-- Toolbar -->
-<app-toolbar [code]="navCode()" icon="pi pi-users" title="Situation des Différés Clients">
+<app-toolbar [code]="navCode()" icon="fa-solid fa-users" title="Situation des Différés Clients">
   <ng-container ngProjectAs="[toolbarFilters]">
     <div class="pharma-toolbar-filters">
       <pharma-date-picker label="Du" id="vd-from" [ngModel]="fromStruct()" (ngModelChange)="fromDate.set(structToDate($event))" />
@@ -11,7 +11,7 @@
     <div>
       <app-button
         type="button"
-        icon="pi pi-search"
+        icon="fa-solid fa-magnifying-glass"
         label="Rechercher"
         [loading]="isLoading()"
         [raised]="true"
@@ -26,7 +26,7 @@
 <!-- Loading -->
 @if (isLoading()) {
   <div class="d-flex justify-content-center align-items-center" style="min-height: 300px">
-    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+    <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
   </div>
 }
 
@@ -35,7 +35,7 @@
   <app-kpi-strip stripClass="mt-2 mb-3">
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-users"
+      icon="fa-solid fa-users"
       iconClass="text-danger"
       label="Solde restant dû"
       valueClass="text-danger"
@@ -47,7 +47,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'primary'"
-      icon="pi pi-credit-card"
+      icon="fa-solid fa-credit-card"
       iconClass="text-primary"
       label="Total accordé"
       valueClass="text-primary"
@@ -58,7 +58,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'success'"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="Total remboursé"
       valueClass="text-success"
@@ -109,7 +109,7 @@
         <tr>
           <td colspan="4" class="pharma-empty-message">
             <div class="pharma-empty-content">
-              <i class="pi pi-inbox" style="font-size: 2rem"></i>
+              <i class="fa-solid fa-inbox" style="font-size: 2rem"></i>
               <p class="mt-2 mb-0">Aucun différé sur cette période</p>
             </div>
           </td>

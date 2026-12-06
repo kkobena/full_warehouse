@@ -6,13 +6,13 @@ import { ButtonComponent } from 'app/shared/ui';
   selector: 'app-reception-help',
   template: `
     <div class="modal-header">
-      <h5 class="modal-title"><i class="pi pi-question-circle me-2"></i>Aide à la réception</h5>
+      <h5 class="modal-title"><i class="fa-solid fa-circle-question me-2"></i>Aide à la réception</h5>
       <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
     </div>
     <div class="modal-body rh-body">
       <!-- Saisie grille -->
       <section class="rh-section">
-        <h6 class="rh-section__title"><i class="pi pi-table me-2"></i>Saisie dans la grille</h6>
+        <h6 class="rh-section__title"><i class="fa-solid fa-table me-2"></i>Saisie dans la grille</h6>
         <table class="rh-table">
           <tbody>
             <tr>
@@ -37,7 +37,7 @@ import { ButtonComponent } from 'app/shared/ui';
 
       <!-- Gestion des lots -->
       <section class="rh-section">
-        <h6 class="rh-section__title"><i class="pi pi-box me-2"></i>Gestion des lots</h6>
+        <h6 class="rh-section__title"><i class="fa-solid fa-box me-2"></i>Gestion des lots</h6>
         <table class="rh-table">
           <tbody>
             <tr>
@@ -66,7 +66,7 @@ import { ButtonComponent } from 'app/shared/ui';
 
       <!-- Scanner CIP -->
       <section class="rh-section">
-        <h6 class="rh-section__title"><i class="pi pi-barcode me-2"></i>Scanner CIP — Code-barres 1D</h6>
+        <h6 class="rh-section__title"><i class="fa-solid fa-barcode me-2"></i>Scanner CIP — Code-barres 1D</h6>
         <p>
           Scannez le code-barres CIP (EAN-13 / Code 128) pour incrémenter automatiquement la quantité reçue de 1 pour le produit
           correspondant.
@@ -81,11 +81,11 @@ import { ButtonComponent } from 'app/shared/ui';
       <!-- Scanner DataMatrix -->
       <section class="rh-section rh-section--highlight">
         <h6 class="rh-section__title">
-          <i class="pi pi-qrcode me-2"></i>Scanner DataMatrix GS1 — 2D
+          <i class="fa-solid fa-qrcode me-2"></i>Scanner DataMatrix GS1 — 2D
           <span class="rh-badge">Recommandé</span>
         </h6>
         <div class="rh-fmd-box">
-          <div class="rh-fmd-title"><i class="pi pi-shield me-1"></i>Avantages FMD (Falsified Medicines Directive)</div>
+          <div class="rh-fmd-title"><i class="fa-solid fa-shield me-1"></i>Avantages FMD (Falsified Medicines Directive)</div>
           <ul class="rh-list mb-0">
             <li>
               <strong>Saisie de lot entièrement automatique</strong> : N° lot + date expiration en un seul scan — aucune frappe clavier
@@ -98,13 +98,20 @@ import { ButtonComponent } from 'app/shared/ui';
           </ul>
         </div>
         <p class="rh-note mt-2">
-          <i class="pi pi-lightbulb me-1"></i>
+          <i class="fa-solid fa-lightbulb me-1"></i>
           Pour les produits sans DataMatrix (CIP 1D uniquement), la saisie manuelle du lot reste disponible.
         </p>
       </section>
     </div>
     <div class="modal-footer">
-      <app-button type="button" severity="secondary" [raised]="true" label="Fermer" icon="pi pi-times" (clicked)="activeModal.dismiss()" />
+      <app-button
+        type="button"
+        severity="secondary"
+        [raised]="true"
+        label="Fermer"
+        icon="fa-solid fa-xmark"
+        (clicked)="activeModal.dismiss()"
+      />
     </div>
   `,
   imports: [ButtonComponent],

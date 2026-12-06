@@ -1,19 +1,19 @@
 <div class="rw-header">
-  <app-button (clicked)="cancel()" [text]="true" icon="pi pi-arrow-left" label="Retour à la liste" size="small" />
+  <app-button (clicked)="cancel()" [text]="true" icon="fa-solid fa-arrow-left" label="Retour à la liste" size="small" />
   <span class="rw-title">
-    <i class="pi pi-replay me-2"></i>
+    <i class="fa-solid fa-rotate-left me-2"></i>
     {{ bon().receiptReference ?? bon().orderReference }}
     <span class="ms-2 text-muted">{{ bon().fournisseurLibelle }}</span>
   </span>
   <span class="ms-auto pharma-price me-3">
     Sélectionné : <strong>{{ getTotalMontant() | devise }}</strong>
   </span>
-  <app-button (clicked)="cancel()" [outlined]="true" icon="pi pi-times" label="Annuler" severity="secondary" size="small" />
+  <app-button (clicked)="cancel()" [outlined]="true" icon="fa-solid fa-xmark" label="Annuler" severity="secondary" size="small" />
   <app-button
     (clicked)="onSaveClick()"
     [disabled]="!canSave || loading()"
     [loading]="isSaving()"
-    icon="pi pi-check"
+    icon="fa-solid fa-check"
     label="Créer l'avoir"
     severity="primary"
     size="small"
@@ -23,7 +23,7 @@
 <div class="rw-body">
   @if (loading()) {
     <div class="d-flex align-items-center justify-content-center h-100">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+      <i class="fa-solid fa-spin fa-spinner" style="font-size: 2rem"></i>
     </div>
   }
   <app-data-table [showGridlines]="true" [value]="lines()" class="p-datatable-sm rw-table">
@@ -90,7 +90,7 @@
       <tr>
         <td colspan="8">
           <div class="pharma-empty-content">
-            <i class="pi pi-inbox"></i>
+            <i class="fa-solid fa-inbox"></i>
             <p>Aucune ligne reçue sur ce bon</p>
           </div>
         </td>

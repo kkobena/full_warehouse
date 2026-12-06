@@ -42,7 +42,7 @@ export interface DepassementLimiteCredit {
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <i class="pi pi-credit-card" aria-hidden="true"></i>
+        <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
         Limite de crédit dépassée
       </h4>
     </div>
@@ -76,8 +76,14 @@ export interface DepassementLimiteCredit {
       }
     </div>
     <div class="modal-footer">
-      <app-button (clicked)="annuler()" icon="pi pi-times" label="Revenir à la vente" severity="secondary" />
-      <app-button (clicked)="deroger()" [disabled]="enCours()" icon="pi pi-check" label="Vendre à crédit quand même" severity="warn" />
+      <app-button (clicked)="annuler()" icon="fa-solid fa-xmark" label="Revenir à la vente" severity="secondary" />
+      <app-button
+        (clicked)="deroger()"
+        [disabled]="enCours()"
+        icon="fa-solid fa-check"
+        label="Vendre à crédit quand même"
+        severity="warn"
+      />
     </div>
   `,
 })

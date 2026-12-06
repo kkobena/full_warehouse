@@ -39,7 +39,7 @@ export class ModalComponent {
   readonly modalContent = viewChild<TemplateRef<unknown>>('modalContent');
 
   readonly header = input<string>('');
-  /** Classe d'icône PrimeIcons affichée avant le titre, ex. "pi pi-plus-circle". */
+  /** Classe d'icône PrimeIcons affichée avant le titre, ex. "fa-solid fa-circle-plus". */
   readonly icon = input<string>('');
   readonly closable = input<boolean>(true);
   readonly closeAriaLabel = input<string>('Fermer');

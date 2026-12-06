@@ -16,7 +16,7 @@
           (clicked)="onClose()"
           [text]="true"
           ariaLabel="Fermer"
-          icon="pi pi-times"
+          icon="fa-solid fa-xmark"
           ngbTooltip="Fermer"
           severity="secondary"
           size="small"
@@ -27,7 +27,7 @@
     <!-- Monnaie -->
     @if (monnaie() > 0) {
       <div class="monnaie-bar">
-        <i class="pi pi-info-circle"></i>
+        <i class="fa-solid fa-circle-info"></i>
         <span
           >Monnaie à rendre : <strong>{{ monnaie() | number }} <span appDevise></span></strong
         ></span>
@@ -47,14 +47,14 @@
         <!-- Onglet Détail -->
         <ng-container ngbNavItem="detail">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-list"></i>
+            <i class="fa-solid fa-list"></i>
             <span>Détail</span>
           </a>
           <ng-template ngbNavContent>
             <app-detail-grid>
               <app-detail-section
                 header="Articles différés"
-                icon="pi pi-list"
+                icon="fa-solid fa-list"
                 [accent]="'blue'"
                 [width]="'full'"
                 [layout]="'block'"
@@ -103,14 +103,14 @@
         @if (canExecute()) {
           <ng-container ngbNavItem="regler">
             <a class="pharma-nav-tab-link" ngbNavLink>
-              <i class="pi pi-money-bill"></i>
+              <i class="fa-solid fa-money-bill"></i>
               <span>Régler</span>
             </a>
             <ng-template ngbNavContent>
               <app-detail-grid>
                 <app-detail-section
                   header="Règlement"
-                  icon="pi pi-money-bill"
+                  icon="fa-solid fa-money-bill"
                   [accent]="'success'"
                   [width]="'full'"
                   [layout]="'block'"
@@ -131,14 +131,14 @@
         <!-- Onglet Historique -->
         <ng-container ngbNavItem="historique">
           <a class="pharma-nav-tab-link" ngbNavLink>
-            <i class="pi pi-history"></i>
+            <i class="fa-solid fa-clock-rotate-left"></i>
             <span>Historique</span>
           </a>
           <ng-template ngbNavContent>
             <app-detail-grid>
               <app-detail-section
                 header="Historique des versements"
-                icon="pi pi-history"
+                icon="fa-solid fa-clock-rotate-left"
                 [accent]="'teal'"
                 [width]="'full'"
                 [layout]="'block'"

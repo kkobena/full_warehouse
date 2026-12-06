@@ -1,7 +1,7 @@
 <!-- Loading -->
 @if (isLoading()) {
   <div class="flex justify-content-center align-items-center" style="min-height: 300px">
-    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+    <i class="fa-solid fa-spin fa-spinner" style="font-size: 3rem"></i>
   </div>
 }
 
@@ -10,7 +10,7 @@
   <app-kpi-strip stripClass="mt-2 mb-2">
     <app-kpi-item
       [accent]="'primary'"
-      icon="pi pi-file-edit"
+      icon="fa-solid fa-file-pen"
       iconClass="text-primary"
       label="Total en cours"
       valueClass="text-primary"
@@ -24,7 +24,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'success'"
-      icon="pi pi-check-circle"
+      icon="fa-solid fa-circle-check"
       iconClass="text-success"
       label="0 – 30 jours"
       valueClass="text-success"
@@ -35,7 +35,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-clock"
+      icon="fa-solid fa-clock"
       iconClass="text-warning"
       label="31 – 60 jours"
       valueClass="text-warning"
@@ -46,7 +46,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'warning'"
-      icon="pi pi-exclamation-circle"
+      icon="fa-solid fa-circle-exclamation"
       iconClass="kpi-orange"
       label="61 – 90 jours"
       valueClass="kpi-orange"
@@ -57,7 +57,7 @@
     </app-kpi-item>
     <app-kpi-item
       [accent]="'danger'"
-      icon="pi pi-exclamation-triangle"
+      icon="fa-solid fa-triangle-exclamation"
       iconClass="text-danger"
       label="&gt; 90 jours"
       valueClass="text-danger"
@@ -72,7 +72,7 @@
   <div class="card data-card mb-2">
     <div class="card-header">
       <h5 class="card-title">
-        <i class="pi pi-building text-primary"></i>
+        <i class="fa-solid fa-building text-primary"></i>
         Suivi des créances par organisme
       </h5>
     </div>
@@ -129,7 +129,7 @@
         <ng-template #emptymessage>
           <tr>
             <td colspan="8" class="text-center p-4">
-              <i class="pi pi-inbox text-muted" style="font-size: 2rem"></i>
+              <i class="fa-solid fa-inbox text-muted" style="font-size: 2rem"></i>
               <p class="text-muted mt-2">Aucun organisme avec des créances en cours.</p>
             </td>
           </tr>
@@ -143,7 +143,7 @@
     <div class="card data-card">
       <div class="card-header">
         <h5 class="card-title">
-          <i class="pi pi-chart-bar text-primary"></i>
+          <i class="fa-solid fa-chart-bar text-primary"></i>
           Évolution de l'encours TP — 12 mois glissants
         </h5>
       </div>

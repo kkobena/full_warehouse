@@ -42,7 +42,7 @@ const TAILLES = [
 const PRODUITS = ['DOLIPRANE ADULTES 1000', 'PARACETAMOL TEVA 500 mg', 'DOLIPRANE 500 mg', 'AMOXI', 'IBUPRO'];
 
 async function abandonnerVente(page: Page): Promise<void> {
-  const annuler = page.locator('button:has(i.pi-times)').last();
+  const annuler = page.locator('button:has(i.fa-xmark)').last();
   if (await annuler.isVisible().catch(() => false)) {
     await annuler.click();
     const confirmation = page.locator('.modal-content');

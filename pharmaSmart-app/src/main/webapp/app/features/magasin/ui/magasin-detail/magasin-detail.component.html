@@ -1,6 +1,6 @@
 @let m = magasin();
 <div class="magasin-grid">
-  <app-card header="Informations Générales" icon="pi pi-info-circle">
+  <app-card header="Informations Générales" icon="fa-solid fa-circle-info">
     <app-detail-field label="Nom complet" [value]="m.fullName" />
     <app-detail-field label="Nom abrégé" [value]="m.name" />
     <app-detail-field label="Type de magasin">
@@ -8,7 +8,7 @@
     </app-detail-field>
   </app-card>
 
-  <app-card header="Informations de Contact" icon="pi pi-phone">
+  <app-card header="Informations de Contact" icon="fa-solid fa-phone">
     <app-detail-field label="Téléphone">
       @if (m.phone) {
         <a [href]="'tel:' + m.phone">{{ m.phone }}</a>
@@ -26,7 +26,7 @@
     <app-detail-field label="Adresse" [value]="m.address" />
   </app-card>
 
-  <app-card header="Informations Administratives" icon="pi pi-file-edit">
+  <app-card header="Informations Administratives" icon="fa-solid fa-file-pen">
     <app-detail-field label="Registre de commerce" [value]="m.registre" />
     <app-detail-field label="Compte contribuable" [value]="m.compteContribuable" />
     <app-detail-field label="Numéro comptable" [value]="m.numComptable" />
@@ -40,7 +40,7 @@
     }
   </app-card>
 
-  <app-card header="Messages et Notes" icon="pi pi-comment">
+  <app-card header="Messages et Notes" icon="fa-solid fa-comment">
     <div class="magasin-texte">
       <span class="magasin-texte__label">Message de bienvenue</span>
       <p>{{ m.welcomeMessage || '—' }}</p>

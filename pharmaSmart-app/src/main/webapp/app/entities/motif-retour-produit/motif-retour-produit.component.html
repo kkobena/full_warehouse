@@ -1,8 +1,8 @@
 <div class="pharma-smart-content">
-  <app-toolbar icon="pi pi-tags" title="Motifs de Retour Produit">
+  <app-toolbar icon="fa-solid fa-tags" title="Motifs de Retour Produit">
     <ng-container ngProjectAs="[toolbarActions]">
       <div class="pharma-button-group">
-        <app-button (clicked)="openNew()" [raised]="true" icon="pi pi-plus" label="Nouveau motif" severity="primary" size="small" />
+        <app-button (clicked)="openNew()" [raised]="true" icon="fa-solid fa-plus" label="Nouveau motif" severity="primary" size="small" />
       </div>
     </ng-container>
   </app-toolbar>
@@ -30,7 +30,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Modifier"
-                icon="pi pi-pencil"
+                icon="fa-solid fa-pencil"
                 ngbTooltip="Modifier"
                 placement="top"
                 severity="info"
@@ -42,7 +42,7 @@
                 [rounded]="true"
                 [text]="true"
                 ariaLabel="Supprimer"
-                icon="pi pi-trash"
+                icon="fa-solid fa-trash"
                 ngbTooltip="Supprimer"
                 placement="top"
                 severity="danger"
@@ -57,7 +57,7 @@
         <tr>
           <td class="text-center" colspan="2">
             <div class="empty-state">
-              <i class="pi pi-inbox"></i>
+              <i class="fa-solid fa-inbox"></i>
               <p>Aucun motif de retour trouvé</p>
             </div>
           </td>

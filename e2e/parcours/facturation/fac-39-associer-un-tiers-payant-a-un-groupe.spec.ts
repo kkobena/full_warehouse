@@ -20,7 +20,7 @@ scenario('FAC-39', async ({ etape, page }) => {
   await etape(1, async () => {
     await page.goto('/tiers-payant');
     await expect(lignes.first()).toBeVisible();
-    await lignes.first().locator('button:has(.pi-pencil)').first().click();
+    await lignes.first().locator('button:has(.fa-pencil)').first().click();
     await expect(page.locator('#field_libelle')).not.toHaveValue('');
   });
 

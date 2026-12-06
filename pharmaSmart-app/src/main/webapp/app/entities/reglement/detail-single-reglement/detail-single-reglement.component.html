@@ -4,7 +4,7 @@
   [header]="titre()"
   [layout]="'block'"
   [width]="'full'"
-  icon="pi pi-folder"
+  icon="fa-solid fa-folder"
   storageKey="historique-reglements.detail.dossiers"
 >
   <app-data-table
@@ -18,7 +18,7 @@
     [value]="dossiers()"
   >
     <ng-template #caption>
-      <app-icon-field [overlay]="true" icon="pi pi-search">
+      <app-icon-field [overlay]="true" icon="fa-solid fa-magnifying-glass">
         <input
           appChampRechercheTableau
           (input)="dossiersTable.filterGlobal($any($event.target).value)"
@@ -59,7 +59,9 @@
     </ng-template>
     <ng-template #emptymessage>
       <tr>
-        <td class="text-center text-muted py-3" colspan="8"><i class="pi pi-inbox me-1"></i>Aucun dossier trouvé pour ce règlement</td>
+        <td class="text-center text-muted py-3" colspan="8">
+          <i class="fa-solid fa-inbox me-1"></i>Aucun dossier trouvé pour ce règlement
+        </td>
       </tr>
     </ng-template>
   </app-data-table>

@@ -27,7 +27,7 @@ const STORAGE_PREFIX = 'detail-section:';
  * l'icône ; `variant="muted"` met à plat l'information de référence.
  *
  * @example
- * <app-detail-section header="Tarifs assurance" icon="pi pi-percentage" [width]="'full'"
+ * <app-detail-section header="Tarifs assurance" icon="fa-solid fa-percent" [width]="'full'"
  *                     [count]="tarifs().length" storageKey="produit.tarifs">
  *   <app-button ngProjectAs="[sectionActions]" label="Ajouter" … />
  *   <table>…</table>
@@ -60,7 +60,7 @@ const STORAGE_PREFIX = 'detail-section:';
           <span class="detail-section-count">{{ count() }}</span>
         }
         @if (collapsible()) {
-          <i class="pi pi-chevron-down detail-section-chevron" aria-hidden="true"></i>
+          <i class="fa-solid fa-chevron-down detail-section-chevron" aria-hidden="true"></i>
         }
       </button>
       <ng-content select="[sectionActions]" />
@@ -84,7 +84,7 @@ const STORAGE_PREFIX = 'detail-section:';
 export class DetailSectionComponent {
   readonly header = input.required<string>();
 
-  /** Classe d'icône précédant le titre, ex. `pi pi-tag`. */
+  /** Classe d'icône précédant le titre, ex. `fa-solid fa-tag`. */
   readonly icon = input<string>('');
 
   /** Nombre d'éléments, affiché en pastille : il reste lisible section repliée. */

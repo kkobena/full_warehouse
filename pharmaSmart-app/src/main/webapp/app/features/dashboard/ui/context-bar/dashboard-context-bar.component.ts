@@ -47,7 +47,7 @@ import { DashboardContext } from '../../data-access/dashboard-context';
         aria-label="Comment la période de comparaison est choisie"
         [ngbTooltip]="aideComparaison"
       >
-        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
       </button>
       <ng-template #aideComparaison>
         <div class="text-start">
@@ -72,7 +72,7 @@ import { DashboardContext } from '../../data-access/dashboard-context';
         (ngModelChange)="setRefresh($event)"
       />
       <app-button
-        icon="pi pi-refresh"
+        icon="fa-solid fa-arrows-rotate"
         [iconOnly]="true"
         size="small"
         severity="secondary"
@@ -82,7 +82,7 @@ import { DashboardContext } from '../../data-access/dashboard-context';
       />
       @if (context.derniereMiseAJour(); as maj) {
         <span class="small text-body-secondary text-nowrap" aria-live="polite">
-          <i class="pi pi-clock me-1" aria-hidden="true"></i>Mis à jour à {{ maj | date: 'HH:mm' }}
+          <i class="fa-solid fa-clock me-1" aria-hidden="true"></i>Mis à jour à {{ maj | date: 'HH:mm' }}
         </span>
       }
     </div>

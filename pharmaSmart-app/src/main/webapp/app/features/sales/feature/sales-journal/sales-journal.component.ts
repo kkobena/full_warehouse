@@ -191,13 +191,13 @@ export class SalesJournalComponent implements OnInit {
     if (!canceled) {
       items.push({
         label: 'Imprimer ticket',
-        icon: 'pi pi-print',
+        icon: 'fa-solid fa-print',
         command: () => this.reprintReceipt(sale),
       });
       if (sale.customer) {
         items.push({
           label: 'Imprimer facture',
-          icon: 'pi pi-receipt',
+          icon: 'fa-solid fa-receipt',
           command: () => this.printInvoice(sale),
         });
       }
@@ -207,14 +207,14 @@ export class SalesJournalComponent implements OnInit {
       if (this.canRetourClient()) {
         items.push({
           label: 'Retour client',
-          icon: 'pi pi-undo',
+          icon: 'fa-solid fa-arrow-rotate-left',
           command: () => this.openRetourFromSale(sale),
         });
       }
       if (this.canCloturerAvoir()) {
         items.push({
           label: 'Clôturer avoir',
-          icon: 'pi pi-ticket',
+          icon: 'fa-solid fa-ticket',
           command: () => this.openAvoirsForSale(sale),
         });
       }
@@ -225,20 +225,20 @@ export class SalesJournalComponent implements OnInit {
       if (isAssuranceOrCarnet) {
         items.push({
           label: 'Éditer la vente',
-          icon: 'pi pi-file-edit',
+          icon: 'fa-solid fa-file-pen',
           command: () => this.confirmEdit(sale),
         });
       }
       if (isAssuranceOrCarnet) {
         items.push({
           label: 'Modifier le client',
-          icon: 'pi pi-user-edit',
+          icon: 'fa-solid fa-user-pen',
           command: () => this.onEditCustomer(sale),
         });
       }
       items.push({
         label: 'Modifier la date',
-        icon: 'pi pi-calendar-plus',
+        icon: 'fa-solid fa-calendar-plus',
         command: () => this.editSaleUpdatedDate(sale),
       });
     }
@@ -247,7 +247,7 @@ export class SalesJournalComponent implements OnInit {
       items.push({ separator: true });
       items.push({
         label: 'Annuler la vente',
-        icon: 'pi pi-trash',
+        icon: 'fa-solid fa-trash',
         danger: true,
         command: () => this.confirmCancel(sale),
       });

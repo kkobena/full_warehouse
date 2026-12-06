@@ -19,7 +19,7 @@ export interface AppPillOption {
  *
  * @example
  * <app-pill-selector
- *   [items]="[{ label: 'Tout', value: 'TOUT' }, { label: 'Entrées', value: 'IN', icon: 'pi pi-arrow-up' }]"
+ *   [items]="[{ label: 'Tout', value: 'TOUT' }, { label: 'Entrées', value: 'IN', icon: 'fa-solid fa-arrow-up' }]"
  *   [(ngModel)]="typeFilter"
  * />
  *

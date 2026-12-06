@@ -6,12 +6,12 @@
   <app-tuiles-cellules [loading]="tiersPayant.isLoading()" [tuiles]="tuiles()" />
   @if (tiersPayant.value(); as tp) {
     <div class="section-grille">
-      <app-card [header]="'Part du tiers payant dans le CA — ' + horizon()" icon="pi pi-chart-line">
+      <app-card [header]="'Part du tiers payant dans le CA — ' + horizon()" icon="fa-solid fa-chart-line">
         @if (serie(); as s) {
           <app-courbe-indicateur [requete]="requete()" [serie]="s" />
         }
       </app-card>
-      <app-card header="Encaissements attendus" icon="pi pi-calendar">
+      <app-card header="Encaissements attendus" icon="fa-solid fa-calendar">
         <p class="section-note">
           Échéance de chaque facture : délai observé de l'organisme (au moins {{ tp.seuilHistorique }} factures réglées), sinon celui de son
           groupe, sinon celui de l'officine.
@@ -22,7 +22,7 @@
           description="Encaissements tiers payant attendus, par mois d'échéance"
         />
       </app-card>
-      <app-card header="Vieillissement de l'encours" icon="pi pi-hourglass">
+      <app-card header="Vieillissement de l'encours" icon="fa-solid fa-hourglass">
         <app-barres
           [libelles]="libellesVieillissement()"
           [series]="vieillissement()"
@@ -30,7 +30,7 @@
         />
       </app-card>
     </div>
-    <app-card header="Organismes" icon="pi pi-building">
+    <app-card header="Organismes" icon="fa-solid fa-building">
       <app-data-table
         [scrollable]="true"
         [stripedRows]="true"

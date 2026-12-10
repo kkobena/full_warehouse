@@ -2,6 +2,8 @@ package com.kobe.warehouse.service.facturation.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,6 +16,7 @@ import com.kobe.warehouse.repository.GroupeTiersPayantRepository;
 import com.kobe.warehouse.repository.HistoriquePlanificationRepository;
 import com.kobe.warehouse.repository.PlanificationFacturationRepository;
 import com.kobe.warehouse.repository.TiersPayantRepository;
+import com.kobe.warehouse.service.errors.InvoiceEmptyDataException;
 import com.kobe.warehouse.service.facturation.dto.EditionSearchParams;
 import com.kobe.warehouse.service.facturation.dto.FactureEditionResponse;
 import com.kobe.warehouse.service.facturation.dto.ModeEditionEnum;
@@ -247,6 +250,47 @@ class PlanificationFacturationServiceImplTest {
 
             assertThat(reponse.generationCode()).isNull();
             assertThat(plan.getDernierStatut()).isEqualTo(ExecutionStatut.SUCCESS);
+        }
+
+        @Test
+        @DisplayName("aucun bon sur la période : succès documenté, et la période est soldée")
+        void aucunBonAFacturer() {
+            PlanificationFacturation plan = entite(Periodicite.MENSUEL, LocalDate.of(2026, 1, 31));
+            when(planificationRepository.getReferenceById(1)).thenReturn(plan);
+            when(groupeTiersPayantRepository.findIdsForAutoGenerationDefinitive(Periodicite.MENSUEL))
+                    .thenReturn(List.of());
+            when(tiersPayantRepository.findAllIdsForAutoGenerationDefinitive(Periodicite.MENSUEL))
+                    .thenReturn(List.of(5));
+            when(facturationServiceRegistry.getService(any()).createFactureEdition(any()))
+                    .thenThrow(new InvoiceEmptyDataException());
+
+            FactureEditionResponse reponse = service.executerMaintenant(1);
+
+            assertThat(reponse.generationCode()).isNull();
+            assertThat(plan.getDernierStatut()).isEqualTo(ExecutionStatut.SUCCESS);
+            assertThat(plan.getDernierMessage()).contains("Aucune facture");
+            assertThat(plan.getDernierePeriodeFin())
+                    .as("période soldée : la prochaine exécution passe à la suivante")
+                    .isEqualTo(LocalDate.of(2026, 2, 28));
+        }
+
+        @Test
+        @DisplayName("le scheduler non plus ne compte pas une période sans bon comme un échec")
+        void schedulerPeriodeSansBon() {
+            PlanificationFacturation plan = entite(Periodicite.MENSUEL, LocalDate.of(2026, 1, 31));
+            when(groupeTiersPayantRepository.findIdsForAutoGenerationDefinitive(Periodicite.MENSUEL))
+                    .thenReturn(List.of(7));
+            when(facturationServiceRegistry.getService(any()).createFactureEdition(any()))
+                    .thenThrow(new InvoiceEmptyDataException());
+
+            service.executerPlanificationScheduled(plan);
+
+            ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
+            verify(statutService)
+                    .sauvegarderSuccess(
+                            eq(plan), any(), eq(LocalDate.of(2026, 2, 28)), isNull(), message.capture(), any());
+            assertThat(message.getValue()).contains("Aucune facture");
+            verify(statutService, never()).sauvegarderEchec(any(), any(), any(), any());
         }
 
         @Test

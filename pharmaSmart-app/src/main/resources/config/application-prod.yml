@@ -18,6 +18,8 @@ logging:
 
     # === Spring : uniquement les erreurs critiques ===
     org.springframework: ERROR
+    # Bilans d'étapes du pipeline quotidien : sans cette ligne, org.springframework=ERROR les masque.
+    org.springframework.batch: INFO
     org.springframework.web: WARN                # 404, erreurs HTTP visibles
     org.springframework.security: WARN           # tentatives d'accès refusées
     org.springframework.boot.autoconfigure: ERROR

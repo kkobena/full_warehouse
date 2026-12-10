@@ -29,7 +29,7 @@ Aucune notion de fidélité n'existe (ni entité, ni table, ni écran). Le socle
 | `fiche-client-panel` | l'endroit où afficher solde et historique, comme les avoirs ou le crédit |
 | `payment_mode` (référentiel) | où **ne pas** mettre la fidélité (voir §1.2) |
 | `mv_customer_rfm` et le tableau de bord | de quoi mesurer l'effet du programme (récence, fréquence, montant) |
-| Pipeline nocturne (`NightlyPipelineJobConfig`, lancé par `JobOrchestrationService`) | où ajouter l'étape d'expiration des points, plutôt qu'un `@Scheduled` isolé |
+| Pipeline quotidien (`PipelineQuotidienJobConfig`, déclenché par `PipelineQuotidienScheduler`) | où ajouter l'étape d'expiration des points, plutôt qu'un `@Scheduled` isolé |
 | `app_configuration` (modèle `V2.1.30`, `INSERT … ON CONFLICT DO NOTHING`) | barème, durée, plafond, activation |
 
 **À ne pas réutiliser** :

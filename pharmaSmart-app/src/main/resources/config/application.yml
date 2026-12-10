@@ -21,6 +21,18 @@ spring:
       fail-on-null-for-primitives: false
       fail-on-unknown-properties: false
 
+  # Spring Batch — le pipeline quotidien vit dans cette JVM (docs/PLAN-FUSION-BATCH-DANS-APP.md).
+  batch:
+    job:
+      # Le défaut de Boot est true : il lancerait un job au démarrage et échouerait, le contexte en
+      # déclarant plusieurs. Le déclenchement appartient à PipelineQuotidienScheduler.
+      enabled: false
+    jdbc:
+      # Tables BATCH_* créées par la migration Flyway V2.1.91.
+      initialize-schema: never
+      # Les requêtes de Spring Batch ne passent pas par Hibernate : schéma explicite.
+      table-prefix: ${PHARMA_DB_SCHEMA:pharma_smart}.BATCH_
+
   cache:
     type: jcache
     jcache:
@@ -117,6 +129,10 @@ management:
       exposure:
         include:
           - health
+          # Actuator collecte déjà ces mesures sans qu'on les lise : durée et issue de chaque
+          # endpoint, mémoire, pauses GC, pool de connexions, et les chronomètres de Spring Batch.
+          # SecurityConfiguration réserve déjà /management/** (hors health) à ROLE_ADMIN.
+          - metrics
 
   endpoint:
     health:
@@ -139,6 +155,14 @@ info:
   display-ribbon-on-profiles: 'dev'
 
 pharma-smart:
+  metriques:
+    # Relève une ligne JSON par heure dans metriques.jsonl, à côté des journaux : le registre
+    # Micrometer ne survit pas à l'extinction du poste. Mettre à false pour s'en passer.
+    releve-horaire: true
+    # Cadence du relevé. L'heure pleine convient à une tendance ; un pas plus court ne sert qu'à
+    # observer le mécanisme lui-même, les pics étant déjà capturés par un échantillonnage à la minute.
+    cron: 0 0 * * * *
+
   # Gestion de licence / abonnement —
   license:
     enabled: true
@@ -185,27 +209,25 @@ pharma-smart:
   updates:
     directory: ${PHARMA_UPDATES_DIR:}
 
-  # false (défaut) : JobOrchestrationService gère tout le pipeline nocturne.
-  # true  : pharmaSmart-batch gère SEMOIS/Classification/Snapshot/Vues/Avoirs
-  #         et HeavyJobsOrchestrationService prend en charge Facturation/FNE/Tournant.
+  # Pipeline quotidien (nightlyPipelineJob) : snapshot stock, exclusions SEMOIS, agrégation des
+  # ventes, vues matérialisées, classification, recalcul SEMOIS, suggestions, inventaire tournant,
+  # rapprochement référentiel, facturation, certification FNE, avoirs, purge des ventes en attente.
   batch:
-    enabled: true
-
-  jobs:
-    # Pipeline nocturne SEMOIS (séquentiel) :
-    #   1. Réintégration exclusions expirées
-    #   2. Agrégation ventes mensuelles
-    #   3. Classification criticité (garde mensuelle)
-    #   4. Recalcul SEMOIS + suggestions (garde journalière)
-    # Le même pipeline s'exécute aussi au démarrage de l'application (catch-up).
+    # Interrupteur de PipelineQuotidienScheduler. À false, l'application démarre sans déclencher
+    # aucun traitement.
+    active: true
+    # Taille de chunk des étapes classification, SEMOIS et import d'inventaire.
+    chunk-size: 100
+    # Filet pour les postes restés allumés (jours de garde), à l'heure la plus creuse. Le poste
+    # étant éteint la nuit, c'est le rattrapage au démarrage qui exécute le pipeline en pratique.
     # Format cron: secondes minutes heures jour mois jour-semaine
-    nightly-pipeline-cron: '0 0 9 * * *'
+    cron-schedule: '0 30 5 * * *'
 
   ventes:
     purge:
-      # Même valeur que dans pharmaSmart-batch (PurgeVentesEnAttenteJob) : la liste et le compteur des
-      # ventes en attente montrent celles de la veille actives depuis moins que ce délai ; au-delà, le
-      # batch les purge. Les deux doivent rester égaux, sinon une vente disparaît avant d'être purgeable.
+      # Lu aussi par PurgeVentesEnAttenteJob, étape du pipeline quotidien : la liste et le compteur
+      # des ventes en attente montrent celles de la veille actives depuis moins que ce délai ;
+      # au-delà, le pipeline les purge.
       delai-inactivite: PT4H
 
   semois:
@@ -220,7 +242,7 @@ pharma-smart:
 
   views:
     # Rafraîchissement intra-journée des vues matérialisées (async, ne bloque pas les utilisateurs).
-    # Un refreshAll est aussi exécuté en fin de pipeline (démarrage + nocturne).
+    # Un refreshAll est aussi exécuté en fin de pipeline (démarrage + cron).
     # Format cron: secondes minutes heures jour mois jour-semaine
     dashboards-cron: '0 */15 8-20 * * *'    # CA, alertes stock, ventes — toutes les 15 min (8h-20h)
     analytique-cron: '0 0 8-20 * * *'     # Familles, valorisation stock — toutes les heures (8h-20h)

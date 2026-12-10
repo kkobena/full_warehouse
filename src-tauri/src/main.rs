@@ -363,7 +363,7 @@ fn get_app_config_dto(app: tauri::AppHandle) -> AppConfigDto {
         db_password:  cfg.database.password.clone().unwrap_or_default(),
         db_schema:    cfg.database.schema.clone().unwrap_or_default(),
         // L'IHM ne pilote que la JVM du backend applicatif (`jvm.app`) ; le bloc
-        // `jvm.batch` et `jvm.java_home` ne sont pas exposés et restent intacts.
+        // `jvm.java_home` et les clés héritées ne sont pas exposés et restent intacts.
         jvm_heap_min:         cfg.jvm.app.heap_min.clone(),
         jvm_heap_max:         cfg.jvm.app.heap_max.clone(),
         jvm_metaspace_size:   cfg.jvm.app.metaspace_size.clone(),
@@ -395,7 +395,7 @@ fn save_app_config_dto(app: tauri::AppHandle, dto: AppConfigDto) -> Result<(), S
     cfg.database.username = if dto.db_username.is_empty() { None } else { Some(dto.db_username) };
     cfg.database.password = if dto.db_password.is_empty() { None } else { Some(dto.db_password) };
     cfg.database.schema   = if dto.db_schema.is_empty()   { None } else { Some(dto.db_schema)   };
-    // Seul `jvm.app` est modifiable depuis l'IHM : `jvm.java_home` et `jvm.batch`
+    // Seul `jvm.app` est modifiable depuis l'IHM : `jvm.java_home` et les clés héritées
     // sont relus depuis config.json par `load()` et réécrits tels quels, car les
     // scripts des services Windows en dépendent.
     cfg.jvm.app.heap_min             = dto.jvm_heap_min;

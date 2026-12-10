@@ -318,7 +318,7 @@ détecte le croisement et avertit.
 #### ZIP de livraison complet
 
 Le profil Maven `full-dist` construit tout et assemble un seul ZIP : l'installeur serveur
-de la déclinaison choisie, l'exécutable client (`client\`), le batch, la sauvegarde et les
+de la déclinaison choisie, l'exécutable client (`client\`), la sauvegarde et les
 scripts de service. Voir [Deployment — Distribution ZIP](#deployment--distribution-zip).
 
 #### Option — mise à jour automatique des postes clients
@@ -502,7 +502,7 @@ npm outdated
 ### Deployment — Distribution ZIP
 
 Produit un ZIP contenant : installeur serveur Tauri NSIS (avec ou sans JRE), exécutable
-client (`client/pharmasmart.exe`), `pharmasmart-batch.jar`, `pharmasmart-backup.exe`,
+client (`client/pharmasmart.exe`), `pharmasmart-backup.exe`,
 `config.default.json`, scripts de service. L'assemblage est porté par le module
 `pharmaSmart-dist`, que le profil ajoute en fin de réacteur.
 
@@ -519,22 +519,20 @@ Prérequis : Rust/`cargo` installé, Node.js + Tauri CLI (`npm install` fait).
 ### Deployment — Service Installation (server, no Tauri)
 
 ```powershell
-# Install all services (app + batch + backup tasks)
+# Install everything (app service + backup tasks). The app service also carries the
+# daily pipeline: pharmaSmart-batch is a library of the app, not a service of its own.
 .\service\pharmasmart-setup.ps1 install
 
-# Install with custom directories
-.\service\pharmasmart-setup.ps1 install -AppDir "D:\PharmaSmart" -BatchDir "D:\PharmaSmartBatch"
+# Install with a custom directory
+.\service\pharmasmart-setup.ps1 install -AppDir "D:\PharmaSmart"
 
-# Install only the app service
+# Install only the app service (also removes a legacy pharmasmart-batch service)
 .\service\pharmasmart-setup.ps1 install -Target app
-
-# Install only the batch service
-.\service\pharmasmart-setup.ps1 install -Target batch
 
 # Install only the backup scheduled tasks
 .\service\pharmasmart-setup.ps1 install -Target backup
 
-# Uninstall all services (keeps files by default)
+# Uninstall (keeps files by default)
 .\service\pharmasmart-setup.ps1 uninstall
 
 # Uninstall and delete files
@@ -546,31 +544,11 @@ Prérequis : Rust/`cargo` installé, Node.js + Tauri CLI (`npm install` fait).
 # Update JVM heap settings (reads from config.json)
 .\service\pharmasmart-setup.ps1 update-jvm
 
-# Update JVM for a specific service only
+# Update JVM for the app service only
 .\service\pharmasmart-setup.ps1 update-jvm -Target app
-.\service\pharmasmart-setup.ps1 update-jvm -Target batch
 
 # Refresh service config after editing config.json (java_home, db credentials…)
 .\service\pharmasmart-setup.ps1 refresh-config
-```
-
-### Deployment — Batch Standalone Installer
-
-```powershell
-# Install batch service (auto-reads config.json)
-.\pharmaSmart-batch\service\install-batch-service.ps1
-
-# Override JRE path
-.\pharmaSmart-batch\service\install-batch-service.ps1 -JavaHome "C:\jdk25"
-
-# Override heap sizes
-.\pharmaSmart-batch\service\install-batch-service.ps1 -HeapMin 256m -HeapMax 1g
-
-# Full override
-.\pharmaSmart-batch\service\install-batch-service.ps1 `
-    -InstallDir "D:\PharmaSmartBatch" `
-    -JavaHome "C:\jdk25" `
-    -HeapMin 256m -HeapMax 1g
 ```
 
 ### Deployment — Windows Service Management
@@ -581,17 +559,11 @@ Start-Service pharmasmart-app
 Stop-Service  pharmasmart-app
 Restart-Service pharmasmart-app
 
-Start-Service pharmasmart-batch
-Stop-Service  pharmasmart-batch
-
 # Check service state
-Get-Service pharmasmart-app, pharmasmart-batch | Select-Object Name, Status, StartType
+Get-Service pharmasmart-app | Select-Object Name, Status, StartType
 
-# View last 50 log lines (app)
+# View last 50 log lines (app, daily pipeline included)
 Get-Content "C:\PharmaSmartApp\logs\pharmasmart-app.out.log" -Tail 50
-
-# View last 50 log lines (batch)
-Get-Content "C:\PharmaSmartBatch\logs\pharmasmart-batch.out.log" -Tail 50
 
 # Follow log in real time
 Get-Content "C:\PharmaSmartApp\logs\pharmasmart-app.out.log" -Wait -Tail 20
@@ -622,11 +594,7 @@ Get-ScheduledTask | Where-Object TaskName -like "PharmaSmart*" | Select-Object T
     "java_home": "C:\\jdk25",
     "app": {
       "heap_min": "2g",
-      "heap_max": "2g"
-    },
-    "batch": {
-      "heap_min": "128m",
-      "heap_max": "512m"
+      "heap_max": "2560m"
     }
   }
 }

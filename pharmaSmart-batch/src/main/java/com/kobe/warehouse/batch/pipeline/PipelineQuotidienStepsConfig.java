@@ -6,8 +6,6 @@ import com.kobe.warehouse.service.scheduler.PurgeVentesEnAttenteJob;
 import com.kobe.warehouse.service.scheduler.SemoisBatchJobService;
 import com.kobe.warehouse.service.scheduler.StockSnapshotSchedulerService;
 import com.kobe.warehouse.service.scheduler.VentesAgregeesService;
-import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
@@ -17,55 +15,18 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * Pipeline nocturne Spring Batch .
+ * Étapes du pipeline quotidien qui ne dépendent que de {@code pharmaSmart-domain}.
  *
- * <p>Périmètre : services disponibles dans {@code pharmaSmart-domain} uniquement.
- * Les étapes Facturation, FNE et Tournant restent dans {@code HeavyJobsOrchestrationService}
- * (services avec dépendances HTTP externe, PDF, EditionService registry — Phase 4).
+ * <p>L'assemblage du job vit dans {@code pharmaSmart-app}
+ * ({@code com.kobe.warehouse.config.batch.PipelineQuotidienJobConfig}) : lui seul voit à la fois ces
+ * étapes et les services de facturation, FNE et inventaire tournant, qui sont dans le module
+ * application.
  *
- * <p>Pipeline :
- * <ol>
- *   <li>stockSnapshotStep — snapshot stock quotidien (idempotent)</li>
- *   <li>reintegrateExclusionsStep — exclusions SEMOIS expirées</li>
- *   <li>aggregateSalesStep — agrégation ventes mensuelles</li>
- *   <li>refreshViewsStep — vues matérialisées fraîches avant recalcul</li>
- *   <li>classifyChunkStep — classification ABC-Pareto (chunk-oriented, depuis ClassificationJobConfig)</li>
- *   <li>recalculateSemoisChunkStep — VMM + stock-objectif (chunk-oriented, depuis SemoisCalculationJobConfig)</li>
- *   <li>rapprocherReferentielStep — propositions de rapprochement des produits nouveaux (référentiel BDPM)</li>
- *   <li>avoirExpirationStep — expiration avoirs échus</li>
- * </ol>
+ * <p>Les étapes en chunk sont déclarées ailleurs : {@code ClassificationJobConfig},
+ * {@code SemoisCalculationJobConfig}, {@code RapprochementReferentielJobConfig}.
  */
 @Configuration
-public class NightlyPipelineJobConfig {
-
-    @Bean
-    public Job nightlyPipelineJob(
-            JobRepository jobRepository,
-            Step stockSnapshotStep,
-            Step reintegrateExclusionsStep,
-            Step aggregateSalesStep,
-            Step refreshViewsStep,
-            Step classifyChunkStep,
-            Step recalculateSemoisChunkStep,
-            Step creerSuggestionsStep,
-            Step nettoyerSuggestionsStep,
-            Step rapprocherReferentielStep,
-            Step avoirExpirationStep,
-            Step purgeVentesEnAttenteStep) {
-        return new JobBuilder("nightlyPipelineJob", jobRepository)
-                .start(stockSnapshotStep)
-                .next(reintegrateExclusionsStep)
-                .next(aggregateSalesStep)
-                .next(refreshViewsStep)
-                .next(classifyChunkStep)
-                .next(recalculateSemoisChunkStep)
-                .next(creerSuggestionsStep)
-                .next(nettoyerSuggestionsStep)
-                .next(rapprocherReferentielStep)
-                .next(avoirExpirationStep)
-                .next(purgeVentesEnAttenteStep)
-                .build();
-    }
+public class PipelineQuotidienStepsConfig {
 
     @Bean
     public Step stockSnapshotStep(

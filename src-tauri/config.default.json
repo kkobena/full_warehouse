@@ -13,16 +13,11 @@
     "java_home": "",
     "app": {
       "heap_min": "2g",
-      "heap_max": "2g",
+      "heap_max": "2560m",
       "metaspace_size": "256m",
       "metaspace_max": "384m",
       "direct_memory_size": "384m",
       "max_gc_pause_millis": "200",
-      "additional_options": []
-    },
-    "batch": {
-      "heap_min": "128m",
-      "heap_max": "256m",
       "additional_options": []
     }
   },
@@ -64,7 +59,7 @@
     "wal_directory": ""
   },
   "dev_jvm_examples": {
-    "_comment": "Exemples de configurations JVM. Copiez les valeurs souhaitées dans jvm.app ou jvm.batch ci-dessus.",
+    "_comment": "Exemples de configurations JVM. Copiez les valeurs souhaitées dans jvm.app ci-dessus.",
     "development": {
       "description": "Development/Testing (2GB RAM minimum)",
       "heap_min": "256m",

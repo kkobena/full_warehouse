@@ -50,6 +50,35 @@
             <queueSize>512</queueSize>
             <appender-ref ref="FILE"/>
         </appender>
+
+        <!--
+            Relevé horaire des métriques (ReleveMetriquesHoraire) : fichier à part, et non le
+            journal applicatif, parce qu'il a une autre durée de vie. Le journal tourne sur 7
+            jours ; une tendance se lit sur des mois. Un fichier par mois, douze mois gardés :
+            ~8 800 lignes par an, quelques centaines de Ko compressés.
+
+            Un objet JSON par ligne (JSON Lines) : ça s'ajoute en fin de fichier et ça tourne,
+            là où un tableau JSON demanderait de rouvrir le fichier pour refermer son crochet.
+        -->
+        <property name="METRIQUES_FILE"
+            value="${LOG_PATH:-${user.home}/PharmaSmart/logs}/metriques.jsonl"/>
+
+        <appender name="METRIQUES" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${METRIQUES_FILE}</file>
+            <encoder>
+                <pattern>%msg%n</pattern>
+                <charset>utf8</charset>
+            </encoder>
+            <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+                <fileNamePattern>${METRIQUES_FILE}.%d{yyyy-MM}.gz</fileNamePattern>
+                <maxHistory>12</maxHistory>
+                <totalSizeCap>20MB</totalSizeCap>
+            </rollingPolicy>
+        </appender>
+
+        <logger level="INFO" name="metriques.horaires" additivity="false">
+            <appender-ref ref="METRIQUES"/>
+        </logger>
     </springProfile>
 
     <logger level="DEBUG" name="com.kobe.warehouse"/>

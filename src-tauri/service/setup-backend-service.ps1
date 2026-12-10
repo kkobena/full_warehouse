@@ -47,7 +47,7 @@ $ServiceDir   = Join-Path $DataDir "service"
 # Valeurs par défaut (appliquées si la clé est absente/vide dans config.json)
 $Port           = if ($NsisPort -gt 0) { $NsisPort } else { 9080 }
 $HeapMin        = "2g"
-$HeapMax        = "2g"
+$HeapMax        = "2560m"
 $DbUrl          = "jdbc:postgresql://localhost:5432/pharma_smart"
 $DbUser         = "pharma_smart"
 $DbSchema       = "pharma_smart"

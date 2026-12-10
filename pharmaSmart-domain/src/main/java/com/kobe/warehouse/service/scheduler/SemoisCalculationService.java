@@ -213,8 +213,8 @@ public class SemoisCalculationService {
     }
 
     /**
-     * Recalcule toutes les configurations SEMOIS. Invoqué par le pipeline
-     * {@code JobOrchestrationService} (catch-up au démarrage et cron nocturne). L'idempotence
+     * Recalcule toutes les configurations SEMOIS. Invoqué par l'étape
+     * {@code recalculateSemoisChunkStep} du pipeline quotidien. L'idempotence
      * journalière est garantie par {@code APP_LAST_DAY_SEMOIS_CALCULATION} : un second appel le
      * même jour est ignoré.
      */

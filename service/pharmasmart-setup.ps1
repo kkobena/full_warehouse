@@ -2,29 +2,28 @@
 <#
 .SYNOPSIS
     Point d'entrée unique — installe, désinstalle, surveille et maintient
-    tous les composants PharmaSmart (app, batch, backup).
+    tous les composants PharmaSmart (app, backup).
 
 .DESCRIPTION
     Lit sa configuration depuis config.json (ou config.default.json).
-    Source de vérité unique : jvm.java_home, jvm.app.*, jvm.batch.*,
-    database.*, server.port.
+    Source de vérité unique : jvm.java_home, jvm.app.*, database.*, server.port.
+    Le pipeline quotidien tourne dans la JVM de l'application
+    (docs/PLAN-FUSION-BATCH-DANS-APP.md) : il n'y a plus de service batch.
 
 .PARAMÈTRES
     -Action     : install | uninstall | status | update-jvm | refresh-config
-    -Target     : all | app | batch | backup
+    -Target     : all | app | backup
     -ConfigFile : chemin explicite vers config.json (optionnel)
     -AppDir     : répertoire du service app   (défaut : C:\PharmaSmartApp)
-    -BatchDir   : répertoire du service batch (défaut : C:\PharmaSmartBatch)
     -KeepFiles  : (uninstall) conserver JARs et logs
     -NoRestart  : ne pas redémarrer les services après update-jvm/refresh-config
 
 .EXEMPLES
     .\pharmasmart-setup.ps1 install
     .\pharmasmart-setup.ps1 install -Target app
-    .\pharmasmart-setup.ps1 install -Target batch
     .\pharmasmart-setup.ps1 install -Target backup
     .\pharmasmart-setup.ps1 uninstall
-    .\pharmasmart-setup.ps1 uninstall -Target batch -KeepFiles
+    .\pharmasmart-setup.ps1 uninstall -Target app -KeepFiles
     .\pharmasmart-setup.ps1 status
     .\pharmasmart-setup.ps1 update-jvm
     .\pharmasmart-setup.ps1 refresh-config
@@ -32,11 +31,10 @@
 param(
     [ValidateSet("install","uninstall","status","update-jvm","refresh-config")]
     [string]$Action = "install",
-    [ValidateSet("all","app","batch","backup")]
+    [ValidateSet("all","app","backup")]
     [string]$Target = "all",
     [string]$ConfigFile = "",
     [string]$AppDir     = "C:\PharmaSmartApp",
-    [string]$BatchDir   = "C:\PharmaSmartBatch",
     [switch]$KeepFiles,
     [switch]$NoRestart
 )
@@ -46,7 +44,10 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = Split-Path -Parent $ScriptDir
 
 $APP_SVC_NAME   = "pharmasmart-app"
-$BATCH_SVC_NAME = "pharmasmart-batch"
+# Service hérité : le pipeline quotidien tourne désormais dans pharmasmart-app.
+# Conservé pour le désinstaller là où une version antérieure l'a laissé.
+$BATCH_SVC_NAME   = "pharmasmart-batch"
+$BATCH_LEGACY_DIR = "C:\PharmaSmartBatch"
 $BACKUP_TASKS   = @(
     "PharmaSmart_Backup_Dump",
     "PharmaSmart_Backup_Base",
@@ -154,7 +155,7 @@ function Resolve-PostgresServiceName {
     return $null
 }
 
-# ── Installer un service (app ou batch) ───────────────────────────────────────
+# ── Installer un service ───────────────────────────────────────────────────
 function Install-Svc {
     param(
         [string]$Name, [string]$Dir, [string]$JarPath, [string]$JavaExe,
@@ -247,6 +248,25 @@ function Uninstall-Svc {
     }
 }
 
+# ── Supprimer le service hérité pharmasmart-batch ──────────────────────
+# Tant qu'il tourne à côté d'une application à jour, le pipeline s'exécute deux fois. Ses
+# fichiers et ses journaux sont laissés en place : c'est l'exploitant qui les supprime.
+function Remove-LegacyBatchService {
+    if (-not (Get-Service -Name $BATCH_SVC_NAME -ErrorAction SilentlyContinue)) { return }
+    Write-Host "`nService hérité détecté — le pipeline tourne désormais dans $APP_SVC_NAME." -ForegroundColor Yellow
+    $exe = Join-Path $BATCH_LEGACY_DIR "$BATCH_SVC_NAME.exe"
+    if (Test-Path $exe) {
+        Push-Location $BATCH_LEGACY_DIR
+        & ".$([IO.Path]::DirectorySeparatorChar)$BATCH_SVC_NAME.exe" stop 2>$null
+        & ".$([IO.Path]::DirectorySeparatorChar)$BATCH_SVC_NAME.exe" uninstall
+        Pop-Location
+    } else {
+        Stop-Service $BATCH_SVC_NAME -Force -ErrorAction SilentlyContinue
+        & sc.exe delete $BATCH_SVC_NAME
+    }
+    Write-Host "  '$BATCH_SVC_NAME' désinstallé. Le dossier $BATCH_LEGACY_DIR peut être supprimé." -ForegroundColor Green
+}
+
 # ── Patcher heap JVM dans un XML WinSW existant ───────────────────────────────
 function Patch-Heap {
     param([string]$XmlPath, [string]$SvcName, [string]$HeapMin, [string]$HeapMax)
@@ -264,14 +284,16 @@ function Patch-Heap {
 # ── Afficher l'état de tous les composants ────────────────────────────────────
 function Show-Status {
     Write-Host "`n=== Services Windows ===" -ForegroundColor Cyan
-    foreach ($name in @($APP_SVC_NAME, $BATCH_SVC_NAME)) {
-        $svc = Get-Service -Name $name -ErrorAction SilentlyContinue
-        if ($svc) {
-            $color = if ($svc.Status -eq "Running") { "Green" } else { "Yellow" }
-            Write-Host "  $name : $($svc.Status)" -ForegroundColor $color
-        } else {
-            Write-Host "  $name : non installé" -ForegroundColor Gray
-        }
+    $svc = Get-Service -Name $APP_SVC_NAME -ErrorAction SilentlyContinue
+    if ($svc) {
+        $color = if ($svc.Status -eq "Running") { "Green" } else { "Yellow" }
+        Write-Host "  $APP_SVC_NAME : $($svc.Status)" -ForegroundColor $color
+    } else {
+        Write-Host "  $APP_SVC_NAME : non installé" -ForegroundColor Gray
+    }
+    if (Get-Service -Name $BATCH_SVC_NAME -ErrorAction SilentlyContinue) {
+        Write-Host "  $BATCH_SVC_NAME : service hérité — le pipeline quotidien s'exécute deux fois." -ForegroundColor Red
+        Write-Host "    Le retirer : .\pharmasmart-setup.ps1 install -Target app" -ForegroundColor Red
     }
     Write-Host "`n=== Tâches planifiées backup ===" -ForegroundColor Cyan
     foreach ($t in $BACKUP_TASKS) {
@@ -283,11 +305,9 @@ function Show-Status {
     $cfg = Load-Config
     Write-Host "  Java      : $(Resolve-Java $cfg)"
     $appHeap   = try { "$($cfg.jvm.app.heap_min)/$($cfg.jvm.app.heap_max)" }   catch { "2g/2g (défaut)" }
-    $batchHeap = try { "$($cfg.jvm.batch.heap_min)/$($cfg.jvm.batch.heap_max)" } catch { "128m/512m (défaut)" }
     $port      = try { $cfg.server.port } catch { 9080 }
     $dbUrl     = try { $cfg.database.url } catch { "(non défini)" }
     Write-Host "  App heap  : $appHeap | port $port"
-    Write-Host "  Batch heap: $batchHeap"
     Write-Host "  DB URL    : $dbUrl"
 }
 
@@ -303,16 +323,12 @@ $DbUser       = try { $cfg.database.username }              catch { "pharma_smar
 $DbSchema     = try { $cfg.database.schema }                catch { "pharma_smart" }
 $AppHeapMin   = try { $cfg.jvm.app.heap_min }               catch { "2g" }
 $AppHeapMax   = try { $cfg.jvm.app.heap_max }               catch { "2g" }
-$BatchHeapMin = try { $cfg.jvm.batch.heap_min }             catch { "128m" }
-$BatchHeapMax = try { $cfg.jvm.batch.heap_max }             catch { "512m" }
 if (-not $Port)         { $Port         = "9080" }
 if (-not $DbUrl)        { $DbUrl        = "jdbc:postgresql://localhost:5432/pharma_smart" }
 if (-not $DbUser)       { $DbUser       = "pharma_smart" }
 if (-not $DbSchema)     { $DbSchema     = "pharma_smart" }
 if (-not $AppHeapMin)   { $AppHeapMin   = "1g" }
 if (-not $AppHeapMax)   { $AppHeapMax   = "2g" }
-if (-not $BatchHeapMin) { $BatchHeapMin = "128m" }
-if (-not $BatchHeapMax) { $BatchHeapMax = "512m" }
 
 # ════════════════════════════════════════════════════════════════════════════════
 # ACTION : status
@@ -332,14 +348,9 @@ if ($Action -eq "update-jvm") {
         $c = Patch-Heap (Join-Path $AppDir "pharmasmart-app.xml") $APP_SVC_NAME $AppHeapMin $AppHeapMax
         if ($c) { $changed = $true }
     }
-    if ($Target -in "all","batch") {
-        $c = Patch-Heap (Join-Path $BatchDir "pharmasmart-batch.xml") $BATCH_SVC_NAME $BatchHeapMin $BatchHeapMax
-        if ($c) { $changed = $true }
-    }
     if ($changed -and -not $NoRestart) {
-        if ($Target -in "all","app")   { Restart-Service $APP_SVC_NAME   -Force -ErrorAction SilentlyContinue }
-        if ($Target -in "all","batch") { Restart-Service $BATCH_SVC_NAME -Force -ErrorAction SilentlyContinue }
-        Write-Host "Services redémarrés." -ForegroundColor Green
+        if ($Target -in "all","app") { Restart-Service $APP_SVC_NAME -Force -ErrorAction SilentlyContinue }
+        Write-Host "Service redémarré." -ForegroundColor Green
     } elseif (-not $changed) {
         Write-Host "Aucun changement nécessaire."
     } else {
@@ -352,9 +363,10 @@ if ($Action -eq "update-jvm") {
 # ACTION : uninstall
 # ════════════════════════════════════════════════════════════════════════════════
 if ($Action -eq "uninstall") {
-    # Batch en premier (dépend de app pour la DB)
-    if ($Target -in "all","batch") { Uninstall-Svc $BATCH_SVC_NAME $BatchDir }
-    if ($Target -in "all","app")   { Uninstall-Svc $APP_SVC_NAME   $AppDir }
+    if ($Target -in "all","app") {
+        Remove-LegacyBatchService
+        Uninstall-Svc $APP_SVC_NAME $AppDir
+    }
     if ($Target -in "all","backup") {
         Write-Host "`n=== Tâches backup ===" -ForegroundColor Cyan
         $rm = @(
@@ -438,9 +450,6 @@ $dependLine
             if (-not $NoRestart) { Restart-Service $APP_SVC_NAME -Force -ErrorAction SilentlyContinue }
         }
     }
-    if ($Target -in "all","batch") {
-        Write-Host "  Batch : relancer 'install -Target batch' pour régénérer le XML batch." -ForegroundColor Yellow
-    }
     exit 0
 }
 
@@ -449,17 +458,17 @@ $dependLine
 # ════════════════════════════════════════════════════════════════════════════════
 # Mot de passe : depuis config.json si présent, sinon prompt sécurisé
 $DbPassword = try { ConvertTo-SecureString $cfg.database.password -AsPlainText -Force } catch { $null }
-if (-not $DbPassword -and ($Target -in "all","app","batch")) {
+if (-not $DbPassword -and ($Target -in "all","app")) {
     $DbPassword = Get-DbPassword $DbUser
 }
 
 Write-Host "`n=== Installation PharmaSmart ===" -ForegroundColor Cyan
 Write-Host "  Java    : $JavaExe"
 Write-Host "  App     : heap $AppHeapMin/$AppHeapMax | port $Port"
-Write-Host "  Batch   : heap $BatchHeapMin/$BatchHeapMax"
 Write-Host "  DB URL  : $DbUrl | Schema : $DbSchema"
 
 if ($Target -in "all","app") {
+    Remove-LegacyBatchService
     $jar = Find-Jar "pharmaSmart-app-*.jar" "pharmaSmart-app"
     if (-not $jar) { Write-Error "JAR app introuvable. Exécuter : mvnw.cmd clean package -DskipTests -Pprod" }
     Install-Svc `
@@ -475,23 +484,6 @@ if ($Target -in "all","app") {
         -DbPassword  $DbPassword `
         -DbSchema    $DbSchema `
         -Port        $Port
-}
-
-if ($Target -in "all","batch") {
-    $jar = Find-Jar "pharmaSmart-batch-*.jar" "pharmaSmart-batch"
-    if (-not $jar) { Write-Error "JAR batch introuvable. Exécuter : mvnw.cmd clean package -DskipTests -pl pharmaSmart-batch" }
-    Install-Svc `
-        -Name        $BATCH_SVC_NAME `
-        -Dir         $BatchDir `
-        -JarPath     $jar `
-        -JavaExe     $JavaExe `
-        -XmlTemplate (Join-Path $ScriptDir "pharmasmart-batch.xml") `
-        -HeapMin     $BatchHeapMin `
-        -HeapMax     $BatchHeapMax `
-        -DbUrl       $DbUrl `
-        -DbUser      $DbUser `
-        -DbPassword  $DbPassword `
-        -DbSchema    $DbSchema
 }
 
 $DbPassword = $null; [System.GC]::Collect()
@@ -517,17 +509,16 @@ if ($Target -in "all","backup") {
 Write-Host "`n=== Installation terminée ===" -ForegroundColor Green
 Write-Host @"
 
-Services installés (démarrage automatique différé) :
-  - $APP_SVC_NAME   → $AppDir  (port $Port)
-  - $BATCH_SVC_NAME → $BatchDir
+Service installé (démarrage automatique différé) :
+  - $APP_SVC_NAME → $AppDir  (port $Port)
+    Il porte aussi le pipeline quotidien (SEMOIS, classification ABC, stock, avoirs).
 
 Démarrer :
   Start-Service $APP_SVC_NAME
-  Start-Service $BATCH_SVC_NAME
 
 État :
   .\pharmasmart-setup.ps1 status
 
-Mettre à jour les heaps JVM :
+Mettre à jour le heap JVM :
   .\pharmasmart-setup.ps1 update-jvm   (relit config.json)
 "@ -ForegroundColor Yellow

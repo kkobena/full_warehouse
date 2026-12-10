@@ -34,7 +34,6 @@ Var BackendPort
 ; Service installation — resolved at install time.
 Var ServiceJavaExe   ; Path to java.exe (bundled JRE or system)
 Var ServiceJarPath   ; Full path to the backend JAR
-Var ServiceBatchJarPath ; Full path to the pharmaSmart-batch JAR (nightly pipeline)
 Var ServiceScriptDir ; Directory with PowerShell service scripts
 Var ServicesWanted   ; "yes"/"no" — faut-il (ré)installer les services Windows ?
 Var IsUpdate         ; "yes"/"no" — une installation existait-elle avant celle-ci ?
@@ -332,16 +331,11 @@ Function CreateConfigFile
   FileWrite $3 '    "java_home": "$R7",$\r$\n'
   FileWrite $3 '    "app": {$\r$\n'
   FileWrite $3 '      "heap_min": "2g",$\r$\n'
-  FileWrite $3 '      "heap_max": "2g",$\r$\n'
+  FileWrite $3 '      "heap_max": "2560m",$\r$\n'
   FileWrite $3 '      "metaspace_size": "256m",$\r$\n'
   FileWrite $3 '      "metaspace_max": "384m",$\r$\n'
   FileWrite $3 '      "direct_memory_size": "384m",$\r$\n'
   FileWrite $3 '      "max_gc_pause_millis": "200",$\r$\n'
-  FileWrite $3 '      "additional_options": []$\r$\n'
-  FileWrite $3 '    },$\r$\n'
-  FileWrite $3 '    "batch": {$\r$\n'
-  FileWrite $3 '      "heap_min": "128m",$\r$\n'
-  FileWrite $3 '      "heap_max": "512m",$\r$\n'
   FileWrite $3 '      "additional_options": []$\r$\n'
   FileWrite $3 '    }$\r$\n'
   FileWrite $3 '  },$\r$\n'
@@ -497,32 +491,6 @@ Function FindSidecarJar
   ${EndIf}
 FunctionEnd
 
-; ── Locate the pharmaSmart-batch sidecar JAR (nightly pipeline) ─────────────
-; Même règle que FindSidecarJar : on retient le dernier nom énuméré.
-Function FindSidecarBatchJar
-  StrCpy $ServiceBatchJarPath ""
-  StrCpy $R4 0
-  FindFirst $0 $1 "$INSTDIR\sidecar\pharmaSmart-batch-*.jar"
-  ${Do}
-    ${If} $1 == ""
-      ${ExitDo}
-    ${EndIf}
-    IntOp $R4 $R4 + 1
-    StrCpy $ServiceBatchJarPath "$INSTDIR\sidecar\$1"
-    FindNext $0 $1
-  ${Loop}
-  FindClose $0
-
-  ${If} $ServiceBatchJarPath == ""
-    DetailPrint "JAR sidecar batch introuvable — service pharmasmart-batch non disponible."
-  ${Else}
-    ${If} $R4 > 1
-      DetailPrint "ATTENTION : $R4 JAR batch presents dans sidecar — un ancien n'a pas ete supprime."
-    ${EndIf}
-    DetailPrint "JAR batch : $ServiceBatchJarPath"
-  ${EndIf}
-FunctionEnd
-
 ; ── Install the backend as a Windows service via WinSW ──────────────────────
 Function InstallBackendService
   Call FindServiceJava
@@ -556,36 +524,6 @@ Function InstallBackendService
 Detail de l'erreur : $PS_DataDir\logs\setup-backend-service.log$\r$\n$\r$\n\
 Vous pouvez relancer manuellement :$\r$\n\
 $ServiceScriptDir\setup-backend-service.ps1"
-    ${EndIf}
-  ${EndIf}
-FunctionEnd
-
-; ── Install the pharmaSmart-batch pipeline as a second Windows service ──────
-; Réutilise le même java.exe (bundled JRE) et la même config.json (identifiants
-; DB) que le service pharmasmart-app — pas de nouveau prompt utilisateur.
-Function InstallBatchService
-  Call FindServiceJava
-  Call FindSidecarBatchJar
-  ${If} $ServiceBatchJarPath == ""
-    DetailPrint "JAR batch introuvable — service pharmasmart-batch non installe."
-    Return
-  ${EndIf}
-
-  StrCpy $ServiceScriptDir "$INSTDIR\service"
-  CreateDirectory "$PS_DataDir\logs"
-  ExecWait 'cmd.exe /c powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$ServiceScriptDir\setup-batch-service.ps1" -NsisJavaExe "$ServiceJavaExe" -NsisJarPath "$ServiceBatchJarPath" -DataDir "$PS_DataDir" > "$PS_DataDir\logs\setup-batch-service.log" 2>&1' $0
-
-  ${If} $0 == 0
-    DetailPrint "Service pharmasmart-batch installe avec succes."
-    ExecWait 'sc start pharmasmart-batch'
-  ${Else}
-    DetailPrint "Installation du service batch echouee (code $0). Detail : $PS_DataDir\logs\setup-batch-service.log"
-    ${IfNot} ${Silent}
-      MessageBox MB_OK|MB_ICONEXCLAMATION \
-        "L'installation du service Windows pharmasmart-batch a echoue (code $0).$\r$\n$\r$\n\
-Detail de l'erreur : $PS_DataDir\logs\setup-batch-service.log$\r$\n$\r$\n\
-Vous pouvez relancer manuellement :$\r$\n\
-$ServiceScriptDir\setup-batch-service.ps1"
     ${EndIf}
   ${EndIf}
 FunctionEnd
@@ -772,22 +710,29 @@ Deux solutions :$\r$\n\
     ${EndIf}
   ${EndIf}
 
-  ; ── Services Windows (backend + pipeline nocturne) ──────────────────────────
-  ; NSIS_HOOK_PREUNINSTALL supprime les deux services au début de CHAQUE mise à
-  ; jour (l'updater Tauri rejoue le désinstalleur avant de réinstaller). Leur
-  ; recréation ne peut donc pas rester conditionnée à un clic : un « Non »
-  ; réflexe — ou une mise à jour silencieuse, où la boîte ne peut recevoir aucune
-  ; réponse — laisserait l'officine sans backend ni pipeline nocturne.
+  ; ── Service Windows du backend ──────────────────────────────────────────────
+  ; Le pipeline quotidien tourne dans cette même JVM depuis la fusion
+  ; (docs/PLAN-FUSION-BATCH-DANS-APP.md) : il n'y a plus qu'un service.
+  ; NSIS_HOOK_PREUNINSTALL le supprime au début de CHAQUE mise à jour (l'updater
+  ; Tauri rejoue le désinstalleur avant de réinstaller). Sa recréation ne peut donc
+  ; pas rester conditionnée à un clic : un « Non » réflexe — ou une mise à jour
+  ; silencieuse, où la boîte ne peut recevoir aucune réponse — laisserait l'officine
+  ; sans backend, donc sans pipeline quotidien.
   ;
   ; Règle de décision :
   ;   1. Pas de JAR backend        → poste client : aucun service n'est concerné.
-  ;   2. Marqueur présent          → des services existaient : on les recrée, sans question.
+  ;   2. Marqueur présent          → le service existait : on le recrée, sans question.
   ;   3. Mise à jour sans marqueur → installation antérieure au marqueur : on recrée
-  ;                                  également (les services sont la configuration
+  ;                                  également (le service est la configuration
   ;                                  recommandée, et c'est un cas de transition unique).
   ;   4. Première installation     → on demande, sauf en mode silencieux où personne
   ;                                  ne peut répondre : on installe alors par défaut.
   ${If} ${FileExists} "$INSTDIR\service\setup-backend-service.ps1"
+    ; Heritage : le pipeline tourne desormais dans la JVM du backend. Un service
+    ; pharmasmart-batch laisse par une version anterieure executerait le meme
+    ; pipeline une seconde fois (docs/PLAN-FUSION-BATCH-DANS-APP.md).
+    Call RemoveBatchService
+
     Call FindSidecarJar
     ${If} $ServiceJarPath == ""
       DetailPrint "Aucun JAR backend — poste client : services Windows sans objet."
@@ -805,8 +750,8 @@ Deux solutions :$\r$\n\
         DetailPrint "Installation silencieuse — services Windows installes par defaut."
       ${Else}
         MessageBox MB_YESNO|MB_ICONQUESTION \
-          "Installer le backend et le pipeline nocturne comme services Windows ?$\r$\n$\r$\n\
-Avantage : le serveur et le pipeline (SEMOIS, Classification ABC, Stock, Avoirs)$\r$\n\
+          "Installer le backend comme service Windows ?$\r$\n$\r$\n\
+Avantage : le serveur et son pipeline quotidien (SEMOIS, Classification ABC, Stock, Avoirs)$\r$\n\
 demarrent automatiquement au boot, sans avoir besoin d'ouvrir l'application PharmaSmart.$\r$\n$\r$\n\
 Recommande pour les postes demarrant sans session utilisateur ouverte.$\r$\n$\r$\n\
 Note : necessite WinSW dans $INSTDIR\service\WinSW.exe." \
@@ -821,7 +766,6 @@ Note : necessite WinSW dans $INSTDIR\service\WinSW.exe." \
 
       ${If} $ServicesWanted == "yes"
         Call InstallBackendService
-        Call InstallBatchService
       ${Else}
         DetailPrint "Services Windows non installes (choix de l'utilisateur)."
       ${EndIf}

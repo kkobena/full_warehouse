@@ -234,7 +234,7 @@ class PlanificationFacturationIntegrationTest extends AbstractFacturationIntegra
     }
 
     @Test
-    @DisplayName("Une exécution sans dossier à facturer est consignée en échec")
+    @DisplayName("Une exécution sans dossier à facturer est consignée en succès, avec son motif")
     void executionSansDossier() {
         organismeEligible("VIDE PLAN", Periodicite.MENSUEL);
         PlanificationFacturation plan = planificationDuMoisCourant();
@@ -247,10 +247,14 @@ class PlanificationFacturationIntegrationTest extends AbstractFacturationIntegra
         assertNull(reponse.generationCode());
         PlanificationFacturation relue = em.find(PlanificationFacturation.class, plan.getId());
         assertEquals(
-                ExecutionStatut.ECHEC, relue.getDernierStatut(), "aucun dossier facturable remonte comme un échec");
-        assertEquals(
-                periodeAvant, relue.getDernierePeriodeFin(), "la période n'avance pas tant que rien n'a été facturé");
-        assertEquals(1, compter("SELECT count(*) FROM historique_planification WHERE statut = 'ECHEC'"));
+                ExecutionStatut.SUCCESS,
+                relue.getDernierStatut(),
+                "une période sans dossier à facturer n'est pas un échec");
+        assertNotNull(relue.getDernierMessage(), "le motif reste consigné sur la planification");
+        assertTrue(
+                relue.getDernierePeriodeFin().isAfter(periodeAvant),
+                "la période est soldée : sans cela elle se rejouerait sans fin");
+        assertEquals(1, compter("SELECT count(*) FROM historique_planification WHERE statut = 'SUCCESS'"));
     }
 
     @Test
@@ -330,7 +334,7 @@ class PlanificationFacturationIntegrationTest extends AbstractFacturationIntegra
     }
 
     @Test
-    @DisplayName("Le scheduler avance l'échéance même quand l'exécution échoue")
+    @DisplayName("Le scheduler avance l'échéance même sans dossier à facturer")
     void executionParLeScheduler() {
         organismeEligible("SCHEDULER", Periodicite.MENSUEL);
         PlanificationFacturation plan = planificationDeReference(Periodicite.MENSUEL);
@@ -343,7 +347,11 @@ class PlanificationFacturationIntegrationTest extends AbstractFacturationIntegra
         viderLeCache();
 
         PlanificationFacturation relue = em.find(PlanificationFacturation.class, plan.getId());
-        assertEquals(ExecutionStatut.ECHEC, relue.getDernierStatut(), "aucun dossier sur février 2026");
+        assertEquals(
+                ExecutionStatut.SUCCESS,
+                relue.getDernierStatut(),
+                "aucun dossier sur février 2026, ce qui n'est pas un échec");
+        assertEquals(LocalDate.of(2026, 2, 28), relue.getDernierePeriodeFin(), "février est soldé sans facture");
         assertEquals(
                 LocalDate.of(2026, 3, 1).atTime(7, 0),
                 relue.getProchaineExecution(),

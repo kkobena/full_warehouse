@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
  * Service pour l'inventaire tournant (Cycle Counting).
  *
  * <p>Crée un inventaire pour chaque planning tournant dont la prochaine exécution &lt;= aujourd'hui.
- * Appelé par {@link JobOrchestrationService} au démarrage et via le pipeline nocturne.
+ * Appelé par l'étape {@code inventaireTournantStep} du pipeline quotidien.
  */
 @Service
 public class TournantSchedulerService {

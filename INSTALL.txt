@@ -11,15 +11,16 @@ CONTENU DU PACKAGE
   client\
     pharmasmart.exe                  Postes clients (aucune installation)
     backend-url.txt.template         Adresse du poste serveur
-  pharmasmart-batch.jar             Pipeline nocturne (SEMOIS, stock, avoirs)
   pharmasmart-backup.exe             Sauvegarde automatique PostgreSQL
   config.default.json                Modèle de configuration
   service\
-    pharmasmart-setup.ps1            Script d'installation des services Windows
+    pharmasmart-setup.ps1            Script d'installation du service Windows
     pharmasmart-app.xml              Modèle WinSW — service principal
-    pharmasmart-batch.xml            Modèle WinSW — service batch
     setup-backup-tasks.ps1           Activation des sauvegardes automatiques
     remove-backup-tasks.ps1          Suppression des tâches de sauvegarde
+
+  Le pipeline quotidien (SEMOIS, classification ABC, stock, avoirs)
+  tourne dans le backend : il n'y a plus de service séparé à installer.
 
 
 PRÉREQUIS
@@ -27,7 +28,7 @@ PRÉREQUIS
   - Windows 10 / 11  (64 bits)
   - PostgreSQL installé et démarré
   - Base de données et utilisateur PostgreSQL déjà créés
-  - Compte Administrateur Windows pour les étapes 3 et 4
+  - Compte Administrateur Windows pour les étapes 2 et 3
 
 
 ======================================================
@@ -51,6 +52,11 @@ PRÉREQUIS
      → Renseigner les informations de connexion PostgreSQL
        et cliquer sur "Valider".
 
+  4. L'assistant propose d'installer le backend comme service
+     Windows : accepter. Le service  pharmasmart-app  démarre
+     alors au boot du poste, sans ouvrir l'application, et porte
+     le pipeline quotidien.
+
   L'application s'installe avec Java intégré (package « avec-jre »)
   ou utilise le Java du poste (package « sans-jre »).
   La configuration de la base de données est terminée.
@@ -63,42 +69,44 @@ PRÉREQUIS
 
 
 ======================================================
-  ÉTAPE 2 — INSTALLER LE SERVICE BATCH
+  ÉTAPE 2 — PRÉPARER LE DOSSIER D'EXPLOITATION
 ======================================================
 
-  Le batch exécute les calculs nocturnes (SEMOIS, classification
-  ABC, inventaire). Il fonctionne comme un service Windows
-  qui démarre automatiquement chaque nuit à 00h30.
+  Ce dossier sert aux sauvegardes et aux scripts de maintenance.
 
-  1. Créer un dossier de déploiement, par exemple :
-        C:\PharmaSmartBatch\
+  1. Créer un dossier, par exemple :
+        C:\PharmaSmart\
 
   2. Copier dans ce dossier :
-        pharmasmart-batch.jar
+        pharmasmart-backup.exe
         config.json  (créé à l'étape 1)
         service\     (dossier complet)
 
   3. Ouvrir PowerShell en tant qu'Administrateur
      (clic droit sur PowerShell → "Exécuter en tant qu'administrateur")
 
-  4. Taper les commandes suivantes :
+  4. Vérifier l'état du service installé à l'étape 1 :
 
-        cd C:\PharmaSmartBatch
+        cd C:\PharmaSmart
         Set-ExecutionPolicy RemoteSigned -Scope Process
-        .\service\pharmasmart-setup.ps1 install -Target batch
-
-  5. Vérifier que le service est démarré :
-
         .\service\pharmasmart-setup.ps1 status
+
+     Si le service n'a pas été installé par l'assistant :
+
+        .\service\pharmasmart-setup.ps1 install -Target app
+
+  VENANT D'UNE VERSION ANTÉRIEURE À LA FUSION DU PIPELINE —
+  un service  pharmasmart-batch  peut subsister. La commande
+  "status" ci-dessus le signale en rouge ; "install -Target app"
+  le supprime. Tant qu'il tourne, le pipeline s'exécute deux fois.
+  Le dossier  C:\PharmaSmartBatch\  peut ensuite être supprimé.
 
 
 ======================================================
   ÉTAPE 3 — ACTIVER LA SAUVEGARDE AUTOMATIQUE
 ======================================================
 
-  1. Copier  pharmasmart-backup.exe  dans  C:\PharmaSmartBatch\
-
-  2. Dans PowerShell (Administrateur), depuis C:\PharmaSmartBatch :
+  1. Dans PowerShell (Administrateur), depuis C:\PharmaSmart :
 
         .\service\setup-backup-tasks.ps1
 
@@ -137,12 +145,12 @@ PRÉREQUIS
   VÉRIFICATION
 ======================================================
 
-  Dans PowerShell (Administrateur), depuis C:\PharmaSmartBatch :
+  Dans PowerShell (Administrateur), depuis C:\PharmaSmart :
 
     .\service\pharmasmart-setup.ps1 status
 
-  Les services suivants doivent afficher "Running" :
-    PharmaSmart Batch
+  Le service suivant doit afficher "Running" :
+    pharmasmart-app
 
 
   Pour vérifier les tâches de sauvegarde :
@@ -156,21 +164,18 @@ PRÉREQUIS
 
   1. Fermer l'application PharmaSmart si elle est ouverte.
 
-  2. Dans PowerShell (Administrateur), depuis C:\PharmaSmartBatch :
-
-        .\service\pharmasmart-setup.ps1 uninstall -Target batch
-
-  3. Remplacer  pharmasmart-batch.jar  par la nouvelle version.
-
-  4. Réinstaller le service :
-
-        .\service\pharmasmart-setup.ps1 install -Target batch
-
-  5. Relancer l'installeur  PharmaSmart_x.x.x_x64-setup-<avec|sans>-jre.exe
+  2. Relancer l'installeur  PharmaSmart_x.x.x_x64-setup-<avec|sans>-jre.exe
      — TOUJOURS la même déclinaison que celle déjà installée :
      un installeur « sans-jre » appliqué sur une installation
      « avec-jre » supprime le Java du poste.
-     pour mettre à jour l'application bureau.
+
+     L'installeur met à jour le backend et recrée son service :
+     le pipeline quotidien suit, il est dans le même jar.
+
+  3. Vérifier, dans PowerShell (Administrateur) :
+
+        cd C:\PharmaSmart
+        .\service\pharmasmart-setup.ps1 status
 
 
 ======================================================
@@ -180,15 +185,16 @@ PRÉREQUIS
   Logs du backend (application bureau) :
     %APPDATA%\com.kobe.pharmasmart\logs\
 
-  Logs du batch :
-    C:\PharmaSmartBatch\logs\pharmasmart-batch.out.log
+  Logs du service backend, pipeline quotidien compris :
+    %PROGRAMDATA%\PharmaSmart\logs\   (service posé par l'installeur)
+    C:\PharmaSmartApp\logs\   (service posé par pharmasmart-setup.ps1)
 
   Appliquer une modification de config.json sans réinstaller :
     .\service\pharmasmart-setup.ps1 refresh-config
 
   Modifier la mémoire JVM sans réinstaller :
-    (éditer jvm.batch.heap_max dans config.json, puis)
-    .\service\pharmasmart-setup.ps1 update-jvm -Target batch
+    (éditer jvm.app.heap_max dans config.json, puis)
+    .\service\pharmasmart-setup.ps1 update-jvm
 
 
 ======================================================
@@ -197,11 +203,11 @@ PRÉREQUIS
 
   1. Dans PowerShell (Administrateur) :
 
-        cd C:\PharmaSmartBatch
-        .\service\pharmasmart-setup.ps1 uninstall -Target batch
+        cd C:\PharmaSmart
+        .\service\pharmasmart-setup.ps1 uninstall
         .\service\remove-backup-tasks.ps1
 
-  2. Supprimer le dossier  C:\PharmaSmartBatch\
+  2. Supprimer le dossier  C:\PharmaSmart\
 
   3. Désinstaller l'application :
         Paramètres Windows → Applications → PharmaSmart → Désinstaller

@@ -138,7 +138,7 @@ public class SemoisBatchJobService {
     }
 
     // ────────────────────────────────────────────────────────────────────────────────
-    // Batch principal — exécuté par le pipeline JobOrchestrationService
+    // Batch principal — exécuté par les étapes du pipeline quotidien
     // ────────────────────────────────────────────────────────────────────────────────
 
     /**

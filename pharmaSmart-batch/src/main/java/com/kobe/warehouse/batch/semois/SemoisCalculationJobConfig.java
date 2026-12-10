@@ -19,19 +19,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * Job autonome de recalcul SEMOIS avec chunk-based processing.
+ * Recalcul SEMOIS par chunks — {@code recalculateSemoisChunkStep}, étape du pipeline quotidien, et
+ * {@code semoisCalculationJob} pour une exécution isolée.
  *
- * <p>Ce job N'EST PAS encore intégré dans {@code nightlyPipelineJob} (Phase 1).
- * Le pipeline nocturne utilise encore le Tasklet {@code recalculateSemoisStep}.
- * L'intégration complète (Phase 2) nécessite d'exposer
- * {@code SemoisCalculationService.calculateForProduit()} comme méthode publique.
- *
- * <p>Avantages sur le Tasklet une fois en Phase 2 :
- * <ul>
- *   <li>Restart depuis le dernier checkpoint (chunk validé) en cas d'échec</li>
- *   <li>Monitoring par step dans {@code /actuator/batch}</li>
- *   <li>Skip/retry déclaratifs par item</li>
- * </ul>
+ * <p>Ce que le chunk apporte sur un tasklet : reprise depuis le dernier chunk validé en cas
+ * d'échec, et skip/retry déclaratifs par item.
  */
 @Configuration
 public class SemoisCalculationJobConfig {

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
  * Service pour le snapshot quotidien de stock.
  *
  * <p>Idempotent — le {@code ON CONFLICT DO NOTHING} en base protège contre les doublons.
- * Appelé par {@link JobOrchestrationService} au démarrage et via le pipeline nocturne.
+ * Appelé par l'étape {@code stockSnapshotStep} du pipeline quotidien.
  */
 @Service
 public class StockSnapshotSchedulerService {

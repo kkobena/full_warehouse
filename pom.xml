@@ -148,7 +148,7 @@
     <module>pharmaSmart-app</module>
     <module>pharmaSmart-batch</module>
 
-    <module>pharmaSmart-license-cli</module>
+<!--    <module>pharmaSmart-license-cli</module>-->
   </modules>
   <name>PharmaSmart</name>
   <packaging>pom</packaging>

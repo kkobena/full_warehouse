@@ -28,7 +28,6 @@
       "backend-url.txt.template",
       "service/setup-backend-service.ps1",
       "service/remove-backend-service.ps1",
-      "service/setup-batch-service.ps1",
       "service/remove-batch-service.ps1",
       "service/refresh-service-config.ps1",
       "service/WinSW.exe",

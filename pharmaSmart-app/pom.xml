@@ -225,6 +225,14 @@
       <version>${project.version}</version>
     </dependency>
 
+    <!-- Pipeline quotidien Spring Batch, exécuté dans cette JVM (docs/PLAN-FUSION-BATCH-DANS-APP.md).
+         Apporte transitivement spring-boot-starter-batch-jdbc, spring-batch-core et -infrastructure. -->
+    <dependency>
+      <artifactId>pharmaSmart-batch</artifactId>
+      <groupId>com.kobe.warehouse</groupId>
+      <version>${project.version}</version>
+    </dependency>
+
     <!-- ==================== -->
     <!-- Spring Boot Starters -->
     <!-- ==================== -->

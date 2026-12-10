@@ -1,115 +1,82 @@
 # pharmaSmart-batch
 
-Service Windows Spring Batch — pipeline nocturne (SEMOIS, Classification ABC, Inventaire).
+Pipeline de consolidation quotidien (Spring Batch) — SEMOIS, classification ABC, snapshot de stock, rapprochement
+référentiel, avoirs, purge des ventes en attente.
 
-## Prérequis
+> **Ce module n'est plus une application autonome.** Depuis le chantier A de
+> [docs/PLAN-FUSION-BATCH-DANS-APP.md](../docs/PLAN-FUSION-BATCH-DANS-APP.md), c'est une
+> **bibliothèque** de `pharmaSmart-app` : le pipeline s'exécute dans la JVM de l'application, il
+> n'y a plus de service Windows `pharmasmart-batch`, plus de jar exécutable, plus d'installeur.
 
-- Java 25+
-- PostgreSQL 18
-- Maven (via `mvnw.cmd` à la racine du repo)
-- NSIS (`makensis` dans le PATH) — uniquement pour le profil `installer`
+## Ce que le module contient
 
----
+| Répertoire | Contenu |
+|---|---|
+| `batch/pipeline/` | Étapes tasklet du domaine (`PipelineQuotidienStepsConfig`) et déclencheur (`PipelineQuotidienScheduler`) |
+| `batch/classification/` | Étape chunk de classification ABC-Pareto |
+| `batch/semois/` | Étape chunk de recalcul SEMOIS (VMM, stock-objectif) |
+| `batch/referentiel/` | Rapprochement des produits nouveaux avec le référentiel BDPM |
+| `batch/inventaire/` | Import de lignes d'inventaire (job déclaré, pas encore déclenché) |
+| `batch/config/` | `asyncJobOperator` |
+
+**Aucune règle métier ici** : tout est délégué aux services de `pharmaSmart-domain`
+(`ClassificationCriticiteService`, `SemoisCalculationService`, `RapprochementProduitService`,
+`PurgeVentesEnAttenteJob`, `AvoirExpirationJob`…). Le module n'apporte que l'infrastructure Spring
+Batch : chunks, listeners de skip, reprise depuis l'étape en échec et historique des exécutions.
+
+## Configuration
+
+Il n'y a plus de `application.yml` dans ce module — un fichier à la racine du classpath serait
+chargé par l'application et imposerait ses propres valeurs. Tout est dans
+`pharmaSmart-app/src/main/resources/config/application.yml` :
+
+| Propriété | Rôle |
+|---|---|
+| `spring.batch.job.enabled: false` | empêche Boot de lancer un job au démarrage |
+| `spring.batch.jdbc.table-prefix` | tables `BATCH_*`, créées par la migration Flyway V2.1.91 |
+| `pharma-smart.batch.active` | interrupteur de `PipelineQuotidienScheduler` |
+| `pharma-smart.batch.chunk-size` | taille de chunk des étapes SEMOIS et classification |
+| `pharma-smart.batch.cron-schedule` | cron du pipeline, en plus du rattrapage au démarrage |
 
 ## Build
 
 ```bash
-# JAR exécutable seul
-mvnw.cmd package -pl pharmaSmart-batch -am -DskipTests
+# Compiler le module seul
+mvnw.cmd -pl pharmaSmart-batch -am compile -DskipTests
 
-# ZIP distribuable (JAR + scripts PowerShell + config.default.json)
-mvnw.cmd package -pl pharmaSmart-batch -am -P dist -DskipTests
-
-# Installeur Windows .exe (nécessite NSIS)
-mvnw.cmd package -pl pharmaSmart-batch -am -P installer -DskipTests
+# Le livrable est celui de l'application, qui embarque ce module
+mvnw.cmd clean package -Pprod
 ```
 
-**Sorties :**
+> ⚠️ **Un `clean` est obligatoire sur un poste qui a construit ce module avant la fusion.**
+> L'ancien `target/classes/application.yml` survit à la suppression de sa source, repart dans le
+> jar et impose `web-application-type: none` à l'application : elle démarre alors sans serveur web,
+> et l'erreur affichée parle de sécurité (`AuthenticationConfiguration` introuvable), pas de batch.
+> `mvnw.cmd clean -pl pharmaSmart-batch` suffit — constaté le 2026-12-07, détaillé au §4.1 du plan.
 
-| Profil | Fichier produit |
-|--------|-----------------|
-| *(défaut)* | `target/pharmaSmart-batch-{version}.jar` |
-| `dist` | `target/pharmasmart-batch-{version}-dist.zip` |
-| `installer` | `target/installer-staging/pharmasmart-batch-{version}-setup.exe` |
+## Déclenchement
 
----
+1. **Rattrapage au démarrage** (`ApplicationReadyEvent`, asynchrone) — en officine, le poste étant
+   éteint la nuit, c'est le mécanisme qui fait le travail en pratique.
+2. **Cron** `pharma-smart.batch.cron-schedule`, utile quand le poste reste allumé (jours de garde).
 
-## Déploiement — installeur .exe
+Spring Batch ignore un job déjà `COMPLETED` pour la date du jour et reprend un job `FAILED` à son
+étape en échec : les deux déclencheurs peuvent coexister sans double traitement.
 
-1. Exécuter `pharmasmart-batch-{version}-setup.exe` en tant qu'Administrateur.
-2. Choisir le répertoire d'installation (défaut : `C:\Program Files\PharmaSmart\batch`).
-3. Cocher **"Installer le service Windows maintenant"** sur la page Finish — ou l'exécuter plus tard :
+## Où est l'assemblage du job
 
-```powershell
-# Exécuter en tant qu'Administrateur
-.\service\install-batch-service.ps1 -InstallDir "C:\Program Files\PharmaSmart\batch"
-```
+Dans **`pharmaSmart-app`** : `com.kobe.warehouse.config.batch.PipelineQuotidienJobConfig`. Trois de
+ses quatorze étapes appellent des services du module application (facturation, certification FNE,
+inventaire tournant), que ce module-ci ne peut pas voir — il en est la dépendance, pas l'inverse.
+Les huit étapes tasklet qui ne touchent que le domaine sont ici, dans
+`PipelineQuotidienStepsConfig`.
 
----
+Le nom Spring Batch du job reste `nightlyPipelineJob`, clé d'identité des instances dans
+`BATCH_JOB_INSTANCE` : le renommer repartirait d'un historique vide.
 
-## Déploiement — ZIP (sans installeur)
+## Postes déjà équipés
 
-```powershell
-# Décompresser le ZIP puis :
-.\service\install-batch-service.ps1 `
-    -InstallDir "C:\ProgramData\PharmaSmart\batch" `
-    -DbUrl      "jdbc:postgresql://localhost:5432/pharma_smart" `
-    -DbUser     "pharma_smart" `
-    -DbSchema   "pharma_smart" `
-    -HeapMin    "128m" `
-    -HeapMax    "512m"
-```
-
-Le script demande le mot de passe PostgreSQL de façon sécurisée (pas d'argument en clair).
-
----
-
-## Déploiement — depuis le repo (développement)
-
-```powershell
-# Depuis la racine du repo, en tant qu'Administrateur
-.\service\install-services.ps1 -AppPort 9080
-```
-
----
-
-## Gestion du service
-
-```powershell
-# Démarrer
-Start-Service pharmasmart-batch
-
-# Arrêter
-Stop-Service pharmasmart-batch
-
-# Statut
-Get-Service pharmasmart-batch
-
-# Désinstaller le service
-.\service\uninstall-batch-service.ps1 -InstallDir "C:\ProgramData\PharmaSmart\batch"
-```
-
----
-
-## Journaux
-
-```
-C:\ProgramData\PharmaSmart\batch\logs\
-```
-
-Rotation automatique : 10 Mo max, 5 fichiers conservés.
-
----
-
-## Paramètres `install-batch-service.ps1`
-
-| Paramètre | Défaut | Description |
-|-----------|--------|-------------|
-| `-InstallDir` | `C:\ProgramData\PharmaSmart\batch` | Répertoire de déploiement |
-| `-DbUrl` | `jdbc:postgresql://localhost:5432/pharma_smart` | URL JDBC |
-| `-DbUser` | `pharma_smart` | Utilisateur PostgreSQL |
-| `-DbSchema` | `pharma_smart` | Schéma PostgreSQL |
-| `-HeapMin` | `128m` | Mémoire JVM minimale |
-| `-HeapMax` | `512m` | Mémoire JVM maximale |
-
-Le mot de passe est toujours demandé interactivement (SecureString).
+Le chantier C a retiré les scripts, l'installeur et la configuration du service
+`pharmasmart-batch`. Sur un poste où il reste installé, **le pipeline s'exécute deux fois** :
+il est désinstallé par l'installeur NSIS, par `service/pharmasmart-setup.ps1 install -Target app`
+ou à la main par `src-tauri/service/remove-batch-service.ps1`.

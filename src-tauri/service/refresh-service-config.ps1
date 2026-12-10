@@ -58,7 +58,7 @@ if (-not (Test-Path $JarPath)) {
 # ── Lecture config.json ───────────────────────────────────────────────────────
 $Port           = 9080
 $HeapMin        = "2g"
-$HeapMax        = "2g"
+$HeapMax        = "2560m"
 $DbUrl          = "jdbc:postgresql://localhost:5432/pharma_smart"
 $DbUser         = "pharma_smart"
 $DbSchema       = "warehouse"

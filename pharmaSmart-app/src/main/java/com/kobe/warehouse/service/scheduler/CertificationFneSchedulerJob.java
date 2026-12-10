@@ -29,7 +29,7 @@ public class CertificationFneSchedulerJob {
     }
 
     /**
-     * Point d'entrée appelé par {@link JobOrchestrationService}.
+     * Point d'entrée appelé par l'étape {@code certificationFneStep} du pipeline quotidien.
      * Aucune transaction englobante : chaque facture est commitée indépendamment.
      */
     public void executerCertificationsPendantes() {

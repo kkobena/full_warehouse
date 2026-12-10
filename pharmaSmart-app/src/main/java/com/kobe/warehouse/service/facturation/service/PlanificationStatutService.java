@@ -34,12 +34,13 @@ public class PlanificationStatutService {
             LocalDateTime debut,
             LocalDate periodeFin,
             Integer generationCode,
+            String message,
             LocalDateTime prochaineExecution) {
-        enregistrerHistorique(plan, debut, ExecutionStatut.SUCCESS, generationCode, null);
+        enregistrerHistorique(plan, debut, ExecutionStatut.SUCCESS, generationCode, message);
         plan.setDernierePeriodeFin(periodeFin);
         plan.setDerniereExecution(debut);
         plan.setDernierStatut(ExecutionStatut.SUCCESS);
-        plan.setDernierMessage(null);
+        plan.setDernierMessage(message);
         plan.setProchaineExecution(prochaineExecution);
         planificationRepository.save(plan);
     }

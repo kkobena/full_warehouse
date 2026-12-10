@@ -22,11 +22,13 @@ pub struct InstallationConfig {
 /// Bloc `jvm` de `config.json`.
 ///
 /// <b>La forme de cette structure est un contrat partagé, pas un choix libre.</b>
-/// `installer-hooks/installer.nsh` écrit `jvm.java_home`, `jvm.app` et `jvm.batch`,
-/// et les trois scripts PowerShell des services Windows les relisent :
-/// `setup-backend-service.ps1` et `refresh-service-config.ps1` consomment
-/// `jvm.java_home` + `jvm.app.heap_*`, `setup-batch-service.ps1` consomme
-/// `jvm.java_home` + `jvm.batch.heap_*`.
+/// `installer-hooks/installer.nsh` écrit `jvm.java_home` et `jvm.app`, que
+/// `setup-backend-service.ps1` et `refresh-service-config.ps1` relisent.
+///
+/// Le bloc `jvm.batch` a disparu avec le service `pharmasmart-batch`
+/// (docs/PLAN-FUSION-BATCH-DANS-APP.md). Sur un poste installé avant la fusion,
+/// il reste présent dans `config.json` : il est alors capturé par
+/// [`JvmConfig::extra`] et préservé tel quel à l'enregistrement.
 ///
 /// Une version antérieure modélisait `jvm` à plat (`heap_min` directement sous
 /// `jvm`) : serde ignorait donc les clés de l'installeur à la lecture, et
@@ -42,11 +44,6 @@ pub struct JvmConfig {
     /// Réglages de la JVM du backend `pharmaSmart-app`.
     #[serde(default)]
     pub app: JvmAppConfig,
-    /// Réglages de la JVM du pipeline nocturne `pharmaSmart-batch`.
-    /// Tauri ne lance jamais ce processus : ce bloc n'est lu que par
-    /// `setup-batch-service.ps1`. Il doit néanmoins survivre à `save()`.
-    #[serde(default)]
-    pub batch: JvmBatchConfig,
     /// Clés du bloc `jvm` que Tauri ne modélise pas — même rôle que
     /// [`AppConfig::extra`], un niveau plus bas.
     #[serde(flatten)]
@@ -68,22 +65,6 @@ pub struct JvmAppConfig {
     pub direct_memory_size: String,
     #[serde(default = "default_gc_pause_millis")]
     pub max_gc_pause_millis: String,
-    #[serde(default = "default_additional_options")]
-    pub additional_options: Vec<String>,
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
-}
-
-/// Réglages JVM du pipeline nocturne (`jvm.batch`).
-/// Volontairement plus pauvre que [`JvmAppConfig`] : on reproduit exactement les
-/// clés écrites par l'installeur, pour ne pas enrichir le fichier de champs que
-/// `setup-batch-service.ps1` ne lit pas.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct JvmBatchConfig {
-    #[serde(default = "default_batch_heap_min")]
-    pub heap_min: String,
-    #[serde(default = "default_batch_heap_max")]
-    pub heap_max: String,
     #[serde(default = "default_additional_options")]
     pub additional_options: Vec<String>,
     #[serde(flatten)]
@@ -132,8 +113,16 @@ pub struct MailConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JobsConfig {
-    #[serde(default = "default_jobs_nightly_pipeline_cron", rename = "nightly-pipeline-cron")]
-    pub nightly_pipeline_cron: String,
+    /// Cron du pipeline quotidien, passé au backend comme
+    /// `pharma-smart.batch.cron-schedule`. Le poste étant éteint la nuit, c'est le
+    /// rattrapage au démarrage qui exécute le pipeline en pratique : ce cron ne
+    /// sert que les jours de garde (docs/PLAN-FUSION-BATCH-DANS-APP.md §4.7).
+    #[serde(default = "default_jobs_pipeline_cron", rename = "pipeline-cron")]
+    pub pipeline_cron: String,
+    /// Ancienne clé `nightly-pipeline-cron` d'un `config.json` déjà déployé : capturée
+    /// ici pour que `save()` ne l'efface pas.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -200,7 +189,9 @@ fn default_heap_min() -> String {
     "2g".to_string()
 }
 fn default_heap_max() -> String {
-    "2g".to_string()
+    // 2,5 Go : le pipeline quotidien tourne désormais dans cette JVM
+    // (docs/PLAN-FUSION-BATCH-DANS-APP.md §4.6).
+    "2560m".to_string()
 }
 fn default_metaspace_size() -> String {
     "256m".to_string()
@@ -217,14 +208,6 @@ fn default_gc_pause_millis() -> String {
 fn default_additional_options() -> Vec<String> {
     Vec::new()
 }
-// Valeurs par défaut du pipeline nocturne — alignées sur installer.nsh.
-fn default_batch_heap_min() -> String {
-    "128m".to_string()
-}
-fn default_batch_heap_max() -> String {
-    "512m".to_string()
-}
-
 // Default values for File configuration
 fn default_report_dir() -> String {
     "./reports".to_string()
@@ -265,8 +248,9 @@ fn default_mail_email() -> String {
 }
 
 // Default values for Jobs configuration
-fn default_jobs_nightly_pipeline_cron() -> String {
-    "0 0 9 * * *".to_string()
+fn default_jobs_pipeline_cron() -> String {
+    // 05h30 : inerte sur un poste éteint, heure la plus creuse un jour de garde.
+    "0 30 5 * * *".to_string()
 }
 
 // Default values for Semois configuration
@@ -307,7 +291,8 @@ fn default_port_com() -> String {
 impl Default for JobsConfig {
     fn default() -> Self {
         Self {
-            nightly_pipeline_cron: default_jobs_nightly_pipeline_cron(),
+            pipeline_cron: default_jobs_pipeline_cron(),
+            extra: serde_json::Map::new(),
         }
     }
 }
@@ -350,7 +335,6 @@ impl Default for JvmConfig {
         Self {
             java_home: String::new(),
             app: JvmAppConfig::default(),
-            batch: JvmBatchConfig::default(),
             extra: serde_json::Map::new(),
         }
     }
@@ -365,17 +349,6 @@ impl Default for JvmAppConfig {
             metaspace_max: default_metaspace_max(),
             direct_memory_size: default_direct_memory(),
             max_gc_pause_millis: default_gc_pause_millis(),
-            additional_options: default_additional_options(),
-            extra: serde_json::Map::new(),
-        }
-    }
-}
-
-impl Default for JvmBatchConfig {
-    fn default() -> Self {
-        Self {
-            heap_min: default_batch_heap_min(),
-            heap_max: default_batch_heap_max(),
             additional_options: default_additional_options(),
             extra: serde_json::Map::new(),
         }
@@ -504,9 +477,11 @@ mod tests {
         assert_eq!(rewritten["setup_complete"], true);
     }
 
-    /// Reproduit fidèlement le bloc `jvm` écrit par `installer-hooks/installer.nsh`
-    /// (fonction `CreateConfigFile`). Toute divergence entre cette fixture et
-    /// l'installeur doit faire échouer les tests, pas passer inaperçue.
+    /// Bloc `jvm` tel que l'écrivaient les installeurs antérieurs à la fusion du
+    /// pipeline dans l'application : il porte un `jvm.batch`, que
+    /// `installer-hooks/installer.nsh` n'écrit plus. C'est délibéré — la fixture
+    /// sert à prouver qu'un `config.json` déjà déployé reste lisible et que ses
+    /// clés héritées ne sont pas effacées à l'enregistrement.
     const JVM_TEL_QUE_ECRIT_PAR_L_INSTALLEUR: &str = r#"{
         "server": { "port": 9080 },
         "logging": { "directory": "C:\\logs", "file": "C:\\logs\\app.log" },
@@ -531,10 +506,11 @@ mod tests {
         "setup_complete": true
     }"#;
 
-    /// Régression : les scripts PowerShell des services Windows lisent
-    /// `jvm.java_home`, `jvm.app.heap_*` et `jvm.batch.heap_*`. Ces clés doivent
-    /// survivre au cycle lecture → écriture, faute de quoi le service perd le
-    /// chemin du JRE embarqué et ne redémarre plus sur un poste sans Java système.
+    /// Régression : les scripts PowerShell du service Windows lisent
+    /// `jvm.java_home` et `jvm.app.heap_*`. Ces clés doivent survivre au cycle
+    /// lecture → écriture, faute de quoi le service perd le chemin du JRE embarqué
+    /// et ne redémarre plus sur un poste sans Java système. Un `jvm.batch` hérité
+    /// doit survivre aussi : `save()` ne doit jamais amputer un fichier existant.
     #[test]
     fn le_bloc_jvm_de_l_installeur_survit_a_une_sauvegarde() {
         let config: AppConfig =
@@ -547,7 +523,6 @@ mod tests {
             "C:\\Program Files\\PharmaSmart\\sidecar\\jre"
         );
         assert_eq!(config.jvm.app.heap_max, "2g");
-        assert_eq!(config.jvm.batch.heap_max, "512m");
 
         let rewritten: serde_json::Value =
             serde_json::from_str(&serde_json::to_string(&config).expect("écriture"))
@@ -562,13 +537,13 @@ mod tests {
         assert_eq!(rewritten["jvm"]["app"]["metaspace_max"], "384m");
         assert_eq!(
             rewritten["jvm"]["batch"]["heap_min"], "128m",
-            "jvm.batch a disparu — setup-batch-service.ps1 repartirait aux défauts"
+            "un jvm.batch hérité a été effacé — save() ampute le fichier de l'exploitant"
         );
         assert_eq!(rewritten["jvm"]["batch"]["heap_max"], "512m");
     }
 
     /// L'IHM ne pilote que `jvm.app` : modifier le heap depuis l'écran de
-    /// configuration ne doit toucher ni `java_home` ni `batch`.
+    /// configuration ne doit toucher ni `java_home` ni les clés héritées.
     #[test]
     fn modifier_le_heap_applicatif_ne_touche_pas_java_home_ni_batch() {
         let mut config: AppConfig =
@@ -600,9 +575,7 @@ mod tests {
 
         let config: AppConfig = serde_json::from_str(source).expect("lecture");
         assert_eq!(config.jvm.java_home, "");
-        assert_eq!(config.jvm.app.heap_max, "2g");
-        assert_eq!(config.jvm.batch.heap_min, "128m");
-        assert_eq!(config.jvm.batch.heap_max, "512m");
+        assert_eq!(config.jvm.app.heap_max, "2560m");
     }
 
     /// Clés inconnues à l'intérieur de `jvm` : même exigence que pour les

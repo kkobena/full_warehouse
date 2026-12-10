@@ -6,8 +6,8 @@
 
   <!--
     Assemblage du ZIP de livraison complet. Module activé uniquement par les profils
-    full-dist du POM racine : il doit passer APRÈS pharmaSmart-app et pharmaSmart-batch
-    dans le réacteur, ce que le POM racine (toujours construit en premier) ne permet pas.
+    full-dist du POM racine : il doit passer APRÈS pharmaSmart-app dans le réacteur,
+    ce que le POM racine (toujours construit en premier) ne permet pas.
 
       mvnw.cmd clean package -Pfull-dist -DskipTests            → avec JRE
       mvnw.cmd clean package -Pfull-dist,sans-jre -DskipTests   → sans JRE
@@ -38,23 +38,11 @@
     <nsis.dir>${root.dir}/src-tauri/target/release/bundle/nsis</nsis.dir>
   </properties>
 
-  <!-- Uniquement pour l'ordre du réacteur : les JAR sont repris par l'assemblage. -->
+  <!-- Uniquement pour l'ordre du réacteur : le JAR est repris par l'assemblage. -->
   <dependencies>
     <dependency>
       <groupId>com.kobe.warehouse</groupId>
       <artifactId>pharmaSmart-app</artifactId>
-      <version>${project.version}</version>
-      <scope>provided</scope>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
-      <groupId>com.kobe.warehouse</groupId>
-      <artifactId>pharmaSmart-batch</artifactId>
       <version>${project.version}</version>
       <scope>provided</scope>
       <exclusions>

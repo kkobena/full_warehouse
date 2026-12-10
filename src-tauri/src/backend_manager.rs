@@ -176,8 +176,8 @@ fn build_jvm_args(config: &AppConfig, jar_path: &Path) -> Vec<String> {
     let gc_log = log_dir.join("gc.log");
     let heap_dump = log_dir.join("heapdump.hprof");
 
-    // `jvm.app` : Tauri ne lance que le backend applicatif. Le bloc `jvm.batch`
-    // n'est consommé que par setup-batch-service.ps1.
+    // `jvm.app` : seule JVM du produit depuis la fusion du pipeline quotidien
+    // (docs/PLAN-FUSION-BATCH-DANS-APP.md).
     let jvm = &config.jvm.app;
 
     let mut args: Vec<String> = vec![
@@ -230,8 +230,8 @@ fn build_jvm_args(config: &AppConfig, jar_path: &Path) -> Vec<String> {
     args.push(format!("--mail.email={}", config.mail.email));
     args.push(format!("--port-com={}", config.port_com));
     args.push(format!(
-        "--pharma-smart.jobs.nightly-pipeline-cron={}",
-        config.jobs.nightly_pipeline_cron
+        "--pharma-smart.batch.cron-schedule={}",
+        config.jobs.pipeline_cron
     ));
     args.push(format!(
         "--pharma-smart.semois.freeze-delay-days={}",

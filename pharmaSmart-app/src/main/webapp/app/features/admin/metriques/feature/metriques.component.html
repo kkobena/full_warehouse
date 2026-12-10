@@ -1,0 +1,188 @@
+<div class="pharma-smart-content metriques-page">
+  <app-toolbar [compact]="true" code="metriques" icon="fa-solid fa-gauge-high" title="Métriques &amp; santé du poste">
+    <ng-container ngProjectAs="[toolbarFilters]">
+      <app-pill-selector
+        [items]="fenetres"
+        [ngModel]="jours()"
+        (selectionChange)="changerFenetre($any($event))"
+        ariaLabel="Fenêtre de la tendance"
+      />
+    </ng-container>
+    <ng-container ngProjectAs="[toolbarActions]">
+      <app-button icon="fa-solid fa-rotate" label="Rafraîchir" severity="secondary" size="small" (clicked)="rafraichir()" />
+    </ng-container>
+  </app-toolbar>
+
+  <div class="metriques-sections">
+    <section aria-labelledby="metriques-etat" class="metriques-section">
+      <h3 class="metriques-titre" id="metriques-etat">État depuis le démarrage</h3>
+      @if (instant.error()) {
+        <p class="text-danger" role="alert">Les métriques n'ont pas pu être lues.</p>
+      }
+      <app-kpi-strip [loading]="instant.isLoading()" [skeletonCount]="8" stripClass="mb-0">
+        @for (tuile of tuiles(); track tuile.libelle) {
+          <app-kpi-item [accent]="tuile.accent" [icon]="tuile.icone" [info]="tuile.info" [label]="tuile.libelle" [value]="tuile.valeur">
+            @if (tuile.taux != null) {
+              <span class="metriques-jauge" kpiSub>
+                <span
+                  [attr.aria-label]="tuile.libelle"
+                  [attr.aria-valuenow]="tuile.taux.toFixed(0)"
+                  aria-valuemax="100"
+                  aria-valuemin="0"
+                  class="progress"
+                  role="progressbar"
+                >
+                  <span [class]="tuile.barre" [style.width.%]="tuile.taux" class="progress-bar"></span>
+                </span>
+              </span>
+            }
+          </app-kpi-item>
+        }
+      </app-kpi-strip>
+    </section>
+
+    @if (instant.value(); as mesures) {
+      <section aria-labelledby="metriques-detail" class="metriques-section">
+        <h3 class="metriques-titre" id="metriques-detail">Détail des requêtes</h3>
+        <p class="metriques-note">
+          Le maximum d'un chronomètre ne porte que sur les dernières minutes : c'est un pic récent, pas le pic du jour. Celui du jour se lit
+          dans la tendance ci-dessous.
+        </p>
+        <div class="metriques-grille">
+          <app-card header="Endpoints les plus lents" icon="fa-solid fa-stopwatch">
+            <app-data-table
+              [scrollable]="true"
+              [stripedRows]="true"
+              [value]="mesures.endpointsLents"
+              emptyMessage="Aucune requête mesurée"
+              size="small"
+            >
+              <ng-template #header>
+                <tr class="pharma-table-head">
+                  <th scope="col">Endpoint</th>
+                  <th scope="col">Verbe</th>
+                  <th class="text-end" scope="col">Appels</th>
+                  <th class="text-end" scope="col">Moyenne</th>
+                  <th class="text-end" scope="col">Pic récent</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-ligne>
+                <tr>
+                  <th class="metriques-uri" scope="row">{{ ligne.uri }}</th>
+                  <td>{{ ligne.methode }}</td>
+                  <td class="text-end">{{ ligne.appels }}</td>
+                  <td class="text-end">{{ ligne.moyenneMs }} ms</td>
+                  <td class="text-end">{{ ligne.maxMs }} ms</td>
+                </tr>
+              </ng-template>
+            </app-data-table>
+          </app-card>
+
+          <app-card header="Erreurs rencontrées" icon="fa-solid fa-triangle-exclamation">
+            <app-data-table
+              [scrollable]="true"
+              [stripedRows]="true"
+              [value]="mesures.erreurs"
+              emptyMessage="Aucune erreur depuis le démarrage"
+              size="small"
+            >
+              <ng-template #header>
+                <tr class="pharma-table-head">
+                  <th scope="col">Endpoint</th>
+                  <th scope="col">Verbe</th>
+                  <th scope="col">Code</th>
+                  <th scope="col">Exception</th>
+                  <th class="text-end" scope="col">Nombre</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-ligne>
+                <tr>
+                  <th class="metriques-uri" scope="row">{{ ligne.uri }}</th>
+                  <td>{{ ligne.methode }}</td>
+                  <td>{{ ligne.statut }}</td>
+                  <td class="metriques-uri">{{ ligne.exception === 'none' ? '—' : ligne.exception }}</td>
+                  <td class="text-end">{{ ligne.nombre }}</td>
+                </tr>
+              </ng-template>
+            </app-data-table>
+          </app-card>
+
+          @if (mesures.traitements.length) {
+            <app-card header="Traitements du pipeline" icon="fa-solid fa-gears">
+              <app-data-table
+                [scrollable]="true"
+                [stripedRows]="true"
+                [value]="mesures.traitements"
+                emptyMessage="Aucun traitement exécuté"
+                size="small"
+              >
+                <ng-template #header>
+                  <tr class="pharma-table-head">
+                    <th scope="col">Traitement</th>
+                    <th scope="col">Étape</th>
+                    <th class="text-end" scope="col">Exécutions</th>
+                    <th class="text-end" scope="col">Moyenne</th>
+                    <th class="text-end" scope="col">Maximum</th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-ligne>
+                  <tr>
+                    <th scope="row">{{ ligne.nom }}</th>
+                    <td>{{ ligne.etape == null ? "l'ensemble du travail" : ligne.etape }}</td>
+                    <td class="text-end">{{ ligne.executions }}</td>
+                    <td class="text-end">{{ ligne.moyenneMs }} ms</td>
+                    <td class="text-end">{{ ligne.maxMs }} ms</td>
+                  </tr>
+                </ng-template>
+              </app-data-table>
+            </app-card>
+          }
+        </div>
+      </section>
+    }
+
+    <section aria-labelledby="metriques-tendance" class="metriques-section">
+      <h3 class="metriques-titre" id="metriques-tendance">Tendance</h3>
+      <p class="metriques-note">
+        Relevée toutes les heures dans <code>metriques.jsonl</code>, à côté des journaux : le registre des mesures vit en mémoire et repart
+        de zéro quand le poste s'éteint. Douze mois sont conservés.
+      </p>
+      @if (historique.error()) {
+        <p class="text-danger" role="alert">Les relevés horaires n'ont pas pu être lus.</p>
+      }
+      @if (courbe(); as donnees) {
+        <app-card header="Charge et mémoire, heure par heure" icon="fa-solid fa-chart-line">
+          <div class="metriques-courbe">
+            <app-chart
+              [data]="donnees"
+              [options]="optionsCourbe()"
+              ariaLabel="Requêtes servies et occupation du tas, heure par heure"
+              height="100%"
+              type="line"
+            />
+          </div>
+        </app-card>
+      }
+      @if (pics(); as donnees) {
+        <app-card header="Pics par heure" icon="fa-solid fa-chart-column">
+          <p class="metriques-note">
+            Ce que la moyenne cache : la barre est la durée du plus lent endpoint de l'heure, c'est-à-dire ce qu'un utilisateur a réellement
+            attendu au pire moment. Une courbe de requêtes en attente qui décolle signale une base qui fait la queue.
+          </p>
+          <div class="metriques-courbe">
+            <app-chart
+              [data]="donnees"
+              [options]="optionsPics()"
+              ariaLabel="Durée du plus lent endpoint et pression sur le pool de connexions, heure par heure"
+              height="100%"
+              type="bar"
+            />
+          </div>
+        </app-card>
+      }
+      @if (!pics() && !historique.isLoading()) {
+        <p class="text-muted">Aucun relevé sur la fenêtre choisie. La première ligne est écrite à l'heure pleine qui suit le démarrage.</p>
+      }
+    </section>
+  </div>
+</div>

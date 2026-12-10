@@ -12,6 +12,11 @@ const routes: Routes = [
     pathMatch: 'prefix',
   },
   {
+    path: 'metriques',
+    loadChildren: () => import('../features/admin/metriques/metriques.routes'),
+    title: 'Métriques & santé du poste',
+  },
+  {
     path: 'access-management',
     loadChildren: () => import('../features/admin/access-managment-home/access-managment-home.route'),
     title: 'Rôles & Autorisations',

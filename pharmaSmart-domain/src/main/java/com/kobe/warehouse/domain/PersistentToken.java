@@ -18,7 +18,6 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 /**
  * Persistent tokens are used by Spring Security to automatically log in users.
  *
- * @see com.kobe.warehouse.security.PersistentTokenRememberMeServices
  */
 @Entity
 @Table(name = "persistent_token")

@@ -7,7 +7,9 @@
       icon="fa-solid fa-building"
     >
       <ng-container ngProjectAs="[toolbarActions]">
-        <app-button [routerLink]="['/magasin', m.id, 'edit']" icon="fa-solid fa-pencil" label="Modifier" severity="primary" />
+        <div class="pharma-button-group py-1">
+          <app-button [routerLink]="['/magasin', m.id, 'edit']" icon="fa-solid fa-pencil" label="Modifier" severity="primary" />
+        </div>
       </ng-container>
     </app-toolbar>
 

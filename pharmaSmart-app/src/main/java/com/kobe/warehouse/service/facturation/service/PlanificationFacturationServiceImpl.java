@@ -9,6 +9,7 @@ import com.kobe.warehouse.repository.GroupeTiersPayantRepository;
 import com.kobe.warehouse.repository.HistoriquePlanificationRepository;
 import com.kobe.warehouse.repository.PlanificationFacturationRepository;
 import com.kobe.warehouse.repository.TiersPayantRepository;
+import com.kobe.warehouse.service.errors.InvoiceEmptyDataException;
 import com.kobe.warehouse.service.facturation.dto.EditionSearchParams;
 import com.kobe.warehouse.service.facturation.dto.FactureEditionResponse;
 import com.kobe.warehouse.service.facturation.dto.HistoriquePlanificationDto;
@@ -39,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlanificationFacturationServiceImpl implements PlanificationFacturationService {
 
     private static final Logger log = LoggerFactory.getLogger(PlanificationFacturationServiceImpl.class);
+    private static final String AUCUNE_FACTURE = "Aucune facture à générer sur cette période";
 
     private final PlanificationFacturationRepository planificationRepository;
     private final HistoriquePlanificationRepository historiqueRepository;
@@ -114,12 +116,13 @@ public class PlanificationFacturationServiceImpl implements PlanificationFactura
         try {
             LocalDate[] periode = buildPeriode(plan);
             FactureEditionResponse response = executeAutoGeneration(plan, periode[0], periode[1]);
+            String message = response.generationCode() == null ? AUCUNE_FACTURE : null;
             enregistrerHistorique(
-                    plan, debut, LocalDateTime.now(), ExecutionStatut.SUCCESS, response.generationCode(), null);
+                    plan, debut, LocalDateTime.now(), ExecutionStatut.SUCCESS, response.generationCode(), message);
             plan.setDernierePeriodeFin(periode[1]);
             plan.setDerniereExecution(debut);
             plan.setDernierStatut(ExecutionStatut.SUCCESS);
-            plan.setDernierMessage(null);
+            plan.setDernierMessage(message);
             plan.setProchaineExecution(calculerProchaine(plan));
             planificationRepository.save(plan);
             return response;
@@ -160,9 +163,11 @@ public class PlanificationFacturationServiceImpl implements PlanificationFactura
         try {
             LocalDate[] periode = buildPeriode(plan);
             FactureEditionResponse response = executeAutoGeneration(plan, periode[0], periode[1]);
+            // Rien à facturer n'est pas un échec : succès avec message, comme la certification FNE à vide.
+            String message = response.generationCode() == null ? AUCUNE_FACTURE : null;
             // Bean séparé → proxy Spring → REQUIRES_NEW effectif
             statutService.sauvegarderSuccess(
-                    plan, debut, periode[1], response.generationCode(), calculerProchaine(plan));
+                    plan, debut, periode[1], response.generationCode(), message, calculerProchaine(plan));
             log.info("Planification {} exécutée avec succès, code: {}", plan.getId(), response.generationCode());
         } catch (Exception e) {
             log.error("Erreur planification {}: {}", plan.getId(), e.getMessage(), e);
@@ -223,10 +228,14 @@ public class PlanificationFacturationServiceImpl implements PlanificationFactura
                     Collections.emptySet(),
                     provisoire,
                     OrigineGeneration.AUTO);
-            generationCode = facturationServiceRegistry
-                    .getService(ModeEditionEnum.GROUP)
-                    .createFactureEdition(groupParams)
-                    .generationCode();
+            try {
+                generationCode = facturationServiceRegistry
+                        .getService(ModeEditionEnum.GROUP)
+                        .createFactureEdition(groupParams)
+                        .generationCode();
+            } catch (InvoiceEmptyDataException e) {
+                log.info("Planification {} : aucun bon à facturer pour les groupes", plan.getId());
+            }
         }
 
         if (!tpIds.isEmpty()) {
@@ -247,10 +256,14 @@ public class PlanificationFacturationServiceImpl implements PlanificationFactura
                     Collections.emptySet(),
                     provisoire,
                     OrigineGeneration.AUTO);
-            FactureEditionResponse tpResponse = facturationServiceRegistry
-                    .getService(ModeEditionEnum.TIERS_PAYANT)
-                    .createFactureEdition(tpParams);
-            if (generationCode == null) generationCode = tpResponse.generationCode();
+            try {
+                FactureEditionResponse tpResponse = facturationServiceRegistry
+                        .getService(ModeEditionEnum.TIERS_PAYANT)
+                        .createFactureEdition(tpParams);
+                if (generationCode == null) generationCode = tpResponse.generationCode();
+            } catch (InvoiceEmptyDataException e) {
+                log.info("Planification {} : aucun bon à facturer pour les tiers payants individuels", plan.getId());
+            }
         }
 
         return new FactureEditionResponse(generationCode, generationCode != null);

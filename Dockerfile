@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 #
 # Image PharmaSmart pour l'intégration et le développement local : le jar Spring Boot avec le
 # front Angular embarqué, sans licence ni partie Tauri (ni bureau, ni impression locale).

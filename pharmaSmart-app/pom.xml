@@ -455,7 +455,7 @@
     <dependency>
       <artifactId>jakarta.xml.bind-api</artifactId>
       <groupId>jakarta.xml.bind</groupId>
-      <version>4.0.5</version>
+      <version>4.0.6</version>
     </dependency>
     <dependency>
       <artifactId>jaxb-runtime</artifactId>

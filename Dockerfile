@@ -12,7 +12,7 @@
 # Maven sont des montages BuildKit : une reconstruction ne retélécharge pas les dépendances.
 
 # ─── 1. Front Angular ────────────────────────────────────────────────────────────────────────
-FROM node:24-bookworm-slim AS front
+FROM node:26-bookworm-slim AS front
 WORKDIR /build
 
 COPY package.json package-lock.json ./
